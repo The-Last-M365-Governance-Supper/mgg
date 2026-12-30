@@ -22,6 +22,7 @@ tool that reads SQLite or CSV.
 | Understand how it is built, and why | [Architecture](docs/architecture.md), [Design decisions](docs/low-level-design.md) |
 | Fix something that does not work | [Troubleshooting](docs/troubleshooting.md) |
 | Find anything else | [Index of the documentation](docs/README.md) |
+| Read the Holy Book (pictures and psalms, no commands) | [The book, as a web site](https://the-last-m365-governance-supper.github.io/mgg/) |
 
 ## See it in about 15 minutes (no tenant needed)
 
