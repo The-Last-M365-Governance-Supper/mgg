@@ -1,0 +1,539 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/writing-a-collector.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="writing-a-collector">Writing a collector</h1>
+<p>A collector is the standard way to plug a task into the engine. This page is for someone who can write PowerShell and has
+not seen the project. Read <code>DESIGN.md</code> for the contract; this page is the how-to.</p>
+<h2 id="the-idea-in-one-paragraph">The idea in one paragraph</h2>
+<p>A collector is one <code>.ps1</code> file in <code>collectors\</code>. It starts with a header that says what it is, followed by a script block
+that calls an API and hands rows to <code>Write-MggRow</code>. Nothing has to be registered: the runner (<code>src\Invoke-Mgg.ps1</code>) reads
+every <code>collectors\*.ps1</code> at the start of each run, registers the feed in the database, decides when it is due, runs it,
+writes the rows into a landing table and keeps the ledger. The collector does not open a database, does not log, does not
+retry and does not schedule. Its rule is the founding rule of the project: write what the API returned, every field, and
+leave the decision about what matters to setup rows (see <code>docs\examples\spo-propertybag.md</code>).</p>
+<h2 id="the-header">The header</h2>
+<p>The file must begin with <code>&lt;#mgg</code> on its own line, then one <code>key: value</code> per line (each on a single line), then <code>#&gt;</code>.
+Keys are case-sensitive, may not appear twice, and unknown keys are an error.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>yes</td>
+<td>Lower case letters, digits and hyphens, starting with a letter. Must equal the file name without <code>.ps1</code>. This is the feed name used with <code>-Feed</code> and in <code>Feed_Freshness</code>.</td>
+</tr>
+<tr>
+<td><code>shape</code></td>
+<td>yes</td>
+<td><code>sweep</code>, <code>visit</code> or <code>delta</code>. See below.</td>
+</tr>
+<tr>
+<td><code>connector</code></td>
+<td>yes</td>
+<td><code>graph</code>, <code>spo</code>, <code>powerbi</code> or <code>exo</code> (Exchange Online cmdlets, see &quot;The <code>exo</code> connector&quot; below). It must also be a key of the <code>connectors</code> block of the config when that block exists. Decides token, base address, paging and throttling.</td>
+</tr>
+<tr>
+<td><code>cadenceMinutes</code></td>
+<td>yes</td>
+<td>A whole number, 1 or more. How often the feed is due: a sweep when its newest complete load is older than this, a visit item when this long has passed since its last visit. An operator can override it per feed.</td>
+</tr>
+<tr>
+<td><code>tables</code></td>
+<td>yes</td>
+<td>Comma separated landing table names. The collector may write only these; writing another is an error. A table belongs to one collector only.</td>
+</tr>
+<tr>
+<td><code>keys</code></td>
+<td>visit only</td>
+<td>Lists the items to visit. Not allowed on a sweep. Preferred, the neutral form, which every store provider understands and which involves no SQL text: <code>from &lt;Table&gt; select &lt;Column&gt; [trim] [lower] [where &lt;condition&gt; [and ...]] [batch &lt;N&gt;]</code>, for example <code>keys: from Exo_Mailbox_Current select UserPrincipalName where RecipientTypeDetails in ('SharedMailbox','RoomMailbox')</code>. A condition is <code>col = v</code>, <code>col &lt;&gt; v</code>, <code>col in (v, v)</code>, <code>col like 'pattern'</code>, <code>col is null</code> or <code>col is not null</code>; a value is <code>'text'</code> or a whole number. The engine trims, lowercases, drops empty values and duplicates and sorts. <code>batch N</code> joins every N values with a comma into one key. The older form, valid for the built-in SQLite provider only: one <code>SELECT</code> returning a column <code>ItemKey</code>, no semicolon.</td>
+</tr>
+<tr>
+<td><code>identity</code></td>
+<td>delta only</td>
+<td>The identity columns of every table: <code>identity: Entra_Group(id), Entra_GroupMember(groupId, memberId)</code>. Every table in <code>tables</code> appears once. Not allowed on a sweep or a visit. See &quot;A delta collector&quot;.</td>
+</tr>
+<tr>
+<td><code>indexes</code></td>
+<td>no</td>
+<td>Join-key indexes on the landing tables, <code>indexes: Entra_User(UserPrincipalName), Entra_User(Id)</code>: one <code>Table(column)</code> per index, any shape, at most 3 columns in one index and 4 indexes per table. Declare the columns a report joins on (user principal name, object id, primary SMTP address, group id, member id, site id or url), nothing else: an index is storage (about 30 bytes per row, old loads included) and a little time on every load. See \ How many times an item may end in <code>Error</code> before it is parked until its next cycle.</td>
+</tr>
+<tr>
+<td><code>completeness</code></td>
+<td>no for a third-party collector, <strong>yes for every collector shipped here</strong> (a test requires it)</td>
+<td>What the feed is: <code>list</code> (what exists; must be whole: all or nothing, the shrink guard looks at it, and a result is not built on it when its newest load failed or is held), <code>loop</code> (one more read per item of a list: arrives over time, every item carries its own date) or <code>rolling</code> (very large and slowly changing, never a full set at one moment: shown as it is, with dates). Absent: from the shape, sweep and delta = <code>list</code>, visit = <code>loop</code>. A visit collector can only be <code>loop</code>. See <code>docs\completeness.md</code>.</td>
+</tr>
+<tr>
+<td><code>shrinkMinPercent</code>, <code>shrinkMinRows</code></td>
+<td>no, sweep with completeness list only</td>
+<td>The shrink limit of this source: the load is held when it has fewer than <code>shrinkMinPercent</code> percent (0 to 100, 0 = guard off) of the rows of the previous Complete load, and that had at least <code>shrinkMinRows</code>. Absent: the engine's 50 percent and 20 rows. The config (<code>collectors.&lt;name&gt;.shrinkMinPercent</code> / <code>shrinkMinRows</code>) and the console's setting of the feed win over the header. The shipped lists whose shortfall is an incident carry a tight limit (see <code>docs\completeness.md</code>).</td>
+</tr>
+<tr>
+<td><code>permissions</code></td>
+<td>no</td>
+<td>Documentation: the application permission the collector needs. Write it, an administrator reads it.</td>
+</tr>
+<tr>
+<td><code>purpose</code></td>
+<td>shipped collectors</td>
+<td>One plain sentence: what question the data answers, for someone who has never seen the feed. Optional for a collector of your own; every collector shipped in <code>collectors\</code> has one (tested by <code>tests\Test-FeedCatalogue.ps1</code>). It becomes the first line of the feed's entry in <code>docs\feeds.md</code>.</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>no</td>
+<td>Where the data comes from, in words: the endpoint or the cmdlet, for example <code>Microsoft Graph GET /users</code>. A header-only collector needs none (its <code>uri</code> says it). Every shipped collector has one or a <code>uri</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>no</td>
+<td>One line.</td>
+</tr>
+</tbody>
+</table>
+<p>Table names and column names must match <code>^[A-Za-z][A-Za-z0-9_]{0,60}$</code> (the sink applies the same rule to column names). They are matched ignoring case, so <code>appId</code> and <code>AppId</code> are the same column.
+A table name must not end in <code>_Current</code> (the engine creates <code>&lt;Table&gt;_Current</code> views itself) and must not be the name of an
+engine table (<code>Meta</code>, <code>Feed</code>, <code>FeedTable</code>, <code>Host</code>, <code>Load</code>, <code>VisitItem</code>, <code>VisitKeyStage</code>, <code>PropertySetup</code>, <code>Publish</code>, <code>KeptResult</code>, <code>HttpMinute</code>, the <code>Http_*</code>, <code>*_Freshness</code> and <code>Mgg_*</code> views; the full list is <code>EngineTables</code> in <code>src\lib\Mgg.StoreCommon.psm1</code>). By convention a table is named <code>&lt;Area&gt;_&lt;Thing&gt;</code>, for example
+<code>Spo_Site</code>, <code>Entra_User</code>.</p>
+<p>After the header comes <code>param($Item, $Context)</code>, exactly these two names, and then the code.</p>
+<h2 id="the-shapes-and-how-to-choose">The shapes, and how to choose</h2>
+<p>Ask one question: does the API give you everything in one paged call?</p>
+<ul>
+<li><strong>Yes: write a sweep.</strong> Examples: all users from Graph, all workspaces from the Power BI admin API, all site
+collections from <code>getAllSites</code>. The code runs once per load, <code>$Item</code> is <code>$null</code>, and it follows the pages of one list.
+Rows are written to the database in batches of 500 while it runs. The load counts as <code>Complete</code> only if the code returns
+without an exception. The <code>_Current</code> view of a sweep table shows the rows of the newest <code>Complete</code> load, so a failed or
+half-finished run never replaces the last good data in a report.</li>
+<li><strong>No, you need one call (or a few) per object: write a visit.</strong> Examples: the property bag of each site, the owners of
+each site. The code runs once per item, <code>$Item</code> is <code>@{ key = '&lt;the ItemKey&gt;'; attempt = &lt;n&gt; }</code>. The list of items is the
+<code>keys</code> query, normally a <code>SELECT</code> against the <code>_Current</code> view of a sweep (the property bag collector reads
+<code>Spo_Site_Current</code>). The engine remembers every item: when it was last visited, whether it failed, when it is due again.
+Rows of one item are buffered and written in one transaction together with the item's new state, so an item has either
+all its rows or none from a visit. The <code>_Current</code> view of a visit table shows, for each item that is still in the <code>keys</code>
+result, the rows of its last successful visit.</li>
+</ul>
+<p>A third shape, <code>delta</code>, is a sweep for services that can tell you what changed since the last call: see &quot;A delta collector&quot; below.</p>
+<p>A visit collector should be built on a sweep: the sweep is the single place that knows what exists, and the visit
+collectors only ask &quot;for each thing in that list, look more closely&quot;. If the <code>keys</code> query fails with <code>no such table</code>
+because the sweep has never run, the runner logs <code>waiting</code> and tries again on the next pass.</p>
+<h2 id="writing-rows">Writing rows</h2>
+<pre><code class="language-powershell">Write-MggRow -Table Spo_Site -Row ([ordered]@{ SiteId = $id; WebUrl = $url; IsPersonalSite = $personal })
+</code></pre>
+<ul>
+<li><code>-Table</code> must be one of the declared tables, <code>-Row</code> must be a hashtable or ordered dictionary. The collector may reuse
+its hashtable; the row is copied.</li>
+<li>The table is created on the first write and a column is added whenever a row has a new field, so the collector does not
+define a schema. Keep the same field names from run to run.</li>
+<li>Values: strings and numbers as they are, booleans become 0/1, <code>[datetime]</code> becomes an ISO 8601 UTC text, a hashtable or an
+array becomes compact JSON text, <code>$null</code> becomes NULL.</li>
+<li>Every landing table also gets <code>_RowId</code>, <code>_LoadId</code>, <code>_ItemKey</code> and <code>_CollectedUtc</code>. Do not write these.</li>
+<li>Anything else a collector writes to the output stream is ignored. Use <code>Write-MggRow</code> for data and nothing else.</li>
+<li>When a column could be anything (a property bag value), convert it to text yourself, as the property bag collector does,
+so that one column does not hold mixed types.</li>
+</ul>
+<h2 id="outcomes">Outcomes</h2>
+<p>Every run of a collector (a sweep, or one visit item) ends in one of four outcomes. The collector does not return them; it
+ends normally or it throws.</p>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>How it arises</th>
+<th>What the engine does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Done</code></td>
+<td>The code returned without an exception.</td>
+<td>Rows are kept. Visit item: due again after the cadence.</td>
+</tr>
+<tr>
+<td><code>Fail</code></td>
+<td><code>Stop-MggItem -Fail &quot;&lt;message&gt;&quot;</code>, or an HTTP answer of the kind <code>Terminal</code> (404, 410, 423 and other 4xx that were not allowed through with <code>-AllowStatus</code>).</td>
+<td>Permanent for this cycle. No rows are kept. Visit item: marked <code>Failed</code>, tried again after the cadence.</td>
+</tr>
+<tr>
+<td><code>Retry</code></td>
+<td><code>Stop-MggItem -Retry -AfterSec &lt;n&gt; &quot;&lt;message&gt;&quot;</code>, or the connector gave up on a throttling answer (429, or 503 with <code>Retry-After</code>) whose wait is longer than the connector's <code>maxThrottleWaitSeconds</code>.</td>
+<td>Not the collector's fault: no attempt is used. Visit item: due again after <code>n</code> seconds (1 to 3600, default 60). When the wait is longer than <code>maxThrottleWaitSeconds</code>, the runner stops that feed for this pass.</td>
+</tr>
+<tr>
+<td><code>Error</code></td>
+<td>Any other exception: a <code>throw</code> in the code, an HTTP 401/403 or a transport or server error after the connector's retries.</td>
+<td>No rows are kept. Visit item: due again after 60 seconds times the attempt number (at most 900), until <code>maxAttempts</code> is reached, then parked until the next cycle.</td>
+</tr>
+</tbody>
+</table>
+<p>For a sweep, any outcome other than <code>Done</code> makes the load <code>Failed</code>. Rows that were already flushed stay in the landing
+table but no report sees them, because the <code>_Current</code> view shows the newest <code>Complete</code> load. A failed sweep is tried again
+on the next pass of the runner.</p>
+<p><strong>Expected bad answers are data, not failures.</strong> A site that has been deleted, or locked, is a normal answer. Ask for it
+with <code>-AllowStatus</code> and write a row that says so:</p>
+<pre><code class="language-powershell">$r = Invoke-MggApi -Connector spo -SiteUrl $siteUrl -Uri '/_api/web?$select=Title' -AllowStatus 404, 423
+if ($r.Status -in 404, 423) {
+    Write-MggRow -Table Spo_SiteTitle -Row ([ordered]@{ SiteUrl = $siteUrl; State = $(if ($r.Status -eq 404) { 'Deleted' } else { 'Locked' }); Title = $null })
+    return
+}
+</code></pre>
+<p>The report can then say how many sites are deleted or locked, instead of the log filling up with errors. Use <code>Fail</code> for
+input that is wrong and will not get better (a key that is not a URL), <code>Retry</code> when you know that waiting helps, and let
+everything else throw.</p>
+<h2 id="item-and-context"><code>$Item</code> and <code>$Context</code></h2>
+<ul>
+<li><code>$Item</code> is <code>$null</code> in a sweep. In a visit it is <code>@{ key; attempt }</code>: <code>key</code> is the <code>ItemKey</code> from the <code>keys</code> query as a
+string, <code>attempt</code> is 1 on the first try. Validate the key before using it; the property bag collector refuses anything
+that is not a <code>https://&lt;name&gt;.sharepoint.com</code> address, which also stops the token from being sent to another host.</li>
+<li><code>$Context</code> is <code>@{ tenant = @{ name; id; spoHost; adminHost }; feed; loadId; settings }</code>, and <code>state</code> in a delta collector. <code>tenant.spoHost</code> is
+<code>&lt;tenantName&gt;.sharepoint.com</code> and <code>tenant.adminHost</code> is <code>&lt;tenantName&gt;-admin.sharepoint.com</code> unless the config overrides
+<code>spoHost</code> or <code>adminHost</code>.</li>
+<li>The calls available to a collector come from the HTTP module: <code>Invoke-MggApi</code> (one call; returns <code>@{ Status; Body; Raw; Headers; Url }</code>, <code>Body</code> is a hashtable or <code>$null</code>), <code>Get-MggAll</code> (follows the paging; with <code>-OnPage { param($values) }</code>
+it calls the block per page), <code>ConvertFrom-MggSpoName</code> and <code>Stop-MggItem</code>. Calls other than GET are refused unless the
+call is marked <code>-ReadPost</code> (a read API that happens to use POST). A collector never writes to the tenant.</li>
+</ul>
+<h2 id="settings-from-the-config">Settings from the config</h2>
+<p>Values that differ between deployments belong in the config, not in the file. Put them under <code>collectors.&lt;name&gt;</code> in
+<code>config\mgg.json</code>:</p>
+<pre><code class="language-json">&quot;collectors&quot;: {
+  &quot;spo-site-title&quot;: { &quot;excludePrefix&quot;: &quot;https://contoso.sharepoint.com/sites/test&quot; }
+}
+</code></pre>
+<p>and read them from <code>$Context.settings</code>, which is an empty hashtable when nothing is configured, so always supply a default:</p>
+<pre><code class="language-powershell">$prefix = if ($Context.settings['excludePrefix']) { [string]$Context.settings['excludePrefix'] } else { $null }
+</code></pre>
+<p>Never put a tenant name, a customer name, a secret or a certificate in a collector file; collectors are committed.</p>
+<h2 id="a-collector-without-code">A collector without code</h2>
+<p>When the whole collection is one paged call, the file needs no code. Put the address in a <code>uri:</code> line and stop after the header:</p>
+<pre><code class="language-powershell">&lt;#mgg
+name: graph-licenses
+shape: sweep
+connector: graph
+cadenceMinutes: 1440
+tables: Entra_License
+uri: /subscribedSkus
+permissions: Microsoft Graph LicenseAssignment.Read.All or Directory.Read.All (application)
+description: Every licence the tenant has bought.
+#&gt;
+</code></pre>
+<p>The runner pages through the address and writes every returned object as a row, one column per property. Which
+properties are collected is therefore part of the address (<code>$select=...</code>). A deployment that wants other properties
+does not edit the file: it sets <code>&quot;collectors&quot;: { &quot;graph-licenses&quot;: { &quot;uri&quot;: &quot;...&quot; } }</code> in its config, and new columns
+appear in the table on the next load. An address that asks for <code>$format=text/csv</code>, as the Graph usage reports do, is
+read as CSV: <code>collectors\graph-report-active-users.ps1</code> is the example. Write code only when there is a decision to
+make per row or per object.</p>
+<h2 id="join-keys-the-indexes-header-key">Join keys: the <code>indexes</code> header key</h2>
+<p>A report joins two <code>_Current</code> views on a text key: <code>FROM Entra_User_Current u JOIN Exo_Mailbox_Current m ON m.UserPrincipalName = u.UserPrincipalName COLLATE NOCASE</code>.
+A <code>_Current</code> view is only a filter over the landing table, which also holds the older loads, so without an index on the key
+SQLite either scans the whole current load of the inner table for every outer row (minutes at large size) or picks a bad plan.
+Declare the key in the header and the engine does the rest:</p>
+<pre><code>indexes: Exo_Mailbox(UserPrincipalName), Exo_Mailbox(PrimarySmtpAddress), Exo_Mailbox(ExternalDirectoryObjectId)
+</code></pre>
+<ul>
+<li>One item is one index on that column, compared without regard to case (so the report must say <code>COLLATE NOCASE</code> on the join,
+as above; a join without it compares exactly and does not use the index). Several columns in the parentheses, <code>Entra_GroupMember(groupId, memberId)</code>, are one index over those columns (a join on both).
+The index also holds the load (<code>_LoadId</code>, for a visit table also <code>_ItemKey</code>), which is what the view tests on every row.</li>
+<li>The engine builds a missing index after the load that created the table or the column, and at the start of every run for
+stores that were made before the key was declared (a store of an earlier version is upgraded this way, nothing is rewritten:
+the index is built from the rows that are there, time linear in the rows and the indexes). The log has one line per
+build: <code>INFO index feed=... table=... index=IX_&lt;Table&gt;_Key_&lt;columns&gt; result=created seconds=...</code>.</li>
+<li>After every load the engine also runs <code>ANALYZE</code> on the tables that have such an index (and on <code>Load</code>, and <code>VisitItem</code> for a
+visit feed): the planner needs the numbers to see that a load holds many rows.</li>
+<li>Indexes named <code>IX_&lt;Table&gt;_Key_*</code> belong to the engine: one that the header and the config no longer declare is dropped. An
+index of your own must have another name.</li>
+<li>A collector that is only a header (<code>uri:</code>) cannot be edited by a deployment. The config can add indexes for it:
+<code>&quot;collectors&quot;: { &quot;graph-report-active-users&quot;: { &quot;indexes&quot;: &quot;Report_ActiveUserDetail(UserPrincipalName)&quot; } }</code> (a string, or a
+list of strings, in the same form; they are added to the header's). A wrong entry is logged (<code>WARN index ... action=config-ignored</code>) and ignored as a whole.</li>
+<li>The measurements behind this: <code>tests\Bench-CurrentJoin.ps1</code>.</li>
+</ul>
+<h2 id="policies-pipeline-input-and-exchange">Policies, pipeline input and Exchange</h2>
+<ul>
+<li><strong>Named throttling policies.</strong> An optional header key <code>policy: &lt;name&gt;</code> selects a named throttling policy from the
+<code>policies</code> block of the config for every call of that feed. A feed on a policy also cools down on its own, apart from
+other feeds on the same connector. See <code>docs\examples\graph-throttling.md</code>.</li>
+<li><strong>Pipeline input and plain objects.</strong> <code>Write-MggRow</code> also takes its row from the pipeline, and the row may be any
+object: its properties become the columns. So <code>Get-Something | Select-Object A, B | Write-MggRow -Table X</code> works.</li>
+<li><strong>The <code>exo</code> connector.</strong> A collector with <code>connector: exo</code> calls the real Exchange Online cmdlets of the installed
+<code>ExchangeOnlineManagement</code> module. Such a file may contain only <code>Get-*</code> commands, <code>*-Mgg*</code> commands and a short list
+of utilities; anything else is refused when the runner loads it. See <code>docs\examples\exchange.md</code>.</li>
+</ul>
+<h2 id="testing-a-collector-offline">Testing a collector offline</h2>
+<p><code>tests\Test-Collectors.ps1</code> is the model. It needs no tenant and no network:</p>
+<ol>
+<li>It imports <code>src\lib\Mgg.Collector.psm1</code> and <code>src\lib\Mgg.Http.psm1</code>.</li>
+<li>It replaces <code>Invoke-WebRequest</code>, <code>Invoke-RestMethod</code> and <code>Start-Sleep</code> by global functions. The HTTP module calls these
+by name for exactly this reason. The fake <code>Invoke-WebRequest</code> looks up the requested address in a list of rules
+(<code>Add-Rule '&lt;regex of the address&gt;' (Ans &lt;status&gt; &lt;body&gt; &lt;headers&gt;)</code>) and returns the scripted answer; an address no
+rule matches returns 599 and is counted as unexpected.</li>
+<li>It reads the collector with <code>Read-MggCollectorFile</code> (which also validates the header) and runs it with
+<code>Invoke-MggCollectorItem -Collector $c -Item @{ key = '...'; attempt = 1 } -Context @{ tenant = ...; settings = @{} }</code>.</li>
+<li>It checks the returned <code>outcome</code>, <code>error</code>, <code>rows</code> (the rows per table that were written) and <code>counts</code>.</li>
+</ol>
+<p>Look at the checks <code>P1</code> to <code>P5</code> (property bag) and <code>W3</code>, <code>W4</code> (workspaces, paging and throttling) for how to cover the
+normal answer, a deleted site (404), a locked site (423), another 4xx (<code>Fail</code>), a 403 (<code>Error</code>), a long throttling answer
+(<code>Retry</code>), an empty answer, and a key that is not a URL. The test that checks the unverified details are marked (<code>G4</code>)
+expects the text <code>VERIFY ON TENANT</code> in a collector for every endpoint detail that could not be confirmed without a tenant;
+add it where you are guessing.</p>
+<p>To run the existing tests (offline, they touch no tenant and no database):</p>
+<pre><code class="language-powershell">pwsh -NoProfile -File tests\Test-Collectors.ps1
+pwsh -NoProfile -File tests\Test-Materialize.ps1
+</code></pre>
+<p>Each prints <code>PASS</code> or <code>FAIL</code> per check and a summary line; the exit code is the number of failures. When you add a
+collector, add a section to <code>Test-Collectors.ps1</code>, and add the new file name to the two lists at the top of that file (the
+list that reads the collectors, and the <code>P4</code> list if it takes a site URL as key).</p>
+<h2 id="a-delta-collector">A delta collector</h2>
+<p>Some services keep track of changes. Microsoft Graph does this for groups and users: the first call to <code>/groups/delta</code>
+returns every group and ends with an <code>@odata.deltaLink</code>. Calling that link later returns only what changed since then. A
+collector of shape <code>delta</code> uses this. The load is much smaller, and the load of a large tenant stops being a daily
+full read.</p>
+<p>What the engine adds to a sweep:</p>
+<ul>
+<li><strong>State.</strong> <code>$Context.state</code> is a hashtable that the engine keeps for the feed between runs. The code may change it, for
+example <code>$Context.state.deltaLink = $link</code>. The engine saves it only when the load ends <code>Complete</code>, in the same
+transaction that completes the load. A failed or partial load leaves the old state, so the next run starts again from
+the old link. Keep the state small: text and numbers.</li>
+<li><strong>Baseline.</strong> A run that starts with empty state is a baseline load: the collector reads everything. The ledger records
+it (<code>Load.IsBaseline</code>). After the first <code>Complete</code> load the state is not empty any more, and the next runs are changes.</li>
+<li><strong>Identity.</strong> The header says which columns identify a row (<code>identity:</code>). The engine needs it to find the previous row of
+the same thing. A row without its identity values is an error.</li>
+<li><strong>Changes are partial.</strong> For an update, Graph returns only the properties that changed, plus <code>id</code>. In your row, leave
+out what the service left out. A key that is not in the row means &quot;unchanged&quot;: the engine fills the column from the
+previous row of the same identity before it stores the new one. A key that is in the row with <code>$null</code> means &quot;set to
+null&quot;, and stays null. (This does not apply in a baseline load: there every row is a whole object.)</li>
+<li><strong>Removals.</strong> <code>Write-MggRow -Table T -Row $row -Removed</code> says that this identity is gone. The row is kept (it is
+history) and the <code>_Current</code> view leaves the identity out. A removal row may name only the first identity columns: it
+then removes every row that starts with those values.</li>
+<li><strong>Views.</strong> <code>&lt;Table&gt;_Current</code> of a delta table shows, for each identity, the latest row of the <code>Complete</code> loads from the
+newest <code>Complete</code> baseline load on, unless that row is a removal. A new baseline replaces everything before it: a group
+that is not in the new baseline is gone. Failed and partial loads never show.</li>
+<li><strong>Start over.</strong> If the service says that the delta link is no longer valid (Graph: HTTP 410, with the error code
+<code>syncStateNotFound</code> or <code>resyncRequired</code>), call <code>Reset-MggState</code>. The engine clears the state and ends this load as
+<code>Failed</code> with the log line <code>reason=&quot;delta link expired: next run is a full sync&quot;</code>. The next run is a baseline.
+<code>Test-MggDeltaExpired $_</code> tells you in a <code>catch</code> block whether an error is that answer. An operator can do the same by
+hand: the console action <code>POST /api/feeds/&lt;name&gt;/resync</code>, or <code>Clear-MggFeedState</code> in PowerShell.</li>
+<li><strong>Paging.</strong> <code>Get-MggAll -Result $paging</code> fills <code>$paging.deltaLink</code> with the final <code>@odata.deltaLink</code> after the last page.</li>
+<li><strong>Schedule.</strong> A delta feed is due like a sweep: when its newest <code>Complete</code> load is older than <code>cadenceMinutes</code>. It runs
+in the &quot;sweeps first&quot; group of a pass.</li>
+</ul>
+<h3 id="the-example-collectorsgraph-groups.ps1">The example: <code>collectors\graph-groups.ps1</code></h3>
+<p>The header:</p>
+<pre><code class="language-powershell">&lt;#mgg
+name: graph-groups
+shape: delta
+connector: graph
+cadenceMinutes: 1440
+tables: Entra_Group, Entra_GroupMember
+identity: Entra_Group(id), Entra_GroupMember(groupId, memberId)
+permissions: Microsoft Graph Group.Read.All and GroupMember.Read.All, or Directory.Read.All (application)
+#&gt;
+param($Item, $Context)
+</code></pre>
+<p>The code, in the order it works:</p>
+<ol>
+<li>It decides where to start: the stored <code>deltaLink</code>, or on the first run <code>/groups/delta?$select=...,members</code>. With
+<code>members</code> in <code>$select</code>, the answer carries the membership changes of each group as <code>members@delta</code>.</li>
+<li><code>Get-MggAll -Uri $uri -Result $paging -OnPage { ... }</code> reads every page. For each group object:
+<ul>
+<li>with <code>@removed</code>: write a removal row for the group (<code>Entra_Group</code>, <code>id</code>) and a removal row for all its members
+(<code>Entra_GroupMember</code>, <code>groupId</code> only);</li>
+<li>otherwise copy the properties into a row (names as Graph names them; <code>@odata.type</code> becomes <code>ODataType</code>; other
+annotations are left out). In a later load, write that row only if the group itself changed. Membership changes alone
+do not need a group row;</li>
+<li>for each entry of <code>members@delta</code> write a row in <code>Entra_GroupMember</code> (<code>groupId</code>, <code>memberId</code>, <code>ODataType</code>), with
+<code>-Removed</code> when the entry has <code>@removed</code>.</li>
+</ul>
+</li>
+<li>In a baseline load a group can come on several pages, with more members each time. The engine does not look at earlier
+rows in a baseline load, so the collector merges the appearances of a group itself (a hashtable by <code>id</code>) and writes each
+group once at the end. Member rows are complete, so they are written as they come.</li>
+<li>At the end it stores <code>$Context.state.deltaLink = $paging.deltaLink</code>. If the answer had no delta link it throws, so
+nothing is saved.</li>
+<li>If a call fails with an expired link: <code>if (Test-MggDeltaExpired $_) { Reset-MggState -Because $_.Exception.Message }</code>.</li>
+</ol>
+<p><strong>Members of a deleted group.</strong> Graph does not list them when a group is removed. The collector writes one removal row
+with the identity <code>groupId</code> only, and the view <code>Entra_GroupMember_Current</code> leaves out every member row of that group that
+is older than the removal. The collector looks up nothing, and a report does not need to join to <code>Entra_Group_Current</code>
+to hide them. (A join to <code>Entra_Group_Current</code> is still the right way to get the group name.) The same trick works for
+any table whose identity has more than one column and where a parent can disappear.</p>
+<h3 id="a-second-example-an-outline-usersdelta">A second example, an outline: <code>/users/delta</code></h3>
+<p>Not built. The same file would look like this:</p>
+<pre><code class="language-powershell">&lt;#mgg
+name: graph-users-delta
+shape: delta
+connector: graph
+cadenceMinutes: 1440
+tables: Entra_UserDelta
+identity: Entra_UserDelta(id)
+#&gt;
+param($Item, $Context)
+$uri = if ($Context.state.deltaLink) { [string]$Context.state.deltaLink }
+       else { '/users/delta?$select=id,userPrincipalName,displayName,accountEnabled,department' }
+$paging = @{}
+try {
+    $null = Get-MggAll -Connector graph -Uri $uri -Result $paging -OnPage {
+        param($values)
+        foreach ($u in $values) {
+            $row = [ordered]@{}
+            foreach ($e in $u.GetEnumerator()) { if (-not $e.Key.Contains('@')) { $row[$e.Key] = $e.Value } }
+            if ($u.Contains('@removed')) { Write-MggRow -Table Entra_UserDelta -Row ([ordered]@{ id = $u['id'] }) -Removed }
+            else { Write-MggRow -Table Entra_UserDelta -Row $row }
+        }
+    }
+}
+catch { if (Test-MggDeltaExpired $_) { Reset-MggState -Because $_.Exception.Message } else { throw } }
+if (-not $paging.deltaLink) { throw 'no deltaLink in the answer' }
+$Context.state.deltaLink = $paging.deltaLink
+</code></pre>
+<p>Differences from the groups file: one table and no membership. If the service repeats an object inside a baseline, merge the
+appearances as the groups file does.</p>
+<h3 id="rules-for-a-delta-collector">Rules for a delta collector</h3>
+<ul>
+<li>Never write <code>$null</code> for a property the service did not send. Leave the key out. <code>$null</code> means &quot;set to null&quot;.</li>
+<li>Write what the service returned, as in the other shapes: do not filter.</li>
+<li>Do not keep data in <code>$Context.state</code> that you can read again: the state is small and is cleared by a resync.</li>
+<li>A delta collector cannot be tested by running it twice against the same fake answer: give the fake a first answer with a
+delta link and a second answer for that link. <code>tests\Test-Delta.ps1</code> does this with a faked Graph.</li>
+</ul>
+<h2 id="checklist-before-adding-a-collector">Checklist before adding a collector</h2>
+<ul>
+<li>The file is <code>collectors\&lt;name&gt;.ps1</code> and <code>name:</code> in the header is the same.</li>
+<li>The header has all required keys, <code>permissions:</code> says what an administrator must grant, <code>tables:</code> lists every table.</li>
+<li>Sweep or visit chosen by the question above; a visit has a <code>keys</code> query that reads a <code>_Current</code> view of a sweep.</li>
+<li>It writes every field the API returned that could matter, not only what one report needs. Filtering is for setup rows and
+views.</li>
+<li>Expected bad answers (deleted, locked, not found, empty) are rows, not exceptions.</li>
+<li>It validates <code>$Item.key</code> before any call, and never builds an address from data that did not come from the engine.</li>
+<li>It is read-only. There is no write path in the engine.</li>
+<li>Nothing in the file names a tenant, an organisation, a person or a secret. Tests and examples use <code>contoso</code>.</li>
+<li>Anything about the real API that could not be checked is marked <code>VERIFY ON TENANT</code> next to the line, and the test file
+checks the marker.</li>
+<li>A section in <code>tests\Test-Collectors.ps1</code> covers the normal answer, the expected bad answers and one real failure.</li>
+<li><code>Read-MggCollectorFile</code> accepts the file (the test file does this for you).</li>
+<li>Run it with a small slice first: <code>pwsh -NoProfile -File src\Invoke-Mgg.ps1 -Feed &lt;name&gt; -MaxItems 5</code>
+(a visit feed also needs its sweep to have run once), then look at <code>-List</code> and the new <code>_Current</code> view.</li>
+</ul>
+<h2 id="a-minimal-sweep-complete">A minimal sweep, complete</h2>
+<p><code>collectors\graph-subscribed-skus.ps1</code>: every licence SKU of the tenant. The header and code were parsed with
+<code>Read-MggCollectorFile</code> and run once against stand-ins; they were not run against a tenant, and the field names of the
+Graph answer (<code>skuId</code>, <code>skuPartNumber</code>, <code>consumedUnits</code>, <code>prepaidUnits.enabled</code>) were written from knowledge of the API,
+not checked here.</p>
+<pre><code class="language-powershell">&lt;#mgg
+name: graph-subscribed-skus
+shape: sweep
+connector: graph
+cadenceMinutes: 1440
+tables: Graph_SubscribedSku
+permissions: Microsoft Graph Organization.Read.All (application)
+description: Every licence SKU of the tenant with its unit counts.
+#&gt;
+param($Item, $Context)
+
+$null = Get-MggAll -Connector graph -Uri '/subscribedSkus' -OnPage {
+    param($values)
+    foreach ($sku in $values) {
+        Write-MggRow -Table Graph_SubscribedSku -Row ([ordered]@{
+            SkuId         = $sku['skuId']
+            SkuPartNumber = $sku['skuPartNumber']
+            ConsumedUnits = $sku['consumedUnits']
+            EnabledUnits  = $sku['prepaidUnits']['enabled']
+        })
+    }
+}
+</code></pre>
+<p><code>$null = Get-MggAll ...</code> discards the count that <code>Get-MggAll</code> returns when <code>-OnPage</code> is used. After a run,
+<code>Graph_SubscribedSku_Current</code> holds the newest complete load.</p>
+<h2 id="a-minimal-visit-complete">A minimal visit, complete</h2>
+<p><code>collectors\spo-site-title.ps1</code>: the title of the root web of each site collection. It reads its items from the
+<code>Spo_Site_Current</code> view of the <code>spo-sites</code> sweep. Parsed and run against stand-ins as above; not run against a tenant.</p>
+<pre><code class="language-powershell">&lt;#mgg
+name: spo-site-title
+shape: visit
+connector: spo
+cadenceMinutes: 10080
+tables: Spo_SiteTitle
+keys: SELECT WebUrl AS ItemKey FROM Spo_Site_Current WHERE IsPersonalSite = 0
+permissions: SharePoint Sites.FullControl.All (application)
+description: Title of the root web of each site collection. Item key = site URL.
+#&gt;
+param($Item, $Context)
+
+$siteUrl = ([string]$Item.key).Trim().TrimEnd('/')
+if ($siteUrl -notmatch '^https://[a-z0-9-]+\.sharepoint\.com(/|$)') {
+    Stop-MggItem -Fail &quot;Item key is not a SharePoint Online site URL: $siteUrl&quot;
+}
+
+$r = Invoke-MggApi -Connector spo -SiteUrl $siteUrl -Uri '/_api/web?$select=Title' -AllowStatus 404, 423
+if ($r.Status -in 404, 423) {
+    Write-MggRow -Table Spo_SiteTitle -Row ([ordered]@{
+        SiteUrl = $siteUrl; State = $(if ($r.Status -eq 404) { 'Deleted' } else { 'Locked' }); Title = $null })
+    return
+}
+Write-MggRow -Table Spo_SiteTitle -Row ([ordered]@{ SiteUrl = $siteUrl; State = 'Active'; Title = $r.Body['Title'] })
+</code></pre>
+<p>This collector shows all the pieces of a visit: validation of the key, one call, the expected bad answers as rows, and a
+normal row. The real property bag collector (<code>collectors\spo-site-propertybag.ps1</code>) is the same pattern with one more call
+and one row per key.</p>
+<h2 id="guards-of-the-read-path">Guards of the read path</h2>
+<p>These are the rules a collector meets (tests: <code>tests\Test-Paging.ps1</code>, <code>Test-Shrink.ps1</code>, <code>Test-ReadRules.ps1</code>, <code>Test-ExoPaging.ps1</code>, <code>Test-TimeZone.ps1</code>).</p>
+<ul>
+<li><strong>Paging.</strong> A list is read with <code>Get-MggAll</code> or <code>Invoke-MggPaged</code> (one helper, <code>src\lib\Mgg.Http.psm1</code>); a collector never follows a next link by hand (<code>Test-ReadRules.ps1</code> fails on one). The helper stops with an
+error on a repeated next link, after <code>maxEmptyPages</code> (connector setting, default 25) pages in a row that carry no value but still a next link (the message says a filter may need its property in the <code>$select</code> list), and
+looks at the end of the run (<code>-MaxRuntimeMinutes</code>) between pages. <code>-AllowStatus 404 -Result $res</code> lets the FIRST page answer 404 (<code>$res.status</code>, <code>$res.code</code>); <code>$res.hasValue</code> says the first page held a value list;
+<code>-MaxValues</code> caps a list; <code>-OffsetPaging N</code> pages by <code>$top</code>/<code>$skip</code> until an EMPTY page (a short page is no sign of the end). <code>Invoke-MggApi</code> refuses an answer that is a bare JSON array unless <code>-AllowArray</code>.</li>
+<li><strong>Select lists.</strong> A Graph list call names exactly the fields the collector lands in <code>$select</code>. Where the API has none, a comment <code>no-select: &lt;reason&gt;</code> stands above the call (or in the file, for a header-only collector).</li>
+<li><strong>Key fields.</strong> <code>Write-MggRow -Require Id, Name</code> (for a header-only collector the header line <code>require: id, skuId</code>): a row without a value in one of them fails the load with a message that names the field and the table.</li>
+<li><strong>Names that differ only in letter case</strong> inside one JSON object: when a row is rebuilt in an <code>[ordered]</code> dictionary use <code>if ($row.Contains($k)) { Set-MggRowField $row $k $v } else { $row[$k] = $v }</code>. The first is kept,
+the clash is counted, and the runner writes one WARN per feed (<code>action=case-clash</code>, the key and the count).</li>
+<li><strong>Error codes.</strong> An HTTP error carries the service's own code (Graph <code>error.code</code>, SharePoint <code>odata.error.code</code>) as <code>.Code</code> next to <code>.Status</code>; it is stored with the load and the visit item (<code>ErrorCode</code>, <code>ErrorStatus</code>)
+and logged as <code>errorCode=</code>. An allowed 404 gives <code>$res.code</code> / <code>$r.Code</code>; the NotFound visit rows carry it as <code>ErrorCode</code>.</li>
+<li><strong>Sweeps are checked against their own past</strong> (shrink guard). A sweep load with fewer than <code>shrinkMinPercent</code> (the limit of the source: config or console, else the header, else 50; 0 = off) percent of the rows of the previous Complete load, when that had at least
+<code>shrinkMinRows</code> (default 20), ends as <code>Held</code>: it is not used by the current view, the log and <code>Feed_Freshness</code> (<code>IsHeld</code>, <code>Note</code>, <code>LastLoadError</code>) say &quot;this load has N rows, the previous had M, it is held; run again with
+acceptShrink=true for this feed to accept it once&quot;. <code>acceptShrink = true</code> in the feed's console setting accepts one load and is cleared after it. A first load, a delta baseline and a delta feed are never held. Row counts only.</li>
+<li><strong>Visit items that keep failing</strong> keep their last good rows. The <code>&lt;Table&gt;_Current</code> view of a visit table carries <code>_AsOfUtc</code> (when the item was last read well) and <code>_LastOutcome</code> (<code>Done</code>, <code>Failed</code>, <code>NeverTried</code>).
+<code>Feed_Freshness</code> and <code>Mgg_PackFreshness</code> carry <code>StaleItems</code>, <code>OldestStaleAsOfUtc</code>, <code>StaleItemDays</code> and <code>Note</code> for the items whose last good read is older than <code>runner.visitStaleDays</code> (default 14).</li>
+<li><strong>Exchange.</strong> Every list is read with <code>Get-MggExoList</code> (no error is suppressed: an error that is only written fails the read; the two known paging errors are the named failure &quot;Exchange paging failure; this module release may
+not page bulk lists&quot;). The older session-style bulk cmdlets are compared with the count of the REST recipient cmdlet for the same types (exactly one page, or far fewer than that count, fails; under one page is logged as
+<code>not proven (fewer than one page)</code>, never as ok). Settings of a feed: <code>exoCountCheck</code> (default true), <code>exoAcceptExactPage</code> (default false). Config <code>exo.moduleVersion</code> pins a version (imported before the connect call and
+read back; a different loaded version is an error), <code>exo.testedVersions</code> lists the versions the collectors were checked against (default <code>3.9.0</code>; any other is a WARN naming both), <code>exo.strictVersion</code> makes that a refusal.
+The dates of Exchange cmdlets: Utc stays, Local is converted, Unspecified is UTC only where the header says <code>sourceTime: utc</code> (VERIFY ON TENANT), else refused.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

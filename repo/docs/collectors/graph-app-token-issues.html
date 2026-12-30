@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/collectors/graph-app-token-issues.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="graph-app-token-issues"><code>graph-app-token-issues</code></h1>
+<p>Application token issues per day: how often, per application, per credential type, a token was issued to an application (or managed identity), aggregated while reading, without keeping the single events. Optional; built and tested offline, <strong>not yet run against a tenant</strong>. Endpoint not yet seen on a tenant: the points marked <code>VERIFY ON TENANT</code> in the file are open.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shape</td>
+<td>delta, daily (<code>cadenceMinutes: 1440</code>); the cursor is the feed state (see &quot;Window and state&quot;)</td>
+</tr>
+<tr>
+<td>Connector</td>
+<td><code>graph</code>, <strong>beta</strong> address (absolute URL on the connector's host)</td>
+</tr>
+<tr>
+<td>File</td>
+<td>collectors\graph-app-token-issues.ps1</td>
+</tr>
+<tr>
+<td>Tables</td>
+<td><code>Entra_AppTokenIssueDay</code>, <code>Entra_AppTokenIssueRead</code></td>
+</tr>
+<tr>
+<td>Declared indexes</td>
+<td><code>Entra_AppTokenIssueDay(AppId)</code>, <code>Entra_AppTokenIssueDay(ServicePrincipalId)</code>, <code>Entra_AppTokenIssueDay(Day)</code>, <code>Entra_AppTokenIssueRead(Day)</code></td>
+</tr>
+<tr>
+<td>Permission</td>
+<td>Microsoft Graph <code>AuditLog.Read.All</code> (application, read-only); Microsoft Entra ID P1 or P2</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Preview: offline tests only (optional) (<a href="../status.html">status.md</a>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="why-aggregated-and-what-is-not-stored">Why aggregated, and what is not stored</h2>
+<p>The question a report asks is &quot;is this credential used, how, and does it work&quot;, not &quot;what happened at 14:03:07&quot;. On a large tenant the service principal sign-in log holds a very large number of events a day, almost all of them the same application with the same credential type getting a token again. Landing every event would make the store large and slow and would add nothing to the answer. So the collector counts while it reads: one dictionary entry per day, application, service principal, resource, credential type, Conditional Access status and error code, with the count and the first and last time of the day. <strong>Single events are not kept</strong>, anywhere (the file holds no list of events; a test asserts the design).</p>
+<p>Not requested from Graph (<code>$select</code> names only the fields below), therefore never in memory and never landed: user names, user ids, IP addresses, locations, devices, user agents, correlation ids, applied policies, sign-in identifiers. Only application events are read (<code>servicePrincipal</code>, and <code>managedIdentity</code> unless <code>eventTypes</code> says otherwise); a user event type in the setting is refused.</p>
+<h2 id="endpoint-checked-against-the-documentation-on-2026-12-24">Endpoint (checked against the documentation on 2026-12-24)</h2>
+<p><code>GET https://graph.microsoft.com/beta/auditLogs/signIns?$filter=createdDateTime ge &lt;midnight&gt; and createdDateTime le &lt;next midnight&gt; and signInEventTypes/any(t: t eq 'servicePrincipal')&amp;$top=1000&amp;$select=createdDateTime,appId,servicePrincipalId,resourceId,resourceDisplayName,clientCredentialType,conditionalAccessStatus,status</code>, and the same with <code>'managedIdentity'</code>.</p>
+<p>What the documentation confirmed, and what it changed against the brief:</p>
+<ul>
+<li><strong>Version.</strong> The service principal and managed identity event types are shown only with the <strong>beta</strong> address in the documentation (the &quot;List signIns&quot; page, beta view: &quot;To request service principal sign-ins: GET <a href="https://graph.microsoft.com/beta/auditLogs/signIns?$filter=..">https://graph.microsoft.com/beta/auditLogs/signIns?$filter=..</a>. signInEventTypes/any(t: t eq 'servicePrincipal')&quot;). The v1.0 view of the page exists; this collector does not use it because the documentation does not show these event types there. Beta is not supported by Microsoft for production (security-assessment.md section 9, item 9).</li>
+<li><strong>Event types.</strong> <code>signInEventTypes</code> accepts <code>interactiveUser</code>, <code>nonInteractiveUser</code>, <code>servicePrincipal</code>, <code>managedIdentity</code>; <strong>without an explicit filter only interactive user sign-ins are returned</strong>. The resource page says that the filter for getting <strong>user and service principal event types together is not supported</strong>, so each type is read as its own series of calls (the example that lists all four types with <code>or</code> exists on the page but contradicts that sentence; not relied on).</li>
+<li><strong>Permission.</strong> <code>AuditLog.Read.All</code>, application, the only (least and highest) privileged application permission listed. Applied Conditional Access policy details need <code>Policy.Read.All</code> or similar; they are not requested, only the status.</li>
+<li><strong>Page size.</strong> Maximum and default 1,000 objects; the collector asks for the maximum (<code>$top=1000</code>, setting <code>pageSize</code>). Newest first by default.</li>
+<li><strong>Filter.</strong> <code>createdDateTime</code> supports <code>eq</code>, <code>le</code>, <code>ge</code> (no <code>lt</code>): the day is asked as <code>ge</code> midnight and <code>le</code> the next midnight, and an event at the next midnight is dropped by the collector (it belongs to the next day; a test covers it). The documentation advises always filtering by a time range to avoid timeouts.</li>
+<li><strong>Retention.</strong> Sign-in logs: 7 days with Entra ID Free, 30 days with P1 and P2 (Microsoft Entra data retention page). Downloading sign-in logs with the Graph API needs P1 or P2 (signIn resource page). The collector never asks for a day older than <code>retentionDays</code> (default 30, window start = today minus 29 days).</li>
+<li><strong>Credential type.</strong> <code>clientCredentialType</code>: <code>none</code>, <code>clientSecret</code>, <code>clientAssertion</code>, <code>federatedIdentityCredential</code>, <code>managedIdentity</code>, <code>certificate</code>, <code>unknownFutureValue</code>. Landed as the log reports it. The resource also has <code>servicePrincipalCredentialKeyId</code> and <code>servicePrincipalCredentialThumbprint</code> (which key was used): <strong>not requested</strong> (only the fields the brief lists); it would be the natural extension for &quot;which of the secrets is in use&quot;.</li>
+</ul>
+<p>Addresses: <a href="https://learn.microsoft.com/en-us/graph/api/signin-list?view=graph-rest-beta">https://learn.microsoft.com/en-us/graph/api/signin-list?view=graph-rest-beta</a>, <a href="https://learn.microsoft.com/en-us/graph/api/resources/signin?view=graph-rest-beta">https://learn.microsoft.com/en-us/graph/api/resources/signin?view=graph-rest-beta</a>, <a href="https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention">https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention</a>.</p>
+<h2 id="window-and-state">Window and state</h2>
+<p>Complete past days only (UTC). The cursor is <code>state.lastDay</code> (text <code>yyyy-MM-dd</code>), kept in the feed state by the engine and saved <strong>only when the whole load ends <code>Complete</code></strong>, in the same transaction as the load. Nothing is kept outside the store.</p>
+<ul>
+<li>First run (empty state, a baseline load): the last <code>firstRunDays</code> complete days (default 7).</li>
+<li>Later runs: from the day after <code>lastDay</code> to the last complete day. A day is complete when its end plus <code>settleHours</code> (default 3; the sign-in log is not instant, the real delay is <strong>not verified</strong>) has passed.</li>
+<li>Never older than <code>retentionDays</code> (default 30): if the cursor is older than the log's memory, the days in between are gone and are not asked for.</li>
+<li>At most <code>maxDaysPerRun</code> days (default 31) per run; the cursor follows, the next run continues.</li>
+<li><strong>A day is written only when it was read to the end.</strong> Rows of a day are written after its last page; a failure on any page of any day ends the load as not <code>Complete</code>: the <code>_Current</code> view shows nothing of that run and the cursor does not move. A failed run leaves no half day.</li>
+<li><strong>Re-running a day replaces it.</strong> Every written day starts with a removal row for the day (a delta removal on the first identity column), then its rows; the <code>_Current</code> view shows the new rows only. A day is read again with the setting <code>fromDay</code> (<code>yyyy-MM-dd</code>; with <code>maxDaysPerRun</code> it limits how many days from there): the days read are replaced, and <strong>the cursor never moves back</strong>. <strong><code>fromDay</code> is one-shot:</strong> after a <code>Complete</code> load that used it the feed state records the value (<code>fromDayConsumed</code>) and the next runs ignore the same value, with a one-line note in the state (<code>lastNote</code>), so a forgotten setting costs nothing; a different value is used again. <strong>A baseline is refused unless accepted.</strong> The engine's <code>_Current</code> view of a delta feed starts at the newest <code>Complete</code> baseline load (the view's window in <code>Mgg.Store.Sqlite.psm1</code>), so a baseline, which is every run without a cursor (the first run, or after <code>Clear-MggFeedState</code> / the console resync), hides every day landed before it, and the purge later deletes them; days older than the log keeps could never be read again. The engine cannot express &quot;keep rows outside the window&quot; for a delta feed, and the collector context does not say whether a run is a baseline or whether older days exist. So the collector refuses a run without a cursor with one line (<code>... no cursor in the feed state ... First install: set acceptBaseline=true for this one run. To re-read days safely keep the state and set fromDay=yyyy-MM-dd instead of clearing it.</code>), unless the setting <code>acceptBaseline</code> is <code>true</code>: set it for the first install only. After a resync with <code>acceptBaseline</code> the days inside the retention are re-read and the older days leave the view. <strong>To re-read days, do not clear the state: set <code>fromDay</code>.</strong> The smallest engine change that would make a resync safe: pass <code>baseline</code> to the collector context (one line in <code>New-MggContext</code>), or let a delta header key say that a baseline keeps the rows of days outside the window (a change of the view's window in the provider).</li>
+</ul>
+<h2 id="what-it-writes">What it writes</h2>
+<p><code>Entra_AppTokenIssueDay</code>, one row per (<code>Day</code>, <code>AppId</code>, <code>ServicePrincipalId</code>, <code>ResourceId</code>, <code>CredentialType</code>, <code>ConditionalAccessStatus</code>, <code>ErrorCode</code>), which is the delta identity:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Day</code></td>
+<td>UTC day, <code>yyyy-MM-dd</code></td>
+</tr>
+<tr>
+<td><code>AppId</code>, <code>ServicePrincipalId</code></td>
+<td>the application id and the service principal object id, as the log reports them</td>
+</tr>
+<tr>
+<td><code>ResourceId</code>, <code>ResourceDisplayName</code></td>
+<td>the resource the token was for (<code>resourceId</code> is the resource application's id)</td>
+</tr>
+<tr>
+<td><code>CredentialType</code></td>
+<td><code>clientCredentialType</code> as the log reports it; <code>unknown</code> when the log gave none</td>
+</tr>
+<tr>
+<td><code>ConditionalAccessStatus</code></td>
+<td><code>success</code>, <code>failure</code>, <code>notApplied</code>; <code>unknown</code> when none</td>
+</tr>
+<tr>
+<td><code>Result</code></td>
+<td><code>Success</code> when the error code is 0, else <code>Failure</code></td>
+</tr>
+<tr>
+<td><code>ErrorCode</code>, <code>ErrorClass</code></td>
+<td>the error code of the sign-in (0 = success) and a class: <code>Success</code>, <code>SecretExpired</code> (7000222), <code>SecretInvalid</code> (7000215), <code>ApplicationDisabled</code> (7000112), <code>ApplicationNotFound</code> (700016), <code>AssertionExpired</code> (700024), <code>AssertionInvalid</code> (700027), <code>ClientNotAllowed</code> (700025), <code>BlockedByConditionalAccess</code> (53003), <code>ResourceNotFound</code> (500011), else <code>Other</code>. The classes are from knowledge of the error list and are <code>VERIFY ON TENANT</code>; the code is always kept.</td>
+</tr>
+<tr>
+<td><code>EventCount</code></td>
+<td>events of this group in the day</td>
+</tr>
+<tr>
+<td><code>FirstUtc</code>, <code>LastUtc</code></td>
+<td>time of the first and the last event of the group in the day (second precision)</td>
+</tr>
+</tbody>
+</table>
+<p><code>Entra_AppTokenIssueRead</code>, one row per day: <code>Day</code>, <code>EventTypes</code>, <code>EventsRead</code> (events read, including the next-midnight events the filter returns), <code>RowsWritten</code>. It says which days were collected, also when a day had no events (an empty day has a row here and none in the day table).</p>
+<h2 id="volume-memory-and-cost">Volume, memory and cost</h2>
+<ul>
+<li>Memory is flat: one dictionary entry per group of a day, cleared after the day is written; events are counted and dropped as each page arrives.</li>
+<li>Calls: one per 1,000 events and event type, plus one per day and type at least: <strong>about 100 calls per 100,000 events</strong>. They go through the connector's budget, pacing and throttling (a <code>429</code> ends the run <code>Retry</code> when the wait is longer than the connector allows; the cursor does not move).</li>
+<li><strong>Cost per 100,000 events: not measured against a tenant.</strong> Offline, against a faked endpoint with the real HTTP module, 200,000 events in 200 pages were read and aggregated in about 9 seconds of client time (no network time) with a rise of the process peak working set of well under 100 MB; see the test report below. A tenant's own response time per page is what decides the real figure.</li>
+</ul>
+<h2 id="settings-collectors.graph-app-token-issues-in-the-config">Settings (<code>collectors.graph-app-token-issues</code> in the config)</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>firstRunDays</code></td>
+<td>7</td>
+<td>complete days read by a first run</td>
+</tr>
+<tr>
+<td><code>retentionDays</code></td>
+<td>30</td>
+<td>how far back the log reaches; older days are not asked for</td>
+</tr>
+<tr>
+<td><code>maxDaysPerRun</code></td>
+<td>31</td>
+<td>days read per run</td>
+</tr>
+<tr>
+<td><code>settleHours</code></td>
+<td>3</td>
+<td>hours after midnight before a day counts as complete</td>
+</tr>
+<tr>
+<td><code>eventTypes</code></td>
+<td><code>servicePrincipal,managedIdentity</code></td>
+<td>which event types; only these two are accepted</td>
+</tr>
+<tr>
+<td><code>pageSize</code></td>
+<td>1000</td>
+<td><code>$top</code> (1000 is the documented maximum)</td>
+</tr>
+<tr>
+<td><code>fromDay</code></td>
+<td>none</td>
+<td>read this day (and on) again, once per value; replaces the rows of the days read</td>
+</tr>
+<tr>
+<td><code>acceptBaseline</code></td>
+<td><code>false</code></td>
+<td>allow a run without cursor (first install). See &quot;A baseline is refused unless accepted&quot;</td>
+</tr>
+<tr>
+<td><code>asOfUtc</code></td>
+<td>none</td>
+<td>the clock of the run (tests, replays)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="failure-and-permission">Failure and permission</h2>
+<p>A <code>403</code> ends the run with one line that names the permission: <code>graph-app-token-issues: access denied (HTTP 403): the sign-in log needs the Microsoft Graph application permission AuditLog.Read.All (read-only, admin consent) and Microsoft Entra ID P1 or P2. Nothing was written; nothing is worked around.</code> Any other failure is reported as the engine reports it.</p>
+<h2 id="known-limits-and-open-verify-on-tenant-marks">Known limits and open <code>VERIFY ON TENANT</code> marks</h2>
+<ul>
+<li>That the beta endpoint accepts this <code>$select</code> together with the event type filter.</li>
+<li>The values of <code>clientCredentialType</code> for service principal events as they really come.</li>
+<li>How long after midnight a day is complete (<code>settleHours</code>).</li>
+<li>The error code classes.</li>
+<li>The cost per 100,000 events.</li>
+<li>A secret and a certificate of one application cannot be told apart by key from these rows (the key id is not requested); a report can say &quot;an expired secret exists and secret tokens were issued after it expired&quot;, not &quot;the expired secret was used&quot;.</li>
+</ul>
+<h2 id="tests">Tests</h2>
+<p><code>tests\Test-AppFeedCollectors.ps1</code> (header, paging across page boundaries, midnight, half day, replace, state, 200,000-event stream with seconds and peak working set, forbidden columns, <code>403</code>, pinned address).</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

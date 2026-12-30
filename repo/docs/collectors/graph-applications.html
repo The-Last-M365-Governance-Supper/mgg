@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/collectors/graph-applications.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="graph-applications"><code>graph-applications</code></h1>
+<p>Lists every app registration of the tenant: one row per application, and one row per password credential, key credential (certificate), requested permission and redirect URI. No secret value is read or stored.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shape</td>
+<td>sweep, daily (<code>cadenceMinutes: 1440</code>)</td>
+</tr>
+<tr>
+<td>Connector</td>
+<td><code>graph</code></td>
+</tr>
+<tr>
+<td>File</td>
+<td>collectors\graph-applications.ps1</td>
+</tr>
+<tr>
+<td>Tables</td>
+<td><code>Entra_Application</code>, <code>Entra_ApplicationPassword</code>, <code>Entra_ApplicationKey</code>, <code>Entra_ApplicationPermission</code>, <code>Entra_ApplicationRedirectUri</code></td>
+</tr>
+<tr>
+<td>Declared indexes</td>
+<td>on <code>Entra_Application(Id)</code>, <code>(AppId)</code>, and <code>ApplicationId</code> of the four child tables, plus <code>Entra_ApplicationPermission(ResourceAppId)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="endpoints">Endpoints</h2>
+<p><code>GET /applications?$select=&lt;list&gt;&amp;$top=999</code> (v1.0). The select list names the credentials explicitly (<code>passwordCredentials</code>, <code>keyCredentials</code>), <code>requiredResourceAccess</code>, <code>web</code>, <code>spa</code> and <code>publicClient</code>, because the documentation does not say which properties the default answer holds.</p>
+<h2 id="permission">Permission</h2>
+<p><code>Microsoft Graph Application.Read.All (application)</code>.</p>
+<h2 id="paging-and-batching">Paging and batching</h2>
+<p><code>Get-MggAll</code> with <code>-OnPage</code> and a page size of at most 999. The file comments that <code>$select=keyCredentials</code> on a list is throttled by Microsoft to 150 requests a minute per tenant, and that this is far from reached by this call.</p>
+<h2 id="what-it-writes">What it writes</h2>
+<ul>
+<li><code>Entra_Application</code>: <code>Id</code>, <code>AppId</code>, <code>DisplayName</code>, <code>CreatedDateTime</code>, <code>SignInAudience</code>, <code>PublisherDomain</code>, <code>VerifiedPublisherName</code>, <code>VerifiedPublisherId</code>, <code>IdentifierUris</code>, <code>Tags</code>, <code>Notes</code>, <code>Description</code>, <code>DisabledByMicrosoftStatus</code>, <code>IsFallbackPublicClient</code>, <code>ImplicitGrantAccessToken</code>, <code>ImplicitGrantIdToken</code>, <code>PasswordCount</code>, <code>KeyCount</code>, <code>PermissionCount</code>, <code>ODataType</code>.</li>
+<li><code>Entra_ApplicationPassword</code>: <code>ApplicationId</code>, <code>AppId</code>, <code>KeyId</code>, <code>DisplayName</code>, <code>Hint</code>, <code>StartDateTime</code>, <code>EndDateTime</code>. <code>secretText</code> is never read: &quot;A secret cannot be read back (secretText is only returned when it is created)&quot;.</li>
+<li><code>Entra_ApplicationKey</code>: <code>ApplicationId</code>, <code>AppId</code>, <code>KeyId</code>, <code>DisplayName</code>, <code>Type</code>, <code>Usage</code>, <code>StartDateTime</code>, <code>EndDateTime</code>, <code>CustomKeyIdentifier</code>. The certificate body is never read.</li>
+<li><code>Entra_ApplicationPermission</code>: <code>ApplicationId</code>, <code>AppId</code>, <code>ResourceAppId</code>, <code>PermissionId</code>, <code>PermissionType</code> (<code>Scope</code> = delegated, <code>Role</code> = application).</li>
+<li><code>Entra_ApplicationRedirectUri</code>: <code>ApplicationId</code>, <code>AppId</code>, <code>Platform</code> (<code>web</code>, <code>spa</code>, <code>publicClient</code>), <code>RedirectUri</code>.</li>
+</ul>
+<p>The object's <code>@odata.type</code> is kept in <code>ODataType</code>; &quot;nothing is filtered&quot;.</p>
+<h2 id="state-and-resume">State and resume</h2>
+<p>Sweep: see <a href="README.html">README.md</a>. <code>graph-application-owners</code> takes its item list from the <code>_Current</code> view of <code>Entra_Application</code>.</p>
+<h2 id="throttling">Throttling</h2>
+<p>Default connector policy.</p>
+<h2 id="known-limits-and-open-verify-on-tenant-marks">Known limits and open <code>VERIFY ON TENANT</code> marks</h2>
+<p>Quoted from the file: &quot;VERIFY ON TENANT: that passwordCredentials and keyCredentials come back on the list with this $select (the docs do not say which properties are in the default answer, so they are asked for by name), and the names under requiredResourceAccess, web, spa and publicClient (written from the resource pages, not seen in an answer).&quot;</p>
+<h2 id="tests">Tests</h2>
+<p><code>tests\Test-AppCollectors.ps1</code>, <code>tests\AppsFixture.ps1</code>, <code>tests\Test-LandingTables.ps1</code>.</p>
+<p><strong>Notes.</strong> The free-text field <code>notes</code> of the object is landed as <code>Notes</code> (an empty text when the object has none, so that a landed row with no value at all reads as not collected). The apps report does not interpret or show it unless the customer's setup says how (<code>Setup_NotesRule</code>, <code>docs\field-guide\report-apps.md</code>, &quot;Business owner&quot;). The text may hold anything and is untrusted.</p>
+<p><strong>Lock on credential changes.</strong> <code>servicePrincipalLockConfiguration</code> (a property of the application, no new permission; <a href="https://learn.microsoft.com/en-us/graph/api/resources/serviceprincipallockconfiguration?view=graph-rest-1.0">Microsoft Learn</a>) is selected and landed as <code>SpLockEnabled</code>, <code>SpLockAllProperties</code>, <code>SpLockCredentialsVerify</code>, <code>SpLockCredentialsSign</code>, <code>SpLockTokenEncryptionKey</code> (0 or 1; 0 when the application has no lock configuration, so that a row with no value reads as not collected in <code>App_Inventory.LockState</code>).</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

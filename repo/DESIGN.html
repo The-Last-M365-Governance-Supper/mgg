@@ -1,0 +1,1133 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>DESIGN.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../The-Book.html">Contents</a></li>
+<li><a href="../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="design-small-edition">Design: small edition</h1>
+<p>Product name: Moises Governance Grid (MGG). Function prefix: <code>Mgg</code>.</p>
+<p>This file is the detailed contract. For the map of the whole system (store seam, kept results, hosts, sealing, throttling, console), read <code>docs\architecture.md</code> first. Where this file and the code disagree, the code wins; known gaps: sections 9 and 10 predate later collectors and console pages (see <code>docs\console.md</code> and the collector headers).</p>
+<p>A collection engine for Microsoft 365 governance reporting. One host, one process, one SQLite file. Reporting reads the
+same file (Grafana) or an export of it. A larger-scale scheduler can sit underneath the same collectors as a separate plug-in; nothing in this document depends on it.</p>
+<h2 id="rules">1. Rules</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Dump data first.</strong> A collector writes what the API returned, every field it asked for, no customer filtering. What a deployment cares about is rows in a setup table, never code.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Read-only.</strong> The HTTP layer refuses anything but GET unless the call is marked <code>-ReadPost</code> (a read API that happens to be POST), or <code>-SendMail</code> (the one pinned call of the optional notification sender, off by default: POST <code>/users/{mailbox}/sendMail</code> on the separate <code>mail</code> connector). There is no write path to tenant data.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Plain REST</strong>, with one exception. <code>Invoke-WebRequest</code> / <code>Invoke-RestMethod</code> with an app-only certificate token; no PnP, Microsoft.Graph or Az modules. The exception: Exchange Online collectors (connector <code>exo</code>) call the cmdlets of the <code>ExchangeOnlineManagement</code> module, which the administrator installs; the product never downloads it.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>No tenant or customer values in the repository.</strong> Tests and docs use <code>contoso</code>. Tenant values live in <code>config\mgg.json</code> (not committed).</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>One ledger.</strong> Every run of every collector is a row in <code>Load</code>. A report reads only data of a complete load.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Portable SQL.</strong> Plain <code>CREATE TABLE / INSERT / SELECT / CREATE VIEW</code>. No stored procedures. Anything generated (pivots, current views) is generated by PowerShell as SQL text.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>PowerShell 7. <code>Set-StrictMode -Off</code>, <code>$ErrorActionPreference = 'Stop'</code>, UTF-8 without BOM, UTC everywhere (ISO 8601 with <code>Z</code>).</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Never log or store a token, a certificate or a secret.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="layout">2. Layout</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src\Invoke-Mgg.ps1</code></td>
+<td>the runner</td>
+</tr>
+<tr>
+<td><code>src\Start-MggConsole.ps1</code>, <code>src\console\index.html</code></td>
+<td>the local console: loopback web server, JSON API and one page over the same SQLite file (§10)</td>
+</tr>
+<tr>
+<td><code>src\Export-MggView.ps1</code>, <code>src\lib\Mgg.Export.psm1</code>, <code>src\lib\Mgg.RowWriter.psm1</code></td>
+<td>the flat export: any view or table of the store as a CSV file, read-only (§11); the row writer (compiled C# or PowerShell, same bytes) is shared with the csv publisher</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.Http.psm1</code></td>
+<td>connectors: token, HTTP, paging, throttling, error classes</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.Exo.psm1</code></td>
+<td>the <code>exo</code> module connector: availability, app-only connect, read-only guard</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.Store.psm1</code></td>
+<td>the store seam: forwards every store call to the active store provider (§4a); no SQL</td>
+</tr>
+<tr>
+<td><code>src\lib\providers\Mgg.Store.Sqlite.psm1</code></td>
+<td>the built-in provider, SQLite: schema, feeds, loads, visit items, row sink, current views, kept results</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.StoreCommon.psm1</code>, <code>Mgg.StoreContract.psd1</code>, <code>Mgg.Store.Forwarders.ps1</code></td>
+<td>what every provider shares (value and name rules, index text, contract columns); the contract as data; the generated forwarding functions (<code>tools\New-MggStoreForwarders.ps1</code>)</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.Materialize.psm1</code></td>
+<td>setup tables, generated pivot views and dimension views (§7, §7a)</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.Collector.psm1</code></td>
+<td>collector file header, row buffer, running one item</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.Publish.psm1</code>, <code>publishers\*.psm1</code></td>
+<td>the publish hook: hands the rows of a complete load to a publisher module named in the config; <code>csv</code> is the reference publisher (§14)</td>
+</tr>
+<tr>
+<td><code>src\sql\schema.sql</code></td>
+<td>engine tables and fixed views</td>
+</tr>
+<tr>
+<td><code>collectors\*.ps1</code></td>
+<td>one file per collector</td>
+</tr>
+<tr>
+<td><code>setups\*.csv</code></td>
+<td>setup rows shipped with the product (standard Microsoft keys only)</td>
+</tr>
+<tr>
+<td><code>config\mgg.example.json</code></td>
+<td>config template; <code>config\mgg.json</code>, <code>config\dimension-rules.json</code> and <code>config\setups\*.csv</code> are the deployment's own (not committed); <code>config\dimension-rules.example.json</code> is the committed example of the rules file (§7a)</td>
+</tr>
+<tr>
+<td><code>docs\</code></td>
+<td>documentation; the index is <code>docs\README.md</code></td>
+</tr>
+<tr>
+<td><code>tests\Test-*.ps1</code></td>
+<td>plain pwsh, no Pester: <code>PASS</code> / <code>FAIL &lt;check&gt; &lt;detail&gt;</code> per check, summary line, exit code = failures</td>
+</tr>
+<tr>
+<td><code>tools\Restore-Dependencies.ps1</code></td>
+<td>fetches the SQLite driver into <code>lib\sqlite</code> (not committed)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="collector-contract">3. Collector contract</h2>
+<pre><code class="language-powershell">&lt;#mgg
+name: spo-site-propertybag
+shape: visit
+connector: spo
+cadenceMinutes: 10080
+tables: Spo_SitePropertyBag, Spo_SitePropertyBagVisit
+keys: SELECT WebUrl AS ItemKey FROM Spo_Site_Current WHERE IsPersonalSite = 0
+maxAttempts: 3
+permissions: SharePoint Sites.FullControl.All (application)
+description: One line.
+#&gt;
+param($Item, $Context)
+</code></pre>
+<ul>
+<li><code>name</code> <code>^[a-z][a-z0-9-]*$</code>, equal to the file name. <code>shape</code> <code>sweep | visit | delta</code>. <code>connector</code> one of §5.</li>
+<li><code>tables</code>: every table the collector may write. Writing to another table is an error.</li>
+<li><code>keys</code> (visit only): which items to visit. <strong>Neutral form</strong> (any store provider): <code>keys: from &lt;Table&gt; select &lt;Column&gt; [trim] [lower] [where &lt;col&gt; = &lt;v&gt; [and ...]] [batch &lt;N&gt;]</code>; <code>&lt;Table&gt;</code> is a landing table or its <code>_Current</code> view, a condition is <code>= &lt;v&gt;</code>, <code>&lt;&gt; &lt;v&gt;</code>, <code>in (&lt;v&gt;, &lt;v&gt;)</code>, <code>like '&lt;pattern&gt;'</code>, <code>is null</code> or <code>is not null</code>, a value is <code>'text'</code> (quote doubled) or a whole number. The provider reads the column with the filters (values are parameters, no SQL text is written by anyone); the engine trims and lowercases when asked, drops empty values and duplicates, sorts ordinally, and with <code>batch N</code> joins every N values with a comma into one key. Example: <code>keys: from Spo_Site_Current select WebUrl where IsPersonalSite = 0</code>. <strong>SQLite-only form</strong>: one SELECT returning <code>ItemKey</code>, run as written (still accepted, for SQLite; another provider has its own dialect). Every shipped collector with <code>keys:</code> use the neutral form (tests\Test-StoreProvider.ps1 K5 proves they give the keys the SQL gave); none needed the SQLite-only form, <code>graph-room-schedule</code> (trim, lower, groups of 20) included. What the form cannot say: joins, expressions, computed keys; such a collector keeps the SQLite-only form or reads a view a pack made. If the source does not exist yet, the feed waits.</li>
+<li><code>uri</code>: a <strong>header-only collector</strong>. On a visit collector the address must contain <code>{key}</code> (replaced by the escaped item key: one call per item, for example one report per date, so one bad item is parked alone); <code>keys</code> may start with <code>WITH</code>. On a sweep: The file is the header and nothing else; the runner pages through that address and writes every returned object as a row of the one table in <code>tables</code> (<code>Invoke-MggUriSweep</code>). JSON: every object of <code>.value</code>, annotation keys (containing <code>@</code>) left out except <code>@odata.type</code>, which becomes the column <code>ODataType</code>, other key names made valid column names. An address with <code>$format=text/csv</code> (the Graph usage reports): one row per line, columns from the header line. The address, and with it the list of selected properties, is data: <code>collectors.&lt;name&gt;.uri</code> in the config replaces it for a deployment. <code>uri</code> together with code is an error.</li>
+<li><code>indexes</code> optional, any shape: join-key indexes, <code>indexes: Exo_Mailbox(UserPrincipalName), Exo_Mailbox(PrimarySmtpAddress), Entra_GroupMember(groupId, memberId)</code>. One <code>Table(column)</code> = one index; several columns in the parentheses = one index over them; a table may appear more than once (at most 4 indexes per table, 3 columns per index). Every table must be in <code>tables</code>. The columns need not exist yet. See &quot;Join-key indexes&quot; in §4. The config adds to them: <code>collectors.&lt;name&gt;.indexes</code> (a string or a list of strings of the same form), for the tables of a header-only collector.</li>
+<li><code>maxAttempts</code> optional (default 3). <code>permissions</code> and <code>description</code> are documentation.</li>
+<li><code>policy</code> optional, <code>^[a-z][a-z0-9-]*$</code>: the name of a throttling policy (§5) used for every call of this feed. A name the config does not define skips this feed (logged, exit code 1); the other feeds run.</li>
+<li><code>identity</code> (delta only; required there, an error elsewhere): the identity columns of every table, <code>identity: Entra_Group(id), Entra_GroupMember(groupId, memberId)</code>. Every table of <code>tables</code> appears once. The identity of a row is the values of these columns; they must not be null. A delta collector has no <code>keys</code> and no <code>uri</code>.</li>
+<li><strong>Sweep</strong>: runs once per load. <code>$Item</code> is <code>$null</code>. Rows are flushed to the store every 500. The load is <code>Complete</code> only if the code returns without an exception.</li>
+<li><strong>Visit</strong>: runs once per item. <code>$Item = @{ key; attempt }</code>. The item's rows are buffered and written in one transaction together with the item's new state.</li>
+<li><strong>Delta</strong>: runs once per load, like a sweep (<code>$Item</code> is <code>$null</code>, rows are flushed every 500), but the collector asks the service only for what changed since the last load. It keeps what it needs for that in <code>$Context.state</code> (§4, &quot;State of a delta feed&quot;). It writes changes, not the whole set: a changed object may carry only some of its columns, and a deleted object is written with <code>Write-MggRow -Removed</code>. Rules for a delta collector: a column that is absent from a row (the key is not in the hashtable) means &quot;unchanged&quot;, a key present with <code>$null</code> means &quot;set to null&quot;; the engine fills absent columns from the previous row of the same identity. <code>Reset-MggState</code> (see §6) says &quot;the delta link is no longer valid: start over&quot;.</li>
+<li><code>$Context = @{ tenant = @{ name; id; spoHost; adminHost }; feed; loadId; settings; state }</code> (<code>settings</code> = <code>collectors.&lt;name&gt;</code> of the config with the console's settings laid over it, or an empty hashtable; <code>state</code> = a hashtable, delta collectors only).</li>
+<li>Output: <code>Write-MggRow -Table &lt;name&gt; -Row &lt;hashtable&gt; [-Removed]</code>, or <code>&lt;objects&gt; | Write-MggRow -Table &lt;name&gt;</code> (§6). Anything written to the output stream is ignored.</li>
+<li>Expected bad answers are data: a deleted or locked site is a row with <code>State = 'Deleted' | 'Locked'</code>, not a failure.</li>
+<li><code>Stop-MggItem -Fail &lt;message&gt;</code>: permanent, no retry this cycle. <code>Stop-MggItem -Retry -AfterSec &lt;n&gt; &lt;message&gt;</code>: try later, no attempt consumed.</li>
+</ul>
+<h2 id="store-mgg.store.psm1">4. Store (<code>Mgg.Store.psm1</code>)</h2>
+<p>Driver of the built-in provider: Microsoft.Data.Sqlite from <code>lib\sqlite</code>. Missing driver: <code>Open-MggStore</code> throws <code>SQLite driver not found: run tools\Restore-Dependencies.ps1</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Open-MggStore -Path &lt;file&gt; [-DriverPath &lt;dir&gt;] [-ReadOnly]</code></td>
+<td>loads the driver, opens, <code>journal_mode=WAL</code>, <code>busy_timeout=10000</code>, applies <code>schema.sql</code> when <code>Meta</code> is missing; otherwise adds the columns that were added since the database was made (<code>Update-MggSchema</code>: <code>Load.IsBaseline</code>, <code>Feed.Identity</code>, <code>Feed.Indexes</code>, and, when the table <code>Publish</code> is missing, the tables and views added since: <code>schema.sql</code> is applied again, <code>Publish</code> and <code>Publish_Freshness</code>, §14; additive, idempotent, nothing dropped, so a process of an older version can still write to the file). Returns <code>@{ Path; Connection }</code>. <code>Meta.SchemaVersion = '1'</code>. <code>-ReadOnly</code> (the export, §11): SQLite read-only mode, the file must exist and have a <code>Meta</code> table, nothing is created, upgraded or written.</td>
+</tr>
+<tr>
+<td><code>Close-MggStore -Store</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>Invoke-MggQuery -Store -Sql [-Parameters @{}]</code></td>
+<td>rows as <code>[pscustomobject]</code> on the pipeline: wrap the call in <code>@( )</code> to get an array (the same holds for <code>Get-MggFeed</code> and <code>Get-MggDueVisitItems</code>). Parameters are <code>@name</code>.</td>
+</tr>
+<tr>
+<td><code>Invoke-MggNonQuery -Store -Sql [-Parameters @{}]</code></td>
+<td>affected rows</td>
+</tr>
+<tr>
+<td><code>Use-MggTransaction -Store -Script {}</code></td>
+<td>commit, or roll back and rethrow</td>
+</tr>
+<tr>
+<td><code>Register-MggFeed -Store -Name -Shape -Connector -CadenceMinutes -Tables &lt;string[]&gt; [-KeysSql] [-MaxAttempts] [-Description] [-Identity @{ table = columns }] [-Indexes @(@{ Table; Columns })]</code></td>
+<td>upsert from the collector header (<code>-Identity</code> is required for <code>delta</code>, refused otherwise; stored in <code>Feed.Identity</code> as <code>Table(col, col), Table2(col)</code>; <code>-Indexes</code>: stored in <code>Feed.Indexes</code> in the same form, replaced by every registration, so the header and the config are the truth). Never changes <code>Enabled</code> or <code>CadenceOverride</code>.</td>
+</tr>
+<tr>
+<td><code>Get-MggFeed -Store [-Name]</code></td>
+<td>feed rows, with <code>EffectiveCadenceMinutes</code></td>
+</tr>
+<tr>
+<td><code>Set-MggFeed -Store -Name [-Enabled &lt;bool&gt;] [-CadenceMinutes &lt;int&gt;]</code></td>
+<td>operator settings</td>
+</tr>
+<tr>
+<td><code>Start-MggLoad -Store -Feed [-Baseline]</code></td>
+<td>marks older <code>Running</code> loads of the feed <code>Abandoned</code>; returns <code>LoadId</code>. <code>-Baseline</code>: the load started with empty state, so it is a full load; recorded in <code>Load.IsBaseline</code>.</td>
+</tr>
+<tr>
+<td><code>Complete-MggLoad -Store -LoadId -Status Complete|Partial|Failed [-Rows] [-ItemsTotal] [-ItemsDone] [-ItemsFailed] [-Error] [-State &lt;hashtable&gt;] [-ClearState]</code></td>
+<td><code>-State</code>: saved as the feed's state in the same transaction, only when the status is <code>Complete</code> (ignored otherwise). <code>-ClearState</code>: deletes the state.</td>
+</tr>
+<tr>
+<td><code>Write-MggRows -Store -Table -Rows &lt;IDictionary[]&gt; -LoadId [-ItemKey]</code></td>
+<td>the sink, below</td>
+</tr>
+<tr>
+<td><code>Sync-MggVisitItems -Store -Feed -Keys &lt;string[]&gt;</code></td>
+<td>inserts new keys as <code>Queued</code>, due now; sets <code>Present = 0</code> on keys no longer returned, <code>1</code> on the rest. Returns <code>@{ Added; Gone }</code>.</td>
+</tr>
+<tr>
+<td><code>Get-MggDueVisitItems -Store -Feed [-Max]</code></td>
+<td><code>Present = 1</code>, <code>DueUtc &lt;= now</code>, status not <code>Running</code>; oldest due first</td>
+</tr>
+<tr>
+<td><code>Set-MggVisitItem -Store -Feed -ItemKey -Outcome Done|Fail|Error|Retry -LoadId [-Error] [-RetryAfterSec]</code></td>
+<td>decision table below</td>
+</tr>
+<tr>
+<td><code>Update-MggCurrentView -Store -Feed</code></td>
+<td>(re)creates <code>&lt;Table&gt;_Current</code> for every table of the feed</td>
+</tr>
+<tr>
+<td><code>Sync-MggIndexes -Store [-Feed] [-Analyze]</code></td>
+<td>builds the declared join-key indexes that are missing, drops engine-named ones (<code>IX_&lt;Table&gt;_Key_*</code>) that are no longer declared, <code>ANALYZE</code> of a table that got one (<code>-Analyze</code>: of every table with a declared index; also <code>Load</code> and, for a visit feed, <code>VisitItem</code>). Returns what changed: <code>@{ Feed; Table; Index; Result = created|dropped; Seconds }</code>. See &quot;Join-key indexes&quot;.</td>
+</tr>
+<tr>
+<td><code>Get-MggIndexSql -Table -Columns [-Shape]</code> / <code>ConvertFrom-MggIndexText</code> / <code>ConvertTo-MggIndexText</code></td>
+<td>pure: the <code>CREATE INDEX</code> statement and its name; the text form <code>Table(col), Table(col, col)</code> of a list of indexes, both ways</td>
+</tr>
+<tr>
+<td><code>Get-MggFeedState -Store -Feed</code> / <code>Set-MggFeedState -Store -Feed -State</code> / <code>Clear-MggFeedState -Store -Feed</code></td>
+<td>the state of a delta feed (Meta <code>State:&lt;feed&gt;</code>, JSON, at most 1 MB). <code>Get</code> returns an empty hashtable when there is none. <code>Clear</code> is the operator path: the next load is a baseline; refuses a feed that is not <code>delta</code>; returns 1 when there was a state, else 0.</td>
+</tr>
+<tr>
+<td><code>Move-MggTable -Store -Table -ToFeed</code></td>
+<td>a landing table passes to another feed (the runner does this when the old owner has no collector file any more: <code>graph-group-members</code> was replaced by <code>graph-groups</code>). The rows stay.</td>
+</tr>
+<tr>
+<td><code>Reset-MggVisitItems -Store -Feed -Status Failed|Parked</code></td>
+<td>present items of a visit feed with that status become <code>Queued</code>, <code>Attempts</code> 0, due now. Returns the count.</td>
+</tr>
+<tr>
+<td><code>Get-MggMeta / Set-MggMeta / Remove-MggMeta</code>, <code>Set-/Get-/Remove-MggRunRequest</code>, <code>Get-/Set-MggFeedSetting</code>, <code>Merge-MggSetting</code></td>
+<td>operator state in <code>Meta</code>: <code>RunRequest:&lt;feed&gt;</code>, <code>Setting:&lt;feed&gt;</code> (JSON object, at most 16 KB), <code>StopRequest</code>, <code>Runner</code> (pid, mode, startedUtc); <code>State:&lt;feed&gt;</code> is the state of a delta feed (written by the engine, not by the operator)</td>
+</tr>
+<tr>
+<td><code>Write-MggHttpMinute -Store -Rows [-KeepDays] [-NowUtc]</code></td>
+<td>writes a batch of counted minutes (the HTTP record, <code>docs\throttling.md</code>) into <code>HttpMinute</code> in one transaction, adding to a row with the same key, and deletes minutes older than <code>-KeepDays</code>. The only store function of the HTTP record; the <code>Http_*</code> views and the table come with <code>Initialize-MggSchema</code> (<code>src\sql\http.sql</code>).</td>
+</tr>
+<tr>
+<td><code>Remove-MggOldLoads -Store -KeepDays</code></td>
+<td>deletes landing rows of loads older than that which no <code>_Current</code> view shows (delta tables: rows of loads that did not complete and rows from before the newest Complete baseline; the rows of Complete loads since the baseline stay, an old row may still be the latest of its identity). A load whose publish is still owed (§14) and whose rows are gone afterwards is marked <code>Superseded</code> in <code>Publish</code>, in the same transaction; the purge never waits for publishing</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sink.</strong> Landing tables are created on first write and extended when a new column appears (<code>ALTER TABLE ADD COLUMN</code>).
+Table and column names: <code>^[A-Za-z][A-Za-z0-9_]{0,60}$</code>, matched case-insensitively (a row with <code>appId</code> and a table with <code>AppId</code> are the same column).
+System columns on every landing table: <code>_RowId INTEGER PRIMARY KEY</code>, <code>_LoadId</code>, <code>_ItemKey</code>, <code>_CollectedUtc</code>.
+Values: string, number as is; bool → 0/1; <code>[datetime]</code> → ISO <code>Z</code> string; hashtable / array → compact JSON text; <code>$null</code> → NULL.
+The first write records the pair in <code>FeedTable (Feed, TableName)</code>; a table belongs to one feed.</p>
+<p><strong>Delta tables.</strong> The tables of a delta feed have one more system column, <code>_Removed INTEGER NOT NULL DEFAULT 0</code> (reserved: 1 = this row says the identity was removed; a row names it with the key <code>_Removed</code>, which is what <code>Write-MggRow -Removed</code> does), and an index <code>IX_&lt;Table&gt;_Identity</code> on the identity columns. An existing table of another shape that a delta feed takes over gets the column and the index when the feed first writes to it.</p>
+<ul>
+<li><em>Identity.</em> Every row needs a value for every identity column. A removal row may leave out identity columns from the end: it then removes every row whose identity starts with the given values (the groups feed removes all members of a deleted group with <code>groupId</code> alone). A row without its identity is an error.</li>
+<li><em>Carry-forward.</em> In a load that is not a baseline, when a row is written for an identity that already has a current row, every column that is absent from the new row is filled from that row before the new row is stored. A key present with <code>$null</code> stays null. The previous row is the newest row of the identity among Complete loads from the newest Complete baseline on and the load being written (so the same identity twice in one load builds up). A removal row is not filled, and a previous row that is a removal is not carried forward from. A baseline load skips the lookup: its rows are full objects, and a repeated identity inside a baseline replaces the earlier row as it is (the collector must merge appearances itself).</li>
+<li><em>Baseline.</em> A load that started with empty state. Recorded as <code>Load.IsBaseline = 1</code>.</li>
+</ul>
+<p><strong>State of a delta feed.</strong> <code>$Context.state</code> is a hashtable loaded from Meta <code>State:&lt;feed&gt;</code> (JSON; empty = no state, so the load is a baseline). The code may change it (<code>$Context.state.deltaLink = ...</code>). The runner saves it with <code>Complete-MggLoad -State</code>, in the same transaction as the load's last rows and its <code>Complete</code> status, and only when the load ends <code>Complete</code>. A failed or partial load leaves the old state, so the next run repeats from the old link. Keep it small (text and numbers); it is stored as JSON.</p>
+<p>The sink also (re)creates <code>&lt;Table&gt;_Current</code> whenever it creates a table or adds a column. Refused: a visit-feed write without <code>-ItemKey</code>, engine table names, names ending in <code>_Current</code>.</p>
+<p><strong>Current views.</strong> Sweep table: rows of the feed's newest <code>Complete</code> load. Visit table: for each item, the rows of that item's last successful load (<code>VisitItem.LastLoadId</code>), items with <code>Present = 1</code> only. Delta table: for each identity the latest row (highest <code>_RowId</code>) among the rows of <code>Complete</code> loads from the newest <code>Complete</code> baseline load on, left out when that row is a removal (or when a later removal row names a prefix of the identity). A new baseline replaces everything before it, so an identity that is not in the baseline is gone; with no <code>Complete</code> baseline the view is empty. The view does not show <code>_Removed</code>. Rows of failed, partial or running loads are never shown.</p>
+<p><strong>Visit decision table</strong> (<code>Cadence</code> = the feed's effective cadence, <code>Max</code> = the feed's <code>MaxAttempts</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Status</th>
+<th>Attempts</th>
+<th>DueUtc</th>
+<th>Other</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Done</code></td>
+<td>Done</td>
+<td>0</td>
+<td>now + Cadence</td>
+<td><code>LastSuccessUtc = now</code>, <code>LastLoadId = LoadId</code>, Error cleared</td>
+</tr>
+<tr>
+<td><code>Fail</code></td>
+<td>Failed</td>
+<td>0</td>
+<td>now + Cadence</td>
+<td>Error stored</td>
+</tr>
+<tr>
+<td><code>Error</code>, Attempts + 1 &lt; Max</td>
+<td>Queued</td>
+<td>+ 1</td>
+<td>now + min(900, 60 × new Attempts) s</td>
+<td>Error stored</td>
+</tr>
+<tr>
+<td><code>Error</code>, Attempts + 1 ≥ Max</td>
+<td>Parked</td>
+<td>+ 1</td>
+<td>now + Cadence</td>
+<td>Error stored</td>
+</tr>
+<tr>
+<td><code>Retry</code></td>
+<td>Queued</td>
+<td>same</td>
+<td>now + RetryAfterSec (1–3600, default 60)</td>
+<td>Error stored</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Join-key indexes.</strong> A <code>&lt;Table&gt;_Current</code> view is a filter over the landing table, which keeps older loads (a multiple of the rows that are current, growing with every kept load). Joining two such views on a text key (<code>b.Key = a.Key COLLATE NOCASE</code>) made SQLite scan the whole current load of the inner table for every outer row, because without statistics it believes &quot;<code>_LoadId</code> = x&quot; returns about 10 rows (minutes once the inner table is large, for sweep, visit and delta views alike; <code>tests\Bench-CurrentJoin.ps1</code> builds a synthetic store of that shape). Declared join keys (header <code>indexes</code>, config <code>collectors.&lt;name&gt;.indexes</code>; stored in <code>Feed.Indexes</code>) give each landing table an index <code>IX_&lt;Table&gt;_Key_&lt;cols&gt;</code> on <code>(&lt;key&gt; COLLATE NOCASE, [&lt;key2&gt; COLLATE NOCASE,] _LoadId [, _ItemKey for a visit table])</code>: key first, because the lookup by key is what the join needs and the load is then checked from the index (a leading <code>_LoadId</code> is no use to a visit view, whose load comes per row from <code>VisitItem</code>). The semantics of the views are not touched. <code>Sync-MggIndexes</code> creates what is missing and drops what the engine made and is no longer declared (<code>IX_&lt;Table&gt;_Key_</code> is the engine's prefix). It analyses (<code>ANALYZE</code>, complete; a sample gives the wrong rows per load) the table, <code>Load</code> and, for a visit feed, <code>VisitItem</code>: the planner chose a plan that did not finish for a LEFT JOIN of two visit views while <code>VisitItem</code> had no statistics. The runner builds missing indexes for every feed before the first feed runs (this is how a store of an earlier version is upgraded: <code>Update-MggSchema</code> adds the column <code>Feed.Indexes</code> on open, the first run builds the indexes from the rows that are there, nothing is rewritten; a build is logged <code>INFO index feed=... table=... index=... result=created seconds=...</code>), and again after each feed's load (with <code>-Analyze</code>). An index that cannot be built is a <code>WARN index</code> line, never a failed feed: the views are correct without it, only slow. The measurements: <code>tests\Bench-CurrentJoin.ps1</code>.</p>
+<p><strong>Fixed views</strong> (in <code>schema.sql</code>): <code>Feed_Freshness</code> (per feed: shape, cadence, last complete load start/end, age in minutes, <code>IsStale</code> = age &gt; 2 × cadence or never, rows of that load, last load status and error) and <code>Visit_Freshness</code> (per visit feed: items present, done, queued, failed, parked, never succeeded, oldest success) and <code>Publish_Freshness</code> (per feed: last complete load, whether it is published, attempts, last error, newest published load, loads still owed; §14), with the table <code>Publish</code> behind it.</p>
+<p><strong>SQL lives only in the store provider.</strong> Every statement, and every builder of SQL text (current views, purge, indexes, the pivot and dimension views), is in the provider (the built-in one, <code>providers\Mgg.Store.Sqlite.psm1</code>: in <code>$script:Sql</code> or a <code>Get-Mgg*Sql</code> / <code>Get-Mgg*ViewSql</code> function); <code>Mgg.Store.psm1</code> holds none (§4a). The rest of the engine (<code>Mgg.Materialize</code>, <code>Mgg.Publish</code>, <code>Mgg.Export</code>, <code>Invoke-Mgg.ps1</code>, <code>Start-MggConsole.ps1</code>, <code>Install-MggReport.ps1</code>) calls store functions that take data and return data: catalogue (<code>Get-MggTableList</code>, <code>Test-MggObject</code>, <code>Get-MggTableColumns</code>, <code>Assert-MggReadable</code>), rows (<code>Get-MggRowReader</code>, <code>Get-MggLoadRange</code>, <code>Get-MggRowCount</code>), loads and freshness (<code>Get-MggLoadList</code>, <code>Get-MggFreshness</code>, <code>Get-MggFeedTable</code>, ...), publish bookkeeping (<code>Get-MggPublish</code>, <code>Set-MggPublish*</code>, <code>Get-MggPublishOwedLoad</code>), setup rows and tables (<code>Get-MggSetupRow</code>, <code>Sync-MggSetupRows</code>, <code>New-MggSetupTable</code>, ...) and generated views (<code>Set-MggPivotView</code>, <code>Set-MggDimensionView</code>, <code>Set-MggDimensionRules</code>, <code>Remove-MggView</code>). No SQL text crosses that boundary, so a second back end has one provider to write. <code>Invoke-MggQuery</code> and <code>Invoke-MggNonQuery</code> stay exported (tests and the store itself use them) but nothing else calls them. Two places hold SQL the operator wrote, which the engine runs as written, each through one named store function: the <code>Keys</code> statement in a visit collector's header (<code>Invoke-MggKeysQuery</code>) and the statements of a report's <code>views.sql</code> (<code>Install-MggViewText</code>).</p>
+<h2 id="a.store-provider-the-seam">4a. Store provider (the seam)</h2>
+<p>The engine does not know SQLite. It imports <code>Mgg.Store.psm1</code>, which forwards each call to the <strong>active provider</strong>: a module that exports the functions of the contract. The built-in provider is SQLite and is used when the config names none, so a config and a store of an earlier version work unchanged.</p>
+<p><strong>Config.</strong> <code>database</code> keeps its meaning (the SQLite file). Optional block:</p>
+<pre><code class="language-json">&quot;store&quot;: { &quot;provider&quot;: &quot;sqlite&quot;, &quot;providerPath&quot;: &quot;..\\providers\\my-provider.psm1&quot;, &quot;settings&quot;: { } }
+</code></pre>
+<p><code>provider</code>: a name (default <code>sqlite</code>). <code>providerPath</code>: the <code>.psm1</code> of a provider that is not built in (relative: to the config file's folder); required for any name but <code>sqlite</code>, refused for <code>sqlite</code>. <code>settings</code>: an object the engine does not read, handed to the provider as <code>-Settings</code>, never logged. <code>database</code> is required for SQLite only. An unknown key, a missing module, a module that does not export every required name, or one that fails to load stops the run before the first feed (exit 2, message <code>config: ...</code> or <code>store provider '&lt;name&gt;' ...</code>). A provider module is code the operator chose to load, like a publisher module (<code>docs\security-assessment.md</code>, sections 6 and 9).</p>
+<p><strong>Contract</strong> (<code>src\lib\Mgg.StoreContract.psd1</code>, version 1): 99 required names in 13 groups, taken from what the engine calls. Same names, parameters, results and errors as the SQLite provider, which is the reference; the generated <code>Mgg.Store.Forwarders.ps1</code> copies its parameters, so binding is the same whichever provider runs. The groups: lifecycle (open, close, a read-only handle on the same store, the single-instance lock, is-it-locked, store info for the console, is-this-error-a-busy-store, schema, transaction), feeds and loads, rows (sink, current views, purge, join-key indexes, range read, landing placeholders), visit items, Meta and operator state, catalogue, publish bookkeeping, setup rows and tables, generated views (pivot, dimension, contract), kept results, and the two places that run SQL the operator wrote (<code>Invoke-MggKeysQuery</code>, <code>Install-MggViewText</code>). 22 optional names: raw query and non-query and the text of generated statements (tests and tools; the engine never calls them), plus <code>Get-MggLoadSummary</code>, <code>Get-MggHttpSummary</code> and <code>Register-MggHost</code>, <code>Get-MggHost</code>, <code>Set-MggHost</code>, which the console and the runner call and tolerate missing (<code>docs\console.md</code>, &quot;What a second store provider must add&quot;). 10 neutral names (<code>Mgg.StoreCommon.psm1</code>) hold no SQL and are not part of a provider; a provider may import that module.</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Meaning a provider must keep</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Open-MggStore -Path -DriverPath -ReadOnly -Settings -ConfigDir</code></td>
+<td><code>-Path</code> is the config's <code>database</code> and is absent when the config has none. The returned store object has <code>Path</code> (a label or a file) and <code>Connection</code> (a <code>DbConnection</code>, which the publisher disposes). <code>-ReadOnly</code> never creates, upgrades or writes.</td>
+</tr>
+<tr>
+<td><code>Lock-MggStore</code></td>
+<td>returns an object with <code>Dispose()</code>; held for the whole run. Throws an exception with <code>Data['MggExit']</code> = 3 when another runner holds it, 2 when it cannot be made.</td>
+</tr>
+<tr>
+<td><code>Get-MggRowReader</code></td>
+<td>returns <code>@{ Reader; Command }</code>, a <code>DbDataReader</code>, forward-only, one row at a time (the publisher and the export stream through it).</td>
+</tr>
+<tr>
+<td><code>Use-MggTransaction</code></td>
+<td>commit, or roll back and rethrow; nested calls join the outer one.</td>
+</tr>
+<tr>
+<td><code>Write-MggRows</code></td>
+<td>creates the landing table on the first write, adds new columns, stores values as in §4 &quot;Sink&quot;, applies delta carry-forward. A provider may write in bulk.</td>
+</tr>
+<tr>
+<td><code>Update-MggCurrentView</code>, <code>Remove-MggOldLoads</code></td>
+<td>the visible content of <code>&lt;Table&gt;_Current</code> and the purge rules of §4 are the contract; how they are expressed is the provider's.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What stays neutral and what a provider translates.</strong> Neutral, in the engine: names and their rules (<code>^[A-Za-z][A-Za-z0-9_]{0,60}$</code>), the feed state machine, the visit decision table, the text forms of identity and index lists, the contract columns, the log. Translated by the provider: every statement, the types behind <code>TEXT</code> / <code>INTEGER</code> / <code>REAL</code>, case-insensitive comparison (<code>COLLATE NOCASE</code> here), the schema file, join-key indexes, kept-result build and swap. Three places hold SQL that is not the provider's:</p>
+<ol>
+<li><strong><code>keys:</code> in a visit collector's header</strong> is in the neutral form (§3) and goes to the provider as data (<code>Invoke-MggKeysQuery -Spec</code>): no collector holds SQL any more. The SQLite-only SELECT form is still accepted (<code>-Sql</code>, run as written) and is documented as SQLite-only.</li>
+<li><strong>Report packs</strong> (<code>reports\&lt;pack&gt;\views.sql</code>, the dashboards behind them) are written for one dialect and one data source. <code>paths.reports</code> names another folder for another provider. The installer checks only the shape of the statements (<code>DROP VIEW IF EXISTS &lt;name&gt;</code>, <code>CREATE VIEW &lt;name&gt; AS ...</code>).</li>
+<li><strong>Kept results</strong> (§12, <code>docs\reports.md</code>): the contract is &quot;build the table aside, then replace the live one in one short transaction, a reader sees the old table or the new, never neither&quot;. How is the provider's: <code>Invoke-MggKeptBuild</code> and <code>Invoke-MggKeptSwap</code>.</li>
+</ol>
+<p><strong>Process.</strong> One runner at a time per store (the lock). A provider that keeps the store on a server holds the lock on the server and may later allow more than one runner; the engine does not depend on there being one.</p>
+<p><strong>Tests.</strong> <code>tests\Test-StoreProvider.ps1</code>: the contract is complete in the built-in provider and the forwarders are current; the engine files call only names of the contract; config errors; a provider loaded from a path (missing file, missing export, a module that throws, a reserved name); a run of the runner on an in-memory provider that proves the engine goes through the contract (no SQLite module or driver is loaded in that process, no SQLite file is made); and a scan that no file under <code>src\</code>, <code>collectors\</code>, <code>tools\</code>, <code>reports\</code>, <code>docs\</code> mentions a SQL Server client type or a T-SQL-only keyword. A provider outside this repository runs the same scenarios as <code>tests\Test-Store.ps1</code> against its own back end.</p>
+<h2 id="b.landing-rows-from-a-script-srcimport-mggrows.ps1">4b. Landing rows from a script (<code>src\Import-MggRows.ps1</code>)</h2>
+<p>Not every source is a collector. <code>Import-MggRows.ps1 -Table &lt;name&gt; -Mode Replace|Append|Upsert [-Key &lt;cols&gt;] [-ConfigPath ...] [-CadenceMinutes n] [-AllowEmpty]</code> takes objects from the pipeline and lands them through the store contract (<code>Mgg.Import.psm1</code> calls contract functions only; <code>tests\Test-Import.ps1</code> runs it on the SQLite provider and on an in-memory provider). It is <strong>not a collector</strong>: no HTTP, no throttling, no retry, no resume, the runner does not schedule it, it takes no runner lock.</p>
+<ul>
+<li>Tables and columns are created as values arrive; a column is typed by its VALUES, never by its name; objects and lists become compact JSON text, dates ISO text with Z.</li>
+<li>Each run is a load in the ledger of feed <code>import-&lt;table&gt;</code> (and <code>import-&lt;table&gt;-reject</code>), so <code>Feed_Freshness</code>, the console and a publisher see it. Replace = a sweep feed (the run is the whole content; a failed or empty run leaves the previous content, <code>-AllowEmpty</code> accepts an empty input). Append and Upsert = a delta feed whose first run is its baseline; Upsert identity is <code>-Key</code>, Append adds the column <code>ImportKey</code> (a GUID per row). A table keeps its mode: another mode is refused.</li>
+<li>A row that cannot be stored (not an object, no property, a column name that is not a plain name, a missing key, or anything the provider refuses; a refused batch is retried row by row) goes to <code>&lt;Table&gt;_Reject</code> (RowNumber, Reason, RowJson; the rejects of the last run). If no row could be stored the run is Failed.</li>
+<li>Returns Table, Mode, Feed, Status, Received, Written, Rejected, RejectTable, LoadId, Error; exit 0 Complete, 1 Failed, 2 request or configuration.</li>
+<li>Upsert is the engine's delta rule: columns a row does not carry keep their previous value; nothing is removed.</li>
+</ul>
+<h2 id="c.what-a-new-database-costs">4c. What a new database costs</h2>
+<p><strong>Contract size.</strong> The contract has 99 required names, which is not small. It is that large because it is the SQLite store module's API as the engine uses it, kept so that nothing in the engine changed. The primitives a provider truly needs are about 22: open, close, read-only handle, lock, transaction, ensure table and columns plus bulk write (<code>Write-MggRows</code>), create/replace/drop view, run a catalogue query, <code>Get-MggTableColumns</code>, <code>Test-MggObject</code>, feed upsert, load begin/complete, visit item sync/due/set, meta get/set/remove/list, kept build/swap, purge, read rows (<code>Get-MggRowReader</code>), keys read, counts. Most of the remaining 71 are thin queries over the ledger and Meta (feed list, load list, freshness, publish bookkeeping, setup rows, run requests, settings, state): they cannot be expressed through the primitives without a generic query function, and a generic query means SQL text in the engine. The planned reduction is a shared core written once over a dialect of about 25 small functions (statement text for identifier quoting, upsert, limit, current view, purge, index, bulk insert, lock, kept swap); it is not built. Until then a new provider is one file of about 2,000 lines, and the contract tests (<code>tests\Test-StoreProvider.ps1</code> and a live scenario run) tell when it is right.</p>
+<p><strong>Database-neutral now</strong>: collectors (code and <code>keys:</code>), the collector contract and header, collecting (HTTP, paging, throttling), landing (sink, columns, carry-forward, state), the ledger and freshness, visit items, publishing, the export, the console, the runner, <code>Import-MggRows</code>, setup tables, pivot and dimension rules (as data; their SQL is made by the provider). <strong>Not neutral and cannot be</strong>: report views (<code>reports\*\views.sql</code>) and the dashboard panel queries, which are SQL for one dialect and one data source. A new database needs for each of the nine packs a port of <code>views.sql</code> and <code>kept.txt</code> (about 2 to 4 days per pack, about 25 to 30 days together), and a new front-end data source for the dashboards (the panels are rebuilt on the views, not translated).</p>
+<h2 id="http-mgg.http.psm1">5. HTTP (<code>Mgg.Http.psm1</code>)</h2>
+<p><code>Initialize-MggHttp -Config &lt;hashtable&gt;</code> with <code>auth = @{ tenantId; clientId; thumbprint }</code> or <code>auth = @{ tenantId; clientId; pfxPath; pfxPasswordEnv }</code>, <code>tenantName</code>, <code>userAgent</code>, <code>httpTimeoutSeconds</code> (100), an optional <code>connectors.&lt;name&gt;.auth = @{ clientId; thumbprint | pfxPath; pfxPasswordEnv }</code> laid over <code>auth</code> for that connector (one app registration per service; also <code>connectors.exo.auth</code>), per connector <code>connectors.&lt;name&gt; = @{ retries; backoffSeconds; defaultCooldownSeconds; maxThrottleWaitSeconds; maxThrottleRetries; minIntervalMs }</code>, and named policies <code>policies.&lt;name&gt;</code> with the same keys, every key optional. A setting is resolved: active policy, then <code>connectors.&lt;connector&gt;</code>, then module defaults (<code>retries</code> 3, <code>backoffSeconds</code> 2/5/10, <code>defaultCooldownSeconds</code> 60, <code>maxThrottleWaitSeconds</code> 120, <code>maxThrottleRetries</code> 3, <code>minIntervalMs</code> 0).</p>
+<table>
+<thead>
+<tr>
+<th>Connector</th>
+<th>Token scope</th>
+<th>Base URL</th>
+<th>Next link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>graph</code></td>
+<td><code>https://graph.microsoft.com/.default</code></td>
+<td><code>https://graph.microsoft.com/v1.0</code></td>
+<td><code>@odata.nextLink</code></td>
+</tr>
+<tr>
+<td><code>spo</code></td>
+<td><code>https://&lt;host of the URL&gt;/.default</code></td>
+<td>the <code>-SiteUrl</code></td>
+<td><code>odata.nextLink</code></td>
+</tr>
+<tr>
+<td><code>powerbi</code></td>
+<td><code>https://analysis.windows.net/powerbi/api/.default</code></td>
+<td><code>https://api.powerbi.com/v1.0/myorg</code></td>
+<td><code>@odata.nextLink</code></td>
+</tr>
+</tbody>
+</table>
+<p>HTTP connectors are a table in the module (data, one entry each). Adding one is adding an entry; no <code>switch</code> on connector names anywhere else.</p>
+<p><strong>Module connectors.</strong> <code>exo</code> is a module connector (<code>Mgg.Exo.psm1</code>; the runner holds one table entry per module connector): <code>Test-MggExoAvailable</code>, <code>Connect-MggExo -Config</code> (once per process: <code>Connect-ExchangeOnline -AppId auth.clientId -Organization &lt;exo.organization, default &lt;tenantName&gt;.onmicrosoft.com&gt; -ShowBanner:$false</code> with <code>-CertificateThumbprint</code>, or <code>-CertificateFilePath</code> and <code>-CertificatePassword</code> from the environment variable named by <code>auth.pfxPasswordEnv</code>), <code>Disconnect-MggExo</code>, <code>Assert-MggExoReadOnly -Collector</code>. The guard parses the collector and refuses every command that is not a <code>Get-*</code>, a <code>*-Mgg*</code>, a function defined in the file or one of a short utility list, plus <code>Invoke-Expression</code> and <code>&amp;</code> / <code>.</code> with a non-literal name. It guards against mistakes; the real guard is the view-only Exchange role of the app.</p>
+<pre><code class="language-powershell">Invoke-MggApi -Connector &lt;name&gt; -Uri &lt;relative | absolute&gt; [-SiteUrl &lt;url&gt;] [-Method GET] [-Body] [-Headers] [-AllowStatus &lt;int[]&gt;] [-ReadPost]
+   # → @{ Status; Body (hashtable, $null when empty or not JSON); Raw; Headers; Url }
+Get-MggAll -Connector &lt;name&gt; -Uri &lt;...&gt; [-SiteUrl &lt;url&gt;] [-OnPage { param($values) }] [-Result &lt;hashtable&gt;]
+   # follows the connector's next link. Without -OnPage writes every .value to the pipeline (wrap in @( ));
+   # with it calls the block per page and returns the count. -Result is filled after the last page:
+   # deltaLink = the final @odata.deltaLink (or $null), pages = number of pages. Callers that do not pass it are not affected.
+</code></pre>
+<ul>
+<li>Token: client assertion signed with the certificate (JWT <code>RS256</code>, <code>x5t</code>), <code>client_credentials</code>. Cached in memory per <code>clientId|scope</code>, reused while it has 5 minutes left. No file cache.</li>
+<li>HTTP by the names <code>Invoke-WebRequest -SkipHttpErrorCheck</code>, <code>Invoke-RestMethod</code>, <code>Start-Sleep</code>, so tests replace them with global functions.</li>
+<li>Errors: class <code>MggHttpError</code> (<code>Connector, Status, Disposition, RetryAfterSec, Method, Url</code>).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Disposition</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2xx or in <code>-AllowStatus</code></td>
+<td>—</td>
+<td>return</td>
+</tr>
+<tr>
+<td>401, first time in a call</td>
+<td>—</td>
+<td>refresh the token, repeat once</td>
+</tr>
+<tr>
+<td>429; 503 with <code>Retry-After</code></td>
+<td>Throttled</td>
+<td>cooldown for that connector = <code>Retry-After</code> (seconds or HTTP date), else <code>defaultCooldownSeconds</code>, clamped 1–3600. If it is ≤ <code>maxThrottleWaitSeconds</code> (120): sleep, repeat, at most <code>maxThrottleRetries</code> times per call. Otherwise throw.</td>
+</tr>
+<tr>
+<td>401 (second), 403</td>
+<td>Denied</td>
+<td>repeated once after the first backoff step, then throw. A missing permission does not get better with the full ladder.</td>
+</tr>
+<tr>
+<td>transport error, 408, 500, 502, 503 without <code>Retry-After</code>, 504</td>
+<td>Transient</td>
+<td>retry with backoff while the budget lasts (<code>retries</code>, per call), then throw</td>
+</tr>
+<tr>
+<td>404, 410, 423, any other 4xx</td>
+<td>Terminal</td>
+<td>throw</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>For a connector with a fixed base URL, an absolute URL or next link on another host is refused before any call, so a token is never sent to a foreign host.</li>
+<li>A call on a connector that is cooling: wait if the rest is ≤ <code>maxThrottleWaitSeconds</code>, else throw Throttled without calling.</li>
+<li><code>minIntervalMs</code> &gt; 0: before every HTTP attempt, sleep for what is still missing of that gap since the start of the previous call in the same bucket.</li>
+<li><strong>Policy and cooldown bucket.</strong> <code>Set-MggHttpPolicy -Name &lt;name | $null&gt;</code> sets the active policy (unknown name: throws). <code>Get-MggHttpPolicy</code> returns it; <code>Get-MggHttpSetting -Connector -Name</code> returns the effective setting. A cooldown raised while a policy is active belongs to the bucket <code>&lt;connector&gt;|&lt;policy&gt;</code>, otherwise to <code>&lt;connector&gt;</code>; a call looks only at its own bucket. So a throttled feed on a policy does not stop other feeds on the same connector.</li>
+<li><code>Get-MggCooldown -Connector [-Policy]</code> → seconds left in the current bucket, or in that policy's. <code>Get-MggHttpStats</code> → <code>@{ calls; ms }</code>; <code>Reset-MggHttpState</code> clears stats, cooldowns and tokens (tests).</li>
+<li><code>Stop-MggItem</code> (class <code>MggStop</code>), and <code>Get-MggOutcome -ErrorRecord $_</code> → <code>@{ outcome; error; retryAfterSec }</code>:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MggStop</code> Fail / Retry</td>
+<td><code>Fail</code> / <code>Retry</code></td>
+</tr>
+<tr>
+<td><code>MggHttpError</code> Throttled</td>
+<td><code>Retry</code>, <code>retryAfterSec</code></td>
+</tr>
+<tr>
+<td><code>MggHttpError</code> Terminal</td>
+<td><code>Fail</code></td>
+</tr>
+<tr>
+<td><code>MggHttpError</code> Denied / Transient, anything else</td>
+<td><code>Error</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>ConvertFrom-MggSpoName -Name</code>: strips a leading <code>OData_</code>, replaces every <code>_xHHHH_</code> with that character.</li>
+</ul>
+<p><strong>HTTP record, profiles, adaptive pacing.</strong> Every call is counted in memory per minute, connector, API host name, feed and load (no URL, query, item key or token), and written to <code>HttpMinute</code> through the one contract function <code>Write-MggHttpMinute</code>; the <code>Http_*</code> views answer how hard a tenant can be pushed. Three named profiles (gentle, balanced = the module default, aggressive) set the knobs above and are picked per connector with <code>profile</code>; <code>pacing: adaptive</code> steers the gap between calls with the pure function <code>Step-MggPacing</code> and keeps what it learned in Meta <code>Pace:&lt;connector&gt;</code>. A <code>Retry-After</code> is always waited in full. See <code>docs\throttling.md</code>.</p>
+<h2 id="collector-module-mgg.collector.psm1">6. Collector module (<code>Mgg.Collector.psm1</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Read-MggCollectorFile -Path</code></td>
+<td>→ <code>@{ Name; Shape; Connector; CadenceMinutes; Tables; Keys; Identity; Indexes (a list of @{ Table; Columns }); MaxAttempts; Policy; Permissions; Description; Code; Path }</code>. Throws on a missing or invalid header, or no <code>param($Item, $Context)</code>.</td>
+</tr>
+<tr>
+<td><code>Write-MggRow -Table -Row [-Removed]</code></td>
+<td>adds to the active buffer; <code>-Removed</code> (delta collectors only) marks the row as a removal (reserved key <code>_Removed</code> in the row); error when the table is not declared or no buffer is active. <code>-Row</code> is a hashtable (stored as given) or, also from the pipeline, any object: its properties become columns (invalid characters in a name → <code>_</code>, a leading non-letter gets <code>P_</code>, collisions numbered) and values are normalised (Guid, enum, TimeSpan, Uri and objects with their own text form → string; DateTimeOffset → UTC datetime; collections → arrays; nested object → hashtable, deeper → string). A scalar or a list is an error.</td>
+</tr>
+<tr>
+<td><code>Reset-MggState [-Because &lt;text&gt;]</code></td>
+<td>for delta collector code: the service said the delta link is no longer valid. Throws an exception that <code>Invoke-MggCollectorItem</code> recognises (<code>Data['MggResetState']</code>); the result then has <code>resetState = $true</code>, outcome <code>Fail</code>. The runner clears the state, ends the load <code>Failed</code> with <code>delta link expired: next run is a full sync</code>, and the next run is a baseline. In a collector that is not delta it is an error.</td>
+</tr>
+<tr>
+<td><code>Test-MggDeltaExpired -ErrorRecord $_</code></td>
+<td>for use in a <code>catch</code>: true for an <code>MggHttpError</code> with status 410, or any error whose text has <code>syncStateNotFound</code> or <code>resyncRequired</code>.</td>
+</tr>
+<tr>
+<td><code>Invoke-MggCollectorItem -Collector &lt;from Read-&gt; -Item -Context [-OnFlush { param($table, $rows) }] [-FlushAt 500]</code></td>
+<td>runs the code in-process. Without <code>-OnFlush</code> everything is buffered. Returns <code>@{ outcome = Done|Fail|Retry|Error; error; retryAfterSec; resetState; rows = @{ &lt;table&gt; = &lt;object[]&gt; }; counts = @{ &lt;table&gt; = &lt;n&gt; } }</code> (<code>rows</code> holds what was not flushed). On a non-Done outcome buffered rows are discarded.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="materialize-mgg.materialize.psm1">7. Materialize (<code>Mgg.Materialize.psm1</code>)</h2>
+<p>Setup table (engine table): <code>PropertySetup (SetupName, Source, PropertyKey, OutputName, Enabled)</code>, primary key <code>(Source, PropertyKey)</code>.
+<code>Source</code> names what the rows apply to (<code>spo-propertybag</code>). <code>SetupName</code> is a label (<code>standard</code>, or the deployment's own).</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Import-MggSetup -Store -Path &lt;csv&gt;</code></td>
+<td>columns <code>SetupName,Source,PropertyKey,OutputName</code>; upsert on <code>(Source, PropertyKey)</code>. The file is the whole truth for every <code>(SetupName, Source)</code> it names: rows of those pairs that are no longer in the file are deleted, so a <code>SetupName</code> belongs to one file.</td>
+</tr>
+<tr>
+<td><code>Get-MggPivotSql -ViewName -SourceTable -KeyColumns &lt;string[]&gt; -NameColumn -ValueColumn -Setup &lt;rows with PropertyKey, OutputName&gt;</code></td>
+<td>pure: returns <code>DROP VIEW IF EXISTS …; CREATE VIEW …</code> text: one row per key columns, one column per setup row (<code>MAX(CASE WHEN &lt;name&gt; = '&lt;key&gt;' COLLATE NOCASE THEN &lt;value&gt; END) AS &lt;OutputName&gt;</code>). Validates identifiers; duplicate <code>OutputName</code> is an error; no setup rows → a view with the key columns only.</td>
+</tr>
+<tr>
+<td><code>Update-MggPivotView -Store -ViewName -SourceTable -KeyColumns -NameColumn -ValueColumn -SetupSource</code></td>
+<td>reads enabled setup rows, runs the SQL. Skips quietly when the source table does not exist yet.</td>
+</tr>
+</tbody>
+</table>
+<p>Config lists the pivots; the template carries the property bag one:
+<code>{ &quot;view&quot;: &quot;Spo_SitePropertyBag_Wide&quot;, &quot;sourceTable&quot;: &quot;Spo_SitePropertyBag_Current&quot;, &quot;keyColumns&quot;: [&quot;SiteId&quot;, &quot;SiteUrl&quot;], &quot;nameColumn&quot;: &quot;PropertyKey&quot;, &quot;valueColumn&quot;: &quot;PropertyValue&quot;, &quot;setupSource&quot;: &quot;spo-propertybag&quot; }</code>.</p>
+<p><code>setups\propertybag.standard.csv</code> ships standard Microsoft keys only. A deployment's own keys go into <code>config\setups\*.csv</code>.</p>
+<h2 id="a.dimension-rules-mgg.materialize.psm1">7a. Dimension rules (<code>Mgg.Materialize.psm1</code>)</h2>
+<p>Which column says what department, company, cost centre, country or division an object belongs to differs for every customer, and so does what a &quot;dimension&quot; means (one tenant has a single hierarchy, another several independent codes). The engine therefore knows no such notion: the customer names its own dimensions in a rules file (setup data), and the engine turns them into a generated view.</p>
+<p>File: <code>config\dimension-rules.json</code> (not committed, like <code>config\mgg.json</code>; the committed <code>config\dimension-rules.example.json</code> uses contoso values). Path: <code>paths.dimensionRules</code> in the config (relative to the config file; default <code>&lt;config dir&gt;\dimension-rules.json</code>). <strong>A missing file means the feature is off: nothing is read, created or changed.</strong> For how to write it: <code>docs\dimension-rules.md</code>.</p>
+<pre><code class="language-json">{ &quot;objects&quot;: [ { &quot;name&quot;: &quot;mailbox&quot;, &quot;table&quot;: &quot;Exo_Mailbox&quot;,
+                 &quot;dimensions&quot;: [ { &quot;name&quot;: &quot;Entity&quot;, &quot;default&quot;: &quot;Unassigned&quot;,
+                                   &quot;rules&quot;: [ { &quot;column&quot;: &quot;CustomAttribute5&quot;, &quot;lookup&quot;: &quot;costcodes&quot; },
+                                              { &quot;column&quot;: &quot;Department&quot;, &quot;like&quot;: &quot;FIN%&quot;, &quot;value&quot;: &quot;Contoso Finance&quot; },
+                                              { &quot;column&quot;: &quot;Company&quot;, &quot;equals&quot;: &quot;Contoso Retail&quot;, &quot;value&quot;: &quot;Contoso Retail&quot; },
+                                              { &quot;column&quot;: &quot;Department&quot;, &quot;asIs&quot;: true } ] } ] } ],
+  &quot;lookups&quot;: { &quot;costcodes&quot;: [ { &quot;key&quot;: &quot;CC-1001&quot;, &quot;value&quot;: &quot;Contoso Finance&quot; } ] } }
+</code></pre>
+<ul>
+<li><code>objects[]</code>: <code>name</code>, <code>table</code> (a landing table), <code>dimensions[]</code>. A dimension has <code>name</code> (a plain identifier chosen by the customer; it becomes a column name), <code>rules[]</code> (ordered, the first rule that matches wins) and an optional <code>default</code> (the result when no rule matches; text, default <code>Unassigned</code>; an explicit <code>null</code> gives NULL).</li>
+<li>A rule has <code>column</code> (a column of the table) and exactly one of <code>like</code> (SQL LIKE pattern) or <code>equals</code> (exact text, case-insensitive), each with <code>value</code> (the result); <code>lookup</code> (the name of one list under the top-level <code>lookups</code>: the column value is looked up in its <code>key</code>s, case-insensitively, and the list's <code>value</code> is the result); <code>asIs: true</code> (the trimmed, non-empty column value is the result). <code>like</code> is as SQLite does it: case-insensitive for ASCII. A NULL or blank column value never matches.</li>
+<li><code>lookups</code>: an object of named lists of <code>{ key, value }</code>; a key is unique within its list (case-insensitive). Dimensions are independent: several may read the same column, through different lookups.</li>
+<li><strong>Validation</strong> (<code>Read-MggDimensionRules</code>, pure): bad JSON, unknown keys, a rule with none or more than one of <code>like</code>/<code>equals</code>/<code>lookup</code>/<code>asIs</code>, a lookup that is not defined, duplicate names, and any object, table, column, dimension or lookup name that is not a plain identifier (<code>^[A-Za-z][A-Za-z0-9_]{0,60}$</code>, and <code>&lt;Name&gt;Rule</code> and <code>&lt;Table&gt;_Dim</code> must be valid too) stop with one message that names the place (<code>objects[1] (mailbox), dimension Entity, rules[2]: ...</code>). Nothing is built from a name that was not checked; values are stored in tables or written as SQL string literals with quotes doubled.</li>
+<li><strong>Setup tables</strong> (made on the first load of a file, not by <code>schema.sql</code>): <code>DimObject (ObjectName, TableName, ViewName)</code>, <code>DimDimension (ObjectName, Position, DimensionName, DefaultValue)</code>, <code>DimRule (ObjectName, DimensionName, Position, ColumnName, Kind, Argument, Value)</code>, <code>DimLookup (LookupName, Key, Value)</code>. Every load replaces them completely, in one transaction together with the views; a failure leaves the previous state.</li>
+<li><strong>View</strong> <code>&lt;Table&gt;_Dim</code>: every row of <code>&lt;Table&gt;_Current</code>, plus for each dimension the column <code>&lt;Name&gt;</code> and the column <code>&lt;Name&gt;Rule</code>, the text of the rule that matched (<code>2: Department like FIN%</code>, <code>1: CustomAttribute5 lookup costcodes</code>; the number is the rule's place in the file), NULL when the default was used. The view reads <code>&lt;Table&gt;_Current</code> once; each dimension is one <code>CASE</code> over its rules, a lookup rule is a <code>LEFT JOIN</code> to <code>DimLookup</code> on its primary key (<code>LookupName</code>, <code>Key</code> NOCASE). No subquery per row.</li>
+<li><strong>What is not there yet is not an error.</strong> A table that does not exist yet: no view, one WARN. A rule whose column the table does not have (yet): that rule is skipped, one WARN (the other rules still count and keep their numbers). A dimension whose name, or <code>&lt;Name&gt;Rule</code>, is already a column of the table: that dimension is skipped, one WARN. The next pass looks again. A view of an object that is no longer in the file is dropped.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Read-MggDimensionRules -Path</code></td>
+<td>pure: reads and validates the file; returns objects, dimensions, rules and lookups</td>
+</tr>
+<tr>
+<td><code>Get-MggDimensionViewSql -Object -Columns</code></td>
+<td>pure: <code>DROP VIEW IF EXISTS ...; CREATE VIEW ...</code> for one object, given the columns of its <code>_Current</code> view; returns <code>@{ Sql; Built; Skipped }</code></td>
+</tr>
+<tr>
+<td><code>Update-MggDimensionViews -Store -Path</code></td>
+<td><code>$null</code> when the file is missing; throws on an invalid file before touching anything; otherwise loads, builds, drops stale views; returns <code>@{ Views; Warnings; Dropped }</code></td>
+</tr>
+</tbody>
+</table>
+<p>The runner calls <code>Update-MggDimensionViews</code> at the end of every pass, right after the pivots (so a table that landed in this pass is already there). An invalid file logs <code>ERROR dimension file=... error=...</code>, makes the exit code 1 and changes nothing (the last good rules and views stay); collection is not held up. Log lines: <code>INFO dimension object=... view=... dimensions=n built=n result=created</code> (not on the second and later pass of <code>-Loop</code>), <code>INFO dimension view=... result=dropped</code>, <code>WARN dimension object=... dimension=... rule=... column=... reason=...</code> (logged when the set of warnings changes, not every pass).</p>
+<h2 id="runner-srcinvoke-mgg.ps1">8. Runner (<code>src\Invoke-Mgg.ps1</code>)</h2>
+<p><code>-ConfigPath</code> (default <code>..\config\mgg.json</code>), <code>-Once</code> (default) or <code>-Loop [-PollSeconds 60]</code>, <code>-Feed &lt;name[]&gt;</code> (run these now, due or not, in the given order; names may be separated by commas, <code>pwsh -File</code> hands <code>-Feed a,b</code> over as one string &quot;a,b&quot;, which the runner splits and trims), <code>-List</code> (feeds and freshness, no run), <code>-MaxItems &lt;n&gt;</code> (visit items per feed per pass, default <code>runner.maxItemsPerPass</code> = 500), <code>-MaxRuntimeMinutes</code>, <code>-BudgetMinutes &lt;n&gt;</code> (time budget of a visit feed, below).</p>
+<p>One pass:</p>
+<ol>
+<li>Read the config. Take the single-instance lock (<code>&lt;database&gt;.lock</code>, <code>FileShare.None</code>); held → exit 3.</li>
+<li>Open the store. Read every <code>collectors\*.ps1</code>, register the feeds (with their <code>indexes</code>, the header's and the config's), build the missing join-key indexes (§4). Import <code>setups\*.csv</code>, then <code>config\setups\*.csv</code>.
+With a <code>publish</code> block in the config: the publisher is loaded and checked, and what is owed is published, before the first feed (§14).</li>
+<li>For each enabled feed. Order: sweeps and delta feeds first (by name), then visit feeds, the one whose last load started longest ago first (a feed that never loaded comes first), so that feeds with a time budget take turns; <code>-Feed a,b</code> keeps the order given. Whether a feed is due is decided by the feed.
+<ul>
+<li><strong>Sweep</strong>, due when it has no <code>Complete</code> load or the newest started more than the cadence ago: <code>Start-MggLoad</code> → run with flush every 500 → <code>Complete</code> or <code>Failed</code> → <code>Update-MggCurrentView</code>.</li>
+<li><strong>Delta</strong>: due like a sweep (no <code>Complete</code> load, or the newest started more than the cadence ago). The state is read from Meta <code>State:&lt;feed&gt;</code>; empty state = this load is a baseline (<code>Start-MggLoad -Baseline</code>). The code runs with <code>$Context.state</code>. When it returns without an exception the last rows, <code>Complete</code> and the new state are written in one transaction. Any other end: <code>Failed</code>, state unchanged. After <code>Reset-MggState</code>: <code>Failed</code> with the error <code>delta link expired: next run is a full sync: &lt;what the service said&gt;</code>, the state cleared, log line <code>ERROR load ... reason=&quot;delta link expired: next run is a full sync&quot;</code>, exit code 1. At the start, a table of the feed that belongs to a feed without a collector file is handed over (<code>Move-MggTable</code>, log <code>action=table-adopted</code>).</li>
+<li><strong>Visit</strong>: run the <code>keys</code> query (fails → log <code>waiting</code>, next feed) → <code>Sync-MggVisitItems</code> → while due items remain (up to <code>-MaxItems</code>): run the item buffered, then in one transaction <code>Write-MggRows</code> + <code>Set-MggVisitItem</code>. A <code>Retry</code> whose wait is above the connector's <code>maxThrottleWaitSeconds</code> ends this feed for this pass. Load status <code>Complete</code> when no item ended <code>Error</code>, else <code>Partial</code>. A pass with no due item starts no load.</li>
+<li>Before a feed runs, <code>Set-MggHttpPolicy</code> is called with the collector's policy and reset afterwards, also on failure. The cooling check and the <code>Retry</code> comparison use the effective <code>maxThrottleWaitSeconds</code>.</li>
+<li>A collector on a module connector is checked at load (<code>Assert-MggExoReadOnly</code>); a refused one is logged <code>feed action=invalid</code> and not run. When the module is missing the feed logs <code>waiting feed=&lt;name&gt; reason=exchange-module-missing</code> and the pass goes on. The connection is made lazily, once, and closed at the end.</li>
+<li><strong>Time budget</strong> (visit feeds). <code>visitBudgetMinutes</code> (top level of the config; absent or 0 = no limit), <code>collectors.&lt;name&gt;.budgetMinutes</code> (also as a console setting, <code>Setting:&lt;feed&gt;</code> laid over the config) and <code>-BudgetMinutes &lt;n&gt;</code> on the command line; the more specific wins (command line, then the feed's setting, then the top level); an explicit 0 at a higher level means &quot;no limit&quot; and is final; a value that is not a whole number is logged (<code>action=budget-ignored</code>) and counts as absent. The clock starts when the feed starts working. Between items (never inside one) the runner compares it with the budget; when it is used up the feed ends exactly as a <code>-MaxItems</code> stop ends: the load is <code>Complete</code> (or <code>Partial</code> when an item ended <code>Error</code>), exit code 0, and the log line has <code>ended=budget</code>. The ledger records nothing more. The next pass resumes with the items that are left, because each item's state was saved with its rows. At least one item is done per pass.</li>
+<li>Three visit items in a row that end with access denied stop the feed for this pass (<code>feed action=stopped</code>, load <code>Partial</code>, <code>ended=denied</code>, exit code 1): the app lacks the permission.</li>
+<li><strong>Operator state.</strong> At the start of a pass the runner reads <code>RunRequest:&lt;feed&gt;</code> keys: those feeds are forced as with <code>-Feed</code>, the other due feeds run too, and each key is deleted once its feed was attempted. <code>$Context.settings</code> is <code>collectors.&lt;name&gt;</code> of the config with <code>Setting:&lt;feed&gt;</code> laid over it key by key. The runner records itself in <code>Meta</code> <code>Runner</code> and deletes that at the end. Between feeds, between visit items and every second while waiting in <code>-Loop</code> it looks for <code>StopRequest</code> and then ends the pass normally (<code>stop reason=requested</code>); a <code>StopRequest</code> found at start is stale and deleted.</li>
+</ul>
+</li>
+<li>Run the configured pivots, then the dimension rules (§7a; off when <code>paths.dimensionRules</code> / <code>config\dimension-rules.json</code> does not exist). Once a day <code>Remove-MggOldLoads -KeepDays runner.keepDays</code> (30) and <code>Write-MggHttpMinute -Rows @() -KeepDays runner.httpKeepDays</code> (default: keepDays). At the end of each feed (and at least once a minute while calls are made) the counted minutes of the HTTP record are written to <code>HttpMinute</code> (<code>docs\throttling.md</code>).</li>
+</ol>
+<p>Log: <code>logs\mgg-&lt;yyyyMMdd&gt;.log</code> and stdout, one line per event: <code>&lt;utc&gt; &lt;LEVEL&gt; &lt;event&gt; &lt;key=value …&gt;</code>. Events: <code>start, feed, load, item-error, waiting, throttle, pivot, dimension, index, purge, publish, stop</code>. A visit feed's <code>load</code> line carries <code>ended=</code> (<code>budget</code>, <code>denied</code>, <code>throttled</code>, <code>max-runtime</code>, <code>requested</code>) when it did not run through its due items.
+Exit: 0 clean; 1 a feed failed; 2 configuration or driver; 3 already running; 4 this host is not in <code>hosts.allowed</code>; 5 <code>-Feed</code> asked on an excluded host.</p>
+<h2 id="collectors-in-this-build">9. Collectors in this build</h2>
+<p>This table is not complete: every collector is listed in <code>docs\status.md</code> and its permission in the table of <code>docs\security-assessment.md</code>. The table below shows the first ones with their tables.</p>
+<table>
+<thead>
+<tr>
+<th>Collector</th>
+<th>Shape</th>
+<th>Connector</th>
+<th>Tables</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>graph-users</code></td>
+<td>sweep, daily</td>
+<td>graph</td>
+<td><code>Entra_User</code></td>
+</tr>
+<tr>
+<td><code>graph-groups</code></td>
+<td>delta, daily</td>
+<td>graph (<code>/groups/delta</code> with <code>members</code>)</td>
+<td><code>Entra_Group</code> (id; <code>displayName, mail, mailNickname, mailEnabled, securityEnabled, groupTypes, visibility, createdDateTime, onPremisesSyncEnabled, onPremisesSamAccountName, membershipRule, description, ODataType</code>), <code>Entra_GroupMember</code> (identity <code>groupId, memberId</code>; <code>ODataType</code>). A deleted group has a removal row, and so has &quot;all members of the group&quot;, so <code>Entra_GroupMember_Current</code> has no member of a deleted group. Replaced the sweep <code>graph-groups</code> and the visit <code>graph-group-members</code>.</td>
+</tr>
+<tr>
+<td><code>graph-licenses</code></td>
+<td>sweep, daily, header-only</td>
+<td>graph (<code>/subscribedSkus</code>)</td>
+<td><code>Entra_License</code></td>
+</tr>
+<tr>
+<td><code>graph-user-licenses</code></td>
+<td>sweep, daily</td>
+<td>graph (<code>/users</code> with <code>licenseAssignmentStates</code>)</td>
+<td><code>Entra_UserLicense</code></td>
+</tr>
+<tr>
+<td><code>graph-user-signin-activity</code></td>
+<td>sweep, daily</td>
+<td>graph (<code>/users</code> with <code>signInActivity</code>, 120 per page)</td>
+<td><code>Entra_UserSignInActivity</code></td>
+</tr>
+<tr>
+<td><code>graph-directory-audit-licences</code></td>
+<td>delta (cursor in the state), daily</td>
+<td>graph (<code>/auditLogs/directoryAudits</code>, <code>/groups</code>)</td>
+<td><code>Entra_LicenceAudit</code>, <code>Entra_LicenceAuditTarget</code>, <code>Entra_LicenceAuditProperty</code>, <code>Entra_LicenceAuditRun</code>, <code>Entra_LicenceAuditDropped</code></td>
+</tr>
+<tr>
+<td><code>graph-user-employment-dates</code></td>
+<td>sweep, daily, optional (off until <code>enabled</code> is set)</td>
+<td>graph (<code>/users</code> with <code>employeeHireDate</code>, <code>employeeLeaveDateTime</code>)</td>
+<td><code>Entra_UserEmployment</code></td>
+</tr>
+<tr>
+<td><code>graph-report-active-users</code></td>
+<td>sweep, daily, header-only, CSV</td>
+<td>graph (<code>/reports/getOffice365ActiveUserDetail</code>)</td>
+<td><code>Report_ActiveUserDetail</code></td>
+</tr>
+<tr>
+<td><code>graph-report-m365-app-user-detail</code></td>
+<td>sweep, daily, header-only, CSV</td>
+<td>graph (<code>/reports/getM365AppUserDetail</code>)</td>
+<td><code>Report_M365AppUserDetail</code></td>
+</tr>
+<tr>
+<td><code>graph-report-onedrive-usage-account</code></td>
+<td>sweep, daily, header-only, CSV</td>
+<td>graph (<code>/reports/getOneDriveUsageAccountDetail</code>)</td>
+<td><code>Report_OneDriveUsageAccountDetail</code></td>
+</tr>
+<tr>
+<td><code>graph-report-sharepoint-activity-user</code></td>
+<td>sweep, daily, header-only, CSV</td>
+<td>graph (<code>/reports/getSharePointActivityUserDetail</code>)</td>
+<td><code>Report_SharePointActivityUserDetail</code></td>
+</tr>
+<tr>
+<td><code>graph-report-copilot-usage-user-detail</code>, <code>graph-report-copilot-user-count-summary</code>, <code>graph-report-copilot-user-count-trend</code></td>
+<td>sweep, daily, CSV, a few lines of code (period parameter, required columns)</td>
+<td>graph (<code>/copilot/reports/getMicrosoft365Copilot...</code>)</td>
+<td><code>Report_CopilotUsageUserDetail</code>, <code>Report_CopilotUserCountSummary</code>, <code>Report_CopilotUserCountTrend</code></td>
+</tr>
+<tr>
+<td><code>graph-report-sharepoint-site-usage</code></td>
+<td>sweep, daily, header-only, CSV</td>
+<td>graph (<code>/reports/getSharePointSiteUsageDetail</code>)</td>
+<td><code>Report_SharePointSiteUsageDetail</code></td>
+</tr>
+<tr>
+<td><code>graph-report-teams-team-activity</code></td>
+<td>sweep, daily, header-only, CSV</td>
+<td>graph (<code>/reports/getTeamsTeamActivityDetail</code>)</td>
+<td><code>Report_TeamsTeamActivityDetail</code></td>
+</tr>
+<tr>
+<td><code>graph-report-teams-user-activity</code></td>
+<td>sweep, daily, header-only, CSV</td>
+<td>graph (<code>/reports/getTeamsUserActivityUserDetail</code>)</td>
+<td><code>Report_TeamsUserActivityDetail</code></td>
+</tr>
+<tr>
+<td><code>graph-teams</code></td>
+<td>sweep, daily, header-only</td>
+<td>graph (<code>/teams</code>)</td>
+<td><code>Teams_Team</code> (<code>id, displayName, description, visibility</code>)</td>
+</tr>
+<tr>
+<td><code>graph-team-settings</code></td>
+<td>visit per team, weekly</td>
+<td>graph (<code>/teams/{id}</code>)</td>
+<td><code>Teams_TeamSettings</code> (<code>TeamId</code>, team properties, <code>member_*, guest_*, messaging_*, fun_*, discovery_*, summary_*</code>), <code>Teams_TeamSettingsVisit</code></td>
+</tr>
+<tr>
+<td><code>graph-team-channels</code></td>
+<td>visit per team, weekly</td>
+<td>graph (<code>/teams/{id}/allChannels</code>)</td>
+<td><code>Teams_Channel</code> (<code>TeamId, ChannelId, membershipType, HostTeamId, IsIncoming, MembersKey, ...</code>), <code>Teams_ChannelVisit</code></td>
+</tr>
+<tr>
+<td><code>graph-team-channel-members</code></td>
+<td>visit per private or shared channel, weekly</td>
+<td>graph (<code>/teams/{id}/channels/{id}/members</code>)</td>
+<td><code>Teams_ChannelMember</code> (<code>TeamId, ChannelId, UserId, Role, Roles, ...</code>), <code>Teams_ChannelMemberVisit</code></td>
+</tr>
+<tr>
+<td><code>spo-sites</code></td>
+<td>sweep, daily</td>
+<td>graph (<code>/sites/getAllSites</code>)</td>
+<td><code>Spo_Site</code> (<code>SiteId, WebUrl, DisplayName, CreatedDateTime, LastModifiedDateTime, IsPersonalSite</code>)</td>
+</tr>
+<tr>
+<td><code>powerbi-workspaces</code></td>
+<td>sweep, daily</td>
+<td>powerbi (<code>/admin/groups</code>, paged by <code>$skip</code>)</td>
+<td><code>PowerBi_Workspace</code></td>
+</tr>
+<tr>
+<td><code>powerbi-published-to-web</code>, <code>powerbi-shared-to-org</code></td>
+<td>sweep, daily</td>
+<td>powerbi (<code>/admin/widelySharedArtifacts/...</code>, paged by a continuation address)</td>
+<td><code>PowerBi_PublishedToWeb</code>, <code>PowerBi_SharedToOrg</code></td>
+</tr>
+<tr>
+<td><code>powerbi-scan</code></td>
+<td>sweep, daily</td>
+<td>powerbi (<code>/admin/workspaces/modified</code>, <code>getInfo</code> as the second read-only POST, <code>scanStatus</code>, <code>scanResult</code>)</td>
+<td><code>PowerBi_ScanWorkspace</code>, <code>PowerBi_ScanReport</code>, <code>PowerBi_ScanDataset</code>, <code>PowerBi_ScanWorkspaceUser</code></td>
+</tr>
+<tr>
+<td><code>powerbi-capacities</code></td>
+<td>sweep, daily</td>
+<td>powerbi (<code>/admin/capacities</code>)</td>
+<td><code>PowerBi_Capacity</code></td>
+</tr>
+<tr>
+<td><code>spo-site-propertybag</code></td>
+<td>visit, weekly</td>
+<td>spo</td>
+<td><code>Spo_SitePropertyBag</code> (<code>SiteId, SiteUrl, PropertyKey</code> decoded, <code>PropertyKeyRaw, PropertyValue</code>), <code>Spo_SitePropertyBagVisit</code> (<code>SiteId, SiteUrl, State, GroupId, KeyCount</code>)</td>
+</tr>
+<tr>
+<td><code>spo-site-owners</code></td>
+<td>visit, weekly</td>
+<td>spo</td>
+<td><code>Spo_SiteOwner</code> (<code>SiteId, SiteUrl, Role</code> <code>SiteAdmin</code>|<code>OwnersGroup</code>, <code>Login, PrincipalType, ObjectId, GroupId, SpUserId, DisplayName, Email, Upn</code>), <code>Spo_SiteOwnerVisit</code> (<code>SiteId, SiteUrl, State, HasOwnersGroup</code>)</td>
+</tr>
+<tr>
+<td><code>graph-user-auth-methods</code></td>
+<td>visit, weekly, policy <code>patient</code></td>
+<td>graph</td>
+<td><code>Entra_UserAuthMethod</code> (<code>UserId, MethodType, CreatedDateTime</code>; the phone number, mail address, display name, method id and method object are not landed), <code>Entra_UserAuthMethodVisit</code> (<code>UserId, State</code> <code>Active</code>|<code>NotFound</code>, <code>MethodCount</code>). Enabled member users only.</td>
+</tr>
+<tr>
+<td><code>exo-mailboxes</code></td>
+<td>sweep, daily</td>
+<td>exo</td>
+<td><code>Exo_Mailbox</code> (35 properties incl. <code>GrantSendOnBehalfTo</code> = Send on Behalf; setting <code>properties</code> replaces the list)</td>
+</tr>
+<tr>
+<td><code>exo-mailbox-folder-permissions</code></td>
+<td>visit, weekly</td>
+<td>exo</td>
+<td><code>Exo_FolderPermission</code> (<code>Mailbox, FolderId, FolderPath, FolderType, User, UserType, UserSmtpAddress, AccessRights, SharingPermissionFlags</code>), <code>Exo_FolderPermissionVisit</code> (<code>Mailbox, State</code> <code>Active</code>|<code>NotFound</code>, <code>FolderCount, PermissionCount, FoldersSkipped</code>). Setting <code>folderTypes</code> limits the folders.</td>
+</tr>
+<tr>
+<td><code>exo-mailbox-statistics</code></td>
+<td>visit, weekly</td>
+<td>exo</td>
+<td><code>Exo_MailboxStatistics</code> (<code>Mailbox, Archive</code> 0|1, <code>DisplayName, MailboxGuid, ItemCount, TotalItemSize, TotalItemSizeBytes, DeletedItemCount, TotalDeletedItemSize, TotalDeletedItemSizeBytes, LastLogonTime, LastUserActionTime, LastInteractionTime, IsArchiveMailbox</code>), <code>Exo_MailboxStatisticsVisit</code> (<code>Mailbox, State</code> <code>Active</code>|<code>NotFound</code>, <code>HasArchive</code>). Setting <code>archive</code> = false skips the archive call.</td>
+</tr>
+<tr>
+<td><code>exo-mailbox-permissions</code></td>
+<td>visit, weekly</td>
+<td>exo</td>
+<td><code>Exo_MailboxPermission</code> (<code>Mailbox, User, AccessRights, IsInherited, Deny, InheritanceType</code>), <code>Exo_MailboxPermissionVisit</code> (<code>Mailbox, State, PermissionCount</code>). Shared, room, equipment and scheduling mailboxes.</td>
+</tr>
+<tr>
+<td><code>exo-recipient-permissions</code></td>
+<td>sweep, daily</td>
+<td>exo</td>
+<td><code>Exo_RecipientPermission</code> (<code>Identity, Trustee, AccessControlType, AccessRights, IsInherited, InheritanceType</code>): Send As, one call for the tenant.</td>
+</tr>
+<tr>
+<td><code>exo-calendar-processing</code></td>
+<td>visit, weekly</td>
+<td>exo</td>
+<td><code>Exo_CalendarProcessing</code> (booking settings of room and equipment mailboxes, policy lists as lists), <code>Exo_CalendarProcessingVisit</code> (<code>Mailbox, State</code>).</td>
+</tr>
+<tr>
+<td><code>exo-mail-contacts</code></td>
+<td>sweep, daily</td>
+<td>exo</td>
+<td><code>Exo_MailContact</code> (mail contacts and mail users, one row each: <code>Identity, ExternalDirectoryObjectId, DisplayName, Alias, ExternalEmailAddress, PrimarySmtpAddress, EmailAddresses, RecipientTypeDetails, HiddenFromAddressListsEnabled, WhenCreated, WhenChanged</code>). Two calls: <code>Get-MailContact</code>, <code>Get-MailUser</code>.</td>
+</tr>
+<tr>
+<td><code>exo-distribution-groups</code></td>
+<td>sweep, daily</td>
+<td>exo</td>
+<td><code>Exo_DistributionGroup</code> (distribution and mail-enabled security groups: <code>ManagedBy</code> raw plus <code>ManagedByWithDisplayNames</code>, <code>RequireSenderAuthenticationEnabled</code>, the accept/reject sender lists raw, moderation, join/depart restrictions, <code>IsDirSynced</code>).</td>
+</tr>
+<tr>
+<td><code>exo-dynamic-distribution-groups</code></td>
+<td>sweep, daily</td>
+<td>exo</td>
+<td><code>Exo_DynamicDistributionGroup</code> (<code>RecipientFilter, RecipientContainer, ManagedBy</code>, sender lists, <code>WhenCreated</code>).</td>
+</tr>
+<tr>
+<td><code>exo-dynamic-distribution-group-members</code></td>
+<td>visit, weekly</td>
+<td>exo</td>
+<td><code>Exo_DynamicDistributionGroupMember</code> (<code>DynamicGroup, MemberIdentity, PrimarySmtpAddress, RecipientTypeDetails</code>, one row per member of the calculated list), <code>Exo_DynamicDistributionGroupMemberVisit</code> (<code>DynamicGroup, State, MemberCount</code>). Exchange has no count call, so the list is read.</td>
+</tr>
+<tr>
+<td><code>spo-site-web</code></td>
+<td>visit, weekly</td>
+<td>spo</td>
+<td><code>Spo_SiteWeb</code> (<code>SiteId, SiteUrl, State, Title, Language, TimeZoneId, TimeZoneDescription, Created, LastItemModifiedDate</code>)</td>
+</tr>
+<tr>
+<td><code>graph-applications</code></td>
+<td>sweep, daily</td>
+<td>graph (<code>/applications</code>)</td>
+<td><code>Entra_Application</code>, <code>Entra_ApplicationPassword</code>, <code>Entra_ApplicationKey</code> (no secret or key value), <code>Entra_ApplicationPermission</code> (requested permissions), <code>Entra_ApplicationRedirectUri</code> (platform web, spa, publicClient)</td>
+</tr>
+<tr>
+<td><code>graph-application-owners</code></td>
+<td>visit, weekly</td>
+<td>graph</td>
+<td><code>Entra_ApplicationOwner</code>, <code>Entra_ApplicationOwnerVisit</code></td>
+</tr>
+<tr>
+<td><code>graph-service-principals</code></td>
+<td>sweep, daily</td>
+<td>graph (<code>/servicePrincipals</code>, 100 per page)</td>
+<td><code>Entra_ServicePrincipal</code>, <code>...Password</code>, <code>...Key</code>, <code>...AppRole</code>, <code>...Scope</code> (the roles and scopes it exposes)</td>
+</tr>
+<tr>
+<td><code>graph-service-principal-owners</code></td>
+<td>visit, weekly</td>
+<td>graph</td>
+<td><code>Entra_ServicePrincipalOwner</code>, <code>Entra_ServicePrincipalOwnerVisit</code></td>
+</tr>
+<tr>
+<td><code>graph-app-role-assignments</code></td>
+<td>visit, weekly</td>
+<td>graph (<code>/servicePrincipals/{id}/appRoleAssignments</code>)</td>
+<td><code>Entra_AppRoleAssignment</code>, <code>Entra_AppRoleAssignmentVisit</code></td>
+</tr>
+<tr>
+<td><code>graph-oauth2-grants</code></td>
+<td>sweep, daily, header-only</td>
+<td>graph (<code>/oauth2PermissionGrants</code>)</td>
+<td><code>Entra_OAuth2Grant</code></td>
+</tr>
+<tr>
+<td><code>graph-directory-role-assignments</code></td>
+<td>sweep, daily</td>
+<td>graph (<code>/roleManagement/directory</code>)</td>
+<td><code>Entra_DirectoryRoleAssignment</code>, <code>Entra_DirectoryRoleDefinition</code></td>
+</tr>
+<tr>
+<td><code>graph-app-signin-activity</code></td>
+<td>sweep, daily</td>
+<td>graph, <strong>beta</strong> address (<code>/beta/reports/servicePrincipalSignInActivities</code>)</td>
+<td><code>Entra_AppSignInActivity</code> (optional; the apps report works without it)</td>
+</tr>
+<tr>
+<td><code>graph-app-token-issues</code></td>
+<td>delta (cursor = last complete day), daily</td>
+<td>graph, <strong>beta</strong> address (<code>/beta/auditLogs/signIns</code>, service principal and managed identity events), aggregated per day while reading</td>
+<td><code>Entra_AppTokenIssueDay</code>, <code>Entra_AppTokenIssueRead</code> (optional; built, not yet run against a tenant)</td>
+</tr>
+<tr>
+<td><code>graph-app-governance-settings</code></td>
+<td>sweep, daily</td>
+<td>graph (<code>/policies/authorizationPolicy</code>, <code>/policies/adminConsentRequestPolicy</code>, <code>/policies/defaultAppManagementPolicy</code>)</td>
+<td><code>Entra_AppGovSetting</code>, <code>Entra_AppGovObject</code> (optional; built, not yet run against a tenant)</td>
+</tr>
+<tr>
+<td><code>graph-app-management-policies</code></td>
+<td>sweep, daily</td>
+<td>graph (<code>/policies/appManagementPolicies</code> and <code>.../{id}/appliesTo</code>)</td>
+<td><code>Entra_AppMgmtPolicySetting</code>, <code>Entra_AppMgmtPolicyObject</code>, <code>Entra_AppMgmtPolicyAssignment</code> (optional; built, not yet run against a tenant)</td>
+</tr>
+<tr>
+<td><code>graph-app-federated-credentials</code></td>
+<td>sweep, daily</td>
+<td>graph (<code>/applications</code> with <code>$expand=federatedIdentityCredentials</code>)</td>
+<td><code>Entra_AppFederatedCredential</code> (optional; built, not yet run against a tenant)</td>
+</tr>
+<tr>
+<td><code>graph-app-audit-entries</code></td>
+<td>delta (cursor = last complete day), daily</td>
+<td>graph (<code>/auditLogs/directoryAudits</code>, categories ApplicationManagement and RoleManagement)</td>
+<td><code>Entra_AppAuditEntry</code>, <code>Entra_AppAuditProperty</code>, <code>Entra_AppAuditRead</code> (optional; built, not yet run against a tenant; lands the kind of actor, never the person)</td>
+</tr>
+</tbody>
+</table>
+<p>The property bag collector writes <strong>every</strong> key and value. <code>Spo_SitePropertyBag</code> can therefore hold values other products stored there; treat the table as sensitive and report from <code>Spo_SitePropertyBag_Wide</code>.</p>
+<p>Endpoint details that could not be checked without a tenant are marked <code>VERIFY ON TENANT</code> in the collector.</p>
+<h2 id="console">10. Console</h2>
+<p><code>src\Start-MggConsole.ps1 [-ConfigPath] [-Port 8787] [-NoBrowser]</code> serves <code>src\console\index.html</code> and a JSON API over the runner's SQLite file, on <code>127.0.0.1</code> / <code>localhost</code> only. It refuses any peer that is not loopback, any other <code>Host</code>, any foreign <code>Origin</code>, and any <code>POST</code> without the header <code>X-Mgg-Token</code> (random per start, embedded in the page). A <code>GET</code> never changes anything. There are no users or roles: anyone logged on to the host can open it. It never calls the tenant, never returns the <code>auth</code> block or a secret value (app ids, the tenant id and thumbprints only masked to their last four characters), and never writes the config file or a collector.</p>
+<p>Reads: <code>GET /api/status</code>, <code>/api/feeds</code>, <code>/api/loads</code>, <code>/api/items</code>, <code>/api/setup</code>, <code>/api/setup/unlisted</code>, <code>/api/log</code>, <code>/api/feeds/&lt;name&gt;/settings</code>.
+Writes (database only): <code>POST /api/feeds/&lt;name&gt;</code> (enabled, cadenceMinutes; null clears the override), <code>.../run</code>, <code>.../run/cancel</code>, <code>.../requeue</code>, <code>.../resync</code> (delta feed: clears its state, the next run is a full load; the data stays visible until that load is complete), <code>.../settings</code>, <code>/api/setup</code> (rows with <code>SetupName = 'console'</code>, which no CSV import deletes), <code>/api/setup/enable</code>, <code>/api/runner/start</code> (<code>once</code> or <code>loop</code>; 409 while the lock is held), <code>/api/runner/stop</code>.</p>
+<p>A runner started from the console is a detached <code>Invoke-Mgg.ps1</code> process: it ends with the host and is not a service. For operators: <code>docs\console.md</code>.</p>
+<h2 id="flat-export-srcexport-mggview.ps1-mgg.export.psm1">11. Flat export (<code>src\Export-MggView.ps1</code>, <code>Mgg.Export.psm1</code>)</h2>
+<p><code>src\Export-MggView.ps1 [-ConfigPath] -View &lt;name&gt; [-Columns a,b,c] [-MaxRows &lt;n&gt;] [-OutFile &lt;path&gt;] [-NeutraliseFormulas]</code> writes a view or table of the store to a CSV file. For operators: <code>docs\export.md</code>.</p>
+<ul>
+<li><strong>Read-only.</strong> <code>Open-MggStore -ReadOnly</code> opens the file in SQLite's read-only mode: no <code>journal_mode</code>, no <code>schema.sql</code>, no <code>Update-MggSchema</code>, no directory or file is created, and the runner's <code>&lt;database&gt;.lock</code> is not taken. It therefore works while a runner holds the lock and writes (WAL: a reader sees the last committed state). A file that does not exist, or has no <code>Meta</code> table, is refused.</li>
+<li><strong>No SQL from the caller.</strong> There is no <code>-Where</code>. <code>-View</code> must match <code>^[A-Za-z][A-Za-z0-9_]{0,127}$</code> and be a table or view in <code>sqlite_master</code> (any case); each <code>-Columns</code> item must match <code>^[A-Za-z_][A-Za-z0-9_]{0,127}$</code> and be a column of it (<code>pragma_table_info</code>), none twice. The statement is built from the names found in the store, double-quoted: <code>SELECT &quot;a&quot;, &quot;b&quot; FROM &quot;View&quot;</code> (+ <code>LIMIT n+1</code> with <code>-MaxRows</code>, one more than wanted, to know whether rows were left out).</li>
+<li><strong>File.</strong> UTF-8 with BOM, CRLF, header line, RFC 4180 quoting (a field with a comma, a quote, a line break, or a leading or trailing space is quoted, quotes doubled), NULL = empty field, numbers with a dot, ISO dates left as the text they are. Streamed with a data reader, one row at a time. Written to <code>.&lt;name&gt;.&lt;random&gt;.tmp</code> in the target folder and moved over the target (<code>File.Move(.., overwrite)</code>) at the end; on any error the temporary file is deleted and an earlier file of that name is untouched. <code>-NeutraliseFormulas</code> (off): text that starts with <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, tab or CR gets a leading apostrophe.</li>
+<li><strong>Excel.</strong> More than 1,048,575 data rows: the file is written in full, a <code>WARN export ... reason=&quot;more than 1048575 rows ...&quot;</code> line follows the <code>INFO</code> line, exit code 0.</li>
+<li><strong>Config.</strong> <code>database</code>, <code>paths.driver</code>, <code>paths.logs</code> (as for the runner) and <code>paths.exports</code> (default <code>&lt;config dir&gt;\exports</code>, where a file goes without <code>-OutFile</code>: <code>&lt;View&gt;-&lt;yyyyMMdd-HHmmss&gt;.csv</code>). Nothing else is read, no tenant call is possible.</li>
+<li><strong>Log</strong> (the runner's format, to stdout and <code>logs\mgg-&lt;yyyyMMdd&gt;.log</code>): <code>INFO export view=... rows=n columns=n file=... seconds=n [maxRows=n truncated=true]</code>, <code>ERROR export view=... exit=n error=...</code>. Exit: 0 written; 1 the export failed (nothing is left behind); 2 configuration, driver, store, or a wrong <code>-View</code>, <code>-Columns</code>, <code>-MaxRows</code>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Function (<code>Mgg.Export.psm1</code>)</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Export-MggView -Store -View -Path [-Columns] [-MaxRows] [-NeutraliseFormulas]</code></td>
+<td>the above; returns <code>@{ View; Path; Columns; Rows; Truncated; OverExcelLimit; Seconds }</code></td>
+</tr>
+<tr>
+<td><code>Get-MggExportObject -Store -Name</code> / <code>Resolve-MggExportColumns -Object -Columns</code></td>
+<td>the checks: the object as the store spells it with its columns, and the validated column list</td>
+</tr>
+<tr>
+<td><code>ConvertTo-MggCsvField -Value [-NeutraliseFormulas]</code></td>
+<td>one field</td>
+</tr>
+</tbody>
+</table>
+<h2 id="reports-srcinstall-mggreport.ps1">12. Reports (<code>src\Install-MggReport.ps1</code>)</h2>
+<p>A report is a folder under <code>reports\</code> with a <code>views.sql</code> file; the command applies it to the store (<code>docs\reports.md</code>).</p>
+<ul>
+<li>Views only: each statement is <code>DROP VIEW IF EXISTS &lt;name&gt;</code> or <code>CREATE VIEW &lt;name&gt; AS ...</code>; anything else is refused before the store is opened (exit 2).</li>
+<li>A dropped name must be created in the same file. Names ending in <code>_Current</code>, <code>_Dim</code>, <code>_Wide</code> and names of tables are refused.</li>
+<li>One transaction: all views of the file or none (exit 1 when the store refuses a statement).</li>
+<li>No store lock is taken; the write waits for a busy runner.</li>
+<li>A view over a table that is not landed yet and not declared (below) is created and logged as <code>not readable yet</code> (exit 0).</li>
+<li>A report may have <code>landing-tables.txt</code> next to <code>views.sql</code>: one line <code>&lt;Table&gt;: &lt;Column&gt;, &lt;Column&gt;</code> per landing table its views read (<code>Initialize-MggLandingTable</code>). Each table that does not exist is made empty in the same transaction: the engine columns, the declared columns without a type, <code>&lt;Table&gt;_Current</code> as <code>SELECT ... WHERE 0</code>, and a Meta mark <code>LandingPlaceholder:&lt;table&gt;</code>; no <code>FeedTable</code> row, no feed. A table that exists keeps its rows and columns; the declared columns it lacks are added (NULL, no type; additive only) and, for a table a feed owns, its <code>_Current</code> view is made again by <code>Update-MggCurrentView</code>. The sink (<code>Write-MggRows</code>) treats a table that has the mark, no owner and no row as absent: it drops placeholder and view in its transaction and goes on as for a new table (column types from the first rows, <code>IX_&lt;Table&gt;_Load</code>, the identity index of a delta table, the <code>FeedTable</code> row, the <code>_Current</code> view of the feed's shape); the declared columns the load does not name are kept, typeless, so the report keeps reading (an empty first answer therefore leaves a table with the declared columns instead of only the engine's). A delta load with no row leaves the placeholder. <code>Sync-MggIndexes</code> skips a placeholder. This makes a report's views readable before any feed ran, and optional or legitimately empty feeds no longer need a workaround in the report. Test: <code>tests\Test-Store.ps1</code> (landing:), <code>tests\Test-LandingTables.ps1</code> (both reports through the runner against a twin store), and the empty-store checks in <code>tests\Test-AppReport.ps1</code> (F) and <code>tests\Test-Report.ps1</code> (R7).</li>
+<li>A report may also have <code>setup-tables.txt</code> next to <code>views.sql</code>: one line <code>&lt;Name&gt;: &lt;Column&gt;, &lt;Column&gt;</code> per setup table its views read. The installer creates each as an empty <code>Setup_&lt;Name&gt;</code> (all TEXT, as <code>Import-MggSetupTable</code> makes it) in the same transaction, when nothing of that name exists (<code>Initialize-MggSetupTable</code>); a table that exists keeps its rows and gets the declared columns it lacks, as TEXT, empty. A malformed file is refused (exit 2).</li>
+<li>Log event <code>report</code>. Config key <code>paths.reports</code> (default <code>&lt;repo&gt;\reports</code>).</li>
+</ul>
+<h2 id="setup-tables-import-mggsetuptable-in-mgg.materialize.psm1">13. Setup tables (<code>Import-MggSetupTable</code> in <code>Mgg.Materialize.psm1</code>)</h2>
+<p>A customer file as a table (<code>docs\setup-tables.md</code>).</p>
+<ul>
+<li>Folder <code>paths.setupTables</code> (default <code>&lt;config dir&gt;\setup-tables</code>). <code>&lt;Name&gt;.csv</code> becomes <code>Setup_&lt;Name&gt;</code>; all columns TEXT, names from the header line.</li>
+<li>Loaded by the runner before the first feed. The table is dropped and filled again in one transaction when the file's SHA-256 differs from <code>Meta</code> key <code>SetupTable:&lt;Name&gt;</code>, or the table is missing.</li>
+<li>A wrong file stops the run with exit 2; the last good table stays. A deleted file leaves its table.</li>
+<li>Log event <code>setup</code> (only when a file was loaded).</li>
+</ul>
+<h2 id="publishing-mgg.publish.psm1-publishers.psm1">14. Publishing (<code>Mgg.Publish.psm1</code>, <code>publishers\*.psm1</code>)</h2>
+<p>After a feed's load is complete in the store (a visit load also when <code>Partial</code>), the rows of that load can be handed to a publisher: a PowerShell module named in the config that writes them somewhere else (another database, files). For operators and for writing a publisher: <code>docs\publishing.md</code>.</p>
+<ul>
+<li><strong>The store stays the working store.</strong> Collection, the ledger, resume, the lock and the <code>_Current</code> views do not change. Without a <code>publish</code> block in the config nothing is read, created or logged: same log lines, same exit codes, no new files. The only trace is the empty table <code>Publish</code>.</li>
+<li><strong>Config.</strong> <code>publish: { provider, feeds?, maxAttempts?, settings? }</code>. <code>provider</code> is a built-in name (<code>publishers\&lt;name&gt;.psm1</code> of the repository) or the path of a <code>.psm1</code> (relative: to the config file's folder). <code>feeds</code>: the feeds that are published (absent = every feed; a name without a collector is a <code>WARN</code>). <code>maxAttempts</code> (default 5): failed attempts after which a load is left <code>Failed</code>. <code>settings</code>: opaque to the engine, handed to the provider, never logged. An unknown key, a provider that is not found, a module that does not export <code>Publish-MggLoad</code>, or a <code>Test-MggPublisher</code> that throws stops the run before the first feed: exit 2, message <code>publish: &lt;what&gt;</code>.</li>
+<li><strong>Provider contract.</strong> <code>Publish-MggLoad -Context</code> (required) writes one load and returns <code>@{ rows = &lt;int&gt; }</code>, or throws. <code>Test-MggPublisher -Settings</code> (optional; a provider that also declares <code>-ConfigDir</code> is given the config file's folder) runs once before the first feed and throws when the settings or the target are unusable. The module is imported with <code>Import-Module -Scope Local</code> inside a function of the engine module and called through its module object, so its functions are never visible to the engine and cannot shadow it.</li>
+<li><strong><code>$Context</code></strong> (hashtable): <code>settings</code>, <code>tenantName</code>, <code>configDir</code>, <code>feed</code>, <code>shape</code> (<code>sweep | visit | delta</code>), <code>loadId</code>, <code>startedUtc</code>, <code>endedUtc</code> (the load's, UTC text), <code>mode</code>, <code>tables</code>. <code>mode</code> is <code>replace</code> for a sweep (the load is the complete current content of its tables) and <code>changes</code> for delta and visit (the rows written in that load; for a delta a removal has <code>_Removed = 1</code>). <code>tables</code> has one entry per table of the feed that exists: <code>name</code>, <code>columns</code> (ordered, as they are in the table, engine columns included, <code>_RowId</code> left out), <code>keys</code> (the delta identity columns of the table; empty for sweep and visit), <code>rowCount</code> (rows of this load) and <code>GetRows</code>, a script block that returns a forward-only enumeration of the load's rows as ordered dictionaries (NULL = <code>$null</code>), oldest first. <code>GetRows</code> opens a read-only connection of its own and reads the table by a range scan of <code>_RowId</code>, one row at a time; the connection closes when the enumeration ends or is disposed. It can be called again for another pass. The engine closes anything a provider leaves open when <code>Publish-MggLoad</code> returns.</li>
+<li><strong>Bookkeeping.</strong> Table <code>Publish (LoadId PK, Feed, Provider, Status, Attempts, Rows, StartedUtc, EndedUtc, Error)</code>, <code>Status</code> = <code>Pending | Complete | Failed | Superseded</code>; <code>Attempts</code> counts failed attempts. View <code>Publish_Freshness</code>, in the spirit of <code>Feed_Freshness</code>. Both are in <code>schema.sql</code> and are added to a store made before this section by <code>Update-MggSchema</code> on open (§4). The point from which a changes feed is owed is <code>Meta</code> <code>Publish:From:&lt;feed&gt;</code> = <code>&lt;LoadId&gt;:&lt;provider&gt;</code>.</li>
+<li><strong>When.</strong> After the <code>load</code> line of a feed that ended <code>Complete</code>, and at the start of every pass before the first feed (retry; on the later passes of <code>-Loop</code> a <code>Failed</code> publish waits 10 minutes after its last attempt, and the call after a load does not retry a publish that failed in the last 5 minutes). One publish = record <code>Pending</code> → call the provider → <code>Complete</code> with <code>Rows</code>, or <code>Failed</code> with <code>Attempts + 1</code> and the error text (at most 1,000 characters). No write transaction is open while the provider runs. A publish failure never changes a load's status or the exit code; it is one <code>WARN publish</code> line and the pass goes on with the next feed.</li>
+<li><strong>Sweep rule.</strong> Only the newest <code>Complete</code> load of a sweep feed is published. Older loads of the feed that are still <code>Pending</code> or <code>Failed</code> become <code>Superseded</code>. A sweep load that was <code>Complete</code> before the publisher was configured is owed once (the newest one): the first run after turning it on publishes the current state without collecting again. A load that another provider took is owed again to the one configured now.</li>
+<li><strong>Changes rule</strong> (delta, visit). Publishable loads after the point the publisher was first configured for the feed (or last changed) are published in <code>LoadId</code> order, none skipped. A load that is <code>Failed</code> and may still be retried (<code>Attempts &lt; maxAttempts</code>) holds back the loads after it; one that is out of attempts stays <code>Failed</code> and does not. Loads that existed before the publisher was configured are never owed: for these shapes a publisher turned on later starts from the next load, and the target gets its baseline some other way (run the feed's full baseline again, or export the <code>_Current</code> view once with <code>src\Export-MggView.ps1</code>). Publishable: <code>Complete</code> for delta; <code>Complete</code>, or <code>Partial</code> with at least one row, for visit (a visit load is <code>Partial</code> when any item ended in error; the rows of the items that finished are final; a <code>Partial</code> load without rows is skipped). Sweep: <code>Complete</code> only, a partial sweep is not the full content. <code>Publish_Freshness</code> reports, for a visit feed, the newest publishable load; a store that already has the older view definition keeps it until the view is recreated (<code>schema.sql</code>).</li>
+<li><strong>Purge.</strong> <code>Remove-MggOldLoads</code> is unchanged. A load whose publish is still owed and whose rows it removes becomes <code>Superseded</code> with the reason in <code>Error</code>.</li>
+<li><strong>Log.</strong> One line per published load: <code>INFO publish feed=... load=... provider=... tables=A,B rows=n seconds=n result=Complete</code>; a failure <code>WARN publish feed=... load=... provider=... attempt=n maxAttempts=n result=Failed error=...</code>; <code>INFO publish ... result=Superseded loads=n</code>. <code>provider</code> is the built-in name or the module's file name. <code>settings</code> and anything in it are never logged. <code>-List</code> names the publisher and shows <code>Publish_Freshness</code>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Function (<code>Mgg.Publish.psm1</code>)</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Resolve-MggPublishConfig -Config -ConfigDir -RepoDir</code></td>
+<td>checks the <code>publish</code> block, finds the provider file; returns <code>@{ Name; Path; Feeds; MaxAttempts; Settings }</code> (no load)</td>
+</tr>
+<tr>
+<td><code>Open-MggPublisher -Config -ConfigDir -RepoDir [-TenantName] [-Log]</code></td>
+<td>loads the provider, checks <code>Publish-MggLoad</code>, runs <code>Test-MggPublisher</code>; returns the publisher the next functions take. <code>-Log { param($Level, $Data) }</code> is the runner's <code>publish</code> log</td>
+</tr>
+<tr>
+<td><code>Test-MggPublishFeed -Publisher -Feed</code></td>
+<td>the feed is in <code>feeds</code></td>
+</tr>
+<tr>
+<td><code>Invoke-MggPublishFeed -Store -Publisher -Collector [-RetryAfterMinutes]</code></td>
+<td>publishes what is owed for one feed (the rules above); never throws</td>
+</tr>
+<tr>
+<td><code>Invoke-MggPublishOwed -Store -Publisher -Collectors [-RetryAfterMinutes]</code></td>
+<td>the same for every feed in scope (the retry at the start of a pass)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="contribution-and-release-model">15. Contribution and release model</h2>
+<p>This section states how the project is released and what a contribution is. <code>CONTRIBUTING.md</code> is the short form for a person who wants to send something.</p>
+<p><strong>As it is.</strong> The free release carries no promise of compatibility, support or update. Views, tables, the export format and the file names of a pack export may change in any version; where the text says &quot;no promise on the format&quot;, that is the rule everywhere. The licence is Apache 2.0 and is given &quot;as is&quot;, without warranty (<code>LICENSE</code>, section 7). Nobody is obliged to answer an issue, to fix a defect or to keep a version working.</p>
+<p><strong>What is maintained.</strong> Collection is kept current: a collector follows the API it reads, and a new API version is added where the author's own work needs it. Nothing is built on request. A report, a rule or a feed that nobody here needs is not made because somebody asked for it.</p>
+<p><strong>No data from you.</strong> The project does not want data of an organisation, in an issue, a pull request or a test. No collected rows, exports, stores, logs or screenshots of a tenant; no real names, domains, addresses, ids, sizes or figures. A description or a pattern is enough, and is better. This is rule 4 of section 1 applied to contributors; <code>tests\Test-SecurityClaims.ps1</code> scans the tracked files for some of it and does not replace care. The contributor answers for what they send. The project is based in the European Union and follows its regulations; that is the only yardstick it uses, wherever a contributor or a user is. It looks at every contribution for data that should not be there and removes what it finds without discussion. It takes on the look, not the promise to detect everything. That you handed it over of your own good will changes nothing: it is not accepted, it is removed, and sending it does not make the project its keeper.</p>
+<p><strong>Your law, your responsibility.</strong> The engine reads data about the staff of the organisation that runs it: accounts, mailboxes, licences, memberships. Whether an organisation may process that data, and under which conditions, differs from country to country; in some it can be an offence. Whoever runs the engine answers for that where they are. The project gives no advice on it.</p>
+<p><strong>Code.</strong></p>
+<ul>
+<li>A contribution is merged when the project can use it. There is no obligation to merge it, and none to maintain it afterwards.</li>
+<li>It comes with tests in the style of <code>tests\</code> (plain <code>pwsh</code>, <code>PASS</code> or <code>FAIL</code> per check) and invented data only.</li>
+<li>The contributor may only submit work they have the right to give: their own work, not an employer's and not another product's code.</li>
+</ul>
+<p><strong>Your own collectors.</strong> A feed can be added by anyone without a change to the engine (<code>docs\writing-a-collector.md</code>). Give your collectors and your tables your own prefix, so that a name of yours never collides with one of the project. A feed you add may later appear in the project under another name and in another shape. Nobody reconciles the two: the project's feed is the project's, yours stays yours.</p>
+<p><strong>Setups and cases.</strong> The engine does not guess what an organisation decides for itself: which entity an object belongs to, how licences are assigned, when something counts as in use, how a bill is split, and much more. These are setup tables and rules (sections 7a and 13). A working setup is welcome as patterns, never as values: the shape of the rule, not your names. A case the engine cannot express yet is welcome as a description, in the issue form <code>.github\ISSUE_TEMPLATE\case.yml</code>:</p>
+<ol>
+<li>what you wanted decided or shown;</li>
+<li>how your organisation decides it today, in words;</li>
+<li>what the engine did;</li>
+<li>what kind of organisation, roughly (not which one).</li>
+</ol>
+<p>A case may be answered in a later version, by a quote for customisation, or not at all.</p>
+<p><strong>Connectors.</strong> The core hands findings over in one shape through generic hooks (section 14, <code>docs\roadmap.md</code>). A connector is a separate piece at the edge that delivers them to another system: ticketing, log platforms, SIEM. The author has no access to most such systems, so connectors come from the people who run them. A contributed connector:</p>
+<ul>
+<li>ships with its own test against a stand-in endpoint, in the style of <code>tests\</code>;</li>
+<li>is labelled &quot;contributed: written and maintained by its author, not tested by this project against the real system&quot;;</li>
+<li>carries what the engine produces, which is governance findings about objects and their owners, and nothing else. It never adds who performed an action, and the engine does not become a security feed because the destination is a security product.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

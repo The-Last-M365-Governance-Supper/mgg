@@ -1,0 +1,306 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/grafana-apps.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="grafana-dashboards-app-registrations-and-service-principals">Grafana dashboards: app registrations and service principals</h1>
+<p><code>reports\apps\grafana\</code> holds eight Grafana dashboards, one per question, over the views of the apps report
+(<code>reports\apps\views.sql</code>, rules in <code>docs\field-guide\report-apps.md</code>). The engine only collects; the dashboards only read views.</p>
+<p><strong>Not rendered yet.</strong> These dashboards have not been opened in Grafana: there was no Grafana to open them in. What was checked is
+the JSON (it parses, uids, tag strip, data links) and that every panel query runs on fixture stores (<code>tests\Test-AppDashboards.ps1</code>). Colours, bar and donut layout, the hidden <code>AppId</code> columns and the data links
+from bar charts follow the licence pages; these pages have not been looked at in Grafana.</p>
+<h2 id="requirements">Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Version</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grafana</td>
+<td>Tested: OSS 13.4 with frser-sqlite-datasource 4.1.3; older versions not tried</td>
+<td>Dashboard schema version 39, core panels only (stat, bar chart, donut, time series, table, text).</td>
+</tr>
+<tr>
+<td>SQLite data source plugin <code>frser-sqlite-datasource</code></td>
+<td>4.1 or later</td>
+<td>The only plugin needed. Data source options as in <code>docs\grafana-licences.md</code> (read-only, <code>temp_store(2)</code>).</td>
+</tr>
+<tr>
+<td>The apps report in the store</td>
+<td><code>reports\apps\views.sql</code></td>
+<td><code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report apps</code></td>
+</tr>
+<tr>
+<td>Feeds</td>
+<td><code>graph-applications</code>, <code>graph-service-principals</code>, <code>graph-application-owners</code>, <code>graph-service-principal-owners</code>, <code>graph-app-role-assignments</code>, <code>graph-oauth2-grants</code>, <code>graph-directory-role-assignments</code>; optional: <code>graph-app-signin-activity</code></td>
+<td>Each with at least one complete load.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="import">Import</h2>
+<ol>
+<li><strong>Dashboards</strong> &gt; <strong>New</strong> &gt; <strong>Import</strong>, upload each <code>apps-*.json</code> (or all eight through a provisioning folder).</li>
+<li>Pick the SQLite data source in <strong>Data source</strong> on any page; the strip carries the choice to the other pages.</li>
+<li>The strip lists the dashboards tagged <code>mgg-apps</code>. The titles start with a number to keep the pages in order.</li>
+</ol>
+<h2 id="variables">Variables</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Pages</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ds</code> Data source</td>
+<td>all</td>
+<td>Which SQLite data source the panels read.</td>
+</tr>
+<tr>
+<td><code>origin</code> Origin</td>
+<td>1, 2, 3, 4, 5</td>
+<td>This tenant, Other tenant, Microsoft first-party, Unknown (<code>App_Inventory.Origin</code>). <strong>Opens on This tenant</strong>; tick All to see everything. The Microsoft list is your file <code>MicrosoftTenant</code>.</td>
+</tr>
+<tr>
+<td><code>class</code> Permission class</td>
+<td>4</td>
+<td>The classes in use (<code>App_Permission</code>, <code>App_PermissionRequested</code>, <code>App_DirectoryRole</code>). Default All. Your own class names appear when your <code>PermissionClass</code> file uses them.</td>
+</tr>
+<tr>
+<td><code>application</code> Application</td>
+<td>2, 3, 4, 5, 6</td>
+<td>Pick applications by name (first 1,000 of the chosen origin); default All. All is a marker value, not a list of every id, so it stays fast at large size.</td>
+</tr>
+<tr>
+<td><code>lookup_origin</code>, <code>app</code></td>
+<td>8</td>
+<td>The Look-up lists applications of any origin by default; <code>app</code> is one application.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-pages">The pages</h2>
+<p>Each page has the question as its description and as a header band, and a Data as of card (the oldest last complete load of
+the feeds the page needs; &quot;not loaded yet&quot; when one has none).</p>
+<table>
+<thead>
+<tr>
+<th>Page (file, uid)</th>
+<th>Question</th>
+<th>Variables</th>
+<th>Panels</th>
+<th>Views</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Overview (<code>apps-overview.json</code>, <code>mgg-app-overview</code>)</td>
+<td>Where do we stand?</td>
+<td>Origin</td>
+<td>Applications and service principals (with history line); credentials ending in 30 and 7 days, without owner (status colours), high privilege; service principals by origin; credentials by time left; credential type; counts over time; applications with the most high-privilege permissions; Needs attention table</td>
+<td><code>App_Counter</code>, <code>App_CounterHistory</code>, <code>App_Inventory</code>, <code>App_Credential</code>, <code>App_HighPrivilege</code>, <code>App_OwnerStatus</code></td>
+</tr>
+<tr>
+<td>2 Credentials (<code>apps-credentials.json</code>, <code>mgg-app-credentials</code>)</td>
+<td>Which credentials have ended, end soon, or live too long?</td>
+<td>Origin, Application</td>
+<td>Cards: expired, 7, 14, 30 days, long-lived, all; ending by month (by type); applications with credentials ending in 30 days; type; lifetime; history; table of credentials to act on</td>
+<td><code>App_Credential</code>, <code>App_CounterHistory</code></td>
+</tr>
+<tr>
+<td>3 Ownership (<code>apps-ownership.json</code>, <code>mgg-app-ownership</code>)</td>
+<td>Who owns the applications, and which have nobody?</td>
+<td>Origin, Application</td>
+<td>Cards: with owner, without owner, all owners disabled, not collected, service principals without owner, owner state unknown; status donut; status by kind; owners per application; table of applications that need an owner</td>
+<td><code>App_OwnerStatus</code></td>
+</tr>
+<tr>
+<td>4 Permissions (<code>apps-permissions.json</code>, <code>mgg-app-permissions</code>)</td>
+<td>What can they do and how risky is it?</td>
+<td>Origin, Permission class, Application</td>
+<td>Cards: application, delegated, class High, requested not granted, high directory roles, names not found; donuts by class (application, delegated); most high-privilege applications; directory roles; most granted permissions; requested-but-not-granted table</td>
+<td><code>App_Permission</code>, <code>App_PermissionRequested</code>, <code>App_HighPrivilege</code>, <code>App_DirectoryRole</code></td>
+</tr>
+<tr>
+<td>5 Unused (<code>apps-unused.json</code>, <code>mgg-app-unused</code>)</td>
+<td>Is anybody still using them?</td>
+<td>Origin, Application</td>
+<td>Cards: unused, active, new, no service principal, sign-in data; status donut; days since last sign-in; table of unused applications</td>
+<td><code>App_Unused</code>, <code>App_UnusedCounter</code></td>
+</tr>
+<tr>
+<td>6 Third-party and multi-tenant (<code>apps-thirdparty.json</code>, <code>mgg-app-thirdparty</code>)</td>
+<td>Which apps of other tenants have access, and which of ours accept other tenants?</td>
+<td>Application</td>
+<td>Cards; third-party apps with the most permissions; verified publisher; sign-in audience of our apps; two tables</td>
+<td><code>App_ThirdParty</code>, <code>App_Inventory</code></td>
+</tr>
+<tr>
+<td>7 Change log (<code>apps-changes.json</code>, <code>mgg-app-changes</code>)</td>
+<td>What changed between the two newest loads?</td>
+<td>none</td>
+<td>Cards: objects added and removed, credentials added, permissions granted and removed; changes by kind; counts over time; table of changes</td>
+<td><code>App_Change</code>, <code>App_CounterHistory</code></td>
+</tr>
+<tr>
+<td>8 Look-up (<code>apps-lookup.json</code>, <code>mgg-app-lookup</code>)</td>
+<td>Everything about one application</td>
+<td>Origin (<code>lookup_origin</code>), Application (<code>app</code>)</td>
+<td>Cards: name, origin, next credential, owners, high-privilege items, sign-in; tables: details, credentials, owners and directory roles, permissions granted, permissions requested, redirect URIs</td>
+<td><code>App_Inventory</code>, <code>App_Credential</code>, <code>App_OwnerStatus</code>, <code>App_DirectoryRole</code>, <code>App_Permission</code>, <code>App_PermissionRequested</code>, <code>App_HighPrivilege</code>, <code>App_Unused</code>, and the engine view <code>Entra_ApplicationRedirectUri_Current</code></td>
+</tr>
+</tbody>
+</table>
+<p>Every application name in a table or bar chart on pages 1 to 7 is a data link to the Look-up with that application chosen
+(<code>/d/mgg-app-lookup?var-app=&lt;AppId&gt;</code>). The Look-up is the one page with more than two tables: it is the page that shows everything.</p>
+<h2 id="the-unused-page-and-the-sign-in-feed">The Unused page and the sign-in feed</h2>
+<p>Only pages 5 and 8 read <code>App_Unused</code>, which reads the optional feed <code>graph-app-signin-activity</code>. That feed uses a Microsoft Graph
+<strong>beta</strong> endpoint and needs Microsoft Entra ID P1 or P2. A store that has never landed the feed has an empty table for it (the installer makes it, <code>reports\apps\landing-tables.txt</code>),
+so <code>App_Unused</code> answers &quot;No data&quot; and the page says &quot;No sign-in data: the beta report graph-app-signin-activity has
+not been collected&quot;, the same as when the feed landed with no rows. Once the feed has run, the page shows the data. Pages 1 to 4, 6 and 7 do not depend on it.</p>
+<h2 id="how-the-pages-look">How the pages look</h2>
+<p>Core panels only. The look follows the licence Overview (<code>docs\grafana-licences.md</code>): header band and Data as of; two large
+tiles and four small ones; charts of comparison as horizontal bars; at most one or two tables, at the bottom.</p>
+<ul>
+<li><strong>Identity colours, the same on every page.</strong> Origin: This tenant <code>#338ced</code>, Other tenant <code>#e76624</code>, Microsoft first-party <code>#9887ef</code>, Unknown <code>#a3a3a3</code>. Credential type: Secret <code>#00a888</code>, Certificate <code>#d28e05</code>. Permission class: High <code>#e24d8b</code>, Medium <code>#4cb9c9</code>, Standard <code>#a9b4c2</code>, Unresolved <code>#6b6b6b</code>.</li>
+<li><strong>Status colours only for status.</strong> Good <code>#0aac23</code>, warning <code>#fbb315</code>, critical <code>#dc3c3d</code>: credentials expired or ending within 7 days red, 14 and 30 days amber, owner and sign-in status. A count that is not a status (applications, high privilege) is blue or its identity colour.</li>
+<li><strong>Empty panels say why</strong>, in one explanatory row (&quot;No credential ends within 30 days&quot;, &quot;Needs a second load of graph-applications&quot;, &quot;No owners collected: graph-application-owners has not run&quot;).</li>
+</ul>
+<h2 id="cost">Cost</h2>
+<p>Panel queries read the report views, so a panel costs what its view costs. The slowest panels are the ones that read <code>App_HighPrivilege</code> and the Overview's Needs attention table; the whole set of queries (default and All) runs in a short time on the demo store. No timing of a real store is published.</p>
+<h2 id="panels-the-dashboards-do-not-have-yet">Panels the dashboards do not have yet</h2>
+<p>Not built here (the existing panels keep working, none reads a view whose columns changed): a Tier overview (<code>App_Tier</code> by Tier and Origin, a donut), &quot;Tier 0 and Tier 1 apps&quot; table with WorstItem and WhatItAllows, &quot;Combined findings&quot; cards from the new <code>App_Counter</code> columns (Tier0, Tier1, HighNoOwner, HighUnused, UnusedLiveCred, SoleOwnerHigh, ThirdPartyHigh, GrantNotRequested, SecretOnHigh, CredNoEnd, CredExpiredTidy, AcceptedFindings), an &quot;Accepted&quot; table from <code>App_Accepted</code>, an &quot;App type&quot; donut from <code>App_Inventory.AppType</code>, and a &quot;What we could not see&quot; strip from <code>App_Coverage</code> (state per input) on every page that shows a count of owners or unused apps.</p>
+<h2 id="the-action-list-and-the-owner-list-home-page">The action list and the owner list (home page)</h2>
+<p>Three views join the apps pack to the home page (<code>docs\reports.md</code>, &quot;Joining the home page&quot;):</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>One row per</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>App_Action</code></td>
+<td>open finding</td>
+<td>Pack <code>apps</code>, applications and service principals of this tenant (Origin This tenant), except THIRDPARTYHIGH (Other tenant). One finding per object and rule; findings on <code>Setup_AppExpected</code> are in <code>App_Accepted</code> instead.</td>
+</tr>
+<tr>
+<td><code>App_Rule</code></td>
+<td>rule</td>
+<td>The sixteen rules with default priority and the state after the setup table <code>AppRule</code> (Rule, Enabled, Priority); Kind says Plain or Combined, Scope says whose objects.</td>
+</tr>
+<tr>
+<td><code>App_Ownership</code></td>
+<td>object and person who owns it</td>
+<td>Only people (a service principal as owner is counted, no row). State Disabled or Active as the owner call says, empty when it did not (Application.Read.All alone gives an id only). This report does not read the users feed, so it never says Gone or Guest.</td>
+</tr>
+</tbody>
+</table>
+<p>The previous view of that name, with the owner status per object (Has owner, No owner, All owners disabled...), is now <code>App_OwnerStatus</code>. The Ownership page reads it.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Default priority</th>
+<th>Finding</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CREDEXPIRED</code></td>
+<td>1 high</td>
+<td>The object has credentials and every one has expired (one expired next to a valid one is not reported)</td>
+<td>Check whether the application is still used, then add a new secret or certificate; retire it only when the owner confirms.</td>
+</tr>
+<tr>
+<td><code>CREDEXPIRING</code></td>
+<td>2 medium</td>
+<td>A credential ends within 30 days</td>
+<td>Renew it before it ends.</td>
+</tr>
+<tr>
+<td><code>NOOWNER</code></td>
+<td>2</td>
+<td>An application without an owner (not claimed until the owner visit has read it)</td>
+<td>Name a current person as owner; check whether it is used before anyone retires it.</td>
+</tr>
+<tr>
+<td><code>OWNERSDISABLED</code></td>
+<td>2</td>
+<td>An application whose owners are all disabled</td>
+<td>Same.</td>
+</tr>
+<tr>
+<td><code>HIGHPRIV</code></td>
+<td>2</td>
+<td>The service principal holds Tier 0 or Tier 1 permissions or directory roles (<code>App_Tier</code>; tiers from <code>Setup_PermissionClass</code>, else a name pattern); Detail gives the tier, the worst item and what it allows</td>
+<td>Check that it needs this much access.</td>
+</tr>
+<tr>
+<td><code>LONGLIVED</code></td>
+<td>3 low</td>
+<td>A credential lives longer than <code>LongLivedDays</code></td>
+<td>Replace it with one that has a shorter life.</td>
+</tr>
+<tr>
+<td><code>UNUSED</code></td>
+<td>3</td>
+<td>No sign-in within <code>UnusedDays</code> (says nothing while the optional sign-in feed has no data)</td>
+<td>Ask the owner whether it is still needed.</td>
+</tr>
+</tbody>
+</table>
+<p>| <code>CREDNOEND</code> | 2 | A credential with no end date, or ending more than <code>FarFutureYears</code> (10) from now; replaces LONGLIVED | Replace it with one that ends within a few years. |
+| <code>CREDEXPIREDTIDY</code> | 3 | Expired credentials remain next to a valid one | Check that the working credential is the one in use, then delete the expired ones. |
+| <code>SECRETONHIGH</code> | 2 (1 for Tier 0) | A Tier 0 or Tier 1 app has a valid secret | Use a certificate. |
+| <code>HIGHNOOWNER</code> | 1 | Tier 0 or 1 and no owner or all owners disabled; replaces NOOWNER, OWNERSDISABLED, HIGHPRIV | Name an owner today. |
+| <code>HIGHUNUSED</code> | 1 | Tier 0 or 1 and unused (needs sign-in data); replaces HIGHPRIV, UNUSED, UNUSEDLIVECRED | Ask the owner first; if it is not needed, disable it, and delete its credentials after a quiet period. |
+| <code>UNUSEDLIVECRED</code> | 2 | Unused and still has a valid credential; replaces UNUSED | Check with the owner that it is unused, then disable it or delete the credentials. |
+| <code>SOLEOWNERHIGH</code> | 2 | Tier 0 or 1 with exactly one owner; replaces HIGHPRIV | Name a second owner. |
+| <code>THIRDPARTYHIGH</code> | 1 | A service principal of another tenant holds Tier 0 or 1 application permissions (publisher verified or not in Detail) | Check with the business owner. |
+| <code>GRANTNOTREQUESTED</code> | 3 | A granted permission the registration no longer requests (application permissions; delegated per <code>GrantNotRequestedDelegated</code>) | Check that the application no longer needs the grant, then remove it. |</p>
+<p>The setup table <code>AppRule</code> switches a rule off (Enabled 0, false, no, off) or gives it another priority (1, 2, 3). Example: <code>reports\apps\setup-tables\AppRule.example.csv</code>.</p>
+<p>The file <code>reports\apps\kept.txt</code> keeps <code>App_Inventory</code>, <code>App_Tier</code>, <code>App_Finding</code> (under <code>App_Action</code> and <code>App_Accepted</code>), <code>App_Ownership</code>, <code>App_Counter</code> and <code>App_Change</code> as tables (<code>docs\reports.md</code>, &quot;Kept results&quot;), because the home pages ask for them in many panels.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

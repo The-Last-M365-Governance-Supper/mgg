@@ -1,0 +1,567 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/architecture.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="architecture">Architecture</h1>
+<p>Moises Governance Grid (MGG), function prefix <code>Mgg</code>. PowerShell 7.4+, one process, read-only.
+The detailed contract of each part is in <code>DESIGN.md</code>; this page is the map and the rules.</p>
+<h2 id="what-it-is">1. What it is</h2>
+<ul>
+<li><code>src\Invoke-Mgg.ps1</code> (the runner) reads <code>collectors\*.ps1</code>, calls Microsoft 365 APIs with GET, and lands the answers in a store.</li>
+<li>The store is SQLite (<code>lib\sqlite</code>, <code>Microsoft.Data.Sqlite</code>) unless <code>store.provider</code> in the config names another module.</li>
+<li>Report packs (<code>reports\&lt;pack&gt;\</code>) are views over the landed tables plus Grafana dashboards (<code>grafana\*.json</code>).</li>
+<li><code>src\Start-MggConsole.ps1</code> is a loopback web page over the same store: health, run requests, first-start Set up.</li>
+<li>Cost: nothing but the SQLite driver download. Another store plugs in at the provider seam (section 4).</li>
+</ul>
+<h2 id="rules">2. Rules</h2>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Where it is enforced</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dump data first.</strong> A collector writes what the API returned. No filtering, joining or name resolution; what matters to a site is rows in a setup table.</td>
+<td><code>docs\writing-a-collector.md</code>; <code>tests\Test-Collectors.ps1</code></td>
+</tr>
+<tr>
+<td><strong>One codebase for every tenant size.</strong> No small-tenant variant, no feature stripped for scale. Scale is handled by visit items, time budgets (<code>visitBudgetMinutes</code>), join-key indexes and kept results.</td>
+<td><code>DESIGN.md</code> 3, 4, 8</td>
+</tr>
+<tr>
+<td><strong>REST, not modules.</strong> <code>Invoke-WebRequest</code> with an app-only token; no Graph, PnP or Az module. The one exception is Exchange (connector <code>exo</code>), its collectors call the cmdlets of the <code>ExchangeOnlineManagement</code> module, which the administrator installs and the engine never downloads. <code>Assert-MggExoReadOnly</code> (<code>Mgg.Exo.psm1</code>) refuses a collector that calls anything but <code>Get-*</code>, <code>*-Mgg*</code>, its own functions or a short utility list; the real guard is the app's view-only Exchange role.</td>
+<td><code>src\lib\Mgg.Http.psm1</code>, <code>src\lib\Mgg.Exo.psm1</code></td>
+</tr>
+<tr>
+<td><strong>Read-only.</strong> <code>Invoke-MggApi</code> refuses any method but GET before a token is requested, unless the caller passes <code>-ReadPost</code>. Two collectors do: <code>graph-room-schedule</code> (<code>POST /users/{room}/calendar/getSchedule</code>) and <code>powerbi-scan</code> (<code>POST /admin/workspaces/getInfo</code>); <code>tests\Test-Collectors.ps1</code> G2 and <code>tests\Test-SecurityClaims.ps1</code> W1 and W3 pin that.</td>
+<td><code>Mgg.Http.psm1</code> (<code>read-only: ... is refused</code>); <code>docs\security-assessment.md</code></td>
+</tr>
+<tr>
+<td><strong>Data mapping, not entity logic.</strong> Packs map fields to columns and name a person, group or site as the API does. Rules a customer chooses (which groups, which departments) are setup tables and <code>config\dimension-rules.json</code>, not code.</td>
+<td><code>docs\setup-tables.md</code>, <code>docs\dimension-rules.md</code></td>
+</tr>
+<tr>
+<td><strong>Secrets sealed.</strong> A secret in the config is <code>mggseal:v1:...</code>. <code>Resolve-MggSecretSetting</code> refuses plain text unless <code>allowPlainSecrets</code> is true (default false, tests only); the console's Secrets section reports a plain one as FAIL.</td>
+<td><code>src\lib\Mgg.Seal.psm1</code></td>
+</tr>
+<tr>
+<td><strong>No tenant values in the repo.</strong> Examples use <code>contoso</code>; <code>/config/*.json</code> (except the two <code>*.example.json</code>), <code>/store/</code>, <code>/logs/</code>, <code>*.db</code> are git-ignored.</td>
+<td><code>.gitignore</code></td>
+</tr>
+<tr>
+<td><strong>No SQL outside the provider.</strong></td>
+<td><code>tests\Test-StoreProvider.ps1</code> C5</td>
+</tr>
+</tbody>
+</table>
+<h2 id="data-path">3. Data path</h2>
+<p>The console's Pipeline page shows one line per feed in these four stages. Each stage is a real object:</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Object</th>
+<th>Healthy when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Worker</td>
+<td>a collector file <code>collectors\&lt;feed&gt;.ps1</code>, registered as a row of <code>Feed</code></td>
+<td>newest <code>Complete</code> row in <code>Load</code> is younger than 2 x cadence (<code>Feed_Freshness.IsStale</code>)</td>
+</tr>
+<tr>
+<td>Host</td>
+<td>the machine whose runner ran it: <code>Load.Host</code>, row in <code>Host</code></td>
+<td>runner alive, host <code>Enabled = 1</code></td>
+</tr>
+<tr>
+<td>Table</td>
+<td>landing tables of the feed (<code>FeedTable</code>) and their <code>&lt;Table&gt;_Current</code> views</td>
+<td>newest complete load has rows and a current view</td>
+</tr>
+<tr>
+<td>Grafana</td>
+<td>views in <code>reports\*\views.sql</code> that read the table, kept results, dashboards</td>
+<td>pack installed, kept results not stale (<code>Mgg_KeptResult.Stale</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>One pass of the runner (<code>Invoke-Mgg.ps1</code>, DESIGN 8):</p>
+<ol>
+<li>Take the lock <code>&lt;database&gt;.lock</code> (held: exit 3). Open the store, register every collector (<code>Register-MggFeed</code>), build missing join-key indexes, import <code>setups\*.csv</code> and <code>setup-tables\*.csv</code>.</li>
+<li>Per enabled feed: <code>Start-MggLoad</code>, run the collector, rows go through <code>Write-MggRows</code> (every 500 rows for sweep and delta; per item in one transaction for visit), <code>Complete-MggLoad</code>, <code>Update-MggCurrentView</code>.</li>
+<li>After the feeds: pivots, dimension views, <code>Update-MggKeptResults</code>, daily <code>Remove-MggOldLoads</code> (<code>runner.keepDays</code>, 30) and HTTP-record purge (<code>runner.httpKeepDays</code>).</li>
+<li>Optional publish hook (<code>publish</code> config, <code>publishers\csv.psm1</code> is the reference).</li>
+</ol>
+<p>Runner exit codes: 0 clean, 1 a feed failed, 2 configuration or driver, 3 already running, 4 host not in <code>hosts.allowed</code>, 5 <code>-Feed</code> asked on an excluded host, 6 demo mode (<code>&quot;demo&quot;: true</code> in the config, or the demo marker in the store; only <code>-List</code> runs), 7 PowerShell older than the minimum (every entry script and tool says so before anything else; the portable zip of PowerShell 7 needs no administrator rights), 8 the demo state of the store could not be determined (unreadable store, driver or marker; nothing is collected).</p>
+<h2 id="the-store">4. The store</h2>
+<p>Tables of <code>src\sql\schema.sql</code> (engine schema version in <code>src\sql\schema.version</code>, recorded in <code>Meta.SchemaVersion</code>; see <code>docs\upgrade-and-uninstall.md</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Table / view</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Meta</code></td>
+<td>key/value: <code>State:&lt;feed&gt;</code> (delta link), <code>RunRequest:&lt;feed&gt;</code>, <code>Setting:&lt;feed&gt;</code>, <code>StopRequest</code>, <code>Runner</code>, <code>Pace:&lt;connector&gt;</code>, <code>SetupTableUtc:&lt;Name&gt;</code>, <code>LandingPlaceholder:&lt;table&gt;</code></td>
+</tr>
+<tr>
+<td><code>Feed</code></td>
+<td>one row per collector: <code>Shape</code>, <code>Connector</code>, <code>CadenceMinutes</code>, operator-owned <code>Enabled</code> and <code>CadenceOverride</code>, <code>Tables</code>, <code>KeysSql</code>, <code>Identity</code>, <code>Indexes</code></td>
+</tr>
+<tr>
+<td><code>FeedTable</code></td>
+<td>which feed owns a landing table (written on first write)</td>
+</tr>
+<tr>
+<td><code>Load</code></td>
+<td>the ledger. <code>Status</code> = Running, Complete, Partial, Failed, Abandoned. Also <code>Rows</code>, <code>ItemsTotal/Done/Failed</code>, <code>IsBaseline</code> (delta), <code>Host</code></td>
+</tr>
+<tr>
+<td><code>VisitItem</code></td>
+<td>one row per item of a visit feed: <code>Status</code> Queued, Running, Done, Failed, Parked; <code>Attempts</code>, <code>DueUtc</code>, <code>Present</code>, <code>LastLoadId</code></td>
+</tr>
+<tr>
+<td><code>Host</code></td>
+<td>machines: <code>FirstSeenUtc</code>, <code>LastSeenUtc</code>, <code>Enabled</code>, <code>Note</code> (section 10)</td>
+</tr>
+<tr>
+<td><code>Publish</code>, <code>Publish_Freshness</code></td>
+<td>publish-hook bookkeeping</td>
+</tr>
+<tr>
+<td><code>Feed_Freshness</code>, <code>Visit_Freshness</code></td>
+<td>freshness per feed; per visit feed item counts</td>
+</tr>
+<tr>
+<td><code>HttpMinute</code>, <code>Http_*</code> views</td>
+<td><code>src\sql\http.sql</code>: calls per minute, connector, API host, feed, load (section 8)</td>
+</tr>
+<tr>
+<td><code>PropertySetup</code>, <code>Setup_&lt;Name&gt;</code>, <code>Dim*</code></td>
+<td>setup data for pivots, customer CSVs, dimension rules</td>
+</tr>
+</tbody>
+</table>
+<p>Landing tables (<code>Entra_User</code>, <code>Spo_Site</code>, ...) are made by the sink on first write and get the columns <code>_RowId</code>, <code>_LoadId</code>, <code>_ItemKey</code>, <code>_CollectedUtc</code> (delta tables also <code>_Removed</code>). A report never reads them; it reads <code>&lt;Table&gt;_Current</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th><code>_Current</code> shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sweep</td>
+<td>rows of the newest <code>Complete</code> load</td>
+</tr>
+<tr>
+<td>visit</td>
+<td>per item, rows of its last successful load (<code>VisitItem.LastLoadId</code>), <code>Present = 1</code> only</td>
+</tr>
+<tr>
+<td>delta</td>
+<td>latest row per identity since the newest <code>Complete</code> baseline, removals left out</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Contract views</strong> <code>Mgg_Action</code>, <code>Mgg_Ownership</code>, <code>Mgg_ObjectEntity</code>, <code>Mgg_Contract</code>: empty at first; after every <code>Install-MggReport.ps1</code>, <code>Update-MggContractViews</code> (<code>Mgg.Materialize.psm1</code>) unions each installed pack's <code>&lt;Prefix&gt;_Action</code>, <code>&lt;Prefix&gt;_Ownership</code> and <code>&lt;Prefix&gt;_ObjectEntity</code> that has the required columns. <code>Mgg_Contract</code> lists which views were taken (<code>Included</code>) and why not (<code>Reason</code>). Columns: <code>docs\reports.md</code>.</p>
+<p><strong>Kept results.</strong> A pack lists slow views in <code>kept.txt</code>. The installer installs the SELECT as <code>&lt;Name&gt;__src</code> and makes <code>&lt;Name&gt;</code> a table built from it (a view over <code>__src</code> until the first build). Table <code>KeptResult</code> records <code>BuiltUtc</code>, <code>AfterLoadId</code>, <code>Landing</code>, <code>SetupKeys</code>; <code>Mgg_KeptResult.Stale</code> is 1 when a feed that writes one of those tables finished a load after the build, or a setup table was reloaded. The runner rebuilds stale ones after its feeds (<code>runner.keptResults</code>, <code>runner.keptMinMinutes</code>); <code>Install-MggReport.ps1 -Report &lt;pack&gt; -RefreshKept</code> does it by hand.</p>
+<h3 id="provider-seam">Provider seam</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src\lib\Mgg.Store.psm1</code></td>
+<td>facade the engine imports; no SQL; forwards each call to the active provider; validates a provider against the contract</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.StoreContract.psd1</code></td>
+<td>the contract as data: <code>Version = 1</code>, 99 <code>Required</code> names in 13 groups, 22 <code>Optional</code>, 10 <code>Neutral</code></td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.Store.Forwarders.ps1</code></td>
+<td>generated by <code>tools\New-MggStoreForwarders.ps1</code> (<code>-Check</code> verifies); parameters copied from the SQLite provider. Rerun after any parameter change</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.StoreCommon.psm1</code></td>
+<td>the <code>Neutral</code> names, shared with providers</td>
+</tr>
+<tr>
+<td><code>src\lib\providers\Mgg.Store.Sqlite.psm1</code></td>
+<td>built-in provider and the reference; all SQL of the engine</td>
+</tr>
+</tbody>
+</table>
+<p>Config: <code>&quot;store&quot;: { &quot;provider&quot;: &quot;sqlite&quot;, &quot;providerPath&quot;: &quot;...\\x.psm1&quot;, &quot;settings&quot;: {} }</code>. <code>providerPath</code> is required for any name but <code>sqlite</code>. A bad block stops the run before the first feed, exit 2. Two places still run operator-written SQL, each through one contract function: <code>Invoke-MggKeysQuery</code> (a collector's <code>keys:</code>) and <code>Install-MggViewText</code> (a pack's <code>views.sql</code>). <code>views.sql</code> is dialect-specific; a new store needs its own copy of each pack.</p>
+<p>Optional names and what omitting them costs:</p>
+<table>
+<thead>
+<tr>
+<th>Optional name</th>
+<th>Without it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Register-MggHost</code>, <code>Get-MggHost</code>, <code>Set-MggHost</code></td>
+<td>no host list: every host may collect; Hosts page says so and cannot exclude</td>
+</tr>
+<tr>
+<td><code>Get-MggLoadSummary</code></td>
+<td>console sums <code>Get-MggLoadList</code> (newest 5000 loads) instead; slower, capped (<code>opsSource</code>)</td>
+</tr>
+<tr>
+<td><code>Get-MggHttpSummary</code></td>
+<td>Pipeline &gt; Throttling tab says &quot;not available with this store provider&quot;</td>
+</tr>
+<tr>
+<td><code>Get-MggViewRows</code></td>
+<td>a notification run says so and stops (the notification engine reads a named view with it)</td>
+</tr>
+<tr>
+<td><code>Save-MggNotifyState</code>, <code>Add-MggNotifySent</code></td>
+<td>no notification command: they are its only writes (notice ledger, run record, sent-log of the optional sender)</td>
+</tr>
+<tr>
+<td><code>Invoke-MggStoreCheckpoint</code></td>
+<td>nothing is lost: the runner asks for one between feeds, a provider without a write-ahead log has none</td>
+</tr>
+<tr>
+<td><code>Set-MggStoreAtRest</code></td>
+<td>nothing is lost: a provider whose store is always readable by a reader has nothing to do</td>
+</tr>
+<tr>
+<td><code>Invoke-MggQuery</code>, <code>Invoke-MggNonQuery</code>, <code>Get-Mgg*Sql</code></td>
+<td>tests and tools only; the engine never calls them</td>
+</tr>
+</tbody>
+</table>
+<p><code>Write-MggHttpMinute</code> is <strong>required</strong>, not optional. A provider needs the table <code>HttpMinute</code> and the six <code>Http_*</code> views too (<code>docs\throttling.md</code> section 6).</p>
+<h2 id="collectors">5. Collectors</h2>
+<p>A collector is <code>collectors\&lt;name&gt;.ps1</code>: a header, then <code>param($Item, $Context)</code>. Header keys (<code>$script:HeaderKeys</code> in <code>Mgg.Collector.psm1</code>; unknown keys are an error):</p>
+<pre><code>&lt;#mgg
+name: spo-site-admin          # = file name
+shape: visit                  # sweep | visit | delta
+connector: spo                # graph | spo | powerbi | exo
+cadenceMinutes: 10080
+tables: Spo_SiteAdmin, Spo_SiteAdminVisit
+indexes: Spo_SiteAdmin(SiteId)
+keys: from Spo_Site_Current select WebUrl where IsPersonalSite = 0
+permissions: SharePoint Sites.FullControl.All (application)
+description: ...
+#&gt;
+</code></pre>
+<p>Also <code>maxAttempts</code> (default 3), <code>policy</code> (throttling policy name), <code>identity</code> (delta only), <code>uri</code> (header-only collector, no code).</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Runs</th>
+<th><code>$Item</code></th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sweep</td>
+<td>once per load</td>
+<td><code>$null</code></td>
+<td>one paged call lists everything</td>
+</tr>
+<tr>
+<td>visit</td>
+<td>once per item of the <code>keys:</code> list</td>
+<td><code>@{ key; attempt }</code></td>
+<td>one call per object; an item's rows and state commit together; <code>Done</code>/<code>Fail</code>/<code>Error</code>/<code>Retry</code> outcomes decide the next due time (DESIGN 4)</td>
+</tr>
+<tr>
+<td>delta</td>
+<td>once per load</td>
+<td><code>$null</code></td>
+<td>the service reports changes; state in <code>$Context.state</code> (<code>Meta State:&lt;feed&gt;</code>); <code>Write-MggRow -Removed</code>; <code>Reset-MggState</code> forces a new baseline</td>
+</tr>
+</tbody>
+</table>
+<p><code>keys:</code> neutral form is <code>from &lt;Table&gt; select &lt;Col&gt; [trim] [lower] [where ...] [batch N]</code>, passed to the provider as data. The old single-SELECT form is SQLite-only. A visit collector waits (log <code>waiting</code>) until the table <code>keys:</code> reads exists.</p>
+<p>Registration: none by hand. The runner reads the folder each pass. Run one now: <code>Invoke-Mgg.ps1 -Feed &lt;name&gt;</code>; list: <code>-List</code>. Recipe: <code>docs\writing-a-collector.md</code>.</p>
+<h2 id="report-packs">6. Report packs</h2>
+<p><code>reports\&lt;pack&gt;\</code>:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>views.sql</code></td>
+<td>only <code>DROP VIEW IF EXISTS</code> and <code>CREATE VIEW</code>; no name ending <code>_Current</code>, <code>_Dim</code>, <code>_Wide</code>, none starting <code>Mgg_</code></td>
+</tr>
+<tr>
+<td><code>landing-tables.txt</code></td>
+<td><code>&lt;Table&gt;: &lt;cols&gt;</code>; installer makes missing ones as empty placeholders so every view reads before any feed ran</td>
+</tr>
+<tr>
+<td><code>setup-tables.txt</code>, <code>setup-tables\*.example.csv</code></td>
+<td>empty <code>Setup_&lt;Name&gt;</code> tables a pack joins; the customer's real CSV goes in <code>config\setup-tables\</code></td>
+</tr>
+<tr>
+<td><code>kept.txt</code></td>
+<td>views kept as tables, build order, optional indexes</td>
+</tr>
+<tr>
+<td><code>grafana\*.json</code></td>
+<td>dashboards; <code>tools\Import-MggDashboards.ps1</code> pushes them</td>
+</tr>
+</tbody>
+</table>
+<p><code>src\Install-MggReport.ps1 -Report &lt;pack&gt;</code>: checks statements before opening the store (exit 2), applies them in one transaction (exit 1 if refused), builds kept tables after it, then refreshes the contract views. Packs: licences, apps, mailboxes, identity, copilot, powerbi, sites, rooms, retention, groups, service, home, and engine (throttling dashboards, no <code>views.sql</code>). <code>home</code> knows no pack; it reads <code>Mgg_Action</code> and <code>Mgg_Ownership</code>. Full rules: <code>docs\reports.md</code>.</p>
+<h2 id="sign-in-and-secrets">7. Sign-in and secrets</h2>
+<ul>
+<li>Certificate client assertion: <code>Mgg.Http.psm1</code> signs a JWT (RS256, <code>x5t</code>) with the certificate named by <code>auth.thumbprint</code> (or <code>auth.pfxPath</code> + <code>auth.pfxPasswordEnv</code>), posts <code>client_credentials</code> to <code>login.microsoftonline.com</code>. Token cached in memory per <code>clientId|scope</code>; never on disk. <code>connectors.&lt;name&gt;.auth</code> overrides per connector.</li>
+<li>Client secret as an alternative sign-in: an <code>auth</code> block may carry <code>clientSecret</code> (sealed <code>mggseal:v1</code> text) instead of <code>thumbprint</code>/<code>pfxPath</code>; exactly one method per block. <code>graph</code>, <code>powerbi</code> and the default accept it; <code>spo</code> and <code>exo</code> refuse it (SharePoint REST and the Exchange module both need a certificate). The sealed text names the certificate that opens it; <code>Get-MggToken</code> opens it only for the token request and clears it. See <code>docs\security-assessment.md</code>.</li>
+<li><code>Mgg.Seal.psm1</code> seals a value with the sign-in certificate: RSA PKCS#1 SHA-256 signature over <code>mgg-seal-v1|&lt;thumbprint&gt;|&lt;salt&gt;</code> (checked deterministic by signing twice), HKDF-SHA256 to a key, AES-256-GCM with the setting name as AAD. Format <code>mggseal:v1:&lt;thumbprint&gt;:&lt;salt&gt;:&lt;nonce&gt;:&lt;tag&gt;:&lt;ciphertext&gt;</code>. Opened in memory by <code>Resolve-MggSecretSetting</code>. ECDSA certificates are refused (not deterministic). Sealed under one setting name it opens only under that name.</li>
+<li>Seal with <code>tools\Protect-MggSecret.ps1</code> or the console's Configuration page.</li>
+<li>Full account, permissions per collector, every host contacted: <code>docs\security-assessment.md</code>.</li>
+</ul>
+<h2 id="throttling">8. Throttling</h2>
+<ul>
+<li><code>Mgg.Http.psm1</code> counts every call per minute, connector, API host, feed, load and writes <code>HttpMinute</code> through <code>Write-MggHttpMinute</code>. No URL, item key or token is stored (<code>tests\Test-Throttle.ps1</code> checks).</li>
+<li>Profiles <code>gentle</code>, <code>balanced</code> (default), <code>aggressive</code> per connector: <code>connectors.&lt;name&gt;.profile</code>. Resolution order: feed <code>policy:</code>, connector keys, profile, module default. <code>pacing: adaptive</code> steers the call gap with <code>Step-MggPacing</code>, learned gap kept in <code>Meta Pace:&lt;connector&gt;</code>. A <code>Retry-After</code> is always waited in full.</li>
+<li><code>Http_Headroom</code> gives <code>SafeCallsPerMinute</code> and <code>RefusedAtCallsPerMinute</code>. Exchange calls are not counted (module, not HTTP).</li>
+<li>Pack <code>reports\engine</code> (dashboards only). Details: <code>docs\throttling.md</code>.</li>
+</ul>
+<h2 id="console">9. Console</h2>
+<ul>
+<li><code>Start-MggConsole.ps1 [-ConfigPath] [-Port 8787] [-NoBrowser]</code>; exit 0 or 2.</li>
+<li>Binds <code>127.0.0.1</code>/<code>localhost</code>; refuses non-loopback peers, other <code>Host</code> and <code>Origin</code>; every POST needs <code>X-Mgg-Token</code>, random per start, embedded in the page. No users or roles: anyone logged on to the host can use it.</li>
+<li>Pages: Pipeline (tabs By worker, By report, Runs, Loads, Throttling), Feeds, Items, Setup (property keys), Hosts, Log, Configuration, Set up (nine steps; the only page without a config).</li>
+<li>It holds no SQL (<code>tests\Test-StoreProvider.ps1</code> C5); it reads and writes through contract functions. It never collects: &quot;Run now&quot; writes <code>Meta RunRequest:&lt;feed&gt;</code>; the runner acts on it. Config writes are limited to an allow-listed key set, with a timestamped backup.</li>
+<li>Details and security model: <code>docs\console.md</code>.</li>
+</ul>
+<h2 id="hosts">10. Hosts</h2>
+<p>Several machines can run runners against one store; with the SQLite provider they take turns, only one runs at a time. <code>Register-MggHost</code> is called at runner start and every pass; <code>Load.Host</code> records who ran each load. <code>Host.Enabled = 0</code> (console, Hosts): that runner logs <code>INFO host ... action=excluded</code> and collects nothing (re-checked each poll in <code>-Loop</code>). <code>hosts.allowed</code> in the config is a hard list: a runner on any other machine exits 4. The lock <code>&lt;database&gt;.lock</code> still allows one runner per SQLite file.</p>
+<h2 id="release-stance">11. Release stance</h2>
+<ul>
+<li>The repo contains the engine, the SQLite provider, the packs and these docs. Other store providers are separate modules loaded by config; none is in this repo. The repo itself states no commercial terms.</li>
+<li>No customer, tenant or entity logic in the repo. Examples and tests use <code>contoso</code>.</li>
+</ul>
+<h2 id="file-map">12. File map</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src\Invoke-Mgg.ps1</code></td>
+<td>runner</td>
+</tr>
+<tr>
+<td><code>src\Start-MggConsole.ps1</code>, <code>src\console\index.html</code></td>
+<td>console server and single page</td>
+</tr>
+<tr>
+<td><code>src\Install-MggReport.ps1</code></td>
+<td>install a pack's views, kept tables, contract views</td>
+</tr>
+<tr>
+<td><code>src\Import-MggRows.ps1</code>, <code>src\Export-MggView.ps1</code></td>
+<td>land pipeline objects as a table; export a view as CSV</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.Http.psm1</code></td>
+<td>connectors, token, paging, throttling, HTTP record</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.Exo.psm1</code></td>
+<td>Exchange module connector</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.Collector.psm1</code></td>
+<td>header parser, row buffer, run one item</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.Materialize.psm1</code></td>
+<td>pivots, dimension views, setup tables, contract-view update</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.Publish.psm1</code>, <code>Mgg.Import.psm1</code>, <code>Mgg.Export.psm1</code></td>
+<td>publish hook, import, export</td>
+</tr>
+<tr>
+<td><code>src\Send-MggNotification.ps1</code>, <code>src\lib\Mgg.Notify.psm1</code>, <code>notify\</code></td>
+<td>notification engine: definitions, templates, themes, outbox sender (<code>docs\notifications.md</code>)</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.Seal.psm1</code>, <code>Mgg.Setup.psm1</code></td>
+<td>sealing; Set up checks and the permission plan</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.Store*.psm1</code>, <code>Mgg.StoreContract.psd1</code>, <code>providers\</code></td>
+<td>store seam (section 4)</td>
+</tr>
+<tr>
+<td><code>src\sql\schema.sql</code>, <code>http.sql</code></td>
+<td>engine tables and views (SQLite dialect)</td>
+</tr>
+<tr>
+<td><code>collectors\</code></td>
+<td>one file per collector (all of them, with status: <code>docs\status.md</code>)</td>
+</tr>
+<tr>
+<td><code>reports\</code></td>
+<td>packs (section 6)</td>
+</tr>
+<tr>
+<td><code>setups\</code>, <code>config\</code></td>
+<td>shipped property-bag setup; example configs (own <code>config\*.json</code> ignored)</td>
+</tr>
+<tr>
+<td><code>docs\</code></td>
+<td>documentation; index in <code>docs\README.md</code></td>
+</tr>
+<tr>
+<td><code>tests\</code></td>
+<td>the <code>Test-*.ps1</code> suites plus fixtures; offline</td>
+</tr>
+<tr>
+<td><code>tools\</code></td>
+<td><code>Restore-Dependencies.ps1</code>, <code>Protect-MggSecret.ps1</code>, <code>Import-MggDashboards.ps1</code>, <code>New-MggStoreForwarders.ps1</code></td>
+</tr>
+<tr>
+<td><code>publishers\csv.psm1</code></td>
+<td>reference publisher</td>
+</tr>
+</tbody>
+</table>
+<h2 id="glossary">13. Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>feed</td>
+<td>one collector as the store knows it: a <code>Feed</code> row, its loads, its tables</td>
+</tr>
+<tr>
+<td>load</td>
+<td>one run of a feed: a <code>Load</code> row and the rows with that <code>_LoadId</code></td>
+</tr>
+<tr>
+<td>sweep, visit, delta</td>
+<td>collector shapes (section 5)</td>
+</tr>
+<tr>
+<td>baseline</td>
+<td>a delta load that began with empty state; <code>Load.IsBaseline = 1</code></td>
+</tr>
+<tr>
+<td>kept result</td>
+<td>a pack view stored as a table, rebuilt when stale</td>
+</tr>
+<tr>
+<td>pack</td>
+<td>a folder under <code>reports\</code></td>
+</tr>
+<tr>
+<td>contract view</td>
+<td><code>Mgg_Action</code>, <code>Mgg_Ownership</code>, <code>Mgg_ObjectEntity</code>, <code>Mgg_Contract</code>; also the store contract's <code>_Action</code>/<code>_Ownership</code>/<code>_ObjectEntity</code> pack views feed them</td>
+</tr>
+<tr>
+<td>provider</td>
+<td>a module implementing <code>Mgg.StoreContract.psd1</code></td>
+</tr>
+<tr>
+<td>profile</td>
+<td><code>gentle</code>, <code>balanced</code> or <code>aggressive</code> throttling settings</td>
+</tr>
+<tr>
+<td>headroom</td>
+<td><code>Http_Headroom</code>: the pace that ran clean versus the pace that was refused</td>
+</tr>
+</tbody>
+</table>
+<h2 id="extending">14. Extending</h2>
+<table>
+<thead>
+<tr>
+<th>To</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>add a collector</td>
+<td><code>docs\writing-a-collector.md</code>; copy a sibling of the same shape; offline test pattern in <code>tests\Test-Collectors.ps1</code></td>
+</tr>
+<tr>
+<td>add a pack</td>
+<td><code>docs\reports.md</code>, <code>docs\field-guide\</code>; model on <code>reports\groups</code> (landing tables, setup tables, kept results, <code>Group_Action</code>, <code>Group_Ownership</code>)</td>
+</tr>
+<tr>
+<td>add a store provider</td>
+<td><code>src\lib\Mgg.StoreContract.psd1</code>; copy the behaviour of <code>providers\Mgg.Store.Sqlite.psm1</code>; run <code>tools\New-MggStoreForwarders.ps1 -Check</code> and <code>tests\Test-StoreProvider.ps1</code></td>
+</tr>
+<tr>
+<td>run tests</td>
+<td><code>Get-ChildItem tests\Test-*.ps1 | % { pwsh -NoProfile -File $_.FullName }</code>; they need <code>lib\sqlite</code> or they print <code>SKIPPED</code> and exit 0</td>
+</tr>
+</tbody>
+</table>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

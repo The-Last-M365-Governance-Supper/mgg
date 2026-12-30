@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>powerbi/README.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="a-demonstration-report-for-the-licences-pack-power-bi">A demonstration report for the licences pack (Power BI)</h1>
+<p><code>MGG-Licences.zip</code> is a Power BI project, a demonstration: a report on the licences pack that reads the folder of CSV files which the pack export writes. It shows that the numbers of the pack can be taken to a report with no server in between. It holds no data, no name, no address and no id of any organisation.</p>
+<h2 id="what-is-in-it">What is in it</h2>
+<p>The zip unpacks to a Power BI project (<code>MGG Licences.pbip</code>, a report folder and a semantic model folder, all plain text files). There is one parameter, <code>SourceFolder</code>. The report reads the files of that folder and nothing else.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>Power BI Desktop on Windows.</li>
+<li>A folder written by the export of the pack, from a store that holds the licences pack:</li>
+</ul>
+<pre><code>pwsh -NoProfile -File src\Export-MggView.ps1 -Pack licences -OutDir .\exports\licences
+</code></pre>
+<p>(Any folder will do; <code>docs\export.md</code> describes the command. Use a demo store first: the files then hold invented data.)</p>
+<h2 id="steps">Steps</h2>
+<ol>
+<li>Unpack <code>MGG-Licences.zip</code> into an empty folder.</li>
+<li>Open <code>MGG Licences.pbip</code> with Power BI Desktop.</li>
+<li>Under Transform data, Edit parameters, set <code>SourceFolder</code> to the folder that the export wrote (the project ships with a placeholder path; use the full path of the folder, for example the <code>exports\licences</code> folder of the unpacked <code>mgg</code> folder).</li>
+<li>Refresh.</li>
+</ol>
+<h2 id="built-for-one-shape-of-the-export">Built for one shape of the export</h2>
+<p>The report is built for one shape of the export folder, and its About page says so: the page shows the shape value it was built for and compares it with the <code>ExportShape</code> that the export writes into <code>Mgg_Export.csv</code>. When the two differ, the footer of every page and the About page say that the folder has another shape than the report was built for. The refresh may then fail, or a figure may be missing or wrong.</p>
+<p><strong>Built for release candidate 8 of MGG 1.0.0</strong> (the tree of commit <code>8fde983</code>), shape value <code>8c0117d8438e</code>.</p>
+<p>This tree is later than that release candidate. Its licence views have more columns, and a few more views, so the shape value of a folder exported from this tree is another one, and the report shows the warning above until its author has rebuilt it for the new shape. The report in the zip is shipped as it was made; it was not edited for this tree.</p>
+<h2 id="no-promise">No promise</h2>
+<p>This is a demonstration. There is no promise that the files or the report stay as they are in a later release: the names and the columns of the export, and with them this report, may change in any release, and a new release may bring a new report or none.</p>
+<h2 id="tests">Tests</h2>
+<p><code>tests\Test-PublicReport.ps1</code> unpacks the zip and checks that it holds only project files and nothing that belongs to an organisation (no data file, no cache folder, no drive path but the placeholder, no network path, no address, no link but the schema hosts, no identifier).</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

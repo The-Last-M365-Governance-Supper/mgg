@@ -1,0 +1,253 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/export.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="flat-export-to-csv">Flat export to CSV</h1>
+<p>Writes any view or table of the store to a CSV file, for Excel or for a tool that reads files. It is the same data the
+reports read, with nothing added: <code>Entra_User_Current</code> gives the users of the newest complete load, <code>Spo_SitePropertyBag_Wide</code>
+gives the wide property bag, a <code>&lt;Table&gt;_Dim</code> view gives the dimension columns.</p>
+<pre><code>pwsh -NoProfile -File src\Export-MggView.ps1 -View Entra_User_Current
+pwsh -NoProfile -File src\Export-MggView.ps1 -View Exo_Mailbox_Current -Columns UserPrincipalName,PrimarySmtpAddress -MaxRows 1000 -OutFile C:\Reports\mailboxes.csv
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-ConfigPath</code></td>
+<td>the runner's config file; default <code>config\mgg.json</code>. Only <code>database</code>, <code>paths.driver</code>, <code>paths.logs</code> and <code>paths.exports</code> are read.</td>
+</tr>
+<tr>
+<td><code>-View &lt;name&gt;[,&lt;name&gt;...]</code></td>
+<td>a table or view of the store, any letter case. A plain identifier (letters, digits, underscore), and it must exist. A list (<code>-View A,B,C</code>) exports each one to a file of its own in the same process (see &quot;Several views in one process&quot;).</td>
+</tr>
+<tr>
+<td><code>-Columns a,b,c</code></td>
+<td>optional: these columns, in this order. Each one is a plain identifier and must be a column of the view. Default: all columns.</td>
+</tr>
+<tr>
+<td><code>-MaxRows &lt;n&gt;</code></td>
+<td>optional: write at most <code>n</code> data rows. The log line says when more rows were left out. 0 or absent: all rows.</td>
+</tr>
+<tr>
+<td><code>-OutDir &lt;folder&gt;</code></td>
+<td>optional: the folder for the files of one or more views, named <code>&lt;View&gt;-&lt;yyyyMMdd-HHmmss&gt;.csv</code>. Default: <code>paths.exports</code>. Not together with <code>-OutFile</code>.</td>
+</tr>
+<tr>
+<td><code>-OutFile &lt;path&gt;</code></td>
+<td>optional, one view only (several views and <code>-OutFile</code>: exit 2). Default: <code>&lt;config dir&gt;\exports\&lt;View&gt;-&lt;yyyyMMdd-HHmmss&gt;.csv</code> (<code>paths.exports</code> in the config moves the folder). An existing file of that name is replaced when the export is complete.</td>
+</tr>
+<tr>
+<td><code>-NeutraliseFormulas</code></td>
+<td>optional: text that begins with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> gets a leading apostrophe, so Excel cannot run it as a formula. Off by default because it changes the data (a phone number <code>+49 ...</code> becomes <code>'+49 ...</code>). Use it when the file goes to people who open it in Excel and the data holds text that other people typed, such as display names.</td>
+</tr>
+</tbody>
+</table>
+<p>There is no <code>-Where</code>: the command line never turns into SQL. The names are checked against the store's own list of tables,
+views and columns, and only the names found there go into the query. To export a subset of rows, make a view for it (setup
+tables and generated views are how the engine does that) or filter in the spreadsheet.</p>
+<h2 id="the-file">The file</h2>
+<ul>
+<li>UTF-8 <strong>with</strong> a byte order mark, so Excel reads accented and non-Latin text correctly. CRLF line ends. The first line is the header.</li>
+<li>A field is in double quotes when it holds a comma, a double quote or a line break, or starts or ends with a space; a quote inside is doubled (RFC 4180).</li>
+<li>NULL is an empty field. Numbers are written with a dot, without thousands separators. Dates are what the store holds, ISO 8601 text with <code>Z</code> (<code>2025-01-31T08:00:00Z</code>); the export does not convert them to a locale date. (Excel may still show such text as a date; use the text import wizard if you need it untouched.)</li>
+<li>The rows are streamed from the database to the file: a million rows do not sit in memory.</li>
+<li>The file is written under a temporary name in the same folder (<code>.&lt;name&gt;.&lt;random&gt;.tmp</code>) and renamed when it is complete. A failed export leaves no half file and does not touch an earlier file of the same name.</li>
+</ul>
+<h2 id="a-whole-pack-one-folder-of-files-for-a-report">A whole pack: one folder of files for a report</h2>
+<p>A report needs many views. One command writes all of them, one CSV file per view, into one folder:</p>
+<pre><code>pwsh -NoProfile -File src\Export-MggView.ps1 -Pack licences -OutDir C:\Reports\licences
+pwsh -NoProfile -File src\Export-MggView.ps1 -Pack licences -OutDir C:\Reports\licences -SkipUnreadable
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-Pack &lt;name&gt;</code></td>
+<td>a report pack: a folder under <code>reports\</code> that has a <code>views.sql</code> (<code>paths.reports</code> in the config moves it). Checked against the folders found there; anything else is refused with exit code 2 and nothing is written.</td>
+</tr>
+<tr>
+<td><code>-OutDir &lt;folder&gt;</code></td>
+<td>the folder for the files. Created when it does not exist. Required with <code>-Pack</code>: without it the command ends with exit code 2 and a message, and never asks for it (an unattended export cannot wait for an answer).</td>
+</tr>
+<tr>
+<td><code>-SkipUnreadable</code></td>
+<td>optional. By default a view that cannot be read fails the whole export and the message names the view. With this switch the view is left out and the manifest lists it under <code>skipped</code> with the reason.</td>
+</tr>
+<tr>
+<td><code>-ConfigPath</code>, <code>-NeutraliseFormulas</code></td>
+<td>as for a single view.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What goes into the folder.</strong> One file per view of the pack's <code>views.sql</code> that the store holds, named after the view exactly as the pack declares it (<code>Licence_Seat.csv</code>), and one file per engine view that exists in the store: <code>Mgg_Action</code>, <code>Mgg_Ownership</code>, <code>Mgg_ObjectEntity</code>, <code>Mgg_PackFreshness</code>, <code>Mgg_Product</code>. <code>Mgg_Export.csv</code> is one more file: one row with <code>Pack</code>, <code>EngineVersion</code>, <code>ExportShape</code>, <code>ExportedUtc</code> and <code>DemoStore</code> (1, 0, or empty when not known), for a report that reads CSV files only. A view the store holds is always written, with a header line only when it has no rows. A view the pack declares that the store does not hold is not written; the manifest lists it under <code>notInStore</code>. Each file is exactly the file <code>-View &lt;name&gt;</code> makes (same encoding, line ends and quoting, byte for byte), and the same <code>-NeutraliseFormulas</code> choice applies to all of them.</p>
+<p><strong>Safe to point a report at.</strong> The files are first written into a temporary folder next to <code>-OutDir</code> (<code>.&lt;folder&gt;.&lt;random&gt;.tmp</code>). Only when every view has been exported are they moved into <code>-OutDir</code>, the manifest last, and files that the previous manifest listed and the new one does not are removed. A failed export therefore leaves the previous set as it was, and removes its temporary folder. (A report that has the folder open while the files are moved can still see the move in progress; refresh it after the command ends.)</p>
+<p><strong>An export that was killed.</strong> A process that is killed (power loss, <code>Stop-Process</code>) cannot remove its temporary folder; the previous set is untouched, but the folder stays and holds data. At the start of every <code>-Pack</code> export the leftover staging folders of the SAME output folder are removed: a folder beside <code>-OutDir</code> whose name is exactly <code>.&lt;folder&gt;.&lt;8 lowercase hex characters&gt;.tmp</code> for this folder name (another output's folders, other names, files and links are never touched). One line is logged per folder removed (<code>INFO export action=&quot;removed leftover staging folder&quot; folder=... bytes=... owner=dead</code>). A running export is told from a dead one by a marker file in its temporary folder, <code>.mgg-export-owner</code>: the id and the start time of the process, and the file is held open until the export ends. The owner counts as running when a process with that id exists and started at that time (a reused id does not count). When one leftover belongs to a running export, or a leftover cannot be removed because something holds a file of it open, or a folder without a marker changed in the last two minutes (an export that has just started), the export stops with <code>Another export into '&lt;folder&gt;' is in progress ...</code>, exit code 3, and changes nothing at all (no other leftover is removed, the previous set stays). Wait until the other export ends, or, when it is dead, remove the folder by hand.</p>
+<p><strong><code>manifest.json</code></strong> (in the same folder, UTF-8 without a byte order mark):</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pack</code></td>
+<td>the pack, as the folder under <code>reports\</code> spells it</td>
+</tr>
+<tr>
+<td><code>engineVersion</code></td>
+<td>the version of the engine that made the files</td>
+</tr>
+<tr>
+<td><code>versionNote</code></td>
+<td>says that the files match that version only, so a report can compare <code>engineVersion</code> with the one it was made for and refuse a folder from another version rather than show wrong figures</td>
+</tr>
+<tr>
+<td><code>exportedUtc</code></td>
+<td>when the export ran</td>
+</tr>
+<tr>
+<td><code>exportShape</code></td>
+<td>12 hex characters that change whenever the shape of the files changes (a file or column added, removed or renamed) and never with the rows: SHA-256 of the sorted <code>&lt;file&gt;|&lt;header line&gt;</code> of every pack and engine view file</td>
+</tr>
+<tr>
+<td><code>demoStore</code>, <code>demoBuiltUtc</code>, <code>note</code></td>
+<td><code>true</code> when the store is the demo store (the engine's demo marker, or <code>&quot;demo&quot;: true</code> in the config) and the files hold invented data; <code>false</code> for any other store (the files hold the organisation's own data); <code>null</code> when the marker could not be read (treat the files as real data)</td>
+</tr>
+<tr>
+<td><code>feeds</code></td>
+<td>per feed the pack reads, from <code>Mgg_PackFreshness</code>: <code>feed</code>, <code>state</code>, <code>lastCompleteUtc</code> (the date of the data)</td>
+</tr>
+<tr>
+<td><code>files</code></td>
+<td>per file: <code>file</code>, <code>view</code>, <code>kind</code> (<code>pack</code>, <code>engine</code>, or <code>export</code> for <code>Mgg_Export.csv</code>), <code>rows</code>, <code>bytes</code></td>
+</tr>
+<tr>
+<td><code>skipped</code></td>
+<td>views left out with <code>-SkipUnreadable</code>: <code>view</code>, <code>reason</code></td>
+</tr>
+<tr>
+<td><code>notInStore</code></td>
+<td>views that were declared or expected but are not in the store</td>
+</tr>
+</tbody>
+</table>
+<p>The command prints one plain line before its log line, saying which kind of store it was:
+<code>This is the DEMO store: the files hold invented data.</code> or <code>This is NOT the demo store: the files hold the organisation's own data.</code> There is no gate: exporting one's own data is a deliberate act of the operator, and the line only says what the folder holds. Exit code: 0 written; 1 a view could not be read (without <code>-SkipUnreadable</code>) or the files could not be written; 2 configuration, store, an unknown or malformed <code>-Pack</code>, or a missing parameter; 3 another export into the same <code>-OutDir</code> is running (see below).</p>
+<p><strong>What this is, and is not.</strong> The pack export is a demonstration that the product works from the collected data to a report, with no server in between. It carries no promise: file names, columns and their meaning may change in any release, the store's own tables and the paid server store are not promised to have the same shape as these files, and later functionality will not always be part of the free edition. A report built on a folder works with the version named in its manifest.</p>
+<h2 id="several-views-in-one-process">Several views in one process</h2>
+<p>Each <code>pwsh</code> start costs about a second (the runtime, the modules, the store). To export many views, give them in one call; each gets
+its own file, the file content is exactly what a call per view writes:</p>
+<pre><code>pwsh -NoProfile -File src\Export-MggView.ps1 -View Entra_User_Current,Entra_GroupMember_Current,Exo_Mailbox_Current -OutDir C:\Reports
+</code></pre>
+<p>All names (and <code>-Columns</code>, which must exist in every view) are checked first: one wrong name is exit 2 and nothing is written. A view
+whose export fails does not stop the others; it logs an <code>ERROR export</code> line and the exit code ends as 1. There is no &quot;all views&quot;
+switch: the store has hundreds of tables and views, and no list of the ones meant for export, so name them.
+Measured on 16 views of a demo store (the largest 400,000 rows): 94 s with one process per view, 11 s with one process
+(PowerShell route), 5.5 s with the compiled route.</p>
+<h2 id="speed">Speed</h2>
+<p>Writing a million rows is mostly a question of what PowerShell does per row, not of the database. The row loop is in
+<code>src\lib\Mgg.RowWriter.psm1</code>, in two routes that write the <strong>same bytes</strong> (the tests compare both with the earlier per-value writer, which they keep as the reference):</p>
+<ul>
+<li><strong>compiled</strong>: a small C# class, its source is the text in that module (nothing binary is in the repository), compiled once per process with <code>Add-Type</code>
+(about 0.5 s). It reads the reader and builds the text 2,000 rows at a time.</li>
+<li><strong>powershell</strong>: one <code>GetValues</code> per row into a reused array, the type and quoting test inline, no pipeline, no object per row.</li>
+</ul>
+<p><code>MGG_ROW_WRITER</code> chooses (environment variable): unset or <code>auto</code>: the first 20,000 rows in PowerShell and the rest compiled, so a small export never pays
+for the compile; <code>compiled</code>: compile at once; <code>powershell</code>: never compile (use it where compiling is not allowed or fails; the result then is slower, not different).
+If compilation fails, the PowerShell route is used. The csv publisher uses the same writer (<code>WriteCsv</code>, <code>docs\publishing.md</code>).</p>
+<p>Measured on a laptop-class machine, SQLite store on a local disk, invented rows (400,000 rows of 4 columns; 150,000 rows of 30 columns; 60,000 rows of 8 columns with long text, quotes, line breaks, NULL, blobs), warm process, rows per second:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>before</th>
+<th>powershell</th>
+<th>compiled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>narrow and long (4 columns)</td>
+<td>about 30,000</td>
+<td>266,000</td>
+<td>743,000</td>
+</tr>
+<tr>
+<td>wide (30 columns)</td>
+<td>about 4,500</td>
+<td>40,000</td>
+<td>110,000</td>
+</tr>
+<tr>
+<td>long text, quotes, line breaks (8 columns)</td>
+<td>about 13,000</td>
+<td>67,000</td>
+<td>310,000</td>
+</tr>
+</tbody>
+</table>
+<p>Whole <code>pwsh</code> runs, start-up included (about 1 s): 400,000 rows 13.8 s before, 3.1 s powershell, 2.4 s compiled or auto; 150,000 wide rows 34.4 s, 5.3 s, 3.3 s;
+60,000 text rows 5.6 s, 3.0 s, 2.0 s. What is left in the compiled route is the SQLite driver reading the rows (the same loop writing to nowhere runs at 594,000 / 117,000 / 299,000 rows per second).
+Memory does not grow with the row count: peak working set of the export process 130 MB at 100,000 rows and 130 MB at 400,000 rows (powershell route), 160 MB and 167 MB (auto).</p>
+<h2 id="while-the-runner-works">While the runner works</h2>
+<p>The store is opened read-only: nothing in the database is created, upgraded or changed, and the runner's lock file is not
+taken. It works while a runner holds the store lock and writes; it sees the data as of the last committed load (a view only
+shows complete loads in any case).</p>
+<h2 id="excels-row-limit">Excel's row limit</h2>
+<p>An Excel sheet holds 1,048,576 rows, one of which is the header. More than <strong>1,048,575</strong> data rows: the export still writes the whole
+file, ends with exit code 0, and prints a <code>WARN export ... reason=&quot;more than 1048575 rows ...&quot;</code> line (also in the log). Excel
+would cut the rest off silently when it opens the file, so for such a view use <code>-MaxRows</code>, <code>-Columns</code> or a smaller view, or read the file with a tool that has no such limit.</p>
+<h2 id="output-and-exit-code">Output and exit code</h2>
+<p>One line in the runner's log style, on the screen and in <code>logs\mgg-&lt;yyyyMMdd&gt;.log</code>:</p>
+<pre><code>2026-03-02T09:14:07Z INFO export view=Entra_User_Current rows=65210 columns=41 file=C:\...\exports\Entra_User_Current-20260302-091407.csv seconds=12.4
+</code></pre>
+<p>Exit code: 0 written (also with the Excel warning); 1 the export failed (for example the file is open in Excel and cannot be replaced);
+2 configuration, driver, store, or a wrong <code>-View</code>, <code>-Columns</code> or <code>-MaxRows</code> (nothing is written).</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

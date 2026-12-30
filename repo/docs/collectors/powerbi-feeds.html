@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/collectors/powerbi-feeds.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="the-power-bi-admin-feeds-powerbi-published-to-web-powerbi-shared-to-org-powerbi-scan-powerbi-capacities">The Power BI admin feeds: <code>powerbi-published-to-web</code>, <code>powerbi-shared-to-org</code>, <code>powerbi-scan</code>, <code>powerbi-capacities</code></h1>
+<p>Four feeds on the <code>powerbi</code> connector that answer one question: what is shared beyond its workspace, who stands behind the link, and who owns the workspace it sits in. They have been tested offline only (<code>tests\Test-PowerBiCollectors.ps1</code>, with faked answers) and have not run on a tenant; every open <code>VERIFY ON TENANT</code> mark is listed at the end. The report that reads them is the <code>powerbi</code> pack (<a href="../reports.html">reports.md</a>); what it shows is in <a href="../what-you-get.html">what-you-get.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>published-to-web</th>
+<th>shared-to-org</th>
+<th>scan</th>
+<th>capacities</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shape</td>
+<td>sweep, daily</td>
+<td>sweep, daily</td>
+<td>sweep, daily</td>
+<td>sweep, daily</td>
+</tr>
+<tr>
+<td>File</td>
+<td>collectors\powerbi-published-to-web.ps1</td>
+<td>collectors\powerbi-shared-to-org.ps1</td>
+<td>collectors\powerbi-scan.ps1</td>
+<td>collectors\powerbi-capacities.ps1</td>
+</tr>
+<tr>
+<td>Tables</td>
+<td><code>PowerBi_PublishedToWeb</code></td>
+<td><code>PowerBi_SharedToOrg</code></td>
+<td><code>PowerBi_ScanWorkspace</code>, <code>PowerBi_ScanReport</code>, <code>PowerBi_ScanDataset</code>, <code>PowerBi_ScanWorkspaceUser</code></td>
+<td><code>PowerBi_Capacity</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="why-two-feeds-for-the-two-lists-and-not-one-feed-with-two-tables">Why two feeds for the two lists, and not one feed with two tables</h2>
+<p>One feed is one load: it ends Complete or it does not. The two lists differ in meaning (one is open to the internet without sign-in, the other is an internal link) and each has its own request limit (200 an hour each). With two feeds a failed read of one list never hides a good read of the other, each has its own <code>_Current</code> view and its own freshness line, and nothing can mix them: the tables are <code>PowerBi_PublishedToWeb</code> and <code>PowerBi_SharedToOrg</code>, the views are <code>PowerBi_WebLink</code> and <code>PowerBi_OrgLink</code>, and the one view that shows both (<code>PowerBi_Exposure</code>) carries a column <code>Exposure</code> (<code>Internet</code> or <code>Organisation</code>) and a rule per kind. The price is two files with the same paging code.</p>
+<h2 id="endpoints-and-where-each-fact-comes-from">Endpoints and where each fact comes from</h2>
+<p>All on <code>https://api.powerbi.com/v1.0/myorg</code>, read in December 2026 from Microsoft Learn (page titles as shown there):</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Learn page</th>
+<th>What it says that the feeds rely on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /admin/widelySharedArtifacts/publishedToWeb</code></td>
+<td>&quot;Admin - WidelySharedArtifacts PublishedToWeb - REST API (Power BI Power BI REST APIs)&quot;</td>
+<td>Scope <code>Tenant.Read.All</code> or <code>Tenant.ReadWrite.All</code>; &quot;Maximum 200 requests per hour&quot;; answer <code>artifactAccessEntities</code> (<code>artifactId</code>, <code>displayName</code>, <code>artifactType</code>, <code>accessRight</code>, <code>shareType</code>, <code>sharer</code>), <code>continuationUri</code>, <code>continuationToken</code>; optional query <code>continuationToken</code>.</td>
+</tr>
+<tr>
+<td><code>GET /admin/widelySharedArtifacts/linksSharedToWholeOrganization</code></td>
+<td>&quot;Admin - WidelySharedArtifacts LinksSharedToWholeOrganization - REST API (Power BI Power BI REST APIs)&quot;</td>
+<td>The same, for &quot;reports that are shared with the whole organization through links&quot;.</td>
+</tr>
+<tr>
+<td><code>GET /admin/workspaces/modified</code></td>
+<td>&quot;Admin - WorkspaceInfo GetModifiedWorkspaces - REST API (Power BI Power BI REST APIs)&quot;</td>
+<td>A bare array <code>[ { id } ]</code>; without <code>modifiedSince</code> all workspace ids of the organisation; parameters <code>excludePersonalWorkspaces</code> and <code>excludeInActiveWorkspaces</code>; &quot;Maximum 30 requests per hour&quot;.</td>
+</tr>
+<tr>
+<td><code>POST /admin/workspaces/getInfo</code></td>
+<td>&quot;Admin - WorkspaceInfo PostWorkspaceInfo - REST API (Power BI Power BI REST APIs)&quot;</td>
+<td>Body <code>{ &quot;workspaces&quot;: [ ids ] }</code>, &quot;supports 1 to 100 workspace IDs&quot;; query <code>lineage</code>, <code>datasourceDetails</code>, <code>datasetSchema</code>, <code>datasetExpressions</code>, <code>getArtifactUsers</code>; answer 202 with <code>id</code>, <code>createdDateTime</code>, <code>status</code>; &quot;Maximum 500 requests per hour&quot; and &quot;Maximum 16 simultaneous requests&quot;.</td>
+</tr>
+<tr>
+<td><code>GET /admin/workspaces/scanStatus/{scanId}</code></td>
+<td>&quot;Admin - WorkspaceInfo GetScanStatus - REST API (Power BI Power BI REST APIs)&quot;</td>
+<td><code>status</code>; &quot;Maximum 10,000 requests per hour&quot;.</td>
+</tr>
+<tr>
+<td><code>GET /admin/workspaces/scanResult/{scanId}</code></td>
+<td>&quot;Admin - WorkspaceInfo GetScanResult - REST API (Power BI Power BI REST APIs)&quot;</td>
+<td>&quot;Only make this API call after a successful GetScanStatus&quot;; the result &quot;will remain available for 24 hours&quot;; &quot;Maximum 500 requests per hour&quot;; <code>workspaces[]</code> with <code>reports</code>, <code>datasets</code>, <code>users</code> and the fields listed under &quot;What the scan returns&quot;.</td>
+</tr>
+<tr>
+<td><code>GET /admin/capacities</code></td>
+<td>&quot;Admin - Get Capacities As Admin - REST API (Power BI Power BI REST APIs)&quot;</td>
+<td><code>value[]</code> with <code>id</code>, <code>displayName</code>, <code>admins</code>, <code>sku</code>, <code>state</code>, <code>region</code>; &quot;Maximum 200 requests per hour&quot;.</td>
+</tr>
+</tbody>
+</table>
+<p>For the service principal every page says it &quot;must not have any admin-consent required permissions for Power BI set on it in the Azure portal&quot;, and that the delegated scope <code>Tenant.Read.All</code> is only for a delegated sign-in and &quot;must not be present&quot; for a service principal.</p>
+<h2 id="setup-for-the-set-up-guide">Setup (for the set-up guide)</h2>
+<p>Read from the Learn pages &quot;Enable service principal authentication for admin APIs - Microsoft Fabric&quot; and &quot;Set up metadata scanning in an organization - Microsoft Fabric&quot; (December 2026). The first lists all seven read calls of these feeds among the read-only admin APIs that support a service principal.</p>
+<ol>
+<li>Create a Microsoft Entra <strong>security group</strong> (group type Security) and add the engine's app (its service principal) as a member. The app must have <strong>no admin-consent required permission for Power BI</strong> set on it (Enterprise applications, Permissions: no admin-consent required permission of type Application); the sign-in is the engine's existing certificate sign-in of the <code>powerbi</code> connector.</li>
+<li>As a Fabric administrator: OneLake catalog, Govern, Configurations, Tenant settings, <strong>Admin API settings</strong>, switch <strong>Service principals can access read-only admin APIs</strong> to Enabled, choose <strong>Specific security groups</strong> and add the group, Apply. This is what lets the four feeds, and <code>powerbi-workspaces</code>, call the <code>/admin</code> endpoints. (The classic Power BI admin portal has the same setting under Tenant settings, Developer settings in older tenants: VERIFY ON TENANT where it sits.)</li>
+<li>For <code>powerbi-scan</code> to return more than the bare workspace list, the same page group has <strong>Enhance admin APIs responses with detailed metadata</strong> (it &quot;turns on Model caching and enhances API responses with low-level semantic model metadata (for example, name and description) for tables, columns, and measures&quot;). The feed asks for no schema and no expressions, so <strong>Enhance admin APIs responses with DAX and mashup expressions</strong> is not needed and can stay off. Whether the workspace users and the dataset owner come back without the first setting is open (VERIFY ON TENANT, mark 3 of the scan); switch it on only if they do not, and say so in the set-up guide of the deployment.</li>
+<li>A tenant with nothing published to the web, or with no capacity, answers an empty list. A list that had rows before and now comes back empty is HELD by the engine's shrink guard (the previous load stays current; run it again with <code>acceptShrink</code> once you have checked that it is really empty, console: Feeds, Accept a smaller load). An empty list after an empty list, or on the first run, is a complete load with no rows.</li>
+</ol>
+<h2 id="limits-and-pacing">Limits and pacing</h2>
+<table>
+<thead>
+<tr>
+<th>Limit (Learn)</th>
+<th>How the feed keeps within it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200 requests an hour for each of the two lists and the capacities</td>
+<td>One request per page; <code>maxPages</code> (default 100, at most 190) stops a run that pages without end. The HTTP layer retries and obeys <code>Retry-After</code>; an answer that asks for a wait longer than <code>maxThrottleWaitSeconds</code> ends the run as Retry.</td>
+</tr>
+<tr>
+<td>30 requests an hour for the workspace list</td>
+<td>One request per run.</td>
+</tr>
+<tr>
+<td>500 scan requests an hour, 500 result reads an hour, 16 at once</td>
+<td>One group at a time; a pause of <code>paceSeconds</code> (default 8) before every scan request, so at most about 450 an hour.</td>
+</tr>
+<tr>
+<td>10,000 status reads an hour</td>
+<td>The status is polled every <code>pollSeconds</code> (default 5), growing by that step to 30 seconds.</td>
+</tr>
+<tr>
+<td>100 workspaces a scan</td>
+<td><code>groupSize</code> (default 100, at most 100). A tenant of N workspaces is N/100 scans, at the pace above and more when the service is slow.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-one-result-rule">The one result rule</h2>
+<p>A run ends <strong>complete</strong>, <strong>partial</strong>, <strong>empty</strong> or <strong>failed</strong>. Only a complete run may replace what a reader sees, or let a reader conclude that something is gone.</p>
+<ul>
+<li><strong>How the engine keeps a load from becoming current.</strong> A sweep's <code>_Current</code> view shows the newest load with status <code>Complete</code> (<a href="../../DESIGN.html">DESIGN.md</a> section 5). The feeds use exactly that: a run that is partial, empty-and-refused or failed makes the collector stop with <code>Stop-MggItem -Fail</code> or an error, the runner ends the load <code>Failed</code> with the message, and the previous Complete load stays the one every view reads. Nothing new was invented; the engine has a <code>Partial</code> state only for visit feeds, and it is not used here. The test <code>R1</code> of <code>tests\Test-PowerBiCollectors.ps1</code> shows it on a real store, <code>F6</code> of <code>tests\Test-PowerBiReport.ps1</code> shows a Failed scan load that no view reads.</li>
+<li><strong>A group is collected whole before its rows are written</strong> (<code>powerbi-scan</code>): request, status polled up to <code>pollTimeoutSeconds</code> (default 900), result read and checked. Only then are its rows handed to the engine, so a retry cannot duplicate them. The lists are read whole (every page) before the first row is written.</li>
+<li><strong>A group that failed or timed out is tried again after all the others</strong> (<code>retryPasses</code>, default 1). A group that still fails makes the run partial; if no group succeeded the run is &quot;failed&quot;. The message names the numbers and says &quot;the previous complete scan stays current&quot;.</li>
+<li><strong>An empty list after rows does not replace them.</strong> Each of the four feeds is a list (header <code>completeness: list</code>) with <code>shrinkMinPercent: 50</code> and <code>shrinkMinRows: 1</code>: the engine's shrink guard holds a load that has fewer than half the rows of the previous Complete load, from a previous load of one row on, so an empty list after any rows is held (<code>docs\completeness.md</code>). An empty list after an empty list is fine.</li>
+<li><strong>The shape of every answer is checked before it is used.</strong> An object where a list is expected, a list without its key, an entry that is not an object, an entry without its id, a paging loop (the same continuation twice): an error, not a row. For the scan a group whose result holds no workspace for a request of one or more is a failed group.</li>
+<li><strong>What cannot get better stops the run at once</strong>: an access denied (the tenant setting or the admin consent of the app) and a throttling answer that is too long to wait for are not tried again for the next group.</li>
+</ul>
+<h2 id="what-the-lists-keep-the-owner-of-the-link">What the lists keep: the owner of the link</h2>
+<p>One row per item and sharer. <code>SharerIdentifier</code> first, then <code>SharerGraphId</code>, <code>SharerDisplayName</code>, <code>SharerMail</code>, <code>SharerPrincipalType</code> (<code>User</code>, <code>Group</code>, <code>App</code>, <code>None</code>) and <code>SharerUserType</code>. The mail is often absent (a guest, a deleted account, a service principal), so no key is made of it. The sharer is the owner of the link, an object the product may name; the feeds keep nothing about who opened what.</p>
+<h2 id="what-the-scan-returns-for-owners-and-readers">What the scan returns for owners and readers</h2>
+<p>Asked as a light scan: <code>lineage=false</code>, <code>datasourceDetails=false</code>, <code>datasetSchema=false</code>, <code>datasetExpressions=false</code>, and <code>getArtifactUsers=true</code> because the page says the workspace <code>users</code> list &quot;is returned only when explicitly requested&quot;. Kept:</p>
+<ul>
+<li><code>PowerBi_ScanWorkspace</code>: id, name, type, <code>Kind</code> (<code>Shared</code>, <code>Personal</code>, <code>Other</code>), state, capacity id, <code>IsOnDedicatedCapacity</code>, <code>IsReadOnly</code> (empty when the answer has none), <code>DataRetrievalState</code>, and counts of reports, datasets and users.</li>
+<li><code>PowerBi_ScanReport</code>: id, name, report type, format (PBIR, PBIRLegacy, RDL), dataset id, dataset workspace id, workspace id, sensitivity label id, original report id and app id (an app copy), created.</li>
+<li><code>PowerBi_ScanDataset</code>: id, name, workspace id, storage mode, content provider type, <code>ConfiguredBy</code> (the dataset owner), label id. No tables, columns, measures, expressions, roles or data sources.</li>
+<li><code>PowerBi_ScanWorkspaceUser</code>: one row per workspace and principal with identifier, graph id, display name, mail, principal type, user type and the access right on the workspace: <strong>Admin</strong> (the owners), <strong>Member</strong>, <strong>Contributor</strong>, <strong>Viewer</strong> (the readers). Classic workspaces (type <code>Group</code>) return no users, as the page says.</li>
+<li>Not kept: who created or modified an item, descriptions, tags, the per-report and per-dataset user lists the answer may carry, and anything about what a person opened. The scan is not a usage source.</li>
+</ul>
+<p><strong>Personal workspaces.</strong> The list call has the parameter <code>excludePersonalWorkspaces</code>, so personal workspaces are in the list unless excluded; the feed asks for them and lands them with <code>Kind = Personal</code> (a type starting with <code>Personal</code>, expected <code>PersonalGroup</code>). The page does not forbid scanning them; what the scan returns for them is a mark below.</p>
+<h2 id="known-limits-and-open-verify-on-tenant-marks">Known limits and open <code>VERIFY ON TENANT</code> marks</h2>
+<p>The files carry the full text of each mark. In short:</p>
+<ul>
+<li>Lists: that the answer pages and how big a page is; that the last page has neither continuation field; that the token is already URL-encoded (it is sent as returned); that <code>continuationUri</code> names the same endpoint (the Learn sample of the web list shows the address of the other list, so an address that does not name the own endpoint is not followed); that an empty tenant answers an empty list and not an error; the values of <code>shareType</code>; that the tenant setting covers the endpoint.</li>
+<li>Capacities: that there is no next link; that an empty tenant answers an empty list; that no capacity permission is needed.</li>
+<li>Scan: that the list without <code>modifiedSince</code> returns every workspace, personal and inactive ones included, and is not cut for a very large tenant; the status values (<code>NotStarted</code>, <code>Running</code>, <code>Succeeded</code> expected; <code>Failed</code> or <code>Error</code> end the group; any other value is polled until the timeout); that <code>getArtifactUsers=true</code> fills the workspace users, and what it holds for a personal workspace; that <code>isReadOnly</code> and <code>dataRetrievalState</code> exist on a workspace of the answer; the type string of a personal workspace; that the setting &quot;Enhance admin APIs responses with detailed metadata&quot; is or is not needed for the workspace users; real durations of a scan of 100 workspaces.</li>
+</ul>
+<h2 id="the-second-read-only-post">The second read-only POST</h2>
+<p><code>powerbi-scan</code> holds one POST, the scan request <code>POST /admin/workspaces/getInfo</code>: the API takes the list of workspaces only that way, and the service answers by preparing a read-only result that two GET calls then read. It changes nothing in the tenant. It is pinned like the first one (<code>graph-room-schedule</code>): the file is on the allow-list of <code>tests\Test-SecurityClaims.ps1</code> with its call; the test fails when the file holds a second method line, a POST to another address or a second POST, and when another file passes <code>-ReadPost</code>; <code>-ReadPost</code> opens POST only (the HTTP module refuses it on PATCH, PUT and DELETE). See <a href="../security-assessment.html">security-assessment.md</a>.</p>
+<h2 id="tests">Tests</h2>
+<p><code>tests\Test-PowerBiCollectors.ps1</code>: paging by the continuation address and by the token, an address of the other list not followed, a sharer without a mail, empty lists (the collector ends Done with no row; the header limits that make the engine guard hold an empty list after rows; <code>tests\Test-Shrink.ps1</code> B checks run the guard itself), wrong shapes, a failing second page that leaves nothing written, a paging loop, 403 and long throttling; the scan with two groups, one group that fails and succeeds on retry (complete, no duplicate), a group that keeps failing (partial), a scan that never finishes (time limit), an empty list, wrong shapes, access denied stopping the run at once, pacing, the POST pin with negative controls, and a real store showing that a Failed load leaves the previous one current. <code>tests\Test-PowerBiReport.ps1</code> and <code>tests\Test-PackPlans.ps1</code> test the pack.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/grafana-copilot.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="grafana-dashboards-is-the-copilot-licence-used">Grafana dashboards: is the Copilot licence used?</h1>
+<p>MGG counts licences; it is not an HR tool. This pack says whether a Microsoft 365 Copilot seat is used, according to Microsoft's usage report, and what an unused seat costs. It does not measure people.</p>
+<p><code>reports\copilot\grafana\</code> holds two Grafana dashboards over the views of the Copilot report (<code>reports\copilot\views.sql</code>, described in <a href="field-guide/report-copilot.html">field-guide/report-copilot.md</a>). The dashboards only read views; the sentences and states come from <code>Copilot_Verdict</code> and <code>Copilot_Status</code>, and no panel holds a threshold or a state's wording.</p>
+<p><strong>Not rendered yet.</strong> These dashboards have not been opened in Grafana, and the three feeds behind them have not run on a tenant (built, not yet run against a tenant). What was checked is the JSON (it parses, uids, tag strip, fixed colours, no stacking to percent, at most four tiles in a row, a Data as of card, the footer) and that every panel query runs and shows the right numbers and words on fixture stores (<code>tests\Test-CopilotDashboards.ps1</code>).</p>
+<h2 id="requirements">Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Version</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grafana and the SQLite data source plugin</td>
+<td>as in <a href="grafana-licences.html">grafana-licences.md</a></td>
+<td>Core panels only (stat, bar chart, time series, table, text).</td>
+</tr>
+<tr>
+<td>The Copilot report in the store</td>
+<td><code>reports\copilot\views.sql</code></td>
+<td><code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report copilot</code>. The licences pack is not needed.</td>
+</tr>
+<tr>
+<td>Feeds</td>
+<td><code>graph-report-copilot-usage-user-detail</code>, <code>graph-report-copilot-user-count-summary</code>, <code>graph-report-copilot-user-count-trend</code>, and the licence feeds <code>graph-licenses</code>, <code>graph-user-licenses</code>, <code>graph-users</code></td>
+<td>Each with at least one complete load. Without the report feeds the pages say &quot;not known&quot;; they never show 0.</td>
+</tr>
+<tr>
+<td>Permission</td>
+<td><code>Reports.Read.All</code> (Microsoft Graph, application)</td>
+<td>The one the other usage reports use; no new permission.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-pages">The pages</h2>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Question</th>
+<th>Panels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1 Copilot overview</strong> (<code>mgg-copilot-overview</code>)</td>
+<td>Is the Copilot licence used, and what do the unused seats cost?</td>
+<td>The verdict as text (<code>Copilot_Verdict</code>); four tiles (seats, seats with a recorded use, seats without recent use, cost of the seats without recent use per year); the seats with a recorded use per app beside Microsoft's own count; the seats by entity and state; Microsoft's enabled and active users per day; the entity table, where an entity under <code>SmallGroupFloor</code> seats reads &quot;group too small to show&quot;.</td>
+</tr>
+<tr>
+<td><strong>2 Copilot seats</strong> (<code>mgg-copilot-seats</code>)</td>
+<td>Which seats, in which state, and which are worth asking about?</td>
+<td>The seats (<code>Copilot_Seat</code>) with filters for the state and the entity, worst state first; the findings (<code>Copilot_Action</code>): seat never used and seat without recent use, always &quot;check first&quot;.</td>
+</tr>
+</tbody>
+</table>
+<p>Every page ends with the Data as of card (the oldest and newest last-complete end time of the feeds the page reads; the report's own date is in the verdict sentence) and the product footer. States have fixed colours on both pages and none of them is green: Used is blue, No recent use amber, Never used orange, Not known grey. A tile that has no value because the report is not there says &quot;not known&quot; in grey.</p>
+<h2 id="unverified-points">Unverified points</h2>
+<ul>
+<li>Whether a real answer carries the CSV headers of Microsoft's reference pages (the names were checked against those pages, not against a run), and whether the application permission is enough.</li>
+<li>How the pages look: nothing was rendered.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

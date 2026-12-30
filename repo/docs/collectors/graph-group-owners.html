@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/collectors/graph-group-owners.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="graph-group-owners"><code>graph-group-owners</code></h1>
+<p>Lists the owners of every group, one row per owner, one call per group.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shape</td>
+<td>visit, weekly (<code>cadenceMinutes: 10080</code>)</td>
+</tr>
+<tr>
+<td>Connector</td>
+<td><code>graph</code></td>
+</tr>
+<tr>
+<td>File</td>
+<td>collectors\graph-group-owners.ps1</td>
+</tr>
+<tr>
+<td>Item key</td>
+<td>group object id, from <code>keys: from Entra_Group_Current select id</code> (so <code>graph-groups</code> must have landed first)</td>
+</tr>
+<tr>
+<td>Tables</td>
+<td><code>Entra_GroupOwner</code>, <code>Entra_GroupOwnerVisit</code></td>
+</tr>
+<tr>
+<td>Declared indexes</td>
+<td><code>Entra_GroupOwner(GroupId)</code>, <code>(OwnerId)</code>, <code>Entra_GroupOwnerVisit(GroupId)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="endpoints">Endpoints</h2>
+<p><code>GET /groups/{id}/owners?$select=id,displayName,userPrincipalName,accountEnabled&amp;$top=100</code>. The key must be a GUID, otherwise <code>Stop-MggItem -Fail</code>. A 404 on the first page is allowed: the group was deleted after the group sweep.</p>
+<h2 id="permission">Permission</h2>
+<p><code>Microsoft Graph Group.Read.All (application)</code> for the owners' ids and types; add <code>User.Read.All</code> or <code>Directory.Read.All</code> to also get the name and state of user owners. With <code>Group.Read.All</code> alone a user owner comes back as <code>@odata.type</code> and id only; the report takes the name and state from the directory users instead.</p>
+<h2 id="paging-and-batching">Paging and batching</h2>
+<p>The file follows <code>@odata.nextLink</code> itself, page size 100 requested. It is a visit because &quot;the owners of a group are a short list that /groups/delta does not carry, and $expand=owners on the group list is limited (and silently cuts a longer list)&quot; (file comment).</p>
+<h2 id="what-it-writes">What it writes</h2>
+<p><code>Entra_GroupOwner</code>: <code>GroupId</code>, <code>OwnerId</code>, <code>OwnerType</code>, <code>DisplayName</code>, <code>UserPrincipalName</code>, <code>AccountEnabled</code>.</p>
+<p><code>Entra_GroupOwnerVisit</code>: <code>GroupId</code>, <code>State</code> (<code>Active</code> or <code>NotFound</code>), <code>OwnerCount</code>.</p>
+<h2 id="state-and-resume">State and resume</h2>
+<p>Visit feed: see <a href="README.html">README.md</a>.</p>
+<h2 id="throttling">Throttling</h2>
+<p>Default connector policy; one call per group.</p>
+<h2 id="known-limits-and-open-verify-on-tenant-marks">Known limits and open <code>VERIFY ON TENANT</code> marks</h2>
+<p>Quoted from the file:</p>
+<ol>
+<li>&quot;that $select=id,displayName,userPrincipalName,accountEnabled is accepted on /groups//owners, a collection of directory objects (if it answers 400, remove the $select: the default properties of a user already hold the name and user principal name).&quot;</li>
+<li>&quot;that /groups//owners answers for every kind of group of the tenant (Microsoft 365, security, mail-enabled security and distribution groups). The documentation lists the call for groups; a group that answers 404 is landed as State = NotFound, any other answer is an error.&quot;</li>
+<li>&quot;that the owners of a group synced from an on-premises directory are returned (or are empty): the report treats such a group's owner list as &quot;managed on premises&quot; and does not call a synced group without owners ownerless.&quot;</li>
+</ol>
+<h2 id="tests">Tests</h2>
+<p><code>tests\Test-GroupCollectors.ps1</code>, <code>tests\GroupFixture.ps1</code>, <code>tests\Test-StoreProvider.ps1</code> (<code>K5</code>), <code>tests\Test-Setup.ps1</code>.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

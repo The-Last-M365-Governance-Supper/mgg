@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/troubleshooting.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="troubleshooting">Troubleshooting</h1>
+<p>For the person installing or running MGG. Each entry gives the symptom, the cause and what to do. Message texts are quoted as the code writes them, so a search for the message lands here. Where an entry says &quot;tried on the demo&quot;, it was run on a demo store built with <code>tools\New-MggDemoStore.ps1</code>; the output shown is what happened.</p>
+<p>Where to look first:</p>
+<ul>
+<li>The runner prints one line per event and writes the same lines to <code>logs\mgg-&lt;yyyyMMdd&gt;.log</code> (UTC date). A line is <code>&lt;utc&gt; &lt;LEVEL&gt; &lt;event&gt; key=value ...</code>.</li>
+<li>The console's <strong>Pipeline</strong> page shows, per feed, where the data stops on its way to Grafana (<code>console.md</code>, &quot;Pipeline&quot;).</li>
+<li><code>pwsh -NoProfile -File .\src\Invoke-Mgg.ps1 -List</code> shows every feed, its age and its last load error. It reads the store and collects nothing.</li>
+</ul>
+<p>Exit codes of <code>src\Invoke-Mgg.ps1</code>: 0 clean; 1 a feed failed; 2 configuration or driver; 3 already running; 4 this host is not in <code>hosts.allowed</code>; 5 <code>-Feed</code> asked on an excluded host; 6 demo store.</p>
+<h2 id="install">Install</h2>
+<h3 id="a-script-will-not-run-after-a-browser-download">A script will not run after a browser download</h3>
+<p>Symptom: PowerShell refuses to run a <code>.ps1</code> file from an unpacked zip and says the file is not digitally signed. The wording comes from PowerShell, not from MGG.</p>
+<p>Cause: files from a browser download carry a &quot;from the Internet&quot; mark. With the default policy on Windows (RemoteSigned), PowerShell does not run an unsigned script that carries it.</p>
+<p>What to do: unblock the whole folder once, as the README describes (<code>Get-ChildItem -Recurse -File | Unblock-File</code> (run inside the unpacked folder)), or tick Unblock in the zip's Properties before unpacking. Do not change the execution policy; it is not needed. Files from <code>git clone</code> normally carry no mark.</p>
+<h3 id="powershell-7-is-missing-or-only-a-portable-copy-is-installed">PowerShell 7 is missing, or only a portable copy is installed</h3>
+<p>Symptom: <code>pwsh</code> is not recognised as a command, or a command was started with <code>powershell.exe</code> (Windows PowerShell 5.1) by mistake. MGG needs PowerShell 7.4 or later, and the runner, the console and the report installer have no version check of their own.</p>
+<p>Tried on the demo with <code>powershell.exe</code>: <code>Invoke-Mgg.ps1 -List</code> exited 2 with a message that points at the wrong thing:</p>
+<pre><code>ERROR stop exit=2 reason=&quot;config file is not valid JSON: A parameter cannot be found that matches parameter name 'AsHashtable'.&quot;
+</code></pre>
+<p><code>Start-MggConsole.ps1</code> printed <code>config file is not valid JSON: A parameter cannot be found that matches parameter name 'AsHashtable'.</code> (exit 2) and <code>Install-MggReport.ps1</code> logged the same text. The config is fine; the parameter <code>-AsHashtable</code> of <code>ConvertFrom-Json</code> is not in Windows PowerShell 5.1. If this text appears, check which shell was started.</p>
+<p>In Set up, step 1 shows: <code>The engine needs PowerShell 7.4 or later. Install it, then start the console with pwsh.</code></p>
+<p>What to do: install PowerShell 7.4 or later and start every command with <code>pwsh</code>. A portable copy works if it is started by its full path: the console starts the runner and the report installer with the same executable it runs in (<code>Start-MggConsole.ps1</code> uses <code>(Get-Process -Id $PID).Path</code>), so no installed <code>pwsh</code> on the path is needed for those. Commands you type yourself still need the path or <code>pwsh</code> on the path.</p>
+<h3 id="the-sqlite-driver-is-missing">The SQLite driver is missing</h3>
+<p>Symptom, from any command that opens a store (<code>Invoke-Mgg.ps1</code>, <code>Start-MggConsole.ps1</code>, <code>Install-MggReport.ps1</code>):</p>
+<pre><code>SQLite driver not found: run tools\Restore-Dependencies.ps1
+</code></pre>
+<p>Tried on the demo, with <code>lib\sqlite</code> renamed in the worktree: <code>Invoke-Mgg.ps1 -List</code> printed the product line, then <code>ERROR stop exit=2 reason=&quot;SQLite driver not found: run tools\Restore-Dependencies.ps1&quot;</code>. The console printed the same text and exited with 2. <code>Install-MggReport.ps1</code> logged <code>ERROR report report=home exit=2 error=&quot;SQLite driver not found: ...&quot;</code>. <code>tools\Invoke-MggTests.ps1</code> printed <code>The SQLite driver is missing (&lt;path&gt;\lib\sqlite): run tools\Restore-Dependencies.ps1 first.</code> and <code>No suite was run.</code>, exit 2. <code>tools\New-MggDemoStore.ps1</code> writes <code>SQLite driver not found in &lt;path&gt; (run tools\Restore-Dependencies.ps1)</code>.</p>
+<p>What to do: run <code>pwsh -NoProfile -File .\tools\Restore-Dependencies.ps1</code>, or copy <code>lib\sqlite</code> from another installation. <code>lib\</code> is not in git, so a fresh clone or a new worktree never has it.</p>
+<h3 id="the-driver-restore-fails-or-a-hash-does-not-match">The driver restore fails, or a hash does not match</h3>
+<p>The restore downloads five pinned packages and compares the SHA-512 of each with <code>tools\dependency-hashes.json</code> before it extracts anything. It stops, and writes nothing to <code>lib\sqlite</code>, with one of:</p>
+<ul>
+<li><code>SHA-512 of &lt;package&gt; &lt;version&gt; does not match &lt;hash file&gt; (expected ..., got ...). Nothing was extracted.</code> The download is not the pinned package: a proxy that rewrites content, a damaged download, or an altered hash file. Run it again from another network. Do not edit the hash file to make it pass.</li>
+<li><code>no SHA-512 recorded for &lt;package&gt; &lt;version&gt; in &lt;hash file&gt;: refusing to use it (record with -RecordHashes and check the value). Nothing was extracted.</code> The hash file has no value for that package. The README explains <code>-RecordHashes</code>; compare the recorded values with the package pages on nuget.org before using them.</li>
+<li><code>hash file missing: &lt;path&gt; (nothing was downloaded). Record it with -RecordHashes.</code></li>
+<li><code>-Source must be an https address or an existing folder: &lt;value&gt;</code></li>
+</ul>
+<p>Success ends with <code>restored to &lt;path&gt;</code>; if the driver is already there, <code>lib\sqlite already restored (use -Force to repeat).</code></p>
+<h3 id="there-is-no-route-to-nuget.org">There is no route to nuget.org</h3>
+<p>Symptom: the restore fails inside the download step, with PowerShell's own network error (the text depends on the proxy or firewall).</p>
+<p>What to do: either copy <code>lib\sqlite</code> from a machine that has it, or build an offline mirror: put the five files <code>microsoft.data.sqlite.core.8.0.11.nupkg</code>, <code>sqlitepclraw.core.2.1.10.nupkg</code>, <code>sqlitepclraw.provider.e_sqlite3.2.1.10.nupkg</code>, <code>sqlitepclraw.bundle_e_sqlite3.2.1.10.nupkg</code> and <code>sqlitepclraw.lib.e_sqlite3.2.1.10.nupkg</code> in one folder and run the restore with <code>-Source &lt;folder&gt;</code>. The hash check applies to a folder in the same way.</p>
+<h2 id="demo">Demo</h2>
+<h3 id="the-console-says-demo-store-and-refuses-to-collect">The console says &quot;Demo store&quot; and refuses to collect</h3>
+<p>Symptom: a bar on every page, &quot;Demo store: invented data. Collecting is switched off.&quot;, with Start pass, Start loop and Run now disabled. This is intended.</p>
+<p>Tried on the demo: the runner refuses with exit 6:</p>
+<pre><code>ERROR stop exit=6 reason=&quot;this is a demo store (demo mode from: both): it holds invented data and nothing is collected into it. Only -List works with a demo store.&quot;
+</code></pre>
+<p>A request that starts collection, sent to the console's API with a valid token, answers 409:</p>
+<pre><code>This is a demo store (invented data): starting a runner is switched off. Collecting is not possible with a demo config; point a config at a real tenant to collect.
+</code></pre>
+<p>Demo mode comes from <code>&quot;demo&quot;: true</code> in the config, from a marker inside the store, or both (<code>config</code>, <code>store</code>, <code>both</code>). A hand-made config that points at a demo store, with <code>&quot;demo&quot;: false</code>, is still refused; tried: <code>demo mode from: store</code>. The marker cannot be removed by any tool, and a copy of a demo store is a demo store.</p>
+<p>What to do to move to a real store: do not reuse the demo config or the demo file. Start the console with no config (or copy <code>config\mgg.example.json</code> to <code>config\mgg.json</code>) and point <code>database</code> at a new file; the runner creates it. Set up (nine steps in the console) does this for you. See <code>demo-store.md</code>.</p>
+<h3 id="one-feed-shows-failed-with-a-403">One feed shows Failed with a 403</h3>
+<p>Symptom: on the demo store, <code>graph-licenses</code> is Failed, with the error <code>The connector answered 403: the application lacks the permission this feed needs</code>. It is planted, so that the failing-feed pages have something to show. It is not a real failure. The demo also parks a few visit items on purpose (<code>gave up after 3 attempts</code>).</p>
+<h3 id="the-demo-builder-refuses">The demo builder refuses</h3>
+<ul>
+<li><code>&lt;path&gt; exists; use -Force to overwrite it, or another -WriteConfig path</code> (exit 2). Tried on the demo. The check runs before anything is built.</li>
+<li><code>-Scale below 0.5 is too small for the faults the Groups area plants ...</code> (exit 2).</li>
+</ul>
+<h2 id="console">Console</h2>
+<h3 id="the-port-is-in-use">The port is in use</h3>
+<p>Symptom, tried on the demo with a console already running on port 8798:</p>
+<pre><code>cannot listen on 127.0.0.1:8798: Exception calling &quot;Start&quot; with &quot;0&quot; argument(s): &quot;Failed to listen on prefix 'http://localhost:8798/' because it conflicts with an existing registration on the machine.&quot;
+</code></pre>
+<p>Exit code 2. Cause: another process, often an earlier console, holds the port. What to do: pick another port with <code>-Port &lt;n&gt;</code>, or stop the other console. A value outside 1 to 65535 is refused by the parameter check before anything starts (<code>The 70000 argument is greater than the maximum allowed range of 65535.</code>).</p>
+<h3 id="the-page-opens-but-actions-are-refused">The page opens but actions are refused</h3>
+<p>Cause and message, by status:</p>
+<ul>
+<li>403 <code>The request has no valid X-Mgg-Token header. Reload the page.</code> The token is made when the console starts and is written into the page. A page left open across a console restart holds an old token. Reload it.</li>
+<li>403 <code>The Host header must be 127.0.0.1:&lt;port&gt; or localhost:&lt;port&gt;.</code> The address in the browser is something else, for example the machine's name. The console answers only on loopback. Tried on the demo.</li>
+<li>403 <code>Requests from another origin are refused.</code> Tried on the demo.</li>
+<li>403 <code>This console answers only to the machine it runs on.</code></li>
+<li>409 <code>Nothing is set up yet. Open Set up and follow the steps first.</code> There is no usable config. Every route except Set up answers 409 until step 8 has written the config.</li>
+<li>409 <code>A runner is already running (pid &lt;n&gt;, &lt;mode&gt; mode). Wait for it, or stop it first.</code></li>
+<li>409 <code>This host (&lt;name&gt;) is excluded from data collection, so a run is refused here. Include it on the Hosts page first.</code></li>
+<li>409 <code>This host (&lt;name&gt;) is not in hosts.allowed, so a runner cannot be started here.</code></li>
+<li>409 about the demo store, above.</li>
+<li>503 <code>The database is busy. Try again in a moment.</code> A writer holds the store; try again.</li>
+</ul>
+<h3 id="the-runner-stopped-and-left-its-lock-file">The runner stopped and left its lock file</h3>
+<p>Symptom: after a hard stop (the window closed, the machine restarted, the process killed) there is a <code>&lt;database&gt;.lock</code> file next to the store, and the console's bar says &quot;Stopped unexpectedly&quot;.</p>
+<p>What the code does: the lock is not the file. <code>Lock-MggStore</code> opens <code>&lt;database&gt;.lock</code> with <code>FileShare.None</code> and holds the open handle for the whole run. When the process dies the system closes the handle; the empty file stays and means nothing. A runner refuses to start only while another process holds the handle, and then it prints, exit 3:</p>
+<pre><code>WARN stop exit=3 reason=&quot;already running (lock &lt;database&gt;.lock is held)&quot;
+</code></pre>
+<p>Tried: with the file held open by another process, a second runner printed exactly that and exited 3. After the holder ended, with the empty file still there, a runner started normally. There is no need to delete the file. The console itself creates no lock file; it only looks whether the runner's lock is held (<code>Test-MggStoreLocked</code>), without creating anything.</p>
+<p>&quot;Stopped unexpectedly&quot; comes from the record <code>Runner</code> in the store: the record is there, the lock is free, and no process with that pid exists. Starting a new runner clears it (<code>console.md</code>, &quot;Starting and stopping the scheduler&quot;).</p>
+<p>If the exit 3 line appears and no runner is running: another console or scheduled task may have started one. Check the Scheduler block of the console, and the task list for <code>pwsh</code>.</p>
+<h2 id="collection">Collection</h2>
+<h3 id="or-403-from-microsoft-graph-or-sharepoint">401 or 403 from Microsoft Graph or SharePoint</h3>
+<p>A call that is refused for permission shows in the load error as <code>&lt;connector&gt; 403 GET &lt;address without query&gt;: access denied &lt;start of the answer&gt;</code>. The engine repeats an access-denied call once; it does not walk the full retry ladder. On a visit feed, three items in a row that are denied stop the feed for the pass:</p>
+<pre><code>ERROR feed name=&lt;feed&gt; action=stopped reason=&quot;access denied on 3 items in a row: check the permissions of the app&quot; error=...
+</code></pre>
+<p>The feed ends <code>Partial</code> and the exit code is 1.</p>
+<p>Cause: the application permission is missing, or an administrator has not granted consent, or consent is still spreading (a few minutes). For SharePoint, <code>Sites.FullControl.All</code> is what site-level feeds need; see <code>security-assessment.md</code>, section 9.</p>
+<p>What to do: find the feed's permission in the table of collectors in the README, or in <code>security-assessment.md</code>, section 2 (it is generated from the collector headers). The console's Set up step 4 lists the exact permissions for the packs chosen. Add the permission, click &quot;Grant admin consent&quot; under API permissions, and run the feed again with <code>-Feed &lt;name&gt;</code>.</p>
+<p>The Set up sign-in test (step 5) and the same words describe the cases:</p>
+<ul>
+<li><code>The service gave a token but refused the read (access denied).</code> Permission not on the application, or consent not granted.</li>
+<li><code>The service does not know this certificate for the application.</code> The <code>.cer</code> is not uploaded, or a different one is.</li>
+<li><code>The service does not know this application id in this tenant.</code></li>
+<li><code>The service does not know this tenant.</code></li>
+<li><code>The service says the signed request is outside its valid time.</code> The machine's clock is wrong, or the certificate expired.</li>
+<li><code>The certificate cannot be used on this machine.</code></li>
+<li><code>The service answered that the address does not exist.</code> For SharePoint, the tenant name (the part before <code>.sharepoint.com</code>) is probably wrong.</li>
+</ul>
+<p>A failed token request in a run reads <code>token request for connector &lt;name&gt; failed: &lt;message&gt; &lt;start of the answer&gt;</code>; the Microsoft error code (<code>AADSTS...</code>) is in it.</p>
+<p>The sign-in activity feeds need Entra ID P1 or P2. Without it the service is expected to refuse the call and the feed to fail; this has not been verified on a tenant.</p>
+<h3 id="throttling-429-and-waiting">Throttling, 429 and waiting</h3>
+<p>Symptom: <code>WARN throttle feed=&lt;name&gt; connector=&lt;c&gt; waitSeconds=&lt;n&gt;</code> in the log, loads taking long, or the Throttling tab showing a share of time waiting.</p>
+<p>What it is: the service asked the engine to wait (429, or 503 with <code>Retry-After</code>). The engine always waits the full time asked. If the wait is longer than <code>maxThrottleWaitSeconds</code> for the pace in use, or the repeats are used up, the call ends with <code>throttled, retry after &lt;n&gt; s</code>, or, when the connector is still cooling, <code>connector &lt;name&gt; is cooling (&lt;n&gt; s left)</code>. What follows depends on the feed:</p>
+<ul>
+<li>Sweep and delta feeds: the load ends Failed and the next pass tries again from the start (a delta feed from the old link).</li>
+<li>Visit feeds: the item is tried again later without using an attempt; when the wait is longer than the limit the feed ends for this pass (<code>ended=throttled</code>).</li>
+<li>A feed whose connector is cooling for longer than the limit is skipped for this pass: <code>WARN throttle feed=&lt;name&gt; connector=&lt;c&gt; ... action=skipped</code>.</li>
+</ul>
+<p>What to do: nothing, in most cases; the feed resumes. If refusals are frequent, use the <code>gentle</code> profile or adaptive pacing for that connector (<code>throttling.md</code>, section 4) and read the Throttling tab (<code>Share refused</code>, <code>Headroom</code>).</p>
+<h3 id="a-feed-does-not-finish-within-its-budget">A feed does not finish within its budget</h3>
+<p>Symptom: a visit feed ends a pass with <code>ended=budget</code> in its <code>INFO load</code> line, and the next pass continues. This is by design. <code>visitBudgetMinutes</code>, <code>collectors.&lt;name&gt;.budgetMinutes</code> or <code>-BudgetMinutes</code> limit how long one visit feed works in a pass; each item's state is saved with its rows, so the next pass takes the items that are left. The load is Complete or Partial depending on its items. A first run on a large tenant may need many passes.</p>
+<p>A sweep or delta feed has no time budget; if one never completes, look for the failed load's error in <code>-List</code> or the Pipeline page.</p>
+<h3 id="a-second-runner-exits">A second runner exits</h3>
+<p>Symptom: <code>WARN stop exit=3 reason=&quot;already running (lock &lt;database&gt;.lock is held)&quot;</code>. Only one runner can work on a SQLite file. Wait for the first, or stop it from the console (Stop). A task scheduled to run more often than a pass takes will hit this; the second one exits harmlessly.</p>
+<p>Other refusals to start:</p>
+<ul>
+<li><code>this host (&lt;name&gt;) is not in hosts.allowed: the runner does not start here</code> (exit 4)</li>
+<li><code>this host (&lt;name&gt;) is excluded from data collection: -Feed is refused (include it in the console, Hosts)</code> (exit 5)</li>
+<li><code>config file not found: &lt;path&gt; (copy config\mgg.example.json)</code> (exit 2). Tried on the demo with a wrong <code>-ConfigPath</code>.</li>
+<li><code>config file is not valid JSON: &lt;message&gt;</code> (exit 2)</li>
+</ul>
+<h3 id="the-exchange-module-is-missing">The Exchange module is missing</h3>
+<p>Symptom: an Exchange feed (<code>exo-*</code>) fails with <code>Connect-MggExo: the ExchangeOnlineManagement module is not installed</code>. The engine never downloads the module. Install <code>ExchangeOnlineManagement</code> on the host, for the account that runs the engine. Related messages: <code>Connect-MggExo: config auth.clientId is missing</code>, <code>Connect-MggExo: config needs exo.organization or tenantName</code>, <code>Connect-MggExo: auth needs thumbprint or pfxPath</code>, and <code>Connect-MggExo: Exchange Online app-only sign-in needs a certificate; a client secret cannot be used for it</code>.</p>
+<h3 id="the-certificate-is-not-found-or-its-private-key-cannot-be-read">The certificate is not found, or its private key cannot be read</h3>
+<p>Symptom, tried with a thumbprint that is not on the machine:</p>
+<pre><code>ERROR load feed=graph-users load=1 status=Failed rows=0 seconds=0 outcome=Error error=&quot;Certificate 0000000000000000000000000000000000000000 with private key not found in LocalMachine\My or CurrentUser\My (at Get-MggCertificate, ...)&quot;
+</code></pre>
+<p>The engine looks in <code>LocalMachine\My</code> and <code>CurrentUser\My</code> of the account that runs it, and only accepts a certificate that has a private key. A scheduled task that runs under a service account does not see the <code>CurrentUser</code> store of the person who created the certificate. Other texts:</p>
+<ul>
+<li><code>the certificate has no RSA private key</code></li>
+<li><code>PFX file not found: &lt;path&gt;</code>, <code>PFX file &lt;path&gt; could not be opened: ...</code>, <code>PFX file &lt;path&gt; holds no private key</code>, <code>environment variable &lt;name&gt; (auth.pfxPasswordEnv) is not set</code></li>
+<li>For a sealed value: <code>Certificate &lt;thumbprint&gt; was not found in LocalMachine\My or CurrentUser\My</code>, <code>Certificate &lt;thumbprint&gt; is installed but has no private key on this machine</code>.</li>
+</ul>
+<p>What to do: put the certificate, with its private key, in the store of the account that runs the engine (a certificate in <code>LocalMachine\My</code> needs an elevated prompt to create), and give that account, and no one else apart from administrators, read access to the key. The console's Configuration page, Sign-in section, checks the certificate locally (store, private key, validity, days left; WARN under 30 days) as the account that runs the console, so run the console as the same account. A key that exists but that the run account may not read fails when the engine signs, with Windows' own message; that text is not in the MGG code and has not been tried here.</p>
+<h2 id="reports">Reports</h2>
+<h3 id="a-view-says-not-collected-or-a-page-says-no-data">A view says &quot;not collected&quot; or a page says &quot;No data&quot;</h3>
+<p>Cause: the feed that fills it has not completed a load, or is not enabled, or the pack was installed before the feeds ran. Reports do not hide this; they say what is missing:</p>
+<ul>
+<li><code>Needs a second complete load of the feeds</code> (change pages need two loads).</li>
+<li><code>No retention rows yet: fill RetentionPolicy to describe the retention in force</code>.</li>
+<li><code>No owners read yet (graph-group-owners)</code>.</li>
+<li><code>Mailboxes are not collected (the Exchange mailbox feed, exo-mailboxes, has landed no mailboxes): every disabled account is &quot;check first&quot; ...</code>.</li>
+<li>The Look-up pages start empty on purpose: type a name in the box.</li>
+<li>&quot;No data&quot; in a panel that should have rows can also be the Grafana data source error described under Grafana, <code>unable to open database file (14)</code>.</li>
+</ul>
+<p>Which feed feeds which view: the table in <code>status.md</code> (&quot;Feeds it reads&quot; per pack), the <code>Mgg_PackFreshness</code> view (one row per pack and feed, with State <code>Fresh</code>, <code>Late</code>, <code>Failing</code>, <code>Never</code>, <code>Off</code> or <code>No feed</code>), and the console's Pipeline page, tab By report. A warning for a view that cannot be read yet reads <code>WARN report report=&lt;pack&gt; view=&lt;view&gt; result=&quot;not readable yet&quot; reason=&quot;... no such table: &lt;table&gt;&quot;</code>; run the feed and the view works, with no need to install the pack again.</p>
+<h3 id="kept-tables-are-stale">Kept tables are stale</h3>
+<p>Symptom: a pack's numbers lag behind the feeds; the Pipeline page shows <code>Kept results stale</code>; <code>Mgg_KeptResult.Stale = 1</code>.</p>
+<p>Cause: a kept result is a table rebuilt after the feeds of a pass. It goes stale when a feed that writes one of its landing tables finished a load, or a setup table was imported, after the last build. Changes made without a load (an edited row inside the store, the dimension rules) do not make it stale. A failed build keeps the old rows, logs the error, and is not tried again for 15 minutes. <code>runner.keptResults</code> set to false turns the refresh off.</p>
+<p>What to do: refresh by hand, which rebuilds the kept tables without installing again:</p>
+<pre><code>pwsh -NoProfile -File .\src\Install-MggReport.ps1 -Report groups -RefreshKept
+</code></pre>
+<p>Tried on the demo: one <code>INFO kept report=groups table=&lt;name&gt; rows=&lt;n&gt; seconds=&lt;s&gt; result=built</code> line per table, about five seconds for the groups pack. Without <code>-Report</code>, it stops with <code>give -Report &lt;name&gt; or -File &lt;path&gt; (one of them), or -List</code>; <code>-RefreshKept</code> on a pack that keeps nothing, such as <code>home</code>, stops with <code>no kept results are recorded for report 'home' (install it first; it needs a kept.txt)</code>, exit 2; a pack name that does not exist gives <code>report file not found: &lt;path&gt;</code>, exit 2.</p>
+<h3 id="two-pages-show-different-numbers">Two pages show different numbers</h3>
+<p>Check, in this order:</p>
+<ol>
+<li>Each page's &quot;Data as of&quot; card. It shows the end of the oldest last complete load among the feeds the page needs, or <code>not loaded yet</code> when one of them has none.</li>
+<li>The feed list of each page (the Requirements table in <code>grafana-&lt;pack&gt;.md</code>). Two pages may read different feeds.</li>
+<li>Whether the page reads a kept result that is stale (above).</li>
+<li>Whether one page counts members only and the other everyone (for example guests), or direct members and the other nested ones. The pack's page in <code>docs\grafana-&lt;pack&gt;.md</code> says what is counted.</li>
+</ol>
+<h2 id="grafana">Grafana</h2>
+<h3 id="the-grafana-executable-is-blocked">The Grafana executable is blocked</h3>
+<p>On a hardened Windows host, endpoint protection (for example attack-surface-reduction rules against executables that are new or not widely used) may refuse to run the executable from a freshly released zip with &quot;Access is denied&quot;. Use the signed installer, or a release that has been out for a while, or ask the host's administrator. Do not switch the protection off (<code>grafana\README.md</code>, step 1).</p>
+<h3 id="panels-show-no-data-or-unable-to-open-database-file-14">Panels show &quot;No data&quot; or <code>unable to open database file (14)</code></h3>
+<p>Cause: the plugin cannot create temporary files, so any heavier query fails on a read-only store. The data source needs the path option <code>_pragma=query_only(1)&amp;_pragma=busy_timeout(10000)&amp;_pragma=temp_store(2)</code> and the path prefix <code>file:</code>. Provisioned from <code>grafana\provisioning\datasources\mgg.yaml</code>, it is already there. If the data source was created by hand, add them (<code>grafana\README.md</code>, &quot;The one setting that matters&quot;).</p>
+<h3 id="the-data-source-path-does-not-work-on-windows">The data source path does not work on Windows</h3>
+<p>Use forward slashes: <code>path: C:/mgg/store/mgg.db</code>, in the provisioning file or the data source. In <code>provisioning\datasources\mgg.yaml</code>, replace <code>${MGG_STORE_PATH}</code> with the literal path. For Grafana running as a Windows service, an environment variable is not confirmed to work (Grafana's documentation does not say how the service gets its variables); use the literal path. The account Grafana runs as must be able to read the store file.</p>
+<h3 id="the-panels-are-empty-because-the-plugin-is-not-there">The panels are empty because the plugin is not there</h3>
+<p>Symptom: the data source cannot be used, or dashboards open with no data on any page. The data source type is <code>frser-sqlite-datasource</code> (version 4.1 or later), and it must be installed and Grafana restarted: <code>grafana cli plugins install frser-sqlite-datasource</code> (<code>grafana\README.md</code>, step 2). The repository does not document Grafana's setting for loading plugins that are not signed; if the plugin is refused for that reason, read Grafana's documentation for it.</p>
+<h3 id="the-dashboards-do-not-appear-after-provisioning">The dashboards do not appear after provisioning</h3>
+<p>The dashboards file <code>grafana\provisioning\dashboards\mgg.yaml</code> ships with the Linux path <code>/etc/grafana/provisioning/dashboards/files</code>. On Windows, write the real path with forward slashes, for example <code>path: C:/mgg/grafana/provisioning/dashboards/files</code>, after running <code>tools\Export-MggDashboardsForProvisioning.ps1</code> (the files are generated into that folder), then restart Grafana (<code>grafana\README.md</code>, steps 4 to 7). <code>tools\Test-MggDashboardQueries.ps1</code> runs every panel query against a temporary data source and says which fail.</p>
+<h2 id="tests">Tests</h2>
+<p>How long: the whole suite takes about 30 minutes (64 suites in <code>tests\</code>), all offline.</p>
+<pre><code>pwsh -NoProfile -File .\tools\Invoke-MggTests.ps1
+</code></pre>
+<p>A clean result: one line per suite (<code>passed   Test-Footer.ps1   5.5 s</code>), then the summary with <code>Failed 0</code>, <code>SKIPPED 0</code> and <code>Result: OK</code>, exit 0. Inside a suite, each check prints <code>PASS &lt;name&gt;</code> or <code>FAIL &lt;name&gt;</code>, and the last line reads <code>&lt;Suite&gt;: &lt;n&gt; passed, &lt;n&gt; failed</code>. A suite that prints <code>SKIPPED</code> exits 0 but is not clean: the runner then ends with <code>Result: NOT CLEAN, suites were skipped (use -AllowSkip to accept that).</code> and exit 1. The usual reason is the missing driver. <code>NOTE ... skipped</code> inside a suite (one check, with a stated platform reason) is fine.</p>
+<p>A failing suite shows <code>FAILED</code> and up to eight of its <code>FAIL</code> lines. Run that suite alone, for example <code>pwsh -NoProfile -File .\tests\Test-Store.ps1</code>, to see all its output.</p>
+<p>A suite that fails only when others run at the same time: the runner runs suites one after another, so this happens when suites are started in parallel by hand. The suites that were read use their own temporary folders and file names. The console suite picks a free port by opening a listener on port 0, reading the port and closing it again; another process can take that port in between. That is a possible cause, not a confirmed one. Run the failing suite alone and, if it passes, run suites one at a time.</p>
+<h3 id="grafana-panels-say-database-is-locked-261">Grafana panels say &quot;database is locked (261)&quot;</h3>
+<p>Cause: the data source opens the store strictly read-only (<code>mode=ro</code>). The store is in WAL mode while a runner or the console writes it, and a strictly read-only connection cannot create the <code>-shm</code> file or run the WAL recovery (SQLite: SQLITE_BUSY_RECOVERY); with many panels at once they all fail. Fix: use the path options <code>_pragma=query_only(1)&amp;_pragma=busy_timeout(10000)&amp;_pragma=temp_store(2)</code> (no <code>mode=ro</code>), and give the account Grafana runs as write access to the store's folder. The engine leaves the store as one self-contained file at the end of a pass, an install, a demo build and the console's exit. Details: <code>grafana\README.md</code>; proof with the engine's own driver: <code>tests\Test-StoreReaders.ps1</code>; whether the Go driver of the plugin behaves the same is for a real Grafana to confirm.</p>
+<p>Measured on a Grafana 13.4.0 (plugin 4.1.3, SQLite 3.54.1; 74 dashboards, 915 panel queries per pass): <code>mode=ro</code> without a busy timeout gave 45 to 62 of these errors per pass on an idle store, under a live reinstall loop and after a killed writer; <code>query_only(1)</code> with <code>busy_timeout(10000)</code> and no <code>mode=ro</code> gave none. The Grafana service account needs write access to the store's folder even for reading (the first query creates an empty <code>-wal</code> and a <code>-shm</code> file there; this also happens with <code>mode=ro</code>). If panels are slow or cancelled while a pass runs, do not auto-refresh dashboards faster than once a minute (at 10 s, queries took up to 21 s and each refresh cancelled its own unfinished ones).</p>
+<h3 id="a-grafana-panel-says-views-andor-subqueries-nested-too-deep">A Grafana panel says &quot;VIEWs and/or subqueries nested too deep&quot;</h3>
+<p>Cause: the panel's statement reaches 1000 cursors while SQLite expands its views and CTEs (every reference to a view or CTE is expanded again; the SQLite 3.54.x bundled in the plugin frser-sqlite-datasource 4.1.3 checks this, 3.46.1, 3.49.1 and 3.55.0 do not). It is not the depth of the views. Fix: a heavy view that the panel names, or names several times, is made a kept table (<code>reports\&lt;pack&gt;\kept.txt</code>) and the install refreshes it (<code>Install-MggReport.ps1 -Report &lt;pack&gt; -RefreshKept</code>). <code>tools\Get-MggPanelCursors.ps1 -Database &lt;store&gt;</code> prints the cursors of every panel and view; <code>tools\Test-MggDashboardQueries.ps1 -Local</code> fails a panel over the budget of 320. Details: <code>docs\dashboard-writing.md</code>.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

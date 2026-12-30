@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Appendix B Installing</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a class="here" href="Appendix-B-Installing.html">Installing</a></li>
+<li><a href="Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="The-Book.html">Contents</a></li>
+<li><a href="AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="appendix-b-installing-and-commissioning">Appendix B: Installing and commissioning</h1>
+<hr />
+<p><em>From <code>README.md</code> of MGG 1.0.0.</em></p>
+<h2 id="what-you-need">What you need</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host</td>
+<td>Windows with PowerShell 7.4 or later (get it from Microsoft's official page, &quot;Installing PowerShell on Windows&quot; on learn.microsoft.com). Outbound HTTPS to Microsoft 365.</td>
+</tr>
+<tr>
+<td>App registration</td>
+<td>One Entra app with a certificate. The certificate (with private key) in the Windows certificate store of the account that runs the engine.</td>
+</tr>
+<tr>
+<td>Permissions</td>
+<td>Application permissions, read-only, per collector: see the table below. Grant only those of the collectors you run. What is read and the smallest set per pack: <a href="Appendix-C-Permissions.html">docs/permissions.md</a>.</td>
+</tr>
+<tr>
+<td>SQLite driver</td>
+<td>Downloaded once from <code>api.nuget.org</code> into <code>lib\sqlite</code> by <code>tools\Restore-Dependencies.ps1</code> (five pinned packages). Needs outbound HTTPS to <code>api.nuget.org</code>. Nothing is installed system-wide.</td>
+</tr>
+<tr>
+<td>Exchange feeds only</td>
+<td>The <code>ExchangeOnlineManagement</code> module already installed on the host. The engine never downloads it.</td>
+</tr>
+<tr>
+<td>Disk</td>
+<td>Grows with the rows landed, for each load that is kept; the demo store shows the size of a small tenant.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="install">Install</h2>
+<p><strong>Step 0 (before anything else): get the files and the SQLite driver.</strong> Nothing below works without the driver.</p>
+<ol>
+<li>Install PowerShell 7.4 or later from Microsoft's official page, &quot;Installing PowerShell on Windows&quot; (learn.microsoft.com). Either the MSI or the <strong>portable zip build</strong> works; the zip needs no administrator rights (unpack it anywhere and start <code>pwsh.exe</code> from there). Start MGG with <code>pwsh</code>, not <code>powershell.exe</code> (Windows PowerShell 5.1 is not supported). MGG checks the version at start and refuses an older one with a clear message.</li>
+<li>Get the code: <code>git clone</code>, or download the zip and unpack it. Either works. The release zip holds one folder, <code>mgg</code>.</li>
+<li>Open PowerShell 7 and change into the folder (<code>cd .\mgg</code> for the zip). If you downloaded the zip with a browser, unblock it first (see &quot;If a zip you downloaded will not run&quot; below, or step 0 of the quick start above). Then restore the driver. It needs outbound HTTPS to <code>api.nuget.org</code>. Success looks like this: a few seconds later it lists the restored dlls and ends with a <code>restored to ...\lib\sqlite</code> line; every package was checked against its recorded hash first (a failed check stops it with an error instead):</li>
+</ol>
+<pre><code class="language-powershell">pwsh -NoProfile -File .\tools\Restore-Dependencies.ps1
+</code></pre>
+<p>It downloads five pinned NuGet packages into <code>lib\sqlite</code> and installs nothing system-wide. It checks the version pin, HTTPS and a <strong>SHA-512 of every package against <code>tools\dependency-hashes.json</code></strong>; on a mismatch, or a package with no recorded hash, it stops and extracts nothing (<code>docs\security-assessment.md</code>, section 7). The shipped hash file has the values filled in. It is empty only if the restore stops with &quot;no SHA-512 recorded for <package>&quot; (you can also open <code>tools\dependency-hashes.json</code>: each package under <code>packages</code> should show a long hex value). Then record them once with <code>pwsh -NoProfile -File .\tools\Restore-Dependencies.ps1 -RecordHashes</code>, compare them with the package pages on nuget.org, then run the restore as above.</p>
+<p><strong>If a zip you downloaded will not run.</strong> Windows marks files from a browser download with a &quot;from the Internet&quot; zone mark (an alternate data stream). Microsoft's
+<code>about_Execution_Policies</code> page says that with the default policy on Windows, RemoteSigned, PowerShell does not run an unsigned script that carries the mark, unless the script is
+unblocked with <code>Unblock-File</code>. Unblock the whole folder once, before you use it (run this inside the unpacked folder; it is the same command as step 0 of the quick start):</p>
+<pre><code class="language-powershell">Get-ChildItem -Recurse -File | Unblock-File
+</code></pre>
+<p>You can also right-click the zip, choose Properties and tick Unblock before you unpack it. Files fetched by <code>git clone</code> come from git, not from a browser, so they normally carry no mark. The same page says that <code>Invoke-WebRequest</code> downloads (which the restore uses) may not be marked either. Changing the execution policy is not needed.
+Source: <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies">https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies</a>.</p>
+<p><strong>Certificates.</strong> A certificate in <code>CurrentUser\My</code> needs no elevated prompt. A certificate in <code>LocalMachine\My</code> needs a prompt started with &quot;Run as administrator&quot;, to create it there.</p>
+<p><strong>The quick way: start the console and follow Set up.</strong> After step 0:</p>
+<pre><code class="language-powershell">pwsh -NoProfile -File .\src\Start-MggConsole.ps1
+</code></pre>
+<p>The console opens in your browser (add <code>-Port 8765</code> to pick the port, <code>-NoBrowser</code> to stop it opening). With no config yet it opens on <strong>Set up</strong>: nine short steps, one per screen, each checked before the next opens. Step 1 checks this machine and, if step 0 was skipped, offers to fetch the SQLite driver. It then takes the tenant and the application, makes or chooses the certificate, lets you pick report packs and shows exactly which permissions they need, tests the sign-in once (only when you press the button), picks the store and the pace, writes the config, installs the packs, runs a small first collection, and tells you what to set in Grafana. Set up never exports a private key and writes nothing until step 8. If you reload the page you come back to the same step. Details: <code>docs\console.md</code>, &quot;Set up&quot;.</p>
+<p><strong>By hand</strong> (the same, without the pages). Step 0 first: the restore must have run.</p>
+<pre><code class="language-powershell"># 1. your config (git-ignored; copy the example, the example itself is not read): tenant, app id, certificate thumbprint, where the store goes
+Copy-Item .\config\mgg.example.json .\config\mgg.json
+notepad .\config\mgg.json
+
+# 2. see what there is, without running anything
+pwsh -File .\src\Invoke-Mgg.ps1 -List
+
+# 3. a first small run: one feed that needs only User.Read.All
+pwsh -File .\src\Invoke-Mgg.ps1 -Feed graph-users
+
+# 4. everything that is due
+pwsh -File .\src\Invoke-Mgg.ps1
+</code></pre>
+<p><strong>No tenant yet?</strong> Try the demo store: <code>pwsh -NoProfile -File .\tools\New-MggDemoStore.ps1 -WriteConfig .\config\mgg.demo.json</code> builds it (5 to 8 minutes) and writes a config that points at it, then prints three commands to run: list the feeds, start the console, and build the notification mails of the demo (<code>-WhatIf</code> first). By hand: copy <code>config\mgg.example.json</code> to <code>config\mgg.json</code>, set <code>database</code> to the demo store path and add <code>&quot;demo&quot;: true</code>, run <code>src\Invoke-Mgg.ps1 -List</code>. See <code>docs\demo-store.md</code>.</p>
+<p>Without <code>-ConfigPath</code>, these commands read <code>config\mgg.json</code>; add <code>-ConfigPath &lt;file&gt;</code> to use another config (as the demo commands above do).</p>
+<p><code>-List</code> shows every feed, its cadence and when it last completed. A run prints one line per feed and writes the same lines to
+<code>logs\</code>.</p>
+<p>To keep it current, schedule step 4 yourself (Task Scheduler), or run it with <code>-Loop</code>. <code>-BudgetMinutes</code> limits how long the
+per-item feeds work in one pass; they carry on where they stopped.</p>
+<p><strong>Which account runs the schedule.</strong> Run the scheduled runner as a group managed service account (gMSA) or another dedicated account that no person signs in with, not
+as a person's own account. A gMSA has a password that Active Directory makes and rotates, so nobody knows it, nobody types it and nothing in the scheduled task stores it.
+Give the sign-in certificate's private key to that account only: the key must be readable by it and by no one else (plus the administrators who install it). The two cmdlets
+involved are <code>New-ADServiceAccount</code> (create the account) and <code>Install-ADServiceAccount</code> (make it usable on the host that runs the task); your directory
+administrator knows the rest. A person who leaves, changes their password or has their account locked then cannot stop the collection, and the collection does not
+run with that person's rights.</p>
+<h3 id="in-the-config">In the config</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tenantName</code></td>
+<td>The <code>&lt;name&gt;</code> of <code>&lt;name&gt;.sharepoint.com</code>.</td>
+</tr>
+<tr>
+<td><code>auth.tenantId</code>, <code>auth.clientId</code>, <code>auth.thumbprint</code></td>
+<td>The app registration and its certificate.</td>
+</tr>
+<tr>
+<td><code>database</code></td>
+<td>The SQLite file. Created on the first run.</td>
+</tr>
+<tr>
+<td><code>exo.organization</code></td>
+<td><code>&lt;name&gt;.onmicrosoft.com</code>, for the Exchange feeds.</td>
+</tr>
+<tr>
+<td><code>runner.keepDays</code></td>
+<td>How long earlier loads are kept (default 30). Raise it if you want history.</td>
+</tr>
+<tr>
+<td><code>collectors.&lt;name&gt;</code></td>
+<td>Input for one collector, for example which groups are licensing groups.</td>
+</tr>
+<tr>
+<td><code>publish</code></td>
+<td>Optional. Hand every complete load to a publisher module: <code>provider</code>, <code>feeds</code>, <code>maxAttempts</code>, <code>settings</code> (<code>docs\publishing.md</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>Never commit <code>config\mgg.json</code>. It is git-ignored, as are the store, the logs and the exports.</p>
+<p><strong>Sealed secrets.</strong> A config value that is a secret (a password, a client secret; no connector needs one yet) is never written in plain text.
+Seal it with the sign-in certificate and paste the printed text into the config:</p>
+<pre><code>pwsh -NoProfile -File .\tools\Protect-MggSecret.ps1 -Name connectors.contosoapi.auth.password -ConfigPath .\config\mgg.json
+</code></pre>
+<p>The tool asks for the secret without showing it (or reads it from the pipeline, or from <code>-FromEnvironment &lt;VAR&gt;</code>); it takes no secret as an
+argument. Use the config path as the name. See &quot;Sealed secrets&quot; in <code>docs\security-assessment.md</code>.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+<p><a href="https://github.com/The-Last-M365-Governance-Supper/mgg">The source code and the releases are on GitHub</a></p>
+</footer></main></body></html>

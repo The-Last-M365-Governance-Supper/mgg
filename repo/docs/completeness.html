@@ -1,0 +1,213 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/completeness.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="completeness-what-must-be-whole-and-what-arrives-over-time">Completeness: what must be whole, and what arrives over time</h1>
+<p><strong>Status: design, a map of where the project may go: it may or may not be built further, and no date is promised. Rule 1 (the kind of a source, the shrink limit of a source) and the hold on finding history for a list that failed today are built; rules 2 to 7 are not.</strong> This page records decisions taken by the author on 25 December 2026 and what the engine does today. Where a rule is not in the code yet, the page says so. It is for the engineer who will build it and for the operator who wants to know how far a figure can be trusted.</p>
+<h2 id="the-problem-in-one-paragraph">The problem in one paragraph</h2>
+<p>A tenant cannot be read in one instant. Reading takes hours, the tenant changes meanwhile, and the lists are read at different moments. A report that joins those lists as if they were one moment produces rows that were never true: a person with a licence that was removed this morning, a new team that seems to have no group, a group that seems to have no values ten minutes after it was created. Some of these rows only look odd. Others start an incident, or point a clean-up at something that is merely new.</p>
+<h2 id="what-is-not-attempted">What is not attempted</h2>
+<p>No design on this page pretends to a snapshot. Nothing is &quot;promoted&quot; as one consistent moment, neither a pack nor the whole store: packs share feeds (almost every pack reads the user list), so two packs promoted at different times would disagree about who exists. The unit the engine can vouch for is one read of one source. [author's statement: a consistent set of a changing tenant &quot;might be impossible&quot;]</p>
+<h2 id="rule-1-completeness-is-a-property-of-the-source">Rule 1: completeness is a property of the source</h2>
+<table>
+<thead>
+<tr>
+<th>Kind of source</th>
+<th>Examples</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>List</strong> (first level): what exists</td>
+<td>all sites with their properties, users, subscriptions, the licences each user holds</td>
+<td>Complete, or not shown. A short list is not a data quality detail: a user count that falls by half overnight is read as a mass deletion and starts an incident.</td>
+</tr>
+<tr>
+<td><strong>Loop</strong> (second level): one more read per item of a list</td>
+<td>access per site, owners per application, statistics per mailbox</td>
+<td>Arrives over time, item by item. Never complete at one moment, and that is accepted. Each item carries its own date.</td>
+</tr>
+<tr>
+<td><strong>Loop that is a set by meaning</strong></td>
+<td>the members of licensing groups</td>
+<td>Read together with its list in one complete read, although it is loop work, because licence counts are wrong on a partial membership.</td>
+</tr>
+<tr>
+<td><strong>Very large, slowly changing</strong></td>
+<td>every group with its members</td>
+<td>Never a full set at any moment. Changes are slow and a late change is not critical. Shown as it is, with dates.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Today.</strong> Sweep and delta feeds are already all-or-nothing: a view sees only the newest complete load, and a running or failed load is invisible. Visit feeds (loops) are visible item by item while a round is still running, and nothing marks a half-finished round. Licensing groups have their own feed and are read complete. The large groups feed reads the group list and the members in one delta read whose first run must finish in one piece; by this rule the list and the members should be separated. <strong>Built (schema version 6).</strong> A collector declares its kind in the header, <code>completeness: list | loop | rolling</code>; it is optional for a third-party collector (derived from the shape: sweep and delta are lists, visit is a loop) and required of every collector shipped here (<code>tests\Test-Collector.ps1</code>, K7). It is stored in <code>Feed.Completeness</code> and shown in <code>Feed_Freshness</code>, <code>Mgg_PackFreshness</code> and the console. The guard against a short list is in the runner: a sweep load that completed but returned fewer than <code>shrinkMinPercent</code> percent of the rows of the previous Complete load, when that had at least <code>shrinkMinRows</code>, is <code>Held</code>; the previous load stays visible and one WARN line says feed, previous rows, new rows, percent and how to accept it (<code>acceptShrink</code>).</p>
+<h3 id="kind-and-limit-of-every-shipped-collector">Kind and limit of every shipped collector</h3>
+<p>The limit of a source is, in this order: the config (<code>collectors.&lt;name&gt;.shrinkMinPercent</code> / <code>shrinkMinRows</code>) or the console's setting of the feed, then the collector's own header (<code>shrinkMinPercent</code>, <code>shrinkMinRows</code>), then the engine's default of 50 percent and 20 rows. 0 percent turns the guard off for a feed. The guard looks only at sweeps that are lists.</p>
+<ul>
+<li><strong>Tight limit (90 percent, 30 rows) for lists whose shortfall is an incident:</strong> <code>graph-users</code>, <code>exo-mailboxes</code>, <code>graph-licensing-groups</code>. The reasoning: a tenant does not lose a tenth of its users, mailboxes or licensing groups overnight without notice, and a list that is 10 percent short already makes every count and every &quot;no longer exists&quot; finding wrong. 30 rows because under about 30 objects a single day's ordinary leaver is more than a tenth, and the guard would cry wolf.</li>
+<li><strong>Looser but still tight (80 percent) for rows that move with the organisation's own actions:</strong> <code>graph-user-licenses</code> (80, 30: a clean-up campaign legitimately removes assignments) and <code>graph-licenses</code> (80, 10: a subscription list is short, and a subscription that ends is real).</li>
+<li><strong>Off (0 percent) on purpose:</strong> <code>graph-service-issues</code>, a window of open and recently resolved incidents: a big incident ageing out of the window is a normal drop, not a cut-short read.</li>
+<li>Every other list keeps the engine default (50 percent, 20 rows). Loops and the rolling groups feed are not looked at.</li>
+</ul>
+<p>All limits are settings: change the header of a collector you own, or set the config key per deployment.</p>
+<table>
+<thead>
+<tr>
+<th>Collector</th>
+<th>Kind</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>graph-users</td>
+<td>list</td>
+<td>90 percent, 30 rows</td>
+</tr>
+<tr>
+<td>graph-user-licenses</td>
+<td>list</td>
+<td>80 percent, 30 rows</td>
+</tr>
+<tr>
+<td>graph-licenses</td>
+<td>list</td>
+<td>80 percent, 10 rows</td>
+</tr>
+<tr>
+<td>graph-licensing-groups (groups, their licences and members)</td>
+<td>list</td>
+<td>90 percent, 30 rows</td>
+</tr>
+<tr>
+<td>exo-mailboxes</td>
+<td>list</td>
+<td>90 percent, 30 rows</td>
+</tr>
+<tr>
+<td>graph-service-issues</td>
+<td>list</td>
+<td>off</td>
+</tr>
+<tr>
+<td>graph-groups (every group with its members; delta)</td>
+<td>rolling</td>
+<td>none</td>
+</tr>
+<tr>
+<td>every visit collector (20: calendar processing, folder and mailbox permissions, mailbox statistics, dynamic distribution group members, app role assignments, application and service principal owners, group owners, room schedule, team channels, channel members, team settings, user auth methods, the six site visits)</td>
+<td>loop</td>
+<td>none</td>
+</tr>
+<tr>
+<td>every other sweep (the rest of the lists: sites, teams, applications, service principals, directory roles, OAuth grants, places, reports, service health and messages, Power BI workspaces, distribution groups, mail contacts, recipient permissions, user sign-in activity, app sign-in activity)</td>
+<td>list</td>
+<td>engine default, 50 percent, 20 rows</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A result is not built on a list whose newest load failed or is held today (<code>HeldFeed</code>).</strong> The hold on finding history already covered a feed that is very old or never completed (<code>HeldStale</code>, <code>Mgg_FindingPackAsOf</code>). It did not cover a feed whose newest load failed or is held while the load before it is still recent. Now it does: when a list a pack reads (completeness list, feed switched on) has a newest load that is <code>Failed</code> or <code>Held</code>, the pack's history is held as <code>HeldFeed</code> (nothing closed, reopened or advanced), with the feed and its status in the reason, until a good load of that feed. Only the history waits. Kept tables are not gated and nothing is promoted: that was considered and rejected. Loops and rolling feeds are not a reason.</p>
+<h2 id="rule-2-a-view-may-count-a-list-it-may-not-treat-a-loop-as-a-set">Rule 2: a view may count a list; it may not treat a loop as a set</h2>
+<ul>
+<li>A total, a count, or a conclusion from a missing row (&quot;no owner&quot;, &quot;not assigned&quot;, &quot;shows no use&quot;, &quot;nothing to reclaim&quot;) is drawn from complete lists only.</li>
+<li>Over a loop, a view shows each item with its date, says &quot;not yet read&quot; for an item the loop has not reached, and gives totals as &quot;N of M read&quot;.</li>
+<li>A result that only describes one object from one source (a credential and its end date, a site's properties) can always be shown with that object's date.</li>
+</ul>
+<p><strong>Today.</strong> The apps pack does this for owners (&quot;Not collected&quot;). Other packs do not, and kept tables are rebuilt when any one feed behind them changes, one table at a time. <strong>A known wrong row:</strong> the user list loads today, the user-licences read fails and yesterday's stays; a user disabled and unlicensed today appears as a certain reclaim with a yearly value for a seat that is already free. The hold on finding history covers only feeds that are very old, not a feed that failed today.</p>
+<h2 id="rule-3-between-two-lists-a-missing-partner-is-not-yet-a-fact">Rule 3: between two lists, a missing partner is not yet a fact</h2>
+<p>A team, its group, the group's site, the sites of its private and shared channels and the group mailbox are one family. They share one link: the directory id of the group. The lists that hold them are read at different times, so a family member that is newer than the other list appears to have no partner.</p>
+<ol>
+<li><p><strong>Fetch, do not wait.</strong> When one member arrives and a partner is missing, read exactly that partner by the shared id. [author's design: &quot;select what is needed and continue&quot;] The answer is evidence:</p>
+<table>
+<thead>
+<tr>
+<th>The direct read returns</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the object</td>
+<td>matched; it was only newer than the list</td>
+</tr>
+<tr>
+<td>not found</td>
+<td>a real orphan, confirmed by a direct question</td>
+</tr>
+<tr>
+<td>found among deleted items</td>
+<td>deleted and still restorable until a known date: a broken family, with its cause and its deadline</td>
+</tr>
+<tr>
+<td>refused</td>
+<td>&quot;could not be read&quot;; never an orphan</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li><p><strong>For groups, the delta read is cheap</strong> and brings a new group within the same pass.</p>
+</li>
+<li><p><strong>For sites, the delta read is not a change signal.</strong> Observed: a delta read made soon after the previous one returns far more sites than people could have changed. The cause is not documented; the author's assumption is that the service's own machinery updates site metadata. Either way the site delta, and by the same caution a site's &quot;last modified&quot; date, must not be read as &quot;a person changed this site&quot;.</p>
+</li>
+</ol>
+<p><strong>Today.</strong> The team list does not carry a creation date, and a channel site's link to its team is not collected, so channel sites appear as sites with no group. No feed takes its items from &quot;what is unmatched&quot;. <strong>Not built.</strong></p>
+<h2 id="rule-4-a-new-object-gets-time">Rule 4: a new object gets time</h2>
+<p>The direct read answers &quot;does the partner exist&quot;. It cannot answer &quot;is it finished&quot;. A group exists minutes before the service has created all its parts, and hours or a day before the organisation's own follow-up has filled its values.</p>
+<p>A rule that reports something missing (values, an owner, an entity, a partner) does not fire on an object younger than a grace period. Until then the object is &quot;new, created N hours ago&quot;. After it, the same gap is a finding, and a stronger one: &quot;created 9 days ago and still has no values&quot; says the follow-up failed. The length of the period is the organisation's setting, per kind of rule; the engine cannot know how often their follow-up runs.</p>
+<h2 id="rule-5-a-finding-that-can-lead-to-removal-needs-a-direct-answer">Rule 5: a finding that can lead to removal needs a direct answer</h2>
+<p>A finding that says an object has lost something, or can be removed, is what a clean-up acts on. It is drawn only from complete lists, only about objects past their grace period, and only after a direct read of the object or its partner confirmed it. Absence in a list is never enough. Where no direct read is possible, the finding must be seen on two rounds before it is open.</p>
+<h2 id="rule-6-where-a-group-came-from-is-a-fact-who-made-it-is-not-shown">Rule 6: where a group came from is a fact; who made it is not shown</h2>
+<p>For a new group the directory audit can be asked, by the group's id, how it was created. Asking by id is exact and cheap; searching a log by name is slow and can return another group. What is kept is the entity of the creator at that moment and the kind of creator (a person, an application, an administrative account), labelled as derived (&quot;suggested entity, from the creator's unit at creation&quot;). The person's name is used for the lookup and is neither stored nor shown. Frozen at creation, the value stays true when the creator later moves. What an organisation concludes from the kind of creator is its own rule, held in setup.</p>
+<h2 id="rule-7-one-way-to-ask-about-a-group">Rule 7: one way to ask about a group</h2>
+<p>Access is almost always given to a group: on a site, a mailbox, an application, a licence, a workspace. Every pack therefore meets the same four cases (the group is not in the list yet, is not finished, is gone, or is very large or nested) and today each answers them differently. The engine gets one service that every pack uses: resolve a group id found in any access row, fetch it directly when it is missing and record the answer of rule 3, apply the grace period of rule 4, and give its kind and size once. It is a loop driven by the access rows, so it never needs the read of every group to be complete.</p>
+<h2 id="what-it-costs">What it costs</h2>
+<ul>
+<li>A direct read per unmatched object: a handful per pass, not a second pass over the tenant.</li>
+<li>One more state on many pages (&quot;not yet read&quot;, &quot;not yet matched&quot;, &quot;new&quot;). Fewer rows are findings; the ones that remain are safe to act on.</li>
+<li>Totals over loops read &quot;N of M&quot; until a round has reached every item.</li>
+<li>Results that count from several lists are as old as the oldest of them, and each result has to say which reads it was built from.</li>
+</ul>
+<h2 id="open">Open</h2>
+<ul>
+<li>Whether the limits chosen above (90 and 80 percent) hold up on real tenants; they are proposals from reasoning and are settings.</li>
+<li>The grace periods, and whether one setting or one per kind of rule.</li>
+<li>Which read returns a channel site's team reliably.</li>
+<li>Whether a pack's kept tables can be swapped together; later kept views read earlier ones by name.</li>
+<li>The order of feeds inside a pass, so that the lists which announce new objects run before the delta and the fetch.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

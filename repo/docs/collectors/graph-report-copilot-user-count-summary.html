@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/collectors/graph-report-copilot-user-count-summary.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="graph-report-copilot-user-count-summary"><code>graph-report-copilot-user-count-summary</code></h1>
+<p>Reads Microsoft's own summary of the Copilot usage report: enabled and active users per app, and total and average prompts, for the report period. One row.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shape</td>
+<td>sweep, daily (<code>cadenceMinutes: 1440</code>), CSV, a few lines of code</td>
+</tr>
+<tr>
+<td>Connector</td>
+<td><code>graph</code></td>
+</tr>
+<tr>
+<td>File</td>
+<td>collectors\graph-report-copilot-user-count-summary.ps1</td>
+</tr>
+<tr>
+<td>Tables</td>
+<td><code>Report_CopilotUserCountSummary</code></td>
+</tr>
+<tr>
+<td>Declared indexes</td>
+<td>none (one row)</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Preview: built, not yet run against a tenant</td>
+</tr>
+</tbody>
+</table>
+<h2 id="endpoints">Endpoints</h2>
+<p><code>GET /copilot/reports/getMicrosoft365CopilotUserCountSummary(period='D180')</code> (v1.0). The period is a parameter of the collector (<code>D7</code>, <code>D28</code>, <code>D90</code>, <code>D180</code> default, <code>ALL</code>):
+<code>&quot;collectors&quot;: { &quot;graph-report-copilot-user-count-summary&quot;: { &quot;period&quot;: &quot;D28&quot; } }</code>. The period should be the same as the user report's, or the pack's per-app comparison compares two different periods.</p>
+<h2 id="permission">Permission</h2>
+<p><code>Microsoft Graph Reports.Read.All (application)</code>. No new permission.</p>
+<h2 id="what-it-writes">What it writes</h2>
+<p><code>Report_CopilotUserCountSummary</code>: one column per CSV column (<code>&lt;app&gt; Enabled Users</code>, <code>&lt;app&gt; Active Users</code>, report date and period, total and average prompts), named as the user report's columns are. The <code>copilot</code> pack reads the active-user count of ten apps and compares it with the seats' own recorded uses (<code>Copilot_ByApp</code>).</p>
+<h2 id="paging-and-batching">Paging and batching</h2>
+<p>None: one call, as for the user report.</p>
+<h2 id="state-and-resume">State and resume</h2>
+<p>Sweep: see <a href="README.html">README.md</a>.</p>
+<h2 id="throttling">Throttling</h2>
+<p>Default connector policy; one call per load.</p>
+<h2 id="known-limits-and-open-verify-on-tenant-marks">Known limits and open <code>VERIFY ON TENANT</code> marks</h2>
+<p>Open, because the collector has not run on a tenant (status: preview, built, not yet run against a tenant):</p>
+<ul>
+<li>Whether the application permission <code>Reports.Read.All</code> alone is enough for this report path (Microsoft documents the Copilot usage reports under the same permission as the other usage reports).</li>
+<li>Whether v1.0 answers with a 200 and the CSV stream or with a 302 to a pre-authenticated download address. Both are handled by the HTTP call: <code>Invoke-WebRequest</code> follows a redirect by itself (up to five), and the file asks for no <code>$format</code>. What was not checked is whether the download address wants the bearer token or refuses it; PowerShell 7 does not send an <code>Authorization</code> header to another host on a redirect, and <code>tests\Test-CopilotCollectors.ps1</code> assumes that.</li>
+<li>The column names listed in the file's <code>$need</code>, which were written from Microsoft's documentation and not from a run.</li>
+</ul>
+<p>A report that lacks a column the pack's views read is refused before any row is written, and the message names the column. That check is the one thing this file does beyond what <code>collectors\graph-report-active-users.ps1</code> does: the file has code (a few lines) and not only a <code>uri:</code> line, because the period is a parameter and the columns are checked. It calls <code>Invoke-MggUriSweep</code> with the new switches <code>-Csv</code> (the address returns CSV without being asked) and <code>-RequireColumns</code>.</p>
+<p>The headers are <code>&lt;app&gt; Enabled Users</code> and <code>&lt;app&gt; Active Users</code> for Microsoft Teams, Word, PowerPoint, Outlook, Excel, OneNote, Loop, Any App, Copilot Chat, Edge, Microsoft 365 Copilot, Copilot Chat (work) and Copilot Chat (web), then <code>Total prompts submitted</code> and <code>Average prompts submitted</code>: exactly the list on Microsoft's page. If a run returns other headers, the load fails with a message that lists the columns the report has, and the by-app page shows &quot;not compared&quot; until the list in the file is corrected. With period <code>ALL</code> Microsoft reports every supported period, so this report may have several rows (one per <code>Report Period</code>) and the by-app comparison reads one of them: keep the three feeds on one period, not <code>ALL</code>.</p>
+<h2 id="tests">Tests</h2>
+<p><code>tests\Test-CopilotCollectors.ps1</code> (address, period, columns, a missing column named in the message).</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

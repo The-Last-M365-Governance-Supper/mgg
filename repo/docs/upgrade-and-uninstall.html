@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/upgrade-and-uninstall.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="upgrade-and-uninstall">Upgrade and uninstall</h1>
+<p>For the person who runs MGG. Where a statement rests on the code, the function or test is named.</p>
+<h2 id="upgrade">Upgrade</h2>
+<h3 id="stop-everything-that-writes">1. Stop everything that writes</h3>
+<p>Stop the console, the runner (the console's Stop, or Ctrl+C) and any scheduled task of your own that starts the runner. Collection and the console both hold the store open.</p>
+<h3 id="back-up">2. Back up</h3>
+<p>Three things, copied while nothing runs:</p>
+<ul>
+<li><strong>The store</strong>: the file named by <code>database</code> in the config, and its <code>-wal</code> and <code>-shm</code> files if they are next to it. SQLite keeps recent writes in <code>-wal</code> until they are folded in; copy all three together.</li>
+<li><strong>The config folder</strong>: <code>mgg.json</code>, <code>mgg.json.&lt;date&gt;-&lt;time&gt;.bak</code> backups, <code>setup-tables\</code>, <code>setups\</code>, <code>dimension-rules.json</code>, the <code>.cer</code> file Set up wrote, and <code>mgg.setup-state.json</code>. These are git-ignored, so a new clone does not have them.</li>
+<li><strong>The setup tables</strong> are the CSV files in <code>setup-tables\</code>. They are the master: the table inside the store is replaced from the file whenever the file changes (<code>setup-tables.md</code>, &quot;The file is the whole truth&quot;). A table taken out of the store without the file is lost at the next load.</li>
+</ul>
+<p>Also keep any Grafana provisioning files you edited (the data source path, the dashboards path).</p>
+<p>Set up proposes the store in <code>&lt;installation&gt;\store\</code>, and the logs and config also default to folders inside the code folder. Replacing the code folder without care would remove them. Move them out first, or replace only the code files.</p>
+<h3 id="replace-the-code">3. Replace the code</h3>
+<p>With git, check out the new tag; ignored files (<code>config\*.json</code>, <code>config\setup-tables\</code>, <code>store\</code>, <code>logs\</code>, <code>lib\</code>) are not touched. With a zip, unpack it into a new folder and copy back the config folder, the store and <code>lib\sqlite</code>. Read <code>CHANGELOG.md</code> first.</p>
+<p>If the new version pins other driver versions, restore the driver again. A present <code>lib\sqlite</code> is left alone unless <code>-Force</code> is given (<code>lib\sqlite already restored (use -Force to repeat).</code>):</p>
+<pre><code>pwsh -NoProfile -File .\tools\Restore-Dependencies.ps1 -Force
+</code></pre>
+<h3 id="what-happens-to-the-store-on-first-start">4. What happens to the store on first start</h3>
+<p>The store carries an <strong>engine schema version</strong> (<code>Meta</code> <code>SchemaVersion</code>); the code carries one too (<code>src\sql\schema.version</code>, next to <code>schema.sql</code>). Opening a store for writing does this (<code>Open-MggStore</code>, <code>Update-MggSchema</code> in <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code>):</p>
+<ul>
+<li>A file with no <code>Meta</code> table is new: <code>Initialize-MggSchema</code> applies <code>src\sql\schema.sql</code> and <code>src\sql\http.sql</code> and writes the code's schema version.</li>
+<li>A store at a <strong>lower</strong> version than the code is brought up: the missing columns are added (<code>Load.IsBaseline</code>, <code>Load.Host</code>, <code>Load.ErrorCode</code>, <code>Load.ErrorStatus</code>, <code>VisitItem.ErrorCode</code>, <code>VisitItem.ErrorStatus</code>, <code>Feed.Identity</code>, <code>Feed.Indexes</code>), the schema files are applied again (the engine views are written as <code>DROP VIEW IF EXISTS</code> then <code>CREATE VIEW</code>, so a changed definition replaces the old one; missing tables are made; the contract views that the packs make, <code>Mgg_Action</code>, <code>Mgg_Ownership</code>, <code>Mgg_ObjectEntity</code>, <code>Mgg_Contract</code>, <code>Mgg_RuleTitle</code>, are left alone) and the new version is recorded, all in one transaction. A store at the <strong>same</strong> version is not touched.</li>
+<li>A store at a <strong>higher</strong> version than the code is <strong>refused</strong> for writing, with the message &quot;This store is at schema version N; this MGG knows schema version M ... going back to an older one is not supported&quot;. Looking is allowed: read-only opens (<code>-List</code>, exports, Grafana) still work.</li>
+<li><strong>Schema version 3 (the findings loop).</strong> The tables <code>Finding</code>, <code>FindingPack</code>, <code>FindingRun</code> (and the scratch tables <code>FindingStage</code>, <code>FindingOff</code>), the engine setup tables <code>Setup_Exception</code> and <code>Setup_FindingSetting</code> (empty), and the views <code>Mgg_FindingState</code>, <code>Mgg_FindingGuard</code>, <code>Mgg_FindingTrend</code>, <code>Mgg_FindingFixTime</code>, <code>Mgg_ExceptionState</code> and their helpers are made by the upgrade, in the same transaction; nothing is rewritten. The history starts empty: install every report again (<code>Install-MggReport.ps1 -Report &lt;name&gt;</code>) after the first start of the new version. That replaces the packs' views (<code>&lt;Prefix&gt;_Action</code> becomes a thin view over the new <code>&lt;Prefix&gt;_ActionAll</code>, the rule views get a <code>Mode</code> column), joins the packs into the new <code>Mgg_FindingSource</code> and <code>Mgg_RuleMode</code>, makes <code>Mgg_Action</code> leave out accepted findings, and records the findings of each pack once. Until then the old views work as before, with no history. The first update of a pack is never held by the mass-change guard. To undo it, drop nothing: a store at version 3 is refused by an older MGG (no downgrade).</li>
+<li><strong>Schema version 5 (read-path hardening).</strong> The findings loop and the notification tables are version 4; version 5 adds the load status <code>Held</code> (the shrink guard) and the columns <code>IsHeld</code>, <code>StaleItems</code>, <code>OldestStaleAsOfUtc</code>, <code>StaleItemDays</code> and <code>Note</code> to <code>Feed_Freshness</code> and <code>Mgg_PackFreshness</code>, and the error code and HTTP status on <code>Load</code> and <code>VisitItem</code>. A store at 2, 3 or 4 is brought to the current version in one step (the schema files are applied again, the columns added); there is no step that has to run in between. The <code>_Current</code> views of the visit tables get <code>_AsOfUtc</code> and <code>_LastOutcome</code> from the next load of each feed.</li>
+<li><strong>Schema version 6 (completeness).</strong> Adds the column <code>Feed.Completeness</code> (added to an older store on open, NULL until the feed is registered again by the next run, which is read as list or loop from the shape), <code>Completeness</code> in <code>Feed_Freshness</code> and <code>Mgg_PackFreshness</code>, <code>BadFeedCount</code> and <code>BadFeeds</code> in <code>Mgg_FindingPackAsOf</code>, and the finding-pack status <code>HeldFeed</code> (<code>Mgg_FindingGuard</code> counts it as held). A store at 2 to 5 is brought to 6 in the same single step. The store contract grew one optional parameter, <code>Register-MggFeed -Completeness</code>: a store provider of your own must accept it (the forwarders were regenerated).</li>
+<li><strong>Schema version 7 (kept copies that read every pack).</strong> A view only: <code>Mgg_KeptResult</code> knows a kept table that depends on everything (<code>Landing</code> and <code>SetupKeys</code> of <code>*</code>: the home page's copies of the contract views), stale after any complete load that carried rows and after any setup import. No table or column changes; a store at 2 to 6 is brought up in the same single step.</li>
+<li><strong>Tables a pack declares (<code>landing-tables.txt</code>, <code>setup-tables.txt</code>) are brought up at the install of the pack (step 5), not at the first start.</strong> A landing table or setup table that an older version made and that lacks a declared column gets the column added: additive only, empty (NULL), never a column dropped or retyped, no row touched. The <code>&lt;Table&gt;_Current</code> view of a landing table whose columns changed is made again by the engine (<code>Update-MggCurrentView</code>), because it lists the columns as they were when it was made. The install logs one INFO line per table (<code>columns added</code>, <code>added=&lt;names&gt;</code>) and every view is readable before any feed has run again; the columns stay empty until the feed runs. A kept table is rebuilt at every install of its pack, so its shape follows the pack's view (when the build fails, the old table stays and the install says so: exit 1).</li>
+<li><code>Set-MggProductView</code> recreates the view <code>Mgg_Product</code> when its text differs, so the product line shows the new version.</li>
+<li>The version is raised in <code>src\sql\schema.version</code> whenever <code>schema.sql</code> or <code>http.sql</code> change; <code>tests\Test-SchemaVersion.ps1</code> (V1) fails when the files' hash no longer matches the recorded one, so a change cannot ship without a bump. A change to a column of an existing table also needs an entry in the column list of <code>Update-MggSchema</code>.</li>
+</ul>
+<p>Tests: <code>tests\Test-SchemaVersion.ps1</code> (an old store with an old view definition is brought up; a newer store is refused; the same version changes nothing), <code>tests\Test-Store.ps1</code> (&quot;upgrade of an old store&quot;) and <code>tests\Test-Delta.ps1</code> (<code>U2</code>, <code>U3</code>).</p>
+<p><strong>What is read-only.</strong> <code>Invoke-Mgg.ps1 -List</code> opens the store <strong>read-only</strong>: it migrates nothing and writes nothing (not one byte of the file changes; <code>Test-SchemaVersion.ps1</code> V5 checks the hash). Reading a store in WAL mode may still create two small side files next to it (<code>&lt;store&gt;-shm</code> and an empty <code>&lt;store&gt;-wal</code>): SQLite makes the shared-memory file even for a read-only connection, and only a connection that may write can remove them. They hold no changes and are removed when the last writing connection closes (the next run, install or console start). They are left on purpose: the engine's connections are not pooled and are closed at the end of the command, and removing the files would need a writable open, which a read-only command must not do and which must never touch the side files of a live runner or console. When the store is older than the code it says so in one line: &quot;this store is at schema N; the next run or install will bring it to M&quot;. It also says in one line per report when an installed report differs from the views of this installation. <code>Export-MggView.ps1</code>, publisher reads and the Grafana data source also open read-only. What migrates: a <strong>run</strong> of the runner, <code>Install-MggReport.ps1</code>, and the <strong>console at its start</strong> (it opens the store for writing, because it writes feed switches and run requests). Take the backup before the first start.</p>
+<h3 id="install-the-report-packs-again">5. Install the report packs again</h3>
+<p>A pack's views live in the store as the text they had at install. A new version's views are not in the store until the pack is installed again. For each pack you had installed:</p>
+<pre><code>pwsh -NoProfile -File .\src\Install-MggReport.ps1 -Report licences
+</code></pre>
+<p>The packs that ship: <code>licences</code>, <code>apps</code>, <code>mailboxes</code>, <code>identity</code>, <code>sites</code>, <code>rooms</code>, <code>retention</code>, <code>groups</code>, <code>service</code>, <code>powerbi</code> and <code>home</code>. <code>-List</code> names those that ship, not those installed; the console's Pipeline page (By report) says &quot;Pack not installed&quot; for the ones missing. Applying a pack twice does no harm. The file is applied in one transaction, kept tables are built at the end, and the lists that feed the home pack (<code>Mgg_Action</code>, <code>Mgg_Ownership</code>, <code>Mgg_ObjectEntity</code>) are rebuilt after every install, in any order.</p>
+<ul>
+<li>The installer records what it made (<code>Meta</code> <code>Report:&lt;name&gt;</code>: the product version, the hash of <code>views.sql</code> and the list of views). On the next install it <strong>drops the views that the earlier install of the same report made and the new file no longer defines</strong>, and only those: a view of your own, or of another report, is never dropped. <code>-List</code> of the runner and the console tell, in one line, when an installed report differs from the views of this installation (&quot;run Install-MggReport.ps1 -Report <name>&quot;). Reports installed before this version have no record: install them once and the list starts.</li>
+<li>If a pack gained a column in a setup table, the install adds the column to the table that exists (empty) and the views stay readable; add the column to your CSV file as well, or the next import of the file replaces the table with the columns of its header (<code>setup-tables.md</code>).</li>
+<li><strong>A kept table an older version made.</strong> Before the kept tables of a pack are built, every one that is to be built and whose columns are not those of the new definition is replaced by the view over its definition (the state of a fresh install, until it is built), so a table built earlier in the pack reads the new definitions of its siblings and never an old table that lacks a column (<code>Initialize-MggKeptView -ReplaceStale</code>, called by <code>Update-MggKeptResults</code>; the install logs one INFO line per table replaced). The rows of such a table are not read while it is replaced; they are built again in the same install. When a build fails the install exits 1 and says which; the names stay readable (as views) and the same install can simply be repeated once the cause is removed.</li>
+<li><strong>Join-key indexes.</strong> The runner builds the indexes a collector declares when it starts. An install does not wait for that: for each feed that owns a landing table of the pack and is registered in the store (it has run once), it registers the feed from its collector header, as the runner does, and builds the missing indexes before the kept tables are built (one INFO <code>index</code> line each; none when they are there). A feed that never ran is not registered by an install. On a large store the first build of an index takes time in proportion to the rows.</li>
+<li><strong>Views of the pack's prefix that this version does not define.</strong> The installer removes a view only when the store recorded it for the same report. A version that left no record leaves its removed views in the store, and a view nothing defines errors when read. The installer does not guess: nothing reserves the prefix of a pack for the pack, so a view with that prefix may be yours. It prints one WARN line, <code>views with the prefix of this pack that this version does not define</code>, with the names (a view another installed report records, a kept work view <code>&lt;Name&gt;__src</code>, and <code>_Current</code>, <code>_Dim</code>, <code>_Wide</code> views are left out). Drop what is not yours with <code>DROP VIEW &lt;name&gt;</code> on the store.</li>
+<li><code>-RefreshKept</code> rebuilds kept tables from the views already installed. It does not install a new view text. Use it after a setup file change, not after an upgrade.</li>
+</ul>
+<h3 id="dashboards">6. Dashboards</h3>
+<p>Run <code>tools\Export-MggDashboardsForProvisioning.ps1</code> again; it replaces the <code>*.json</code> files in the output folder. Grafana re-reads provisioned files (the shipped provider file sets <code>updateIntervalSeconds: 60</code>); restart it if the dashboards do not change. For dashboards pushed by the API, run <code>tools\Import-MggDashboards.ps1</code> again; it sends every dashboard with <code>overwrite</code> set. The last panel of each dashboard shows the product version (<code>tools\Update-MggFooter.ps1</code>).</p>
+<h3 id="check-and-start">7. Check and start</h3>
+<p>Run <code>Invoke-Mgg.ps1 -List</code>: the first line shows the version and the feeds show their last loads. Start the console, then re-enable your scheduled task.</p>
+<h3 id="going-back">Going back</h3>
+<p>The code does not support a downgrade, and now says so: an older MGG refuses a store that a newer one has brought to a higher schema version (it does not open it for writing; the message names both versions). Looking at it read-only still works. The views installed by newer packs stay in the store. The supported way back is the backup from step 2: restore the code folder, the store and the config together.</p>
+<h2 id="uninstall">Uninstall</h2>
+<h3 id="what-mgg-put-on-the-machine">What MGG put on the machine</h3>
+<p>Nothing system-wide. No service, no scheduled task (a test bans the commands that would create one: <code>tests\Test-SecurityClaims.ps1</code>, <code>C1</code>), nothing in the registry or the program folders is written by the product's code. What exists, and how to remove it:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+<th>Remove</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The code</td>
+<td>the folder you cloned or unpacked</td>
+<td>delete the folder</td>
+</tr>
+<tr>
+<td>The SQLite driver</td>
+<td><code>lib\sqlite</code> in that folder</td>
+<td>goes with the folder</td>
+</tr>
+<tr>
+<td>The store</td>
+<td>the file named by <code>database</code>, with <code>-wal</code>, <code>-shm</code>, <code>&lt;database&gt;.lock</code>, and a scratch file <code>&lt;database&gt;.kept-&lt;Name&gt;</code> if a build was killed</td>
+<td>stop everything, delete the files</td>
+</tr>
+<tr>
+<td>The config</td>
+<td><code>mgg.json</code>, its <code>.bak</code> copies, <code>setup-tables\</code>, <code>setups\</code>, <code>dimension-rules.json</code>, <code>mgg.setup-state.json</code></td>
+<td>delete; they are yours</td>
+</tr>
+<tr>
+<td>Logs and exports</td>
+<td><code>logs\</code>, <code>exports\</code> (or <code>paths.logs</code>, <code>paths.exports</code>); the product never deletes old logs</td>
+<td>delete the files; they hold personal data</td>
+</tr>
+<tr>
+<td>The certificate</td>
+<td>if Set up made it: <code>CN=Mgg &lt;tenant name&gt;</code> in <code>CurrentUser\My</code> (<code>LocalMachine\My</code> when the console ran as administrator), key not exportable; and its public part <code>mgg-&lt;tenant name&gt;-&lt;last four of the thumbprint&gt;.cer</code> next to the config</td>
+<td>remove from the certificate store (the certificate manager, or <code>Remove-Item Cert:\CurrentUser\My\&lt;thumbprint&gt;</code>) and delete the <code>.cer</code>; the product never removes it, except to undo a Set up that failed half way</td>
+</tr>
+<tr>
+<td>Temporary files</td>
+<td><code>mgg-kept-*.txt</code>, <code>mgg-restore-*.txt</code> and <code>mgg-install-*.txt</code> in the user's temp folder, output of child processes the console started; the console deletes them when it has read them</td>
+<td>any left after a crash can be deleted</td>
+</tr>
+<tr>
+<td>Publisher output</td>
+<td>the folder named in the <code>publish</code> settings</td>
+<td>delete the folder</td>
+</tr>
+<tr>
+<td>Your own scheduled task</td>
+<td>made by you, under a name you chose</td>
+<td>remove it in Task Scheduler</td>
+</tr>
+<tr>
+<td>Environment variables</td>
+<td>any you set: the one named by <code>auth.pfxPasswordEnv</code>, <code>MGG_STORE_PATH</code> for Grafana</td>
+<td>remove them</td>
+</tr>
+</tbody>
+</table>
+<p>The store holds personal data, and deleting a file does not overwrite it; the security assessment says to delete the file for certainty and to rely on an encrypted volume (<code>security-assessment.md</code>, section 5, &quot;To delete everything&quot;).</p>
+<p>There is no function that uninstalls a report pack from a store. The installer only creates views and kept tables; removing a pack means deleting the store.</p>
+<h3 id="in-grafana">In Grafana</h3>
+<p>MGG put nothing in Grafana by itself. What you added is removed in Grafana's own way: the data source (<code>MGG</code>, uid <code>mgg</code>, or the one you made by hand), the provisioning files you copied (<code>provisioning\datasources\mgg.yaml</code>, <code>provisioning\dashboards\mgg.yaml</code>) and the generated dashboard files they point to (restart Grafana after deleting them), dashboards pushed with the API (delete the folder in Grafana), and the plugin <code>frser-sqlite-datasource</code> if nothing else uses it.</p>
+<h3 id="in-the-tenant">In the tenant</h3>
+<p>The product never created anything in the tenant (it only reads), so everything to remove there was made by the operator:</p>
+<ul>
+<li>The Entra app registration, with its certificate and its application permissions and consent. Delete the registration, or remove the permissions and the certificate if it is to stay for something else.</li>
+<li>For the Exchange feeds, the Exchange role that was given to the application (a view-only role) and the <code>Exchange.ManageAsApp</code> permission.</li>
+<li>A client secret, if one was used instead of a certificate; the sealed copy in the config goes with the config.</li>
+</ul>
+<h3 id="moving-a-store-to-another-machine">Moving a store to another machine</h3>
+<p>The store is a file and moves with a copy, with the runner and console stopped. What must be redone:</p>
+<ol>
+<li><strong>The certificate and every sealed secret.</strong> A sealed value (<code>mggseal:v1:&lt;thumbprint&gt;:...</code>) opens only where the private key of that certificate is, and only under the setting name it was sealed for (<code>src\lib\Mgg.Seal.psm1</code>; <code>tests\Test-Seal.ps1</code>). A certificate made by Set up has a key that cannot be exported, so it cannot move. On the new machine make or import a certificate for the account that will run the engine, upload its <code>.cer</code> to the app registration, change <code>auth.thumbprint</code> (and <code>connectors.&lt;name&gt;.auth.thumbprint</code>) in the config or on the console's Configuration page, and seal each sealed value again with <code>tools\Protect-MggSecret.ps1 -Name &lt;setting&gt; -ConfigPath &lt;config&gt;</code>. The opening fails on the old text with <code>the sealed value for '&lt;name&gt;' could not be opened: it was sealed with another certificate, for another setting name, or it is damaged</code>. Today the engine opens one sealed secret, the optional client secret of a sign-in block; with certificate sign-in there may be none to redo, but the new certificate is needed all the same.</li>
+<li><strong>The config.</strong> Copy it, and set <code>database</code> to the new path of the store. Relative paths are relative to the config file.</li>
+<li><strong>The host list.</strong> The store lists the old machine in its Host table. The new machine registers itself at its first run. If <code>hosts.allowed</code> is set, name the new machine in it (a runner on any other machine exits 4). Exclude the old host on the Hosts page if its runner must not collect any more.</li>
+<li><strong>Grafana.</strong> Change the data source path (forward slashes) and make sure the account Grafana runs as can read the file.</li>
+<li><strong>Your scheduled task</strong>, under an account that holds the certificate's private key.</li>
+<li><strong>The driver.</strong> Restore <code>lib\sqlite</code> in the code folder on the new machine.</li>
+</ol>
+<p>Do not run a runner on the old machine against a copy that is meant to replace it, and never against the same file from two machines: one runner per SQLite file is enforced by a lock file on one machine only (<code>src\lib\providers\Mgg.Store.Sqlite.psm1</code>, <code>Lock-MggStore</code>), and SQLite should not be kept on a network share (<code>console.md</code>, Set up step 6).</p>
+<h2 id="removing-the-sign-in-method-details-an-older-build-landed">Removing the sign-in method details an older build landed</h2>
+<p>Older builds landed, for every method of every enabled member, the phone number and type, the mail address, the display name, the method id and the whole method object (<code>Entra_UserAuthMethod</code>: <code>PhoneNumber</code>, <code>PhoneType</code>, <code>EmailAddress</code>, <code>DisplayName</code>, <code>MethodId</code>, <code>Detail</code>). The collector no longer lands them and the engine does not delete anything by itself: a store keeps the old columns and rows until its next purge. To remove them on purpose, with the runner and the console stopped and a copy of the store taken first (a copy that you then delete once the result is checked):</p>
+<ol>
+<li>Empty the personal columns in place: <code>UPDATE Entra_UserAuthMethod SET PhoneNumber = NULL, PhoneType = NULL, EmailAddress = NULL, DisplayName = NULL, MethodId = NULL, Detail = NULL;</code> (any SQLite client on the store file). The columns stay, empty; nothing a view reads changes.</li>
+<li>The values also sit in the free pages of the file: run <code>VACUUM;</code> on the store, which rewrites the file without them. Delete every earlier backup or copy of the store, which still holds the values.</li>
+<li>The next loads of the feed land the narrow rows; the old loads go with the normal purge of old loads.</li>
+</ol>
+<h2 id="disk-space-during-a-full-reinstall">Disk space during a full reinstall</h2>
+<p>A full reinstall of the report packs rebuilds the kept tables (<code>Install-MggReport.ps1 -Report &lt;pack&gt;</code>, <code>-RefreshKept</code>). Each kept table is built next to the old one and swapped in, and the store runs in WAL mode, so while dashboards are reading the store the write-ahead log (<code>&lt;store&gt;.db-wal</code>) holds the new pages until a checkpoint can fold them in. Plan for <strong>free disk space of the order of the store's own size</strong> on the drive of the store. The writer sets <code>journal_size_limit</code> to 64 MB, so a log that grew larger is cut back after the checkpoint instead of staying large, and the runner asks for a passive checkpoint after each feed (it never waits and never blocks a reader). At the end of a pass, an install, a demo build and the console's exit it folds the log into the file and puts the store back to one file with no side files (when no other process holds it).</p>
+<p>A store that was only refreshed (-RefreshKept) keeps the old text of its views and kept tables: a kept table that gained a column (Mgg_ViewBasis.Short) does not get it, and the Grafana page generator stops with &quot;Mgg_ViewBasis has no column Short ... reinstall the report packs&quot;. Reinstall the packs (Install-MggReport.ps1 -Report <pack> for every pack, then home), then generate again.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

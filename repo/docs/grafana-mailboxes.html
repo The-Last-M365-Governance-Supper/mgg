@@ -1,0 +1,294 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/grafana-mailboxes.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="grafana-dashboards-mailbox-access">Grafana dashboards: Mailbox access</h1>
+<p><code>reports\mailboxes\grafana-generated\</code> holds the 21 Grafana dashboards of the mailboxes pack, one per page, over the views of the mailboxes report (<code>reports\mailboxes\views.sql</code>). They are written by <code>tools\New-MggGrafanaDashboards.ps1</code> from the page definition <code>reports\mailboxes\mailboxes.pages.psd1</code> (<code>docs\page-definition.md</code>); the hand-made pages that were here before are gone. The engine only collects; the dashboards only read views. The pack covers who can open which mailbox and by which path (Full Access, Send As, Send on behalf, folders), shared mailboxes nobody looks after, access that points at accounts that are gone, outside or everyone, and mailboxes that are no longer used or near their quota.</p>
+<p><strong>What was checked.</strong> The generated JSON is byte-identical to what the generator writes from the definition. Every panel query runs on a demo store in every state of its variables, no query names a view twice, the figures that must agree do agree (<code>tests\pages\mailboxes.checks.psd1</code>), and what each page says when one feed is missing is checked against <code>tests\pages\mailboxes.expected.psd1</code> (<code>tests\Test-MailboxDashboards.ps1</code>, <code>tests\Test-PlainFiguresHold.ps1</code>). <strong>Not rendered by this test:</strong> it does not open Grafana; the look of the pages was seen by the page author in a real Grafana on invented data only.</p>
+<h2 id="requirements">Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Version</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grafana</td>
+<td>Tested: OSS 13.4 with frser-sqlite-datasource 4.1.3; older versions not tried</td>
+<td>Dashboard schema version 39, core panels only (stat, bar chart, donut, time series, table, text).</td>
+</tr>
+<tr>
+<td>SQLite data source plugin <code>frser-sqlite-datasource</code></td>
+<td>4.1 or later</td>
+<td>The only plugin needed. Data source options as in <code>docs\grafana-licences.md</code> (read-only, <code>temp_store(2)</code>).</td>
+</tr>
+<tr>
+<td>The mailboxes report in the store</td>
+<td><code>reports\mailboxes\views.sql</code></td>
+<td><code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report mailboxes</code></td>
+</tr>
+<tr>
+<td>Feeds</td>
+<td><code>exo-mailboxes</code>, <code>exo-recipient-permissions</code>, <code>exo-mailbox-permissions</code>; optional: <code>exo-mailbox-folder-permissions</code>, <code>exo-mailbox-statistics</code>, <code>graph-report-mailbox-usage</code>, <code>graph-users</code></td>
+<td>Each with at least one complete load. Without an optional feed the views and pages still work and say what is missing.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="import">Import</h2>
+<ol>
+<li><strong>Dashboards</strong> &gt; <strong>New</strong> &gt; <strong>Import</strong>, upload each file of <code>reports\mailboxes\grafana-generated\</code> (or all 21 through a provisioning folder: <code>tools\Export-MggDashboardsForProvisioning.ps1</code>, <code>grafana\README.md</code>). The folder is the pack's whole set: the pack is <em>switched</em>, there is no <code>reports\mailboxes\grafana</code> any more, and <code>src\lib\Mgg.PackDashboards.ps1</code> reads the generated folder.</li>
+<li>Pick the SQLite data source in <strong>Data source</strong> on any page; the side menu on the left (the rail of the pack) carries the choice and the filters to the other pages.</li>
+<li>The uid of a page is <code>mggp_mailboxes_&lt;topic&gt;</code>; the Overview is <code>mggp_mailboxes_overview</code> and the Action list is <code>mggp_mailboxes_actions</code>. The pages are rewritten by <code>tools\New-MggGrafanaDashboards.ps1</code> from <code>reports\mailboxes\mailboxes.pages.psd1</code>; do not edit the JSON by hand (<code>docs\page-definition.md</code>).</li>
+</ol>
+<h2 id="filters">Filters</h2>
+<p><code>ds</code> (Data source) is on every page. A filter is a variable that a page lists in the table below; &quot;All&quot; is a marker value, not a list of every id. A file page (the page of one room, one issue, one workspace) shows nothing until one thing is chosen.</p>
+<ul>
+<li><code>Rule</code>: Title = Finding; View = Mailbox_Rule; Key = Rule; Label = Title</li>
+<li><code>Priority</code>: Title = Priority; View = Mailbox_Rule; Key = Priority; Label = Priority</li>
+<li><code>ObjectEntity</code>: Title = Entity; View = Mailbox_ObjectEntity; Key = EntityLabel; Label = EntityLabel</li>
+<li><code>Entity</code>: Title = Entity; View = Mailbox_Entity; Key = EntityLabel; Label = EntityLabel</li>
+<li><code>MailboxType</code>: Title = Type of mailbox; View = Mailbox_Inventory; Key = MailboxType; Label = MailboxType</li>
+<li><code>ObjectEntityGroup</code>: Title = Entity group; View = Mailbox_ObjectEntity; Key = EntityGroupLabel; Label = EntityGroupLabel</li>
+<li><code>Mailbox</code>: Title = Mailbox; View = Mailbox_Inventory; Key = MailboxKey; Label = UserPrincipalName; Search = True</li>
+<li><code>EntityGroup</code>: Title = Entity group; View = Mailbox_Entity; Key = EntityGroupLabel; Label = EntityGroupLabel</li>
+</ul>
+<h2 id="the-pages">The pages</h2>
+<p>Each page has its question as its description, a <strong>Data as of</strong> panel in its head (the oldest last complete load of the feeds the page reads), and the side menu. <strong>Pages with a time axis open on the last 90 days when they are opened directly</strong>; the link in the side menu opens them on the dates the data covers. 21 pages:</p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Uid</th>
+<th>Question</th>
+<th>Filters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Briefing</td>
+<td><code>mggp_mailboxes_briefing</code></td>
+<td>What to read first</td>
+<td>none</td>
+</tr>
+<tr>
+<td>2 Overview</td>
+<td><code>mggp_mailboxes_overview</code></td>
+<td>How many mailboxes of each kind there are, and what the pack says about them</td>
+<td>none</td>
+</tr>
+<tr>
+<td>3 Action list</td>
+<td><code>mggp_mailboxes_actions</code></td>
+<td>What to do first</td>
+<td>EntityGroup, Entity, Rule, Priority</td>
+</tr>
+<tr>
+<td>4 Who can open</td>
+<td><code>mggp_mailboxes_access</code></td>
+<td>Who can open each mailbox, and by which right</td>
+<td>MailboxType, Mailbox</td>
+</tr>
+<tr>
+<td>5 Shared without delegate</td>
+<td><code>mggp_mailboxes_shared-no-delegate</code></td>
+<td>Which shared mailboxes can nobody open</td>
+<td>none</td>
+</tr>
+<tr>
+<td>6 Through groups</td>
+<td><code>mggp_mailboxes_through-groups</code></td>
+<td>Who can open a mailbox because of a group</td>
+<td>none</td>
+</tr>
+<tr>
+<td>7 Access to clean up</td>
+<td><code>mggp_mailboxes_orphan-access</code></td>
+<td>Which access entries point at an account that no longer works</td>
+<td>EntityGroup, Entity, MailboxType, Mailbox</td>
+</tr>
+<tr>
+<td>8 Outside and everyone</td>
+<td><code>mggp_mailboxes_outside</code></td>
+<td>Which mailboxes are open to accounts outside, or to everyone</td>
+<td>MailboxType, Mailbox</td>
+</tr>
+<tr>
+<td>9 Wide reach</td>
+<td><code>mggp_mailboxes_reach</code></td>
+<td>Who can open the most mailboxes</td>
+<td>none</td>
+</tr>
+<tr>
+<td>10 Still used</td>
+<td><code>mggp_mailboxes_unused</code></td>
+<td>Which mailboxes show no use, and who can still open them</td>
+<td>MailboxType, Mailbox</td>
+</tr>
+<tr>
+<td>11 Size and archive</td>
+<td><code>mggp_mailboxes_quota</code></td>
+<td>Which mailboxes are near their limit, and which have an archive</td>
+<td>MailboxType, Mailbox</td>
+</tr>
+<tr>
+<td>12 Licence need</td>
+<td><code>mggp_mailboxes_licence-need</code></td>
+<td>What each shared mailbox needs, and what it holds</td>
+<td>none</td>
+</tr>
+<tr>
+<td>13 Sign-in account</td>
+<td><code>mggp_mailboxes_sign-in-account</code></td>
+<td>Which shared mailboxes have a sign-in account that is still enabled</td>
+<td>none</td>
+</tr>
+<tr>
+<td>14 Responsible</td>
+<td><code>mggp_mailboxes_responsible</code></td>
+<td>Who answers for each shared mailbox, and what happens when that person leaves</td>
+<td>none</td>
+</tr>
+<tr>
+<td>15 Forwarding and hold</td>
+<td><code>mggp_mailboxes_forwarding-and-hold</code></td>
+<td>Which shared mailboxes send their mail elsewhere, and which cannot be removed</td>
+<td>none</td>
+</tr>
+<tr>
+<td>16 Entities</td>
+<td><code>mggp_mailboxes_entities</code></td>
+<td>Which entity each mailbox belongs to, and where the delegates come from another one</td>
+<td>ObjectEntityGroup, ObjectEntity</td>
+</tr>
+<tr>
+<td>17 Changes</td>
+<td><code>mggp_mailboxes_changes</code></td>
+<td>What access was gained or lost since the load before</td>
+<td>none</td>
+</tr>
+<tr>
+<td>18 Indicators</td>
+<td><code>mggp_mailboxes_indicators</code></td>
+<td>What each figure means, and the limits behind it</td>
+<td>none</td>
+</tr>
+<tr>
+<td>19 About</td>
+<td><code>mggp_mailboxes_data-age</code></td>
+<td>How old the data is, and what the report cannot see</td>
+<td>none</td>
+</tr>
+<tr>
+<td>20 Export</td>
+<td><code>mggp_mailboxes_export</code></td>
+<td>Every mailbox, one row each, to take to Excel</td>
+<td>MailboxType, Mailbox</td>
+</tr>
+<tr>
+<td>21 Mailbox file (hidden: reached by a link)</td>
+<td><code>mggp_mailboxes_mailbox-file</code></td>
+<td>Everything about one mailbox</td>
+<td>Mailbox</td>
+</tr>
+</tbody>
+</table>
+<p>What each page shows (the titles are those of the page; the long lists are cut):</p>
+<ul>
+<li><strong>1 Briefing.</strong> a verdict strip (the engine's sentence). 4 tiles: Shared mailboxes; Nobody can open them; Access entries to clean up; No use, people can still open. 2 charts: Shared mailboxes, by use; Who can open, by right. 1 tables: Mailboxes with the most holders.</li>
+<li><strong>2 Overview.</strong> a verdict strip (the engine's sentence). 9 tiles: Mailboxes; User mailboxes; Shared mailboxes; Room mailboxes; Equipment mailboxes; Other kinds; Open findings; .... 3 charts: Mailboxes, by kind; Mailboxes, by use; Who can open, by right.</li>
+<li><strong>3 Action list.</strong> a verdict strip (the engine's sentence). 3 tiles: Open findings; Open, priority one; Mailboxes with a finding. 1 charts: Open findings, by rule. 2 tables: The rules, and whether they are on; Open findings, most urgent first.</li>
+<li><strong>4 Who can open.</strong> a verdict strip (the engine's sentence). 14 tiles: Mailboxes with a holder; Holders; Many holders; Only disabled holders; Partly read; Full access entries; Send as entries; .... 3 charts: Who can open, by right; Mailboxes, by who can open them; Holders, by kind of account. 2 tables: Who can open which mailbox, and by which right; Mailboxes and the people who can open them.</li>
+<li><strong>5 Shared without delegate.</strong> a verdict strip (the engine's sentence). 5 tiles: Shared, nobody can open; And show no use; Not read yet; Shared, partly read; Shared, only disabled holders. 1 tables: Shared mailboxes nobody can open.</li>
+<li><strong>6 Through groups.</strong> .</li>
+<li><strong>7 Access to clean up.</strong> a verdict strip (the engine's sentence). 6 tiles: Entries to clean up; Mailboxes with such an entry; Deleted account; Disabled account; Name not found; Ambiguous name. 1 charts: Entries, by reason and right. 1 tables: Entries that point at an account that no longer works.</li>
+<li><strong>8 Outside and everyone.</strong> a verdict strip (the engine's sentence). 4 tiles: Entries of outside accounts; Mailboxes open to outside; Folders shared with everyone; Mailboxes with such a folder. 2 charts: Outside entries, by reason; Open folders, by what can be seen. 2 tables: Access held by accounts outside the organisation; Folders shared with everyone.</li>
+<li><strong>9 Wide reach.</strong> a verdict strip (the engine's sentence). 4 tiles: Holders; Widest reach; Can read many; Holders with a disabled account. 1 charts: Holders, by kind of account. 1 tables: Holders, widest reach first.</li>
+<li><strong>10 Still used.</strong> a verdict strip (the engine's sentence). 6 tiles: Show no use; Unused, people can open it; Unused, nobody can open it; Unused, Full Access not read; Unused, other states of access; No data. 1 charts: Use, and whether people can open. 1 tables: Mailboxes that show no use, or have no data.</li>
+<li><strong>11 Size and archive.</strong> a verdict strip (the engine's sentence). 5 tiles: Mailboxes in view; Near or over the limit; Within the limit; No size or limit data; With an archive. 2 charts: Against the limit; Against the limit, with and without an archive. 1 tables: Mailboxes, fullest first.</li>
+<li><strong>12 Licence need.</strong> .</li>
+<li><strong>13 Sign-in account.</strong> 4 tiles: Shared mailboxes; Account enabled; Account disabled; State not known. 1 charts: Shared mailboxes, by state of the account. 1 tables: Shared mailboxes whose account is enabled, or whose state is not known.</li>
+<li><strong>14 Responsible.</strong> .</li>
+<li><strong>15 Forwarding and hold.</strong> .</li>
+<li><strong>16 Entities.</strong> 6 tiles: Mailboxes; Entity set explicitly; Entity from the account; Department not in the map; Entity unknown; Without an entity. 1 charts: Mailboxes, by how the entity was found. 1 tables: Each mailbox and its entity.</li>
+<li><strong>17 Changes.</strong> a verdict strip (the engine's sentence). 4 tiles: Changes since the previous load; Access gained; Access lost; Mailboxes with a change. 3 charts: Gained and lost, by right; Mailboxes per stored load; Entries per stored load. 1 tables: What changed.</li>
+<li><strong>18 Indicators.</strong> 3 tables: Limits in force; The rules, and whether they are on; What each rule rests on.</li>
+<li><strong>19 About.</strong> a verdict strip (the engine's sentence). 2 tiles: Sources not fresh; Sources of this pack. 1 tables: Data as of, per source.</li>
+<li><strong>20 Export.</strong> 2 tables: Mailboxes, one row each: what it is; Mailboxes, one row each: who can open it.</li>
+<li><strong>21 Mailbox file.</strong> 4 tiles: People who can open it; Size, GB; Percent of its limit; Entries to clean up. 6 tables: What it is; Who can open it, and by which right; Entries to clean up; Access held by accounts outside; Folders shared with everyone; ....</li>
+</ul>
+<p>A figure rests on the feeds of the view it reads (<code>Mgg_ViewBasis</code>, <code>Mgg_ViewFeedState</code>). When a feed is missing the page says short words (&quot;Not collected&quot;) for a figure that rests wholly on it, carries the mark &quot;partial&quot; on a figure that rests on it in part, and a table or chart says &quot;not collected&quot; or &quot;partly collected&quot; in its title (<code>docs\reports.md</code>, &quot;What a figure rests on&quot;). <code>tests\Test-PlainFiguresHold.ps1</code> checks that a figure shown plain never changes when a feed is made missing.</p>
+<h2 id="what-a-reader-of-the-hand-made-pages-loses">What a reader of the hand-made pages loses</h2>
+<ul>
+<li><strong>Fixed colours:</strong> the hand-made pages gave each category its own colour on every page (tiers, kinds, access paths, states of use, service states). The generated pages use the neutral blue for bars and the state colour only for states (see Colours).</li>
+<li>Compared with the eight hand-made pages: 58 items are covered, 18 partly, 11 are missing.</li>
+<li><strong>Needs an engine column or view:</strong> the band bars (mailboxes by number of delegates, by days since last activity, by percent of quota used) need a band column in the view (for example DelegateBand); the access changes page counts routine entries (the own account, the Default folder entry) because <code>Mailbox_AccessChange</code> has no routine flag.</li>
+<li><strong>Needs a page or format change:</strong> &quot;mailboxes this person can reach&quot; (a holder filter on the all-entries table, a new dimension over <code>Mailbox_Access</code>), and Deny entries on the mailbox file (the generated table filters <code>IsDeny = 0</code>).</li>
+<li><strong>Dropped on purpose:</strong> none.</li>
+<li><strong>Row cap:</strong> tables show 50 rows; the hand-made ones showed 100 to 200.</li>
+</ul>
+<h2 id="what-is-counted-and-what-is-left-out">What is counted, and what is left out</h2>
+<ul>
+<li><strong>Routine entries are never counted.</strong> The mailbox's own account (<code>NT AUTHORITY\SELF</code>, or a trustee that turns out to be the mailbox
+itself), system accounts and entries Exchange marks inherited stay in <code>Mailbox_Access</code> (columns <code>IsSelf</code>, <code>IsSystem</code>, <code>IsInherited</code>,
+<code>IsRoutine</code>), but the generated pages filter them out. The Changes page does count them, because <code>Mailbox_AccessChange</code> has no routine flag.</li>
+<li><strong>Deny entries are not access.</strong> <code>IsDeny = 1</code> rows stay in the view and are not counted. The generated mailbox file filters <code>IsDeny = 0</code>, so no page shows a Deny entry.</li>
+<li><strong>Only entries that give access count</strong> (<code>IsAccess = 1</code>): mailbox permission FullAccess, ChangePermission, ChangeOwner; every Send As and Send
+on Behalf entry; a folder entry at Limited details or above. Free/busy alone, ReadPermission and DeleteItem are listed, not counted.</li>
+<li><strong>People, not strings.</strong> Trustees are resolved once per distinct text (user principal name, <code>DOMAIN\name</code>, display name, SID, distinguished
+name); a person written two ways is counted once. A name nobody has is a trustee of kind Not matched (a group, a contact or a removed
+account: groups are not expanded), an SID is a Deleted account.</li>
+<li><strong>Full Access is read for shared, room, equipment and scheduling mailboxes only</strong> (the collector's keys query), so for a user mailbox
+the report knows Send As, Send on Behalf and folder sharing, and shows Full Access as not read, never as zero.</li>
+</ul>
+<h2 id="kept-results">Kept results</h2>
+<p><code>reports\mailboxes\kept.txt</code> keeps <code>Mailbox_Inventory</code>, <code>Mailbox_Name</code>, <code>Mailbox_Access</code>, <code>Mailbox_AccessSummary</code>, <code>Mailbox_Trustee</code>, the shared, orphan and external trustee views, <code>Mailbox_FolderAnonymous</code>, <code>Mailbox_Counter</code>, <code>Mailbox_CounterHistory</code> and <code>Mailbox_AccessChange</code> as tables, with indexes on the mailbox and trustee keys. They are slow at large size, which is why they are kept. The runner rebuilds them after the feeds have loaded; <code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report mailboxes -RefreshKept</code> does it by hand. The pack's SQL and the dashboards are unchanged. A kept view is as old as its last build (see <code>docs\reports.md</code>, &quot;Kept results&quot;).</p>
+<h2 id="colours">Colours</h2>
+<p>The generated pages take every colour from <code>tools\lib\PageDefTheme.ps1</code>; the page definition names states, never colours. Good <code>#0aac23</code>, needs a look <code>#fbb315</code>, failing <code>#dc3c3d</code>, neutral <code>#2370cd</code>, no data <code>#a3a3a3</code>. A bar chart has one neutral colour; a chart whose series are states takes the colour of each state. A card is green at 0 and amber or red from 1 only where the definition calls the figure a status; a count that is not a status is neutral. The fixed colour of each category that the hand-made pages used (tiers, kinds, access paths, states of use) is not carried over: see &quot;What a reader of the hand-made pages loses&quot;.</p>
+<p>Empty panels say why, in words and not in a number: a tile says short words (&quot;Not collected&quot;, &quot;nothing matches&quot;, &quot;nothing chosen&quot;), a table or chart with no rows says &quot;nothing to show&quot; and its title or the line under it says whether the source was not collected. The house rules are in <code>tools\lib\DashboardRules.ps1</code>.</p>
+<h2 id="cost">Cost</h2>
+<p>Panel queries read the report views, so a panel costs what its view costs. The views that do not read access data are fast, and the views that resolve trustees (<code>Mailbox_Access</code> and everything built on it) are the slow ones; the page queries that read them cost the same. What would bring them down (indexes on the directory and mailbox tables, or a materialised copy of the resolved trustees) is in <code>docs\field-guide\report-mailboxes.md</code>, &quot;Cost&quot;. Cards that need only a
+count read the cheapest view that has it (the unused card reads <code>Mailbox_Unused</code>, the open-folders cards read <code>Mailbox_FolderAnonymous</code>);
+<code>Mailbox_Counter</code> is for exports and the console, not for the cards. Expect the pages to load more slowly than the licence and apps pages on a large tenant.</p>
+<h2 id="dates-of-activity-two-kinds-never-combined">Dates of activity (two kinds, never combined)</h2>
+<p><code>Mailbox_Inventory</code> carries <code>ReportLastActivity</code> (the mailbox usage report's last activity date), <code>ReportAsOfUtc</code> (the report's refresh date) and <code>ReportLagDays</code> (days between that date and the end of the newest complete load of the report feed), and, as a separate column, <code>StatsLastActivity</code> (the latest of the mailbox statistics' last user action and last interaction, dates read from the mailbox itself). The later of the two is never taken as the activity. <code>DaysSinceActivity</code> and <code>ActivityStatus</code> come from the usage report alone and count to its refresh date, never to today; a mailbox the report does not list is <code>No data</code>. <code>Mailbox_CounterHistory</code> counts the unused mailboxes of each load to the report's refresh date. Ages (<code>AgeDays</code>) count to <code>Mailbox_Setting.DataDate</code>, the day the newest complete load of a mailbox feed ended. No view of the pack uses the clock (<code>tests\Test-NoClock.ps1</code>).</p>
+<h2 id="findings-entities-and-what-is-not-collected">Findings, entities and what is not collected</h2>
+<p>The pack offers the contract views Mailbox_Rule, Mailbox_ActionAll, Mailbox_Action (rules SHARED-NO-DELEGATE, ORPHAN-TRUSTEE, EXTERNAL-TRUSTEE, FOLDER-ANONYMOUS, UNUSED, NEAR-QUOTA; setup table MailboxRule; each that can lead to a removal says Check first) and Mailbox_ObjectEntity (the Department of the account behind the mailbox, mapped by EntityMap; a shared, room or equipment mailbox has no account of its own and is Unknown unless an exception sets it). The key of both is the object id of the mailbox in lower case (the address when Exchange gave none). <strong>There is no Mailbox_Ownership: who owns a mailbox is not collected.</strong> Delegates are not owners, and a shared mailbox may have nobody who answers for it, which is itself a state that the data cannot show. Mailbox_Inventory.AccountDisabled is NULL (state Not known) when Exchange did not say, never 0. Mailbox_AccessSummary counts delegates with a disabled account apart (DisabledDelegates, status Only disabled delegates), and the status of a user mailbox is Full Access not collected: it does not say that nobody has Full Access.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/dashboard-review.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="dashboard-review-dataviz-checklist">Dashboard review (dataviz checklist)</h1>
+<blockquote>
+<p><strong>Note (rc15).</strong> This review was made of the hand-made pages. The packs identity, powerbi, service, mailboxes and rooms now ship generated pages (
+eports&lt;pack&gt;\grafana-generated) and their hand-made folders are gone; the figures below that name their files (identity-guests.json, mailboxes-shared.json and so on) describe the pages as they were. The generated pages are checked by 	ests\Test-<Pack>Dashboards.ps1 and 	ests\Test-PlainFiguresHold.ps1.</p>
+</blockquote>
+<p>Scope: the 75 pack dashboards in <code>reports\*\grafana\</code> (about 870 panels with a query), checked with the dataviz skill's checklist by a script that reads the JSON, then by eye
+on the flagged panels. Nothing here is a bug: every panel runs and returns rows on the demo store (<code>tools\Test-MggDashboardQueries.ps1</code>, <code>docs\demo-store.md</code>).</p>
+<p><strong>Changed in this pass: nothing.</strong> No panel had a missing unit, a missing title or a dual axis; the safe local fixes did not occur. Everything below is a recommendation for you to rank and decide.</p>
+<h2 id="clean-checked-no-finding">Clean (checked, no finding)</h2>
+<ul>
+<li><strong>Dual axis (two y-scales): 0.</strong> No override moves a series to the right axis.</li>
+<li><strong>Missing unit on a time series or bar chart: 0</strong> (all 148 have a unit; most use <code>locale</code>, which is fine for counts).</li>
+<li><strong>Missing title: 0.</strong> Panel titles are unique within each dashboard.</li>
+<li><strong>Legends:</strong> every pie chart (48) shows its legend.</li>
+</ul>
+<h2 id="findings-ranked">Findings, ranked</h2>
+<table>
+<thead>
+<tr>
+<th>Rank</th>
+<th>Finding</th>
+<th>Count</th>
+<th>Why it matters</th>
+<th>Suggested fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Time series and bar charts have no y-axis label (<code>custom.axisLabel</code> empty)</td>
+<td>148 panels, all packs</td>
+<td>The unit is <code>locale</code> (a plain number), so the title is the only hint what is counted</td>
+<td>Set the axis label to the measure (&quot;Applications&quot;, &quot;GB&quot;, &quot;Mailboxes&quot;); a mechanical pass once the wording is chosen</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Tables of 10 or more columns</td>
+<td>13 (list below)</td>
+<td>Hard to read on a normal screen, the panel scrolls sideways</td>
+<td>Hide secondary columns by default (field override) or split into a summary and a detail table</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Legend hidden on a chart with several series</td>
+<td>5 (list below)</td>
+<td>The reader cannot name the series by colour alone</td>
+<td>Show the legend, or direct-label the ends</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Pie charts</td>
+<td>48</td>
+<td>Slices that are close in size cannot be compared; many have more than 5 slices</td>
+<td>Keep for 2 to 4 slices, otherwise a sorted bar; the legend is already shown</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Table cells coloured by background</td>
+<td>77 panels (1 to 7 coloured columns)</td>
+<td>Colour is the state signal; the number is printed, so it is not colour alone, but a status word would help colour-blind readers</td>
+<td>Add a text mapping (value mapping with a word) to the coloured column</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Stat tiles filled by a threshold colour</td>
+<td>143</td>
+<td>Same as above, the number is shown</td>
+<td>Keep; add a unit or word in the title where the threshold means &quot;bad&quot;</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rank-2-wide-tables">Rank 2: wide tables</h3>
+<ul>
+<li>engine-pace.json / Loads (14 columns)</li>
+<li>engine-throttling.json / Calls and waiting per hour (14 columns)</li>
+<li>engine-throttling.json / Throttle events (10 columns)</li>
+<li>home-collection.json / Feeds (12 columns)</li>
+<li>identity-guests.json / Guests with a finding (10 columns)</li>
+<li>licences-failures.json / Failing assignments (10 columns)</li>
+<li>licences-groups.json / Licensing groups: members and licensed (10 columns)</li>
+<li>licences-pool.json / Licence pool (10 columns)</li>
+<li>licences-reclaim.json / Reclaim candidates, per user (10 columns)</li>
+<li>licences-pool.json / Licence pool (10 columns)</li>
+<li>service-messages.json / Message list (11 columns)</li>
+<li>sites-exposure.json / Sites with search restriction and access (13 columns)</li>
+<li>sites-exposure.json / Open to search and looks sensitive (11 columns)</li>
+</ul>
+<h3 id="rank-3-legend-hidden-on-a-multi-series-chart">Rank 3: legend hidden on a multi-series chart</h3>
+<ul>
+<li>apps-ownership.json / Applications by number of owners</li>
+<li>apps-permissions.json / Most granted permissions</li>
+<li>apps-unused.json / Days since the last sign-in</li>
+<li>engine-when.json / Refusal share by hour of day, all weekdays</li>
+<li>licences-overview.json / Largest departments</li>
+</ul>
+<h3 id="rank-5-and-6-where-count-of-panels-per-dashboard-top-12">Rank 5 and 6: where (count of panels per dashboard, top 12)</h3>
+<ul>
+<li>home-overview.json: 15</li>
+<li>mailboxes-shared.json: 8</li>
+<li>identity-guests.json: 7</li>
+<li>home-collection.json: 7</li>
+<li>mailboxes-folders.json: 7</li>
+<li>identity-overview.json: 7</li>
+<li>sites-ownership.json: 7</li>
+<li>identity-privileged.json: 6</li>
+<li>home-people.json: 6</li>
+<li>sites-sharing.json: 6</li>
+<li>sites-overview.json: 5</li>
+<li>mailboxes-overview.json: 5</li>
+</ul>
+<p>Total: 434 findings in 6 groups.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

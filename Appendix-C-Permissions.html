@@ -1,0 +1,747 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Appendix C Permissions</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="Appendix-B-Installing.html">Installing</a></li>
+<li><a class="here" href="Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="The-Book.html">Contents</a></li>
+<li><a href="AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="appendix-c-permissions">Appendix C: Permissions</h1>
+<hr />
+<p><em>From <code>docs/permissions.md</code> of MGG 1.0.0.</em></p>
+<h2 id="what-the-engine-reads-and-what-it-needs-to-read-it">What the engine reads, and what it needs to read it</h2>
+<p>This page is for an administrator or a security reviewer who has to decide whether the engine may run on a tenant. It lists every feed, the call it makes, the permission it needs and the report pack that uses it. Then it says what the engine never does, and what the smallest set of permissions is for each pack.</p>
+<p>It is taken from the collector headers in <code>collectors\</code>, the HTTP module in <code>src\lib\Mgg.Http.psm1</code> and the tests. It does not replace them. The per-feed detail is in <a href="repo/docs/feeds.html">feeds.md</a> and the longer review is in <a href="Chapter-V-The-Book-of-Authentication.html">security-assessment.md</a>. Both are checked against the code by tests; this page is not checked line by line, so when two pages differ, the collector header is right.</p>
+<h3 id="in-short">In short</h3>
+<ul>
+<li>There are 75 feeds. Every collector only reads.</li>
+<li>Every permission asked for is an application permission that reads. Two are broader than the reading they are used for; they are named under &quot;Broad grants&quot; below.</li>
+<li>Nothing is granted for you. You choose which feeds run, and you grant only what those feeds need.</li>
+<li>One optional part, off by default, can send e-mail. It is not a collector and uses its own app. See &quot;What it never does&quot;.</li>
+</ul>
+<h3 id="how-the-engine-signs-in">How the engine signs in</h3>
+<ul>
+<li>Collectors sign in as an application with a certificate. No user signs in.</li>
+<li>Each connector (<code>graph</code>, <code>exo</code>, <code>spo</code>, <code>powerbi</code>, and the optional <code>mail</code>) can use its own app registration. You can keep the permissions spread over several apps. The <code>mail</code> connector never uses the collector app unless you set <code>shareCollectorApp</code>.</li>
+<li>The sign-in is a POST to the Microsoft sign-in service. That is how a token is asked for.</li>
+<li>Hosts contacted: <code>login.microsoftonline.com</code>, <code>graph.microsoft.com</code>, <code>api.powerbi.com</code>, the SharePoint host of your tenant, and Exchange Online through the <code>ExchangeOnlineManagement</code> module you install yourself. There is no call to the Office 365 Management Activity API.</li>
+</ul>
+<h3 id="every-feed-the-call-and-the-permission">Every feed, the call and the permission</h3>
+<p>The permission is the text of the collector header. The words &quot;Microsoft Graph&quot; are left out of the Graph rows: all of them are application permissions on the Microsoft Graph resource. Rows marked &quot;verify&quot; take their permission or role from the header, and the header itself says it was not confirmed on a tenant.</p>
+<table id="" list="" viewer="" site="">
+<thead>
+<tr>
+<th>Feed</th>
+<th>API</th>
+<th>Call</th>
+<th>Permission</th>
+<th>Pack that reads it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>exo-app-role-assignments</td>
+<td>Exchange Online</td>
+<td>Get-ManagementRoleAssignment (assignee a service principal) and Get-ManagementScope</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role; first to try: View-Only Configuration (role from the header; verify)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>exo-application-access-policies</td>
+<td>Exchange Online</td>
+<td>Get-ApplicationAccessPolicy</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role; first to try: View-Only Configuration (role from the header; verify)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>exo-calendar-processing</td>
+<td>Exchange Online</td>
+<td>cmdlet Get-CalendarProcessing, one call per room or equipment mailbox</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role (role from the header; verify)</td>
+<td><code>rooms</code></td>
+</tr>
+<tr>
+<td>exo-distribution-groups</td>
+<td>Exchange Online</td>
+<td>cmdlet Get-DistributionGroup, one call for the whole tenant</td>
+<td>Exchange.ManageAsApp (application) and the Exchange role View-Only Recipients</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>exo-dynamic-distribution-group-members</td>
+<td>Exchange Online</td>
+<td>cmdlet Get-DynamicDistributionGroupMember, one call per group</td>
+<td>Exchange.ManageAsApp (application) and the Exchange role View-Only Recipients</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>exo-dynamic-distribution-groups</td>
+<td>Exchange Online</td>
+<td>cmdlet Get-DynamicDistributionGroup, one call for the whole tenant</td>
+<td>Exchange.ManageAsApp (application) and the Exchange role View-Only Recipients</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>exo-mail-contacts</td>
+<td>Exchange Online</td>
+<td>cmdlets Get-MailContact and Get-MailUser, one call each for the whole tenant</td>
+<td>Exchange.ManageAsApp (application) and the Exchange role View-Only Recipients</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>exo-mailbox-folder-permissions</td>
+<td>Exchange Online</td>
+<td>cmdlets Get-EXOMailboxFolderStatistics and Get-EXOMailboxFolderPermission, per mailbox and folder</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role</td>
+<td><code>mailboxes</code>, <code>rooms</code></td>
+</tr>
+<tr>
+<td>exo-mailbox-permissions</td>
+<td>Exchange Online</td>
+<td>cmdlet Get-EXOMailboxPermission, one call per mailbox</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role</td>
+<td><code>mailboxes</code>, <code>rooms</code></td>
+</tr>
+<tr>
+<td>exo-mailbox-statistics</td>
+<td>Exchange Online</td>
+<td>cmdlet Get-EXOMailboxStatistics, one call per mailbox and one for its archive</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role</td>
+<td><code>identity</code>, <code>licences</code>, <code>mailboxes</code></td>
+</tr>
+<tr>
+<td>exo-mailboxes</td>
+<td>Exchange Online</td>
+<td>cmdlet Get-EXOMailbox, one call for the whole tenant</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role</td>
+<td><code>identity</code>, <code>licences</code>, <code>mailboxes</code>, <code>rooms</code></td>
+</tr>
+<tr>
+<td>exo-recipient-permissions</td>
+<td>Exchange Online</td>
+<td>cmdlet Get-EXORecipientPermission, one call for the whole tenant</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role</td>
+<td><code>mailboxes</code>, <code>rooms</code></td>
+</tr>
+<tr>
+<td>exo-service-principals</td>
+<td>Exchange Online</td>
+<td>Get-ServicePrincipal</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role; first to try: View-Only Configuration (role from the header; verify)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-app-audit-entries</td>
+<td>Graph</td>
+<td>GET /auditLogs/directoryAudits, categories ApplicationManagement and RoleManagement, one complete UTC day at a time</td>
+<td>AuditLog.Read.All (application)</td>
+<td><code>apps</code></td>
+</tr>
+<tr>
+<td>graph-app-consent-requests</td>
+<td>Graph</td>
+<td>GET /identityGovernance/appConsent/appConsentRequests and, per request, its userConsentRequests</td>
+<td>ConsentRequest.Read.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-app-credential-signin-activity</td>
+<td>Graph beta</td>
+<td>GET /reports/appCredentialSignInActivities</td>
+<td>AuditLog.Read.All (application); needs Microsoft Entra ID P1 or P2</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-app-federated-credentials</td>
+<td>Graph</td>
+<td>GET /applications filtered to those with federated identity credentials, credentials expanded</td>
+<td>Application.Read.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-app-governance-settings</td>
+<td>Graph</td>
+<td>GET /policies/authorizationPolicy, /policies/adminConsentRequestPolicy and /policies/defaultAppManagementPolicy</td>
+<td>Policy.Read.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-app-management-policies</td>
+<td>Graph</td>
+<td>GET /policies/appManagementPolicies and, per policy, its appliesTo list</td>
+<td>Policy.Read.All and Application.Read.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-app-role-assigned-to</td>
+<td>Graph</td>
+<td>GET /servicePrincipals//appRoleAssignedTo, one call per service principal</td>
+<td>Application.Read.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-app-role-assignments</td>
+<td>Graph</td>
+<td>GET /servicePrincipals//appRoleAssignments, one call per service principal</td>
+<td>Application.Read.All (application)</td>
+<td><code>apps</code></td>
+</tr>
+<tr>
+<td>graph-app-signin-activity</td>
+<td>Graph beta</td>
+<td>GET /reports/servicePrincipalSignInActivities</td>
+<td>AuditLog.Read.All (application); needs Microsoft Entra ID P1 or P2</td>
+<td><code>apps</code></td>
+</tr>
+<tr>
+<td>graph-app-token-issues</td>
+<td>Graph beta</td>
+<td>GET /auditLogs/signIns, service principal and managed identity sign-ins, aggregated per complete UTC day</td>
+<td>AuditLog.Read.All (application); needs Microsoft Entra ID P1 or P2</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-application-owners</td>
+<td>Graph</td>
+<td>GET /applications//owners, one call per application</td>
+<td>Application.Read.All (application) for the owners' ids and types; add User.Read.All or Directory.Read.All to also get the name and state of user owners</td>
+<td><code>apps</code></td>
+</tr>
+<tr>
+<td>graph-applications</td>
+<td>Graph</td>
+<td>GET /applications</td>
+<td>Application.Read.All (application)</td>
+<td><code>apps</code></td>
+</tr>
+<tr>
+<td>graph-assigned-group-sizes</td>
+<td>Graph</td>
+<td>GET /groups/ and /groups//transitiveMembers/$count, one group at a time</td>
+<td>Group.Read.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-directory-audit-licences</td>
+<td>Graph</td>
+<td>GET /auditLogs/directoryAudits, filtered to licence changes and licensing-group membership changes (first run reads the groups that assign licences)</td>
+<td>AuditLog.Read.All and Group.Read.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-directory-role-assignments</td>
+<td>Graph</td>
+<td>GET /roleManagement/directory/roleDefinitions and /roleManagement/directory/roleAssignments</td>
+<td>RoleManagement.Read.Directory (application)</td>
+<td><code>apps</code>, <code>groups</code>, <code>identity</code></td>
+</tr>
+<tr>
+<td>graph-group-owners</td>
+<td>Graph</td>
+<td>GET /groups//owners, one call per group</td>
+<td>Group.Read.All (application) for the owners' ids and types; add User.Read.All or Directory.Read.All to also get the name and state of user owners</td>
+<td><code>groups</code>, <code>sites</code></td>
+</tr>
+<tr>
+<td>graph-groups</td>
+<td>Graph</td>
+<td>GET /groups/delta (first run all, later runs only changes)</td>
+<td>Group.Read.All and GroupMember.Read.All, or Directory.Read.All (application)</td>
+<td><code>apps</code>, <code>groups</code>, <code>identity</code>, <code>sites</code></td>
+</tr>
+<tr>
+<td>graph-licenses</td>
+<td>Graph</td>
+<td>GET /subscribedSkus?$select=id,skuId,skuPartNumber,appliesTo,capabilityStatus,consumedUnits,prepaidUnits,servicePlans</td>
+<td>LicenseAssignment.Read.All or Directory.Read.All (application)</td>
+<td><code>copilot</code>, <code>identity</code>, <code>licences</code>, <code>rooms</code></td>
+</tr>
+<tr>
+<td>graph-licensing-groups</td>
+<td>Graph</td>
+<td>GET /groups (filtered, or the groups named in the setting) and GET /groups//members</td>
+<td>Group.Read.All and User.Read.All (application)</td>
+<td><code>groups</code>, <code>licences</code></td>
+</tr>
+<tr>
+<td>graph-oauth2-grants</td>
+<td>Graph</td>
+<td>GET /oauth2PermissionGrants?$select=id,clientId,consentType,principalId,resourceId,scope</td>
+<td>Directory.Read.All (application); Microsoft lists no narrower read-only permission for this list (DelegatedPermissionGrant.ReadWrite.All is a write permission and is not needed)</td>
+<td><code>apps</code></td>
+</tr>
+<tr>
+<td>graph-places</td>
+<td>Graph</td>
+<td>GET /places/microsoft.graph.room, GET /places/microsoft.graph.roomlist and GET /places//microsoft.graph.roomlist/rooms</td>
+<td>Place.Read.All (application)</td>
+<td><code>rooms</code></td>
+</tr>
+<tr>
+<td>graph-publisher-tenants</td>
+<td>Graph</td>
+<td>GET /tenantRelationships/findTenantInformationByTenantId, one call per publisher tenant</td>
+<td>CrossTenantInformation.ReadBasic.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-report-active-users</td>
+<td>Graph</td>
+<td>GET /reports/getOffice365ActiveUserDetail(period='D180')?$format=text/csv</td>
+<td>Reports.Read.All (application)</td>
+<td><code>identity</code>, <code>licences</code></td>
+</tr>
+<tr>
+<td>graph-report-copilot-usage-user-detail</td>
+<td>Graph</td>
+<td>Copilot usage report getMicrosoft365CopilotUsageUserDetail(period='D180') (CSV; the period is set in the config)</td>
+<td>Reports.Read.All (application)</td>
+<td><code>copilot</code></td>
+</tr>
+<tr>
+<td>graph-report-copilot-user-count-summary</td>
+<td>Graph</td>
+<td>Copilot usage report getMicrosoft365CopilotUserCountSummary(period='D180') (CSV; the period is set in the config)</td>
+<td>Reports.Read.All (application)</td>
+<td><code>copilot</code></td>
+</tr>
+<tr>
+<td>graph-report-copilot-user-count-trend</td>
+<td>Graph</td>
+<td>Copilot usage report getMicrosoft365CopilotUserCountTrend(period='D180') (CSV; the period is set in the config)</td>
+<td>Reports.Read.All (application)</td>
+<td><code>copilot</code></td>
+</tr>
+<tr>
+<td>graph-report-m365-app-user-detail</td>
+<td>Graph</td>
+<td>GET /reports/getM365AppUserDetail(period='D180') (CSV)</td>
+<td>Reports.Read.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-report-mailbox-usage</td>
+<td>Graph</td>
+<td>GET /reports/getMailboxUsageDetail(period='D7')?$format=text/csv</td>
+<td>Reports.Read.All (application)</td>
+<td><code>identity</code>, <code>licences</code>, <code>mailboxes</code></td>
+</tr>
+<tr>
+<td>graph-report-onedrive-usage-account</td>
+<td>Graph</td>
+<td>GET /reports/getOneDriveUsageAccountDetail(period='D180') (CSV)</td>
+<td>Reports.Read.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-report-sharepoint-activity-user</td>
+<td>Graph</td>
+<td>GET /reports/getSharePointActivityUserDetail(period='D180') (CSV)</td>
+<td>Reports.Read.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-report-sharepoint-site-usage</td>
+<td>Graph</td>
+<td>GET /reports/getSharePointSiteUsageDetail(period='D180')?$format=text/csv</td>
+<td>Reports.Read.All (application)</td>
+<td><code>retention</code>, <code>sites</code></td>
+</tr>
+<tr>
+<td>graph-report-teams-team-activity</td>
+<td>Graph</td>
+<td>GET /reports/getTeamsTeamActivityDetail(period='D180')?$format=text/csv</td>
+<td>Reports.Read.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-report-teams-user-activity</td>
+<td>Graph</td>
+<td>GET /reports/getTeamsUserActivityUserDetail(period='D180')?$format=text/csv</td>
+<td>Reports.Read.All (application)</td>
+<td><code>identity</code>, <code>licences</code></td>
+</tr>
+<tr>
+<td>graph-room-schedule</td>
+<td>Graph</td>
+<td>POST /users//calendar/getSchedule (a read-only call), one call per 20 rooms and 28 days</td>
+<td>Calendars.ReadBasic.All (application) (verify: header marks whether this permission reaches other rooms)</td>
+<td><code>rooms</code></td>
+</tr>
+<tr>
+<td>graph-service-health</td>
+<td>Graph</td>
+<td>GET /admin/serviceAnnouncement/healthOverviews</td>
+<td>ServiceHealth.Read.All (application)</td>
+<td><code>service</code></td>
+</tr>
+<tr>
+<td>graph-service-issues</td>
+<td>Graph</td>
+<td>GET /admin/serviceAnnouncement/issues</td>
+<td>ServiceHealth.Read.All (application)</td>
+<td><code>service</code></td>
+</tr>
+<tr>
+<td>graph-service-messages</td>
+<td>Graph</td>
+<td>GET /admin/serviceAnnouncement/messages</td>
+<td>ServiceMessage.Read.All (application)</td>
+<td><code>service</code></td>
+</tr>
+<tr>
+<td>graph-service-principal-owners</td>
+<td>Graph</td>
+<td>GET /servicePrincipals//owners, one call per service principal</td>
+<td>Application.Read.All (application) for the owners' ids and types; add User.Read.All or Directory.Read.All to also get the name and state of user owners</td>
+<td><code>apps</code></td>
+</tr>
+<tr>
+<td>graph-service-principals</td>
+<td>Graph</td>
+<td>GET /servicePrincipals</td>
+<td>Application.Read.All (application)</td>
+<td><code>apps</code></td>
+</tr>
+<tr>
+<td>graph-site-app-grants</td>
+<td>Graph</td>
+<td>GET /sites//permissions, one call per site</td>
+<td>Sites.FullControl.All (application): a NEW grant on the Microsoft Graph resource (the spo-site-* collectors hold Sites.FullControl.All on the SharePoint resource, a different grant); the only permission Learn lists for reading site permissions; it is full control of ALL sites, even though this feed only reads</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-subscriptions</td>
+<td>Graph</td>
+<td>GET /directory/subscriptions</td>
+<td>Organization.Read.All or Directory.Read.All (application)</td>
+<td><code>licences</code></td>
+</tr>
+<tr>
+<td>graph-team-channel-members</td>
+<td>Graph</td>
+<td>GET /teams//channels//members, one call per channel</td>
+<td>ChannelMember.Read.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-team-channels</td>
+<td>Graph</td>
+<td>GET /teams//allChannels, one call per team</td>
+<td>Channel.ReadBasic.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-team-settings</td>
+<td>Graph</td>
+<td>GET /teams/, one call per team</td>
+<td>TeamSettings.Read.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-teams</td>
+<td>Graph</td>
+<td>GET /teams?$select=id,displayName,description,visibility</td>
+<td>Team.ReadBasic.All (application)</td>
+<td><code>groups</code></td>
+</tr>
+<tr>
+<td>graph-user-auth-methods</td>
+<td>Graph</td>
+<td>GET /users//authentication/methods, one call per user</td>
+<td>UserAuthenticationMethod.Read.All (application)</td>
+<td><code>identity</code></td>
+</tr>
+<tr>
+<td>graph-user-employment-dates</td>
+<td>Graph</td>
+<td>GET /users with employeeHireDate and employeeLeaveDateTime</td>
+<td>User.Read.All and User-LifeCycleInfo.Read.All (application)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>graph-user-licenses</td>
+<td>Graph</td>
+<td>GET /users (property assignedLicenses and licenseAssignmentStates)</td>
+<td>User.Read.All (application)</td>
+<td><code>copilot</code>, <code>identity</code>, <code>licences</code>, <code>rooms</code></td>
+</tr>
+<tr>
+<td>graph-user-signin-activity</td>
+<td>Graph</td>
+<td>GET /users (property signInActivity)</td>
+<td>User.Read.All and AuditLog.Read.All (application); the tenant needs Microsoft Entra ID P1 or P2</td>
+<td><code>identity</code>, <code>licences</code></td>
+</tr>
+<tr>
+<td>graph-users</td>
+<td>Graph</td>
+<td>GET /users</td>
+<td>User.Read.All (application)</td>
+<td><code>apps</code>, <code>copilot</code>, <code>groups</code>, <code>identity</code>, <code>licences</code>, <code>mailboxes</code>, <code>powerbi</code>, <code>retention</code>, <code>rooms</code>, <code>sites</code></td>
+</tr>
+<tr>
+<td>powerbi-capacities</td>
+<td>Power BI admin</td>
+<td>GET /admin/capacities</td>
+<td>Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs (tenant setting)</td>
+<td><code>powerbi</code></td>
+</tr>
+<tr>
+<td>powerbi-published-to-web</td>
+<td>Power BI admin</td>
+<td>GET /admin/widelySharedArtifacts/publishedToWeb</td>
+<td>Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs (tenant setting)</td>
+<td><code>powerbi</code></td>
+</tr>
+<tr>
+<td>powerbi-scan</td>
+<td>Power BI admin</td>
+<td>GET /admin/workspaces/modified, then POST /admin/workspaces/getInfo (a read-only request), scanStatus and scanResult</td>
+<td>Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs and the detailed metadata (tenant settings)</td>
+<td><code>powerbi</code></td>
+</tr>
+<tr>
+<td>powerbi-shared-to-org</td>
+<td>Power BI admin</td>
+<td>GET /admin/widelySharedArtifacts/linksSharedToWholeOrganization</td>
+<td>Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs (tenant setting)</td>
+<td><code>powerbi</code></td>
+</tr>
+<tr>
+<td>powerbi-workspaces</td>
+<td>Power BI admin</td>
+<td>GET /admin/groups</td>
+<td>Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs (tenant setting)</td>
+<td>none yet</td>
+</tr>
+<tr>
+<td>spo-site-access</td>
+<td>SharePoint</td>
+<td>GET /_api/web/roleassignments and the members of each SharePoint group, per site</td>
+<td>SharePoint resource: Sites.FullControl.All (application)</td>
+<td><code>sites</code></td>
+</tr>
+<tr>
+<td>spo-site-admin</td>
+<td>SharePoint</td>
+<td>GET /_api/SPO.Tenant/sites(''), per site</td>
+<td>SharePoint resource: Sites.FullControl.All (application)</td>
+<td><code>sites</code></td>
+</tr>
+<tr>
+<td>spo-site-owners</td>
+<td>SharePoint</td>
+<td>GET /_api/web/siteusers (administrators) and /_api/web/AssociatedOwnerGroup/users, per site</td>
+<td>SharePoint resource: Sites.FullControl.All (application)</td>
+<td><code>sites</code></td>
+</tr>
+<tr>
+<td>spo-site-preservation-hold</td>
+<td>SharePoint</td>
+<td>GET /_api/web/lists/getbytitle('Preservation Hold Library') and its items, per site</td>
+<td>SharePoint resource: Sites.FullControl.All (application)</td>
+<td><code>retention</code></td>
+</tr>
+<tr>
+<td>spo-site-propertybag</td>
+<td>SharePoint</td>
+<td>GET /_api/web/AllProperties, per site</td>
+<td>SharePoint resource: Sites.FullControl.All (application)</td>
+<td><code>retention</code>, <code>sites</code></td>
+</tr>
+<tr>
+<td>spo-site-web</td>
+<td>SharePoint</td>
+<td>GET /_api/web, per site</td>
+<td>SharePoint resource: Sites.FullControl.All (application)</td>
+<td><code>groups</code>, <code>sites</code></td>
+</tr>
+<tr>
+<td>spo-sites</td>
+<td>Graph</td>
+<td>GET /sites/getAllSites</td>
+<td>Sites.Read.All (application)</td>
+<td><code>retention</code>, <code>sites</code></td>
+</tr>
+</tbody>
+</table>
+<p>&quot;Pack that reads it&quot; is the pack whose reports use a table of the feed. &quot;none yet&quot; means the data is collected and can be exported, but no shipped report reads it. A feed that visits one item per row of another feed needs that other feed too; the next section counts that in.</p>
+<p>Licence prerequisites, from the headers: <code>graph-app-credential-signin-activity</code>, <code>graph-app-signin-activity</code>, <code>graph-app-token-issues</code> and <code>graph-user-signin-activity</code> need Microsoft Entra ID P1 or P2 in the tenant. <code>spo-site-admin</code> needs SharePoint Advanced Management for one value; without it the value is empty.</p>
+<h3 id="broad-grants">Broad grants</h3>
+<p>Two grants are wider than what the code does with them. Both are named so that nobody finds them by surprise.</p>
+<ul>
+<li><code>Sites.FullControl.All</code> on the SharePoint resource, for the six <code>spo-site-*</code> feeds. The code only sends GET to <code>/_api/</code>, and the HTTP module refuses any other method. The permission itself would allow writes if the certificate were misused. Microsoft asks for this permission, or <code>Sites.Selected</code> with a grant per site, for app-only SharePoint REST with a certificate. Whether <code>Sites.Selected</code> with read access is enough has not been checked on a tenant.</li>
+<li><code>Sites.FullControl.All</code> on the Microsoft Graph resource, for <code>graph-site-app-grants</code> only. It is a separate grant from the one above. It is the only permission Microsoft lists for reading the permissions of a site. The feed is optional and off by default. Do not grant it unless you switch that feed on.</li>
+</ul>
+<p>Three more are worth a look:</p>
+<ul>
+<li><code>Exchange.ManageAsApp</code> carries no mailbox rights by itself. What the app can do in Exchange is set by the Exchange role you give it. The headers ask for a view-only role. That role is assigned in your tenant, not in this repository, so check it there.</li>
+<li><code>Calendars.ReadBasic.All</code> (<code>graph-room-schedule</code>) gives free and busy times of events in every mailbox, without subject, body or attendees. The collector asks only about room mailboxes. You can hold the app to the rooms with an Exchange application access policy.</li>
+<li><code>UserAuthenticationMethod.Read.All</code> (<code>graph-user-auth-methods</code>) reads authentication method data. Only the method type and the creation date are kept. Phone numbers, e-mail addresses and method ids are in the answer and are dropped before anything is stored.</li>
+</ul>
+<h3 id="what-it-never-does">What it never does</h3>
+<p>Everything below was checked in the code and is held by <code>tests\Test-SecurityClaims.ps1</code> and <code>tests\Test-Http.ps1</code>.</p>
+<ul>
+<li><strong>Every call to Microsoft 365 is a read.</strong> The HTTP module (<code>Invoke-MggApi</code>) refuses any method other than GET before it asks for a token, unless the caller marks the call as a read that has to be a POST. Even then it refuses PATCH, PUT and DELETE. No write permission is asked for by any collector.</li>
+<li><strong>Exchange: only <code>Get-*</code> cmdlets.</strong> There is no <code>Set-</code>, <code>New-</code>, <code>Remove-</code> or <code>Add-</code> call on Exchange, Graph, Entra or SharePoint in <code>src\</code> or <code>collectors\</code>. The <code>Set-Mgg*</code>, <code>Add-Mgg*</code> and <code>Remove-Mgg*</code> functions work on the local SQLite file only.</li>
+<li><strong>No mail items and no message bodies.</strong> No collector calls a mailbox messages, mail folder items or attachments endpoint. The Exchange feeds read mailbox settings, sizes, last-use times and permissions. For folders they read the folder list and who has access, not the items in them. <code>graph-service-messages</code> reads Microsoft Message Center announcements; those are not mail.</li>
+<li><strong>No OneDrive file events.</strong> The OneDrive feed (<code>graph-report-onedrive-usage-account</code>) reads Microsoft's usage report, one row per account. No collector reads files, file names or file activity.</li>
+<li><strong>It does not report the person who performed an action.</strong> The audit feeds (<code>graph-app-audit-entries</code>, <code>graph-directory-audit-licences</code>) read the audit entries from Graph. The part of the entry that names the person is dropped before anything is stored. Only the kind of actor is kept (person, application, none) and, for an application, which one. <code>graph-app-token-issues</code> reads sign-ins of applications, not of people. Owners of objects (owners of an app, a group or a site) are read and kept; actors of events are not.</li>
+<li><strong>Last sign-in.</strong> <code>graph-user-signin-activity</code> keeps the last sign-in times that Graph shows on the user object. That is a date on the user, not a log of events.</li>
+</ul>
+<h4 id="calls-that-are-not-get">Calls that are not GET</h4>
+<p>These are all of them. Each is a POST that asks for data. None changes anything in the tenant.</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Call</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>collectors\graph-room-schedule.ps1</code></td>
+<td>POST <code>/users/{viewer}/calendar/getSchedule</code></td>
+<td>Asks for the free and busy string of a list of rooms for a time range. Graph offers this read only as a POST. Marked <code>-ReadPost</code>.</td>
+</tr>
+<tr>
+<td><code>collectors\powerbi-scan.ps1</code></td>
+<td>POST <code>/admin/workspaces/getInfo</code></td>
+<td>Asks the Power BI service to prepare read-only metadata for a list of workspaces. Two GET calls then read the status and the result. Marked <code>-ReadPost</code>.</td>
+</tr>
+<tr>
+<td><code>src\lib\Mgg.Http.psm1</code></td>
+<td>POST to <code>login.microsoftonline.com/&lt;tenant&gt;/oauth2/v2.0/token</code></td>
+<td>Asks for a sign-in token with a certificate assertion. It is the only POST written in <code>src\</code> that is not an API call.</td>
+</tr>
+</tbody>
+</table>
+<p>POST used to ask, not to change. There is no Graph <code>$batch</code> and no report POST.</p>
+<h4 id="the-one-thing-that-can-send">The one thing that can send</h4>
+<ul>
+<li>The optional notification sender (<code>src\lib\Mgg.Deliver.psm1</code>) can send e-mail. It makes one call: POST <code>/users/{mailbox}/sendMail</code> on the <code>mail</code> connector. The HTTP module accepts that single address pattern for the call and nothing else. This is a real write, in the sense that a mail is sent. It is off until you set <code>notify.delivery</code>. No collector, tool or definition reaches it.</li>
+<li>It needs <code>Mail.Send</code> as an application permission, on its own app registration. That permission lets an app send as any mailbox unless the tenant limits it. If you turn the sender on, limit the app to one mailbox. <a href="repo/docs/notifications.html">notifications.md</a> shows how. The sender cannot read mail.</li>
+<li>If you do not want any sending, leave <code>notify.delivery</code> unset and do not grant <code>Mail.Send</code>. The engine then has no write path to your tenant.</li>
+</ul>
+<h4 id="calls-that-do-not-go-to-microsoft-365">Calls that do not go to Microsoft 365</h4>
+<ul>
+<li>The local console (<code>src\Start-MggConsole.ps1</code>) answers GET and POST on the loopback address of the host. Its POST routes change the engine's own configuration and local files, and each needs the console's token.</li>
+<li><code>tools\Import-MggDashboards.ps1</code> creates a folder and uploads dashboards by POST to your Grafana server. It is an operator tool, not part of a collection run.</li>
+<li><code>tools\Restore-Dependencies.ps1</code> downloads the pinned SQLite packages from <code>api.nuget.org</code> with GET.</li>
+</ul>
+<h3 id="smallest-set-per-pack">Smallest set per pack</h3>
+<p>A pack needs the permissions of the feeds that its reports read, plus the feeds those feeds visit. The set below counts both. Where the header allows <code>Directory.Read.All</code> as an alternative, the narrower permission is named here.</p>
+<p>Two things hold for every pack. <code>User.Read.All</code> is on every list that includes <code>graph-users</code>, which most packs do. The <code>home</code> and <code>engine</code> packs read what the other packs and the engine itself have stored; they need no tenant permission of their own.</p>
+<table>
+<thead>
+<tr>
+<th>Pack</th>
+<th>Permissions (Graph, application, unless stated)</th>
+<th>Other things it needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>licences</td>
+<td><code>User.Read.All</code>, <code>LicenseAssignment.Read.All</code>, <code>Organization.Read.All</code>, <code>Group.Read.All</code>, <code>Reports.Read.All</code>, <code>AuditLog.Read.All</code> (last sign-in)</td>
+<td>Exchange: <code>Exchange.ManageAsApp</code> and a view-only role (mailbox size and use). Microsoft Entra ID P1 or P2 for the sign-in date.</td>
+</tr>
+<tr>
+<td>apps</td>
+<td><code>Application.Read.All</code>, <code>AuditLog.Read.All</code>, <code>Directory.Read.All</code> (the consent grants list), <code>Group.Read.All</code> and <code>GroupMember.Read.All</code>, <code>RoleManagement.Read.Directory</code>, <code>User.Read.All</code></td>
+<td>Entra ID P1 or P2 for the app sign-in report.</td>
+</tr>
+<tr>
+<td>mailboxes</td>
+<td><code>User.Read.All</code>, <code>Reports.Read.All</code></td>
+<td>Exchange: <code>Exchange.ManageAsApp</code> and a view-only role.</td>
+</tr>
+<tr>
+<td>identity</td>
+<td><code>User.Read.All</code>, <code>LicenseAssignment.Read.All</code>, <code>Group.Read.All</code> and <code>GroupMember.Read.All</code>, <code>RoleManagement.Read.Directory</code>, <code>Reports.Read.All</code>, <code>AuditLog.Read.All</code>, <code>UserAuthenticationMethod.Read.All</code></td>
+<td>Exchange: <code>Exchange.ManageAsApp</code> and a view-only role. Entra ID P1 or P2 for the sign-in date.</td>
+</tr>
+<tr>
+<td>groups</td>
+<td><code>Group.Read.All</code> and <code>GroupMember.Read.All</code>, <code>User.Read.All</code>, <code>Team.ReadBasic.All</code>, <code>RoleManagement.Read.Directory</code>, <code>Sites.Read.All</code></td>
+<td>SharePoint resource: <code>Sites.FullControl.All</code> (for <code>spo-site-web</code>).</td>
+</tr>
+<tr>
+<td>sites</td>
+<td><code>Sites.Read.All</code>, <code>Group.Read.All</code> and <code>GroupMember.Read.All</code>, <code>User.Read.All</code>, <code>Reports.Read.All</code></td>
+<td>SharePoint resource: <code>Sites.FullControl.All</code> (six <code>spo-site-*</code> feeds, of which the pack reads five).</td>
+</tr>
+<tr>
+<td>retention</td>
+<td><code>Sites.Read.All</code>, <code>User.Read.All</code>, <code>Reports.Read.All</code></td>
+<td>SharePoint resource: <code>Sites.FullControl.All</code> (<code>spo-site-propertybag</code> and <code>spo-site-preservation-hold</code>).</td>
+</tr>
+<tr>
+<td>rooms</td>
+<td><code>Place.Read.All</code>, <code>Calendars.ReadBasic.All</code>, <code>User.Read.All</code>, <code>LicenseAssignment.Read.All</code></td>
+<td>Exchange: <code>Exchange.ManageAsApp</code> and a view-only role. The room schedule feed lists its rooms from the Exchange mailbox feed.</td>
+</tr>
+<tr>
+<td>copilot</td>
+<td><code>User.Read.All</code>, <code>LicenseAssignment.Read.All</code>, <code>Reports.Read.All</code></td>
+<td>None.</td>
+</tr>
+<tr>
+<td>service</td>
+<td><code>ServiceHealth.Read.All</code>, <code>ServiceMessage.Read.All</code></td>
+<td>None.</td>
+</tr>
+<tr>
+<td>powerbi</td>
+<td><code>User.Read.All</code></td>
+<td>Power BI: <code>Tenant.Read.All</code>, or a service principal allowed to use the read-only admin APIs (a tenant setting, given through a security group).</td>
+</tr>
+</tbody>
+</table>
+<p>Notes on the table:</p>
+<ul>
+<li>A permission in the list may be replaced by a wider one the header names, for example <code>Directory.Read.All</code> for <code>LicenseAssignment.Read.All</code>. The wider one is not needed.</li>
+<li>A pack that does not read a feed does not need its permission. The set-up in the console switches off every feed that no chosen pack reads. See <a href="repo/docs/console.html">console.md</a>.</li>
+<li>The sets were worked out from the headers and the <code>keys:</code> line of each feed that visits another feed's rows. If you add feeds by hand, work it out again from the headers.</li>
+</ul>
+<h3 id="not-confirmed">Not confirmed</h3>
+<ul>
+<li>Rows marked &quot;verify&quot; above: the Exchange role that lets four cmdlets run, and whether <code>Calendars.ReadBasic.All</code> reaches other rooms through one room. The headers say these were not seen on a tenant.</li>
+<li>Many feeds are marked as tested only offline in <a href="Chapter-IX-The-Revelation-of-the-Untried.html">status.md</a>. For those, the permission is the one the Microsoft documentation lists for the endpoint when the header was written. It has not been tried against a tenant.</li>
+<li>Whether the Exchange <code>Get-*</code> cmdlets stay read-only is decided by the role you give the app. The engine checks its own Exchange collectors for non-<code>Get</code> commands, but its own comment calls that a guard against mistakes, not against someone who edits a collector. Run only collector files you have read.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+<p><a href="https://github.com/The-Last-M365-Governance-Supper/mgg">The source code and the releases are on GitHub</a></p>
+</footer></main></body></html>

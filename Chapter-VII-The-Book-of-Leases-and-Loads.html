@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Chapter VII The Book of Leases and Loads</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="Appendix-B-Installing.html">Installing</a></li>
+<li><a href="Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a class="here" href="Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="The-Book.html">Contents</a></li>
+<li><a href="AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="chapter-vii-the-book-of-leases-and-loads">Chapter VII: The Book of Leases and Loads</h1>
+<blockquote>
+<ol>
+<li>And the work was interrupted, yet the unfinished visits were not forgotten.</li>
+<li>And the old loads were kept for the appointed days, while the Current view pointed to the last complete testimony.</li>
+<li>And Moises commanded: <em>A partial harvest shall not masquerade as a complete one.</em></li>
+</ol>
+</blockquote>
+<hr />
+<p><em>From <code>docs/low-level-design.md</code> of MGG 1.0.0.</em></p>
+<h2 id="loads-raw-landing_current-views-history">6. Loads, raw landing, <code>_Current</code> views, history</h2>
+<h3 id="what-the-code-does">What the code does</h3>
+<p>Every run of every collector is a row in the table <code>Load</code> (<code>src\sql\schema.sql</code>). A report reads only data of a complete load.</p>
+<table>
+<thead>
+<tr>
+<th><code>Load.Status</code></th>
+<th>Set by</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Running</code></td>
+<td><code>Start-MggLoad</code></td>
+<td>the feed is working</td>
+</tr>
+<tr>
+<td><code>Complete</code></td>
+<td><code>Complete-MggLoad</code></td>
+<td>a sweep or delta that returned without an exception; a visit load with no item ended <code>Error</code></td>
+</tr>
+<tr>
+<td><code>Partial</code></td>
+<td><code>Complete-MggLoad</code></td>
+<td>a visit load in which at least one item ended <code>Error</code>; the rows of finished items are final</td>
+</tr>
+<tr>
+<td><code>Failed</code></td>
+<td><code>Complete-MggLoad</code></td>
+<td>an exception, a refused store write, or an expired delta link</td>
+</tr>
+<tr>
+<td><code>Abandoned</code></td>
+<td>the next <code>Start-MggLoad</code> of the same feed</td>
+<td>a <code>Running</code> load that was never closed (the process died or was stopped)</td>
+</tr>
+</tbody>
+</table>
+<p>Other columns: <code>Rows</code>, <code>ItemsTotal</code>, <code>ItemsDone</code>, <code>ItemsFailed</code>, <code>Error</code>, <code>IsBaseline</code> (delta), <code>Host</code>.</p>
+<p><strong>Landing.</strong> <code>Write-MggRows</code> creates the landing table on the first write, adds a column whenever a row has a new field (<code>ALTER TABLE ... ADD COLUMN</code>), and stamps every row with <code>_RowId</code>, <code>_LoadId</code>, <code>_ItemKey</code>, <code>_CollectedUtc</code> (delta tables also <code>_Removed</code>). Values: string and number as they are; boolean 0 or 1; datetime as ISO 8601 UTC text with <code>Z</code>; hashtable or array as compact JSON text; <code>$null</code> as NULL. A table belongs to one feed (<code>FeedTable</code>).</p>
+<p><strong>Views.</strong> The sink creates <code>&lt;Table&gt;_Current</code> whenever it creates a table or adds a column (<code>Update-MggCurrentView</code>). A report never reads the landing table: it reads <code>&lt;Table&gt;_Current</code>. Shapes differ as in decision 5. The mapping from API field to column is done in views and in setup rows, not in the collector.</p>
+<p><strong>History.</strong> Landing tables keep older loads. <code>Remove-MggOldLoads</code> deletes rows of loads older than <code>runner.keepDays</code> (30) that no <code>_Current</code> view shows, once a day; ledger rows stay.</p>
+<h3 id="why">Why</h3>
+<ul>
+<li><strong>Dump data first.</strong> &quot;A collector writes what the API returned, every field it asked for, no customer filtering. What a deployment cares about is rows in a setup table, never code.&quot; [<code>DESIGN.md</code> rule 1; <code>docs\writing-a-collector.md</code>: &quot;the founding rule of the project: write what the API returned, every field, and leave the decision about what matters to setup rows&quot;; <code>README.md</code>: &quot;Collect first, decide later&quot;]</li>
+<li><strong>Views do the mapping, so two tenants with different needs differ in a CSV file, not in code.</strong> [<code>docs\examples\spo-propertybag.md</code>: &quot;two tenants with different keys differ only in that file&quot;]</li>
+<li><strong><code>_Current</code> shows only complete loads, so a failed load never reaches a report.</strong> [<code>docs\writing-a-collector.md</code>; <code>Test-Delta.ps1</code> <code>T3</code>]</li>
+<li><strong>No schema defined by the collector.</strong> &quot;The collector does not define a schema.&quot; [<code>docs\writing-a-collector.md</code>, &quot;Writing rows&quot;] A new property that an API starts to return is simply a new column.</li>
+<li><strong>Mixed-type values are converted by the collector.</strong> &quot;When a column could be anything (a property bag value), convert it to text yourself ... so that one column does not hold mixed types.&quot; [<code>docs\writing-a-collector.md</code>]</li>
+<li><strong>Why 30 days of history.</strong> Reason not recorded. (The HTTP record uses the same default, and the throttling page says to keep at least 28 days for the weekday heat map: <a href="Chapter-VI-Psalm-429.html">throttling.md</a> section 1.)</li>
+<li><strong>Why ISO 8601 UTC text for time.</strong> Rule 7 of <code>DESIGN.md</code> states it (&quot;UTC everywhere (ISO 8601 with <code>Z</code>)&quot;). Evident from code: views compare times as text (<code>Mgg_KeptResult</code> in <code>schema.sql</code> compares <code>m.&quot;Value&quot; &gt; k.BuiltUtc</code>), which works only if every value has the same fixed form. The reason is not stated in a document.</li>
+</ul>
+<h3 id="what-it-costs">What it costs</h3>
+<ul>
+<li>Old loads multiply the landing tables: &quot;a multiple of the rows that are current&quot; (<a href="repo/DESIGN.html">DESIGN.md</a> section 4, join-key indexes). The disk needed grows with the rows landed, for each load that is kept.</li>
+<li>A report must always read <code>_Current</code>; reading a landing table directly would mix loads.</li>
+<li>A property bag collector &quot;writes every key and value&quot;; the landing table can therefore hold values other products stored there. Treat the table as sensitive and report from the wide view (<a href="repo/DESIGN.html">DESIGN.md</a> section 9).</li>
+<li>The SQLite file is not vacuumed on delete; old rows can remain in the file until it is reused (<a href="Chapter-V-The-Book-of-Authentication.html">security-assessment.md</a> section 5).</li>
+</ul>
+<h3 id="where-to-look">Where to look</h3>
+<p><code>src\sql\schema.sql</code> (<code>Load</code>, <code>Feed_Freshness</code>), <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> (<code>Start-MggLoad</code>, <code>Complete-MggLoad</code>, <code>Write-MggRows</code>, <code>Get-MggCurrentViewSql</code>, <code>Remove-MggOldLoads</code>), <code>src\lib\Mgg.StoreCommon.psm1</code> (<code>ConvertTo-MggDbValue</code>). Tests: <code>tests\Test-Store.ps1</code>, <code>tests\Test-Delta.ps1</code> (<code>T3</code>), <code>tests\Test-Runner.ps1</code>. Documents: <a href="Chapter-III-The-Law-of-Collection.html">writing-a-collector.md</a>, <a href="repo/docs/field-guide/data-mapping.html">field-guide/data-mapping.md</a>.</p>
+<hr />
+<h2 id="one-runner-per-store-and-the-host-list">17. One runner per store, and the host list</h2>
+<h3 id="what-the-code-does-1">What the code does</h3>
+<p><code>Lock-MggStore</code> holds <code>&lt;database&gt;.lock</code> (<code>FileShare.None</code>) for the whole run; a second runner exits with code 3. The <code>Host</code> table lists the machines that ran a runner (<code>Register-MggHost</code> at start and every pass; <code>Load.Host</code> records who ran each load). <code>Host.Enabled = 0</code> (console, Hosts) makes that runner log <code>action=excluded</code> and collect nothing, re-checked every poll in <code>-Loop</code>. <code>hosts.allowed</code> in the config is a hard list: a runner on any other machine name exits 4; <code>-Feed</code> on an excluded host exits 5.</p>
+<h3 id="why-1">Why</h3>
+<ul>
+<li><strong>One writer per SQLite file.</strong> [<code>docs\architecture.md</code> section 10: &quot;The lock <code>&lt;database&gt;.lock</code> still allows one runner per SQLite file&quot;; <code>DESIGN.md</code> section 4a: &quot;A provider that keeps the store on a server holds the lock on the server and may later allow more than one runner; the engine does not depend on there being one.&quot;]</li>
+<li><strong><code>hosts.allowed</code> is a guard against starting the runner on the wrong machine, not an access control.</strong> &quot;The machine name is not a credential.&quot; [<code>docs\security-assessment.md</code> section 8, &quot;Hosts&quot;]</li>
+<li><strong>Host exclusion is an operator setting held in the store, like a feed's <code>Enabled</code>.</strong> [same place] It stops collection on that host but protects nothing.</li>
+<li><strong>Why a lock file rather than relying on SQLite's own write lock.</strong> Reason not recorded.</li>
+</ul>
+<h3 id="what-it-costs-1">What it costs</h3>
+<p>Several machines can run runners against one store only through a provider that allows it; on SQLite there is exactly one at a time. A killed runner leaves <code>Meta</code> <code>Runner</code> behind; the console shows &quot;Stopped unexpectedly&quot;. This is also why a large tenant outgrows SQLite (decision 13): collectors cannot run at the same time.</p>
+<h3 id="where-to-look-1">Where to look</h3>
+<p><code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> (<code>Lock-MggStore</code>, <code>Register-MggHost</code>, <code>Set-MggHost</code>), <code>src\Invoke-Mgg.ps1</code> (<code>Test-MggHostIncluded</code>). Tests: <code>tests\Test-Runner.ps1</code> (<code>H4</code>: including the host resumes work at the next poll). Documents: <a href="Chapter-II-The-Covenant-of-the-One-File.html">architecture.md</a> section 10, <a href="repo/docs/console.html">console.md</a> (Hosts).</p>
+<hr />
+<h2 id="the-visit-decision-table">23. The visit decision table</h2>
+<h3 id="what-the-code-does-2">What the code does</h3>
+<p><code>Set-MggVisitItem</code> turns the outcome of one item into its next state (<code>Cadence</code> is the feed's effective cadence, <code>Max</code> its <code>maxAttempts</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Status</th>
+<th>Attempts</th>
+<th>Due</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Done</code></td>
+<td>Done</td>
+<td>0</td>
+<td>now + cadence</td>
+</tr>
+<tr>
+<td><code>Fail</code></td>
+<td>Failed</td>
+<td>0</td>
+<td>now + cadence</td>
+</tr>
+<tr>
+<td><code>Error</code>, attempts + 1 &lt; Max</td>
+<td>Queued</td>
+<td>+ 1</td>
+<td>now + min(900, 60 x new attempts) seconds</td>
+</tr>
+<tr>
+<td><code>Error</code>, attempts + 1 at least Max</td>
+<td>Parked</td>
+<td>+ 1</td>
+<td>now + cadence</td>
+</tr>
+<tr>
+<td><code>Retry</code></td>
+<td>Queued</td>
+<td>same</td>
+<td>now + <code>RetryAfterSec</code> (1 to 3600, default 60)</td>
+</tr>
+</tbody>
+</table>
+<p>An item at <code>Done</code> keeps <code>LastLoadId</code>; <code>_Current</code> shows each present item's rows from that load.</p>
+<h3 id="why-2">Why</h3>
+<ul>
+<li><strong><code>Retry</code> uses no attempt</strong> because a refusal &quot;is not the collector's fault&quot;. [<code>docs\writing-a-collector.md</code>, &quot;Outcomes&quot;]</li>
+<li><strong><code>Fail</code> is for input that is wrong and will not get better;</strong> the item is tried again after the cadence. [<code>docs\writing-a-collector.md</code>]</li>
+<li><strong>Expected bad answers are data.</strong> A deleted or locked site is a row with <code>State = 'Deleted'</code> or <code>'Locked'</code>, so &quot;the report can then say how many sites are deleted or locked, instead of the log filling up with errors&quot;. [<code>docs\writing-a-collector.md</code>]</li>
+<li><strong>The backoff of 60 seconds times the attempt number, capped at 900, the default <code>maxAttempts</code> of 3, and parking until the next cycle.</strong> Reason not recorded.</li>
+</ul>
+<h3 id="what-it-costs-2">What it costs</h3>
+<p>A parked item is not tried again until its next cycle (a week for most visit feeds). <code>Requeue</code> in the console (<code>Reset-MggVisitItems</code>) resets failed or parked items by hand.</p>
+<h3 id="where-to-look-2">Where to look</h3>
+<p><code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> (<code>Set-MggVisitItem</code>, <code>Reset-MggVisitItems</code>), <code>src\lib\Mgg.Http.psm1</code> (<code>Get-MggOutcome</code>, <code>Stop-MggItem</code>). Tests: <code>tests\Test-Store.ps1</code> (the <code>decision ...</code> checks, one per outcome, and <code>due:</code>), <code>tests\Test-Collector.ps1</code>.</p>
+<hr />
+<h2 id="delta-state-is-saved-with-the-data">24. Delta state is saved with the data</h2>
+<h3 id="what-the-code-does-3">What the code does</h3>
+<p>A delta collector keeps what it needs for the next run (a delta link) in <code>$Context.state</code>, loaded from <code>Meta</code> <code>State:&lt;feed&gt;</code>. When it returns without an exception, the runner writes the last rows, the <code>Complete</code> status and the new state in <strong>one transaction</strong>. Any other end leaves the old state. An empty state means the load is a baseline (<code>Start-MggLoad -Baseline</code>, <code>Load.IsBaseline = 1</code>), and a baseline load skips the carry-forward lookup because its rows are full objects. In a later load, a column absent from a row means &quot;unchanged&quot; and is filled from the previous row of the same identity; a key present with <code>$null</code> means &quot;set to null&quot;. <code>Reset-MggState</code> (called after <code>Test-MggDeltaExpired</code> sees HTTP 410, <code>syncStateNotFound</code> or <code>resyncRequired</code>) ends the load <code>Failed</code> with <code>delta link expired: next run is a full sync</code> and clears the state.</p>
+<h3 id="why-3">Why</h3>
+<ul>
+<li><strong>State and data never disagree.</strong> [comment in <code>Invoke-MggSweepFeed</code>: &quot;The last rows, the Complete status and (delta) the new state: one transaction, so state and data never disagree&quot;]</li>
+<li><strong>A failed load leaves the saved state as it was, so the next run repeats from the old link.</strong> [same function; test <code>T3</code>]</li>
+<li><strong>A deleted object is a removal row, and a removal with fewer identity columns removes every row that starts with them</strong> (the groups feed removes all members of a deleted group with <code>groupId</code> alone). [<code>DESIGN.md</code> section 4, &quot;Delta tables&quot;]</li>
+<li><strong>An expired link means start over.</strong> [<code>docs\writing-a-collector.md</code>, &quot;A delta collector&quot;]</li>
+</ul>
+<h3 id="what-it-costs-3">What it costs</h3>
+<p><code>graph-groups</code> is the only delta feed. Whether Graph returns members of a group on later pages with the group's other properties again &quot;is not known&quot; (marked <code>VERIFY ON TENANT</code> in the file), so the baseline load merges the appearances itself. A feed with a large baseline repeats it after an expired link.</p>
+<h3 id="where-to-look-3">Where to look</h3>
+<p><code>src\Invoke-Mgg.ps1</code> (<code>Invoke-MggSweepFeed</code>), <code>src\lib\Mgg.Collector.psm1</code> (<code>Reset-MggState</code>, <code>Test-MggDeltaExpired</code>), <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> (<code>Write-MggRows</code>, <code>Complete-MggLoad</code>, <code>Get-MggFeedState</code>), <code>collectors\graph-groups.ps1</code>. Tests: <code>tests\Test-Delta.ps1</code> (store part and runner part with a faked Graph: two pages, changes, removals, a failed load, an expired link). Page: <a href="repo/docs/collectors/graph-groups.html">collectors/graph-groups.md</a>.</p>
+<hr />
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+<p><a href="https://github.com/The-Last-M365-Governance-Supper/mgg">The source code and the releases are on GitHub</a></p>
+</footer></main></body></html>

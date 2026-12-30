@@ -1,0 +1,645 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/console.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="the-console">The console</h1>
+<p>A small web page on the collection host that answers two questions: is collection healthy, and, when it is not, what can I
+do about it. It reads the same store the runner writes (SQLite unless the config names another provider), changes the operator settings in that store, and, on the Configuration page, a short list of keys of the config file. On the first start, with no config, it is also the guided <strong>Set up</strong> (below).</p>
+<h2 id="start-it">Start it</h2>
+<pre><code>pwsh -NoProfile -File src\Start-MggConsole.ps1
+</code></pre>
+<p>Options, all optional: <code>-ConfigPath &lt;mgg.json&gt;</code>, <code>-Port 8787</code>, <code>-NoBrowser</code>. <code>-ConfigPath</code> defaults to <code>config\mgg.json</code>, as for the runner. <strong>If that file does not exist, or has no tenant and no sign-in in it, the console starts in Set up mode</strong> (it needs no config and no store then; see &quot;Set up&quot;). The console prints its address, <code>http://127.0.0.1:8787/</code>, and
+opens it in the default browser unless <code>-NoBrowser</code> is given. Stop it with Ctrl+C; it closes the database cleanly. The page
+needs no internet: it has no external script, style, font or image.</p>
+<p>It can run beside a running runner: the database is in WAL mode, so reading is free and the console's writes are single short
+statements.</p>
+<h2 id="demo-mode">Demo mode</h2>
+<p>Demo mode is on when the config has <code>&quot;demo&quot;: true</code> (written by <code>tools\New-MggDemoStore.ps1 -WriteConfig</code>, see <code>demo-store.md</code>) <strong>or</strong> the store itself carries the demo marker (<code>Meta</code> key <code>DemoMarker</code>, written only by the demo builder; the console reads it through the store provider when it opens the store, and it wins over <code>&quot;demo&quot;: false</code>). <code>GET /api/status</code> and <code>GET /api/config</code> say where it comes from in <code>demoSource</code> (<code>config</code>, <code>store</code> or <code>both</code>); the bar's tooltip says the same. The console then:</p>
+<ul>
+<li>shows the bar &quot;Demo store: invented data. Collecting is switched off.&quot; above every page;</li>
+<li>disables Start pass, Start loop, Run now and &quot;Run all feeds of this pack&quot; with a tooltip, and drops the texts that say &quot;use Start pass&quot;;</li>
+<li><strong>refuses on the server</strong> every request that starts collection (<code>POST /api/runner/start</code>, <code>POST /api/feeds/&lt;name&gt;/run</code>, the sign-in test and the dependency download of Set up) with 409 and a message that says it is a demo store; the buttons are only a hint;</li>
+<li>shows the sign-in as one neutral line (&quot;Demo config: no sign-in is configured or needed&quot;), not a certificate check;</li>
+<li>shows the demo's own invented host (<code>CONTOSO-GRID-1</code>) as &quot;this console&quot;, never the operator's machine name, and shows file names instead of the folders of the config and the store.</li>
+</ul>
+<p><code>src\Invoke-Mgg.ps1</code> refuses a demo store too (exit 6; the config flag or the marker); <code>-List</code> works and names the source. Requeue and the other store-only actions still work: they change the demo file, they collect nothing.</p>
+<h2 id="what-each-section-answers">What each section answers</h2>
+<p>The bar on the left is always visible. On a narrow window it becomes a strip at the top.</p>
+<p><strong>Scheduler (top of the bar).</strong> Whether a runner is active: not running, running a pass, running in loop mode (with start time
+and pid), stopping, or stopped unexpectedly. Buttons: Start pass, Start loop, Stop (Start pass and Start loop are disabled on a demo store).
+<strong>Bottom of the bar.</strong> Tenant name, database size, the auto-refresh switch (every 15 seconds, can be paused) and Refresh now.</p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pipeline</strong></td>
+<td>Where does the data stop on its way to Grafana? The first page, with five tabs: By worker, By report, Runs (the history per feed), Loads (the ledger, newest first) and Throttling (the engine's own record of its calls). See &quot;Pipeline&quot; below.</td>
+</tr>
+<tr>
+<td><strong>Feeds</strong></td>
+<td>Is every feed up to date, and what can I change about it? One row per feed: state, age of the last complete load, when it is next due, cadence, rows, progress of the items (visit feeds), last error, and the actions. Click a feed name for its details: description, connector, policy, address, tables, the last 20 loads, and its settings. The number beside the entry counts stale and failing feeds. It is the table of the feed's own settings; the Pipeline page reads the same feeds as lines of a chain, and By report reads them by report.</td>
+</tr>
+<tr>
+<td><strong>Items</strong></td>
+<td>Which visit items did not succeed, and why? Failed and parked items with the error text; Requeue per feed. The number beside the entry counts failed and parked items.</td>
+</tr>
+<tr>
+<td><strong>Setup</strong></td>
+<td>Which property keys become columns of the wide view; of the keys in the tenant that are not in the setup yet, at most ten proposals and the rest set aside with a reason; and what the attribute columns of people and mailboxes mean (see &quot;Setup: proposals&quot;).</td>
+</tr>
+<tr>
+<td><strong>Hosts</strong></td>
+<td>Which machines run the collection, and may each of them? See &quot;Hosts&quot; below.</td>
+</tr>
+<tr>
+<td><strong>Log</strong></td>
+<td>The end of today's runner log, with the lines the console writes when something is changed from it.</td>
+</tr>
+<tr>
+<td><strong>Configuration</strong></td>
+<td>What is the engine set up with, is the sign-in healthy, and can I change the few settings that are safe to change here? The last entry. See &quot;Configuration&quot; below.</td>
+</tr>
+<tr>
+<td><strong>Set up</strong></td>
+<td>First start: how do I get from nothing to data in Grafana? The only entry while there is no usable config (the others are greyed, with one line saying why); later it is opened from a button on the Configuration page. See &quot;Set up&quot; below.</td>
+</tr>
+</tbody>
+</table>
+<p>There is one menu entry for each name. The older <strong>Runs</strong> page (the list of loads) is the <strong>Loads</strong> tab of Pipeline now, and the older <strong>Freshness</strong> page is <strong>Feeds</strong>; the old addresses <code>#runs</code> and <code>#freshness</code> lead to them.</p>
+<p>Feed states (the Feeds page and the first stage of a Pipeline line): <strong>Fresh</strong> (the newest complete load is not older than twice the cadence), <strong>Stale</strong> (older than that), <strong>Failing</strong> (the last load failed or ended Partial, or a run was interrupted), <strong>Held</strong> (the last load finished but returned far fewer rows than the one before, so it is kept out and the previous data is still shown; the feed's detail says how many rows, and its button <strong>Accept a smaller load, then run the feed</strong> sets <code>acceptShrink</code> for one load and asks the runner to run the feed), <strong>Not collected</strong> (the feed was never attempted: no run has finished. It is neutral: not a failure and not good. On the Pipeline page it has its own count and its own filter, it is left out of the FAIL count and of the number on the menu, and so is a report source it feeds; a report whose only open item is a feed that never ran is also <strong>Not collected</strong>, not FAIL), <strong>Disabled</strong>,
+<strong>Waiting</strong> (a visit feed that has no items yet because the feed that lists them has not delivered), <strong>Running</strong>. Every state
+is written out next to its colour and has its own shape.</p>
+<p>Times are shown in local time; hold the pointer over one to see the UTC value.</p>
+<h2 id="notifications">Notifications</h2>
+<p>Lists the notification definitions (name, description, enabled, audiences, views read, last run). <strong>Preview</strong> renders one recipient's mail in the page from current data and writes nothing. <strong>Build to outbox</strong> runs the build of <code>Send-MggNotification.ps1</code> (a local write: mail files in the outbox folder, and the notice ledger); it is allowed on a demo store, where the page shows the outbox by file name only. <strong>Send in test mode</strong> appears only when <code>notify.delivery</code> has a sender, mode <code>test</code> and a test recipient, and never on a demo store. The outbox list opens each built mail in the page. There is no live-sending control: live sending is the command line only. The page says: &quot;MGG builds the mails; it does not send them. Delivery is yours: point your own mail tool at the outbox.&quot; See <code>docs\notifications.md</code>.</p>
+<h2 id="pipeline">Pipeline</h2>
+<p>The first page follows the data from left to right: <strong>worker, host, table, Grafana</strong>. It has five tabs: <strong>By worker</strong>, <strong>By report</strong>, <strong>Runs</strong>, <strong>Loads</strong> and <strong>Throttling</strong>.</p>
+<h3 id="by-worker">By worker</h3>
+<p>One line per feed, and a line is <strong>one compact row</strong> (about 48 px, so that 12 or more lines are in view at 1280 x 900): the feed name and shape; then the four stages, each a <strong>status pill</strong> (colour, shape and a word) and <strong>one short line with the most telling number</strong>; an arrow between the stages; and the Run button at the end.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Pill</th>
+<th>The short line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Worker</strong></td>
+<td>Fresh, Running, Stale, Failed, Held, Not collected, Waiting for items, Disabled</td>
+<td>last success, as an age (&quot;last success 7 hours ago&quot;)</td>
+</tr>
+<tr>
+<td><strong>Host</strong></td>
+<td>Runner alive, Idle, Queued, Running now, Runner not alive, Runner died, Excluded</td>
+<td>the machine the runner runs on, or &quot;not running&quot;</td>
+</tr>
+<tr>
+<td><strong>Table</strong></td>
+<td>Has data, Empty, No data yet, Rows not landed, No current view, Old</td>
+<td>rows of the newest complete load, and its age against the cadence (&quot;3 rows, 7 h old of 24 h&quot;)</td>
+</tr>
+<tr>
+<td><strong>Grafana</strong></td>
+<td>Shown in reports, Kept results stale, Pack not installed, Not used by a report (neutral: a fact about use, not a fault)</td>
+<td>the pack names, with &quot;(not installed)&quot; or &quot;(kept stale)&quot;</td>
+</tr>
+</tbody>
+</table>
+<p>A column header above the lines names the four stages once; it stays at the top while the lines scroll. Under each stage name it says how many lines are healthy there and how many break there; click a stage name to see only the lines that break there.</p>
+<p><strong>Click a line, or press Enter or Space when it has the focus, and a detail row opens under it</strong> with the four stage details side by side: every number that used to be in the cell (shape and cadence, done and failed in 24 hours, last error, next run, items, the machine and the runner, the tables with their <code>_Current</code> views and a Count button, the packs with their kept results and dashboards) and the buttons that jump to the feed page, the loads, the items, the hosts and the log. Click the line again to close it. Open lines stay open when the page refreshes. The address <code>#pipeline/worker/&lt;feed&gt;</code> opens a line.</p>
+<p>The five counters at the top (FAIL, WARN, OK, Off, Total) count the lines by their worst stage; click one to filter. The other filters are the pack, the status, a search over feed, table and pack names, and &quot;Only broken&quot;.</p>
+<h3 id="how-a-line-is-judged-the-rules">How a line is judged (the rules)</h3>
+<p>A line is <strong>broken at the first stage that is not healthy</strong>; the stages after it say &quot;Waiting&quot;, because they cannot be judged until the break is fixed. The pill where the line stops says so. The worst stage gives the line its status: FAIL for a fault, WARN for something that is late or incomplete (Stale, Old, Kept results stale), OK when nothing is wrong. Two neutral classes are neither: <strong>Not collected</strong> (a feed never attempted, including a visit feed still waiting for its item list: no run has happened, so nothing has been collected) and <strong>Not used by a report</strong> (the feed is healthy but no report pack reads its tables). Each has its own count and filter on the Pipeline page and is left out of FAIL, WARN, OK and of the number on the menu, which counts the lines that really break.</p>
+<p><strong>&quot;Empty&quot; and the rows the ledger reports.</strong> Two different facts are kept apart, and the words say which one is meant:</p>
+<ul>
+<li>the <strong>ledger</strong> reports the rows of a load (<code>Load.Rows</code>); the table stage shows the rows of the newest complete load as the ledger reports them;</li>
+<li>a table is <strong>registered</strong> (the console says &quot;landed&quot;) when the sink has written a first row into it.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Pill</th>
+<th>Means</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>No data yet</strong></td>
+<td>no load of the feed has completed, so there are no rows</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td><strong>Empty</strong></td>
+<td>the newest complete load <strong>reported 0 rows</strong> (a visit feed: no table of it holds rows)</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td><strong>Rows not landed</strong></td>
+<td>the ledger reports rows, but <strong>no table of the feed is registered</strong>: the two disagree, so the rows are not in the store. The reason names the number</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td><strong>No current view</strong></td>
+<td>a registered table has no <code>_Current</code> view</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td><strong>Old</strong></td>
+<td>the newest complete load is older than twice the cadence</td>
+<td>WARN</td>
+</tr>
+<tr>
+<td><strong>Has data</strong></td>
+<td>none of the above</td>
+<td>OK</td>
+</tr>
+</tbody>
+</table>
+<p>&quot;Empty&quot; is never shown together with rows from the ledger, and &quot;Rows not landed&quot; is never shown for a load that reported 0 rows.</p>
+<p><strong>A disabled feed is not broken.</strong> It has its own neutral state, <strong>Disabled</strong>: grey and dashed, never red or yellow. It is <strong>left out of FAIL, WARN and OK</strong> (the counter Off counts it; Total includes it), the stage counters count enabled feeds only, and its Run button is off. <strong>Its last known data is still shown</strong>: the other three stages are worked out from what is in the store, shown in the same neutral style, and they do not say &quot;Waiting&quot; (that word is only for the stages behind a real break). A report source fed by a disabled feed is shown as OFF in By report, and the verdict of the pack does not take it.</p>
+<p><strong>An excluded host is neutral too.</strong> When the machine that ran the feed last (or the machine of the runner that is alive) is excluded on the Hosts page, the host stage says <strong>Excluded</strong> (grey, dashed, no status). It does not stop the line: the table and Grafana stages are judged on the data that is there.</p>
+<p><strong>Runner died</strong> is the host stage when the runner record names a process that is gone and nobody holds the store lock; Start pass makes a new one. <strong>Runner not alive</strong> is a feed that is due while no runner is running. A runner that is not running while nothing is due is <strong>Idle</strong>, which is fine.</p>
+<p>The numbers of the last 24 hours (done, failed, running, the newest failure) come from one grouped query of the ledger (the provider's <code>Get-MggLoadSummary</code>); a store provider without it is read through the newest 5000 loads, which is slower and capped (the answer says which, <code>opsSource</code>).</p>
+<h3 id="by-report">By report</h3>
+<p>The same facts read backwards: one row per report pack with a verdict (FAIL, WARN or OK) and the number of open issues, when its kept results were last built, and the newest data among its sources and how old it is. Open a row to see its sources, one line each: status, the view or views that read the table, the table, the feed that fills it, the host that last ran it, newest data, age against the cadence, and the issue in words. The verdict is the worst of the sources and of the pack itself: a failed or missing source, or a pack that is not installed, is FAIL; a source older than its cadence, or kept results older than the data, is WARN; a source fed by a disabled feed is OFF and counts for neither. Views are matched to tables by name in the pack's <code>views.sql</code>; a view that reaches a table through another view is not listed. Under each pack are its dashboards. The dashboards listed for a pack are its one set, the same one the export and the import use: <code>grafana-generated</code> once the pack is switched, otherwise <code>grafana</code> (<code>src\lib\Mgg.PackDashboards.ps1</code>); the pack's <code>dashboardSource</code> says which.</p>
+<p>Two buttons under an open pack:</p>
+<ul>
+<li><strong>Run all N feeds of this pack</strong> asks the runner to run each feed the pack reads (run requests, as the Run buttons do). A visit feed run on request has every item due again, so <strong>its whole work list starts over</strong>; the console asks you to confirm before it does that, for this button and for every Run button.</li>
+<li><strong>Refresh this pack's kept results</strong> (shown for an installed pack that keeps results) runs <code>Install-MggReport.ps1 -Report &lt;pack&gt; -RefreshKept</code> as a child process, the way the console starts the runner. It rebuilds the pack's kept tables now; it collects nothing and installs nothing. <strong>One at a time</strong>: while one runs the button is off for every pack. The outcome is shown under the pack when it ends: refreshed or failed, the exit code and the last lines of its output. A pack that keeps nothing fails with exit 2 and says so.</li>
+</ul>
+<h3 id="runs">Runs</h3>
+<p>The run history of every feed, from the load ledger only: the latest load (OK, WARN, FAIL or Running), when it ran and how long it took, the loads in the chosen period (24 hours, 7 days, 30 days) and in the last 24 hours, how many completed, completed with item failures, or failed, the average duration, a small bar chart with one bar per day (a day with no load is a gap, not a zero), and the last error. WARN means the latest load ended Partial or completed with failed items; FAIL means it failed. <strong>Hung</strong> means a load is still marked Running although no runner is alive (nothing holds the store lock), or, for a sweep or delta feed, it started more than <code>console.hungAfterHours</code> hours ago (default 6). A visit feed is hung only when no runner is alive.</p>
+<h3 id="loads">Loads</h3>
+<p>The ledger itself (it was the Runs page): every load, newest first, 100 at a time, filtered by feed and status. It shows the status, the start, the duration, the host, the rows, the items and the error.</p>
+<h3 id="throttling">Throttling</h3>
+<p>The engine counts every HTTP call it makes, per minute and connector (<code>docs\throttling.md</code>). This tab reads that record in <strong>one request</strong>, grouped on the server by the store provider's <code>Get-MggHttpSummary</code> (over the engine's <code>Http_*</code> views in the SQLite provider), and shows per connector (Graph, SharePoint, Power BI; Exchange is not counted, it goes through a PowerShell module):</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Calls a minute now</strong></td>
+<td>calls in the last 15 minutes divided by 15</td>
+</tr>
+<tr>
+<td><strong>Last 24 h: calls a minute</strong></td>
+<td>the average over the minutes in which the engine worked on the connector, the peak minute, and the calls in all</td>
+</tr>
+<tr>
+<td><strong>Share refused</strong></td>
+<td>answers the engine treated as a refusal (429, or 503 with <code>Retry-After</code>) over all calls, 24 h; the highest <code>x-ms-throttle-limit-percentage</code> is named when a service sent one</td>
+</tr>
+<tr>
+<td><strong>Share of run time waiting</strong></td>
+<td>seconds waited (a service's <code>Retry-After</code>, backoff after errors, the gap between calls) over those seconds plus the time the calls took, 24 h</td>
+</tr>
+<tr>
+<td><strong>Headroom</strong></td>
+<td><code>SafeCallsPerMinute</code> and <code>RefusedAtCallsPerMinute</code> of <code>Http_Headroom</code> (<code>docs\throttling.md</code>, section 3); read the pair together</td>
+</tr>
+<tr>
+<td><strong>Profile, pacing, learned gap</strong></td>
+<td>what is in force: <code>connectors.&lt;name&gt;.profile</code> and <code>.pacing</code> of the config (defaults named as such), and for adaptive pacing the gap learned and kept in <code>Meta</code> (<code>Pace:&lt;connector&gt;</code>) with its age</td>
+</tr>
+<tr>
+<td><strong>Calls per hour</strong></td>
+<td>a small inline bar chart, 24 hours; an hour with a refusal has a red bar</td>
+</tr>
+</tbody>
+</table>
+<p>Under the table are the last 10 refusals of 7 days (when, connector, feed, refusals, calls the minute before, the wait told, the trimmed scope) and, when <code>grafana.baseUrl</code> is set, links to the three engine dashboards. No chart library; read-only.</p>
+<h3 id="grafana-links">Grafana links</h3>
+<p>Set <code>grafana.baseUrl</code> in the config (an <code>http</code> or <code>https</code> address with no user name, password, query or fragment; example config: empty). A dashboard link is <code>&lt;baseUrl&gt;/d/&lt;uid&gt;</code> and opens in a new tab. The console never connects to that address; the link is for your browser. Without it the dashboard titles are shown without links.</p>
+<h2 id="hosts">Hosts</h2>
+<p>A <strong>host</strong> is a machine a runner runs on. Every load records the machine that started it (<code>Load.Host</code>), the runner record names its machine, and the store keeps a <strong>Host table</strong>: name, first and last seen, <strong>Enabled</strong>, a note, and when and by whom it was last changed. A runner <strong>registers its host when it starts and touches its last-seen time at every pass</strong>. A store from an older version is upgraded in place when the console or the runner opens it.</p>
+<p>The <strong>Hosts</strong> page lists each host with: the state (<strong>Included</strong> or <strong>Excluded</strong>), when it was last seen, whether a runner is alive on it now, its loads in the last 24 hours (and how many failed), the note, and a button to include or exclude it. The machine the console itself runs on is marked &quot;this console&quot;. A host that appears in old loads but whose runner has not registered yet is listed too, and says so.</p>
+<p><strong>An excluded host collects nothing.</strong> Its runner logs <strong>one line</strong> saying the host is excluded (<code>INFO host name=&lt;host&gt; action=excluded</code>), does no collection, and records nothing as failed. In loop mode it <strong>looks again at every poll</strong>, so including the host resumes work at the next poll without a restart (<code>action=included</code> is logged then). A run asked for by name (<code>-Feed</code>) on an excluded host is refused: exit code 5 and the reason. A run started from the console on an excluded host is refused with the same reason (409). Run requests stay in the store until a runner that may collect picks them up. The exclusion is stored in the store, so <strong>with a shared store one console can exclude another host</strong>. Excluding the last included host asks for confirmation. On the Pipeline page the host stage of a feed whose host is excluded says <strong>Excluded</strong>.</p>
+<p><strong>The allow-list.</strong> The config key <code>hosts.allowed</code> is an optional list of machine names (compared without regard to case). When it is not empty, a runner on a machine that is not in it <strong>refuses to start: exit code 4</strong>, with a message that names the machine; and such a host cannot be included from the console, nor can a runner be started from it. Empty or absent means any machine may run, which is how it was before hosts existed: a single-host installation sets nothing.</p>
+<p>A store provider that keeps no host list (see the provider contract: <code>Register-MggHost</code>, <code>Get-MggHost</code>, <code>Set-MggHost</code> are optional) has no exclusion: every host may collect, and the Hosts page says so.</p>
+<h2 id="configuration">Configuration</h2>
+<p>The last page shows how the engine is set up and checks it, in six sections. It is read-mostly: a short list of settings can be changed (below), everything else is changed in the config file as before. It reads the config file again at each request, so it shows what a runner started now would read.</p>
+<p><strong>What is never shown.</strong> An application id, a tenant id and a certificate thumbprint are shown <strong>masked to their last 4 characters</strong> (<code>********A1B2</code>). A secret value is never shown or returned, nor is sealed text; a pfx path and a password are not shown. This also holds for error texts. <code>Hide-Secrets</code> hides every value of the <code>auth</code> blocks, every value under a key named like a secret (password, secret, token, credential, connection string, api key, ...) anywhere in the config, a password read from the environment, <strong>every value the console itself wrote into the config after it started</strong>, sealed text (<code>mggseal:v1:...</code>), and <strong>any run of 40 hexadecimal characters</strong> (the shape of a thumbprint) in whatever text the console sends, so a thumbprint the console has never seen is hidden too.</p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sign-in</strong></td>
+<td>The tenant name. For the default sign-in and for each connector that has an <code>auth</code> block of its own: the application id and the certificate thumbprint (masked; a connector says which of them it takes from the default), and <strong>a live local check of the certificate</strong>: in which store it was found (<code>LocalMachine\My</code> or <code>CurrentUser\My</code>), whether there is a private key, valid from and to, days left. <strong>WARN</strong> under 30 days; <strong>FAIL</strong> when it is expired, not yet valid, missing on this machine or without a private key here. A pfx file is reported as present or missing. No network call is made and the key is not used.</td>
+</tr>
+<tr>
+<td><strong>Store</strong></td>
+<td>The provider. SQLite: the database path, the file size, the driver and its version. Another provider: its name, the provider file and whether it exists, and its settings, with <strong>every value under a key named like password, secret, token or connection string hidden</strong>. <strong>Test connection</strong> opens the store and closes it again and says how long that took.</td>
+</tr>
+<tr>
+<td><strong>Hosts</strong></td>
+<td>The Hosts panel (see &quot;Hosts&quot; above) and the allow-list <code>hosts.allowed</code>.</td>
+</tr>
+<tr>
+<td><strong>Runner</strong></td>
+<td><code>runner.pollSeconds</code>, <code>runner.maxItemsPerPass</code>, <code>runner.keepDays</code>, <code>runner.keptResults</code>, <code>runner.keptMinMinutes</code>, <code>visitBudgetMinutes</code> and <code>console.hungAfterHours</code>, with &quot;(default)&quot; where the config does not set them. The settings of one feed are on the Feeds page (open the feed, Settings).</td>
+</tr>
+<tr>
+<td><strong>Grafana</strong></td>
+<td><code>grafana.baseUrl</code>.</td>
+</tr>
+<tr>
+<td><strong>Secrets</strong></td>
+<td>The settings that hold a <strong>sealed</strong> value (<code>mggseal:v1:...</code>, <code>src\lib\Mgg.Seal.psm1</code>, <code>tools\Protect-MggSecret.ps1</code>): their names, which certificate each is sealed with (masked), and whether it <strong>opens with the current certificate</strong> (yes or no: it is opened and the result is thrown away at once; the reason is shown when it does not). A secret that is in the config as <strong>plain text</strong> is a <strong>FAIL line that names the setting and nothing else</strong>. Below is the form to seal a new value.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-can-be-changed-from-the-console">What can be changed from the console</h3>
+<p>The keys are an explicit list in the code; anything else is refused with a message. Every change is checked on the server before it is saved.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Accepts</th>
+<th>Takes effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>runner.pollSeconds</code>, <code>runner.maxItemsPerPass</code>, <code>runner.keepDays</code>, <code>runner.keptMinMinutes</code>, <code>visitBudgetMinutes</code></td>
+<td>whole numbers in a range (stated in the refusal)</td>
+<td>when a runner starts</td>
+</tr>
+<tr>
+<td><code>runner.keptResults</code></td>
+<td>true or false</td>
+<td>when a runner starts</td>
+</tr>
+<tr>
+<td><code>console.hungAfterHours</code></td>
+<td>a number from 1 to 720</td>
+<td><strong>at once</strong></td>
+</tr>
+<tr>
+<td><code>hosts.allowed</code></td>
+<td>a list of machine names (empty is allowed); a list that leaves out this host needs a confirmation</td>
+<td>when a runner starts (the console reads it at once)</td>
+</tr>
+<tr>
+<td><code>grafana.baseUrl</code></td>
+<td>an http or https address (the rule of the start-up check)</td>
+<td><strong>at once</strong></td>
+</tr>
+<tr>
+<td><code>auth.clientId</code>, <code>auth.thumbprint</code>, <code>connectors.&lt;name&gt;.auth.clientId</code>, <code>connectors.&lt;name&gt;.auth.thumbprint</code></td>
+<td>a GUID; a 40 character thumbprint whose <strong>certificate exists on this machine and has a private key</strong> (checked before saving)</td>
+<td>when a runner starts. <strong>Asks for confirmation</strong></td>
+</tr>
+<tr>
+<td><code>store.provider</code>, <code>store.providerPath</code>, <code>store.settings.&lt;name&gt;</code></td>
+<td>a provider name; a <code>.psm1</code> file that <strong>exists</strong>; a setting that is not a secret (a name or a value that looks like one is refused: seal it). The store part is also checked as a whole with the engine's own rule</td>
+<td>after the runner and the console are restarted. <strong>Asks for confirmation</strong></td>
+</tr>
+<tr>
+<td>a secret (the form under Secrets)</td>
+<td>a setting under <code>connectors</code>, <code>store</code>, <code>publish</code>, <code>collectors</code> or <code>exo</code>, whose last part is a secret name</td>
+<td>when a runner starts</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How a change is written.</strong> The new config is checked to be valid JSON; <strong>a timestamped backup of the config is made next to it</strong> (<code>mgg.json.&lt;yyyyMMdd-HHmmss-fff&gt;.bak</code>, the newest 10 are kept; it holds what the config held, so protect it like the config); the new text is written to a temporary file and <strong>renamed over</strong> the config (a reader sees the old file or the new one); <strong>keys the console does not know are kept</strong>, with their order and values. The file is saved with two-space indentation (comments are not valid JSON and are not kept). A change that would not alter anything makes no backup. The answer says whether a restart is needed and whether a runner is running now (it keeps the old value until it is restarted). The change is written to the console log: <code>INFO console config key=... from=... to=... backup=...</code> (application ids and thumbprints masked).</p>
+<p><strong>Sealing a secret.</strong> Name the setting (for example <code>connectors.contosoapi.auth.password</code>) and give the value. It is sent once over loopback, <strong>sealed on the server</strong> with the sign-in certificate (the connector's own certificate for a setting under that connector), written to the config as sealed text, and the form is cleared. It is not logged, not returned, not kept; the log line names the setting only. A sealed value opens only on a machine that has the certificate with its private key, and only under the setting name it was sealed for.</p>
+<p><strong>What the console can now do that it could not.</strong> It can change the application id, the certificate and the store of the engine, so anyone who reaches the console's port with the token can repoint the engine to another application, certificate or store. The protections are in &quot;Security model&quot; below; the risk that remains is stated there.</p>
+<h2 id="set-up">Set up</h2>
+<p>The first start must lead to data, so it is a guided set-up and not a README exercise. <strong>With no config file, or a config without a tenant and a sign-in, the console starts in Set up mode.</strong> It needs no store then and opens no database. The page opens on <strong>Set up</strong>; the other entries are greyed with one line saying why; every route of the console except Set up's own (<code>/api/wizard/...</code>) answers 409, the state-changing ones too, until the config has been written. Set up can be opened again later with the button &quot;Open Set up again&quot; on the Configuration page.</p>
+<p>One step per screen, with <strong>Back</strong> and <strong>Next</strong>. <strong>Next stays disabled until the server has checked the step</strong> (the page cannot decide that), and a later step cannot be opened before the earlier ones are done. The progress is kept on the server, in memory and in a small state file next to the config (<code>mgg.setup-state.json</code>: names, ids and choices, never a secret and never a private key), so a reload of the page, or a restart of the console, comes back to the same step with the same choices. Ids and thumbprints reach the page masked to their last four characters; a field left empty keeps the saved value. All Set up routes need the per-start token like every other route.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What it asks</th>
+<th>What the server checks before Next</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. This machine</strong></td>
+<td>PowerShell, the SQLite driver, the folders, the host name</td>
+<td>PowerShell 7.4 or later; <code>Microsoft.Data.Sqlite.dll</code> in the driver folder; a file can be made in the store folder and the log folder (a probe file, removed again). If the driver is missing the page shows the exact command (<code>pwsh -File .\tools\Restore-Dependencies.ps1</code>), says what it downloads (five pinned packages from <code>api.nuget.org</code>, into <code>lib\sqlite</code>, nothing system-wide, no signature check) and offers <strong>Re-check</strong> and <strong>Run it for me</strong> (after an explicit confirmation). The host name shown is the one this machine is registered under (Hosts page) when the first run starts.</td>
+</tr>
+<tr>
+<td><strong>2. Tenant and application</strong></td>
+<td>tenant id or domain, application (client) id, the SharePoint name of the tenant</td>
+<td>the tenant is a GUID or a domain name; the application id is a GUID; the SharePoint name (the part before <code>.sharepoint.com</code>, filled in for a <code>.onmicrosoft.com</code> domain) is letters, digits and hyphens. Plain words say what to create in Entra: an app registration, <strong>no redirect URI, no secret</strong>, with a link to the Entra portal that opens in a new tab (<code>rel=&quot;noopener noreferrer&quot;</code>).</td>
+</tr>
+<tr>
+<td><strong>3. Certificate</strong></td>
+<td>choose one, or make one</td>
+<td><strong>Choose:</strong> the certificates of <code>LocalMachine\My</code> and <code>CurrentUser\My</code> that have a private key (subject, valid to, store, thumbprint masked); an expired one cannot be chosen; its public part can be saved as a <code>.cer</code> file. <strong>Make:</strong> a self-signed certificate, RSA 3072 with SHA-256, <strong>key not exportable</strong>, for signing, valid two years, in <code>CurrentUser\My</code> (<code>LocalMachine\My</code> when the console runs as administrator), named <code>CN=Mgg &lt;tenant name&gt;</code>; <strong>only its public part</strong> is written, as a <code>.cer</code> file next to the config, at a path shown on screen, with the instruction to upload it under the application's Certificates &amp; secrets. The file is checked to hold no private key. The server then does the same local check as the Configuration page (found, private key, valid, days left).</td>
+</tr>
+<tr>
+<td><strong>4. What to collect</strong></td>
+<td>the report packs</td>
+<td>at least one pack. One line each says what the pack answers. The feeds a pack needs come from its <code>landing-tables.txt</code> and the headers of the collectors; the page then lists <strong>the exact application permissions</strong> of those feeds, grouped by API (Microsoft Graph, SharePoint, Power BI, Exchange), each with a copy button, with the note that <strong>an administrator must grant consent</strong>. Read-only permissions are marked; the three broader than read (<code>Sites.FullControl.All</code>, <code>Calendars.ReadBasic.All</code>, <code>Exchange.ManageAsApp</code>) are marked with the reason (<code>docs\security-assessment.md</code>, section 2). A permission that is one of several (&quot;or Directory.Read.All&quot;) or only for extra names is marked as alternative or optional. The list comes from <code>Get-MggPermissionPlan</code> in <code>src\lib\Mgg.Setup.psm1</code>, the same code that makes the permissions table of the security document (<code>Get-MggPermissionTable</code>).</td>
+</tr>
+<tr>
+<td><strong>5. Test sign-in</strong></td>
+<td>one button</td>
+<td><strong>The only step that goes to the network, and only when the button is pressed.</strong> For each API the chosen feeds use, through the engine's own HTTP module (all its rules apply: https only, GET only, a token only to its own host): a token with the certificate, then one small read: Graph <code>GET /organization?$select=id</code>, SharePoint <code>GET /_api/web?$select=Id</code> on the root site of the tenant, Power BI <code>GET /admin/groups?$top=1</code>. <strong>Exchange</strong> is reached through a PowerShell module: the step says whether <code>ExchangeOnlineManagement</code> is installed and makes no call. The result per API is <strong>token ok / read ok</strong>, or the service's error in words with the usual cause: certificate not uploaded yet, application or tenant wrong, clock off, consent not granted, SharePoint name wrong, network. The step is done when every API passes; <strong>Continue without a passing test</strong> is a separate, explicit checkbox (consent often takes a day).</td>
+</tr>
+<tr>
+<td><strong>6. Store</strong></td>
+<td>the SQLite file</td>
+<td>the provider is shown (<code>sqlite</code>, built in); a path with the default filled in (<code>&lt;installation&gt;\store\mgg.db</code>); not a folder, not a network share, in a folder where a file can be made. Another provider is offered only when a provider name and the path of its <code>.psm1</code> are typed (the file must exist; the whole config is checked again at step 8).</td>
+</tr>
+<tr>
+<td><strong>7. Pace</strong></td>
+<td>one question</td>
+<td><code>gentle</code>, <code>balanced</code> (preselected) or <code>aggressive</code>, one line each (<code>docs\throttling.md</code>, section 4), and a checkbox for <strong>adaptive pacing</strong> (off by default) with the warning that pushing to the limit can be felt by other applications of the same tenant.</td>
+</tr>
+<tr>
+<td><strong>8. Write the config</strong></td>
+<td>one button</td>
+<td>The config is written with the Configuration page's own write: checked as valid JSON, a timestamped backup (none for the first config), a temporary file and an atomic rename; keys it does not know are kept. Before that the engine's own checks run on the result (<code>Initialize-MggHttp</code>, <code>Resolve-MggStoreConfig</code>). <strong>It sets</strong> <code>auth.tenantId</code>, <code>auth.clientId</code>, <code>auth.thumbprint</code> and <code>connectors.graph|spo|powerbi.profile</code> and <code>.pacing</code>; <strong>only when absent</strong> it sets <code>tenantName</code>, <code>database</code> (or the other provider), <code>store.provider</code>, <code>userAgent</code>, <code>httpTimeoutSeconds</code>, <code>runner</code> numbers, <code>exo.organization</code> (when an Exchange feed is chosen), <code>grafana</code>, <code>console</code>, <code>hosts</code>, <code>pivots</code> and <code>collectors</code>. A config that already works needs a confirmation to be written again. The console then leaves Set up mode <strong>without a restart</strong>, installs the chosen packs and the home pack in the store (one child process each, <code>Install-MggReport.ps1 -Report &lt;pack&gt;</code>, progress shown) and offers <strong>Run the first collection now</strong>: the runner is started once with <code>-Feed &lt;the chosen feeds, sweeps first&gt;</code> and <code>-MaxItems &lt;n&gt;</code> (default 50, 1 to 1000) so that the visit feeds end in minutes. The page then goes to the Pipeline page, where the run is visible. Then the feeds are set: every collector is registered in the store, the feeds the chosen packs and the already installed packs read are left on and the others are <strong>switched off</strong> (Feed.Enabled, as on the Feeds page), so the next normal pass does not call APIs whose permissions were not granted. Set-up records in the store (meta <code>SetupFeedsOff</code>) which feeds it switched off, and manages only those: running it again with more packs switches the newly needed ones on, and a feed the operator enabled by hand (on the Feeds page or otherwise) is never switched off again. The Feeds page shows &quot;off: not needed by an installed pack&quot; for them, with the pack(s) that would need them.</td>
+</tr>
+<tr>
+<td><strong>9. Grafana</strong></td>
+<td>information and one field</td>
+<td>What to install (Grafana OSS 13.4 (tested; older versions not tried), the data source plugin <code>frser-sqlite-datasource</code>, version 4.1 or later, with its install command); the data source settings to type, each with a copy button: <strong>Path</strong> (the store file), <strong>Path prefix</strong> <code>file:</code>, <strong>Path options</strong> <code>_pragma=query_only(1)&amp;_pragma=busy_timeout(10000)&amp;_pragma=temp_store(2)</code>; the command to import the dashboards (<code>tools\Import-MggDashboards.ps1</code>); and the field <code>grafana.baseUrl</code> (saved with the Configuration page's own validated write).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why <code>temp_store(2)</code>.</strong> (The plugin cannot create temporary files; this is the one setting every install needs.) The path option keeps SQLite's temporary data in memory. Several report views use <code>MATERIALIZED</code> subqueries, which SQLite otherwise writes to a temporary file; with a plugin that cannot create temporary files that fails on larger queries as <code>unable to open database file</code>, and the panels show &quot;No data&quot;. The same option is described in <code>docs\grafana-licences.md</code>, where the data source is described for every report.</p>
+<p><strong>Not done by Set up:</strong> it does not touch feeds that were enabled by hand (feeds that no installed pack needs are switched off in step 8, see above; a feed you switched on yourself stays on); it does not create a scheduled task or a service (see &quot;Starting and stopping the scheduler&quot;); it does not grant consent, upload the certificate or create the Entra application (it cannot: it never writes to the tenant); it does not install Grafana or its plugin.</p>
+<p><strong>Tests.</strong> <code>tests\Test-Setup.ps1</code> starts a console with no config on a free loopback port and walks the nine steps (validation of each, the certificate made and removed again, the <code>.cer</code> without a private key, the sign-in test against the fake network layer <code>tests\fixtures\FakeSetupHttp.ps1</code>: token refused, consent missing, ok; the written config passes the engine's own validation and <code>Invoke-Mgg.ps1 -List</code> works on it). <code>-RestoreScript</code> and <code>-HttpFake</code> of <code>Start-MggConsole.ps1</code> replace the restore script and the network by stubs for those tests and for screenshots; they are command line parameters and no request can set them.</p>
+<h2 id="setup-proposals">Setup: proposals</h2>
+<p>The Setup page lists the keys the tenant has that the setup does not know yet. A tenant can carry far more keys than a person can decide about one by one, so the page does the counting and asks only about the few that can matter. The rule of the product holds throughout: <strong>facts are detected, meanings are proposed, a person confirms; nothing is given a meaning by default.</strong> The page says what it sees and asks. It never decides what a key means.</p>
+<p><strong>The profile.</strong> For every key the store computes, in two grouped reads and no per-key query (<code>Get-MggKeyProfile</code>, store contract, <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code>): the objects that carry it, their share of all objects, the number of different values, the share of empty values, the typical (average) length of a value, and the five most frequent values with their counts. It is not specific to the property bag: the pivot of the config (<code>pivots</code>: <code>sourceTable</code>, <code>nameColumn</code>, <code>valueColumn</code>, the first key column as the object) names the table, so any pivot source gets the same page. Time: the plan is one pass over the table (a join to the visit items by index, the setup rows by their covering index, one temporary B-tree per grouping), so the time grows with the rows and not with the keys.</p>
+<p><strong>The class of a key</strong> is decided in engine code (<code>src\lib\Mgg.SetupProposal.psm1</code>) from that evidence and nothing else; the first check that fits wins:</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Reason shown</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Written by the platform</td>
+<td>the name matches a pattern of the list below</td>
+<td>shipped list, dated 2026-12-25</td>
+</tr>
+<tr>
+<td>Empty everywhere</td>
+<td>no object has a value</td>
+<td>none</td>
+</tr>
+<tr>
+<td>On very few objects</td>
+<td>filled on less than <code>floorPercent</code> of all objects (exactly the floor is not few)</td>
+<td>5%</td>
+</tr>
+<tr>
+<td>Long values: not a classification</td>
+<td>the average value is <code>longLength</code> characters or more</td>
+<td>200</td>
+</tr>
+<tr>
+<td>Same value everywhere</td>
+<td>one single value</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Nearly unique per object: looks like an identifier or a date</td>
+<td>at least <code>uniquePercent</code> of the filled rows hold a different value, over at least <code>uniqueMinRows</code> rows</td>
+<td>90%, 10 rows</td>
+</tr>
+<tr>
+<td>Candidate</td>
+<td>the rest</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>The candidates are ranked by <code>share of objects filled x (1 - different values / filled rows)</code>: how much of the tenant a key covers and how well it separates (few values over many objects come first); a tie is ordered by name. <strong>At most <code>maxProposals</code> (default 10) are proposed.</strong> A key that is a candidate but not in the first ten waits under &quot;Candidate beyond the limit of proposals&quot; and is a click away. The six settings are in the config, <code>console.setupProposals</code> (<code>maxProposals</code>, <code>floorPercent</code>, <code>uniquePercent</code>, <code>uniqueMinRows</code>, <code>longLength</code>, <code>exampleCount</code>), an unknown name or a value out of its range stops the console at start with a message that names it; the page shows the values in force above the proposals. Nothing is hidden for good.</p>
+<p><strong>A proposal</strong> is a sentence built from the evidence, for example: &quot;Filled on 77% of sites with 4 different values (examples: Confidential (114), Internal (107), Open (98)). It looks like a classification: a few values shared by many. Use it as a column?&quot;, with three answers. <strong>Use it as a column</strong> asks for the column name (the same dialog as before). <strong>Not now</strong> and <strong>Never for this key</strong> are remembered, in the table that already holds the setup rows (<code>PropertySetup</code>): a row of the set <code>console-later</code> or <code>console-never</code>, <code>Enabled = 0</code>, which makes it no column (the pivot reads enabled rows only), and which the CSV import never touches (it only deletes rows of the sets it names). The key is not proposed again; it sits in the set-aside under &quot;Answered: not now&quot; or &quot;Answered: never for this key&quot;, with <strong>Ask again</strong> (removes the row) and <strong>Add</strong> (picks it by hand and replaces the answer). The table of columns on the page does not list these rows; <code>GET /api/setup</code> gives them apart as <code>remembered</code>.</p>
+<p><strong>N more keys set aside.</strong> Everything else sits behind one line (a <code>&lt;details&gt;</code>), a table grouped by reason with counts, one line of what was seen for each key and its example values, and <strong>Add</strong> on every row: any key can still be picked by hand. The example values are data of the organisation and are shown as text, never as markup; on the demo store they are invented. The page is local only, as before.</p>
+<p><strong>Written by the platform</strong> is data, not code: <code>reports\engine\setup-proposals\platform-keys.json</code>, shipped filled in and dated. Each pattern (a name with <code>*</code> and <code>?</code>, case ignored, matched against the whole name) says where it comes from and how sure it is (<code>documented</code>, <code>likely</code>, <code>uncertain</code>). It is written from knowledge of Microsoft's documentation of the SharePoint property bag, <strong>without a network check on the day it was written</strong>: the uncertain ones are marked, and the list is a fact about the platform, which a customer extends and never has to trust blindly. The customer's own patterns go into <code>platform-keys.json</code> next to <code>mgg.json</code> (the key <code>patterns</code> only); they are added to the shipped list and cannot take one away. The page names the patterns in force and their date.</p>
+<p><strong>What a column of a directory or mailbox list means.</strong> The same profile, classes and ten-proposal cap apply to columns of one table (<code>Get-MggColumnProfile</code>): on people the fifteen extension attributes, department, company name, job title, office location, employee type, usage location and country; on mailboxes the fifteen custom attributes; on groups the extension columns the groups feed lands, which is none today (<code>graph-groups</code> lands no such column, so nothing is asked about groups until it does; <code>reports\engine\setup-proposals\attribute-sources.json</code> names the columns, the table, the free-text columns and the entity setting, and is the place to add them). A column the table does not have is left out. The cap of ten counts across all lists, most informative first; the rest is set aside with its reason (empty everywhere, same value everywhere, nearly unique, long, on very few). A column declared <code>freeText</code> there is never interpreted: the page says &quot;filled on N%&quot; and nothing more. A proposal reads: &quot;Extension attribute 3 is filled for 92% of people and has 11 different values (examples: ...). It looks like a classification: a few values shared by many. What does it mean in your organisation?&quot; The person picks one of: the organisational unit, a type (of user, of mailbox), a location, a cost code, something else with a name they type, nothing (do not ask again), not now.</p>
+<ul>
+<li><strong>The organisational unit takes effect today.</strong> It sets the existing entity setting that names the attribute that gives a person their entity (<code>UserEntityAttribute</code> in <code>Setup_EntitySetting</code>, <code>docs\entity-dimension.md</code>), so <code>Identity_ObjectEntity</code> reads that column from the next refresh of the kept results. One unit per list: a second answer replaces the first, which becomes &quot;not now&quot; with a note. A column the entity setting already names (the default <code>Department</code> included) is shown as decided and never proposed; another meaning for it is refused until the setting is changed. If a customer file <code>EntitySetting.csv</code> exists, it is the whole truth of that table and a change of the file replaces what the console wrote: keep the setting in one place.</li>
+<li><strong>The other meanings are recorded and shown; wiring them into rules and reports is later work.</strong> The page says so. They go into one small new setup table, <code>Setup_AttributeMeaning</code> (<code>Source</code>, <code>Attribute</code>, <code>Meaning</code>, <code>Label</code>, <code>DecidedBy</code>, <code>DecidedOn</code>, <code>Note</code>; declared in <code>reports\engine\setup-tables.txt</code>, example <code>AttributeMeaning.example.csv</code>): the answer, the name typed for &quot;something else&quot;, who decided (<code>console on &lt;machine&gt;</code>, as the Hosts page does) and when (<code>yyyy-mm-dd</code>, UTC). No home existed for this, so it is new; it is made on the first answer when the store has no pack installed. Where a list has no entity setting (mailboxes, groups) &quot;the organisational unit&quot; is recorded only, and the note says so.</li>
+</ul>
+<p>Routes (all behind the per-start token for POST): <code>GET /api/setup/proposals?source=</code>, <code>POST /api/setup/decision</code> (<code>source</code>, <code>propertyKey</code>, <code>decision</code> use, later, never or again, <code>outputName</code> for use), <code>GET /api/setup/attributes</code>, <code>POST /api/setup/attribute</code> (<code>source</code>, <code>column</code>, <code>meaning</code>, <code>label</code> only for &quot;something else&quot;). They carry no machine fact and no path. The older <code>GET /api/setup/unlisted</code> stays as it was. Tests: <code>tests\Test-SetupProposal.ps1</code> (a fixture with one key of each class, both sides of every threshold, the cap, the ranking, the words, the platform file, the store reads) and the <code>PR</code>, <code>PK</code>, <code>PD</code> and <code>AT</code> checks of <code>tests\Test-Console.ps1</code>.</p>
+<h2 id="what-a-second-store-provider-must-add-for-the-console">What a second store provider must add for the console</h2>
+<p>The console works on any provider that exports the store contract (<code>src\lib\Mgg.StoreContract.psd1</code>). These are the additions the console and the runner use on top of the first version of that contract, all of them cumulative. The first three are not optional in practice: without them the host columns of the Pipeline and Hosts pages are empty (&quot;unknown (before this version)&quot;).</p>
+<ol>
+<li><p>A <strong>nullable <code>Load.Host</code></strong> column, filled by <code>Start-MggLoad</code> with the name of the machine that starts the load (<code>[Environment]::MachineName</code>); NULL for loads made before.</p>
+</li>
+<li><p><strong><code>Host</code></strong> in the rows of <code>Get-MggLoadList</code>.</p>
+</li>
+<li><p><strong><code>LastHost</code></strong> in the rows of <code>Get-MggLoadStartByFeed</code> (the <code>Host</code> of the newest load of each feed).</p>
+</li>
+<li><p>Optional: <strong><code>Get-MggLoadSummary</code></strong> with <code>-Kind Feed | Day | Host</code> (the SQLite provider's comment is the specification). <code>Feed</code> rows carry, besides the period counts, <code>Running</code>, <code>Done24</code>, <code>Failed24</code>, <code>LastFailUtc</code>, <code>LastFailError</code> and the newest load (<code>LastLoadId</code>, <code>LastStatus</code>, ...); <code>Host</code> rows are <code>Host</code>, <code>Loads</code>, <code>Failed</code>. Without it the console sums <code>Get-MggLoadList</code> (the newest 5000 or 20000 loads) and says so.</p>
+</li>
+<li><p>Optional: <strong><code>Register-MggHost -Store -Name [-NowUtc]</code></strong> (insert with Enabled = 1, or set <code>LastSeenUtc</code>; returns the row), <strong><code>Get-MggHost -Store [-Name]</code></strong> (rows: <code>Name</code>, <code>FirstSeenUtc</code>, <code>LastSeenUtc</code>, <code>Enabled</code> 1 or 0, <code>Note</code>, <code>ChangedUtc</code>, <code>ChangedBy</code>; names compare without regard to case) and <strong><code>Set-MggHost -Store -Name [-Enabled] [-Note] [-ChangedBy] [-NowUtc]</code></strong> (creates the host when it is not known; an empty note clears it; returns the row). A <code>Host</code> table with those columns, created when an older store is opened (the SQLite provider does it in <code>Update-MggSchema</code>). Without these three there is no host list: every host may collect, the Hosts page says so and refuses to exclude.</p>
+</li>
+<li><p>Optional: <strong><code>Get-MggHttpSummary -Store -Kind Connector | Hour | Minute | Event [-Hours N]</code></strong> (the Throttling tab; the SQLite provider's comment is the specification). It returns plain rows summed from the engine's own record of its HTTP calls (the <code>Http_*</code> views of <code>docs\throttling.md</code> in the SQLite provider; a second provider reads whatever it keeps that record in): <code>Connector</code> rows are <code>Connector</code>, <code>Calls</code>, <code>ActiveMinutes</code>, <code>PeakPerMinute</code>, <code>Throttled</code>, <code>WaitedSec</code>, <code>LatencyMs</code>, <code>MaxLimitPct</code>, <code>Warnings</code>, <code>SafeCallsPerMinute</code>, <code>RefusedAtCallsPerMinute</code>; <code>Hour</code> rows <code>Connector</code>, <code>HourUtc</code>, <code>Calls</code>, <code>Throttled</code>; <code>Minute</code> rows <code>Connector</code>, <code>MinuteUtc</code>, <code>Calls</code>, <code>Throttled</code>; <code>Event</code> rows <code>MinuteUtc</code>, <code>Connector</code>, <code>Feed</code>, <code>Refusals</code>, <code>CallsMinuteBefore</code>, <code>ToldWaitSec</code>, <code>ThrottleScope</code> (newest first). Times are UTC text, <code>yyyy-MM-ddTHH:mm:ssZ</code>. Without it the tab says &quot;not available with this store provider&quot;. The console holds no SQL (<code>tests\Test-StoreProvider.ps1</code>, C5, checks that), so this is the only thing a second provider adds for the Throttling tab; a provider that records no HTTP calls at all adds nothing.</p>
+</li>
+</ol>
+<p>The tests are <code>tests\Test-Store.ps1</code> (the SQLite provider, including an upgrade from an old store), <code>tests\Test-StoreProvider.ps1</code> (the contract, and a provider without the optional names) and <code>tests\Test-Console.ps1</code> (a console on a copy of the SQLite provider with the optional names removed).</p>
+<h2 id="actions-and-what-they-change">Actions and what they change</h2>
+<p>Everything in this table is written to the same store. Nothing is written to a collector or to the tenant; the config file is written only by the Configuration page (above), for the keys listed there. <strong>Every change made from the console is also written as one line to the console's output and to today's log</strong> (<code>INFO console &lt;what&gt; key=value ...</code>; names and facts, never a secret value), so the Log page shows who changed what.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Where</th>
+<th>What changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable / Disable</td>
+<td>Freshness</td>
+<td><code>Feed.Enabled</code>. A disabled feed is skipped by every pass (unless it is run on request).</td>
+</tr>
+<tr>
+<td>Cadence</td>
+<td>Freshness</td>
+<td><code>Feed.CadenceOverride</code>. Empty box = use the collector's own <code>cadenceMinutes</code>.</td>
+</tr>
+<tr>
+<td>Run now / Cancel run request</td>
+<td>Freshness</td>
+<td><code>Meta</code> row <code>RunRequest:&lt;feed&gt;</code> = UTC time, or its deletion. See below.</td>
+</tr>
+<tr>
+<td>Requeue failed / parked</td>
+<td>Freshness, Items</td>
+<td>Present visit items of the feed with that status become <code>Queued</code>, attempts 0, due now. The error text stays until the next try.</td>
+</tr>
+<tr>
+<td>Resync (API only, no button yet: <code>POST /api/feeds/&lt;name&gt;/resync</code>)</td>
+<td>API</td>
+<td>Delta feed: deletes <code>Meta</code> row <code>State:&lt;feed&gt;</code>, so the next run is a full (baseline) load. The data collected so far stays visible until that load is complete. Use it when the collected data is suspected to be wrong.</td>
+</tr>
+<tr>
+<td>Settings (feed details)</td>
+<td>Freshness</td>
+<td><code>Meta</code> row <code>Setting:&lt;feed&gt;</code> = a JSON object laid over the feed's settings from the config.</td>
+</tr>
+<tr>
+<td>Enable switch, Add</td>
+<td>Setup</td>
+<td><code>PropertySetup.Enabled</code>; a new row with <code>SetupName = 'console'</code> (the CSV import never deletes those rows).</td>
+</tr>
+<tr>
+<td>Not now, Never, Ask again (a key)</td>
+<td>Setup</td>
+<td>A <code>PropertySetup</code> row with <code>SetupName</code> <code>console-later</code> or <code>console-never</code> and <code>Enabled = 0</code> (not a column); Ask again deletes it.</td>
+</tr>
+<tr>
+<td>What an attribute means</td>
+<td>Setup</td>
+<td>A row of <code>Setup_AttributeMeaning</code> (who, when); &quot;the organisational unit&quot; also sets <code>UserEntityAttribute</code> in <code>Setup_EntitySetting</code>.</td>
+</tr>
+<tr>
+<td>Exclude / include a host, host note</td>
+<td>Hosts</td>
+<td>The <code>Host</code> row: <code>Enabled</code>, <code>Note</code>, <code>ChangedUtc</code>, <code>ChangedBy</code> (<code>console on &lt;machine&gt;</code>). A host that has not run yet is created.</td>
+</tr>
+<tr>
+<td>Refresh this pack's kept results</td>
+<td>Pipeline, By report</td>
+<td>Starts <code>Install-MggReport.ps1 -Report &lt;pack&gt; -RefreshKept</code> as a child process (one at a time). The kept tables of that pack are rebuilt.</td>
+</tr>
+<tr>
+<td>Start pass, Start loop</td>
+<td>Scheduler</td>
+<td>Starts <code>Invoke-Mgg.ps1</code> with the console's config as a detached process.</td>
+</tr>
+<tr>
+<td>Stop</td>
+<td>Scheduler</td>
+<td><code>Meta</code> row <code>StopRequest</code> = UTC time.</td>
+</tr>
+</tbody>
+</table>
+<p>Setup changes show in <code>Spo_SitePropertyBag_Wide</code> at the end of the next pass.</p>
+<h3 id="run-requests">Run requests</h3>
+<p>&quot;Run now&quot; does not run anything by itself, because the console never collects. It writes <code>RunRequest:&lt;feed&gt;</code>. At the start of
+every pass the runner reads these rows and treats those feeds as if they had been named with <code>-Feed</code> (run now, due or not, a
+disabled feed too), but the other feeds that are due run as well. The row is deleted once the feed has been attempted. A pass
+started with <code>-Feed</code> ignores the rows and leaves them.</p>
+<ul>
+<li>A runner in <strong>loop mode</strong> picks the request up at the start of its next pass, so within its poll interval (default 60 s) or
+after the pass it is busy with.</li>
+<li>With <strong>no runner active</strong> nothing happens until one starts: use Start pass (which then runs the requested feed and everything
+else that is due). The console says so when you request.</li>
+</ul>
+<h3 id="settings-of-a-collector">Settings of a collector</h3>
+<p>A collector gets <code>$Context.settings</code>: the config's <code>collectors.&lt;name&gt;</code>, with the console's object laid over it key by key (a
+key in the console object replaces the same key of the config; keys only in the config stay). The feed details show the three
+views: Config file, Console, Effective. The editor changes the console object only; saving replaces it as a whole, and &quot;Clear
+console settings&quot; removes it. For a header-only collector there is a field for <code>uri</code>, with the collector's own address as the
+placeholder; the address must start with <code>/</code> or be an <code>https</code> address on the connector's own host (the connector's base host
+in the HTTP module's table). Other keys go in the JSON box (for example <code>folderTypes</code> of the Exchange folder permission
+collector). At most 16 KB.</p>
+<p>Settings count from the next run of the feed. A property that was not collected before shows up as a new column of the landing
+table on the next load.</p>
+<p>Two settings are read by the runner itself, for every collector: <code>budgetMinutes</code> (a whole number of minutes, 0 = no limit) is
+the time a visit feed may work in one pass; it wins over the top-level <code>visitBudgetMinutes</code> of the config and is overridden
+by <code>-BudgetMinutes</code> on the command line. After the budget the feed ends for this pass, the load is <code>Complete</code> (log line
+<code>ended=budget</code>), and the next pass takes the items that are left.</p>
+<p>Setting values whose name suggests a secret (<code>password</code>, <code>secret</code>, <code>token</code>, ...) are shown as <code>[hidden]</code>. Do not keep secrets
+in settings.</p>
+<h3 id="starting-and-stopping-the-scheduler">Starting and stopping the scheduler</h3>
+<ul>
+<li><strong>Start pass</strong> runs one pass and ends, like <code>Invoke-Mgg.ps1</code>.</li>
+<li><strong>Start loop</strong> runs <code>Invoke-Mgg.ps1 -Loop</code>: pass after pass, waiting <code>runner.pollSeconds</code> between them. It is a normal
+process started by the console; it is not a service. <strong>It ends when the computer restarts or the user logs off, and it is
+not started again by itself.</strong> To make collection permanent, an administrator creates a scheduled task that runs
+<code>pwsh -NoProfile -File &lt;path&gt;\src\Invoke-Mgg.ps1 -ConfigPath &lt;path&gt;\config\mgg.json</code> at start-up (or <code>-Loop</code> once at
+start-up), under the account that has the certificate. The console does not create scheduled tasks or services.</li>
+<li><strong>Stop</strong> writes <code>StopRequest</code>. The runner looks for it between visit items and between feeds, never in the middle of an
+item. It then ends the pass normally: loads are closed with their right status, the lock is released, the log gets
+<code>stop reason=requested</code>, and the key is deleted. A <code>StopRequest</code> that was already there when a runner starts is older than
+that runner, so it is deleted and not obeyed.</li>
+<li>Only one runner can run: the console refuses to start another while <code>&lt;database&gt;.lock</code> is held (409).</li>
+<li>At start the runner records itself in <code>Meta</code> key <code>Runner</code> (pid, mode, start time) and clears it when it ends. If the record
+is there, the lock is free and no process with that pid exists, the runner died; the bar says &quot;Stopped unexpectedly&quot;.
+Starting a new one clears the record.</li>
+</ul>
+<h2 id="security-model">Security model</h2>
+<ul>
+<li>The console listens on <code>127.0.0.1</code> (and <code>localhost</code>) only, on one port. It also answers only to peers that are loopback
+addresses and refuses any <code>Host</code> header other than <code>127.0.0.1:&lt;port&gt;</code> or <code>localhost:&lt;port&gt;</code>, and any request with another
+<code>Origin</code>.</li>
+<li>Every request that changes anything is a <code>POST</code> and must carry the header <code>X-Mgg-Token</code>. The token is random, made when the
+console starts and written into the page it serves. Without it, or with a wrong one: 403. A <code>GET</code> never changes anything.
+The page is served with a content security policy that allows only its own script and style and connections to itself.</li>
+<li>The console never returns the <code>auth</code> block of the config or a secret value. Application ids, the tenant id and thumbprints appear only masked to their last four characters (<code>Get-Masked</code> in <code>src\Start-MggConsole.ps1</code>), never in full; every response, log line and error text is also searched (<code>Hide-Secrets</code>) and the values of the <code>auth</code> blocks, sealed text and any run of 40 hexadecimal characters are replaced by <code>[hidden]</code>.</li>
+<li>It writes: the store (feed switches, cadences, set-up rows, run and stop requests), its own log, the Set-up state file, and the config file itself, but only when the operator confirms a change in Configuration or finishes Set up (validated and backed up first); it never edits a collector. It does not call the tenant or load anything from the internet on its own, with two exceptions that the operator starts with a button on the Set up page: the one sign-in test (step 5: a token and one small GET per API, through the engine's HTTP module) and the restore of the SQLite driver (step 1: five packages from api.nuget.org, after a confirmation).</li>
+<li><strong>It can change the engine's sign-in and store settings</strong> (Configuration). Each such change is a <code>POST</code> with the token, is checked on the server (the certificate must exist here with a private key, the provider file must exist, ids must be GUIDs, numbers must be in range), needs an explicit confirmation, is backed up, and is logged with the identifiers masked. The list of keys is fixed in the code. <strong>The risk that remains:</strong> anyone who can reach the loopback port and read the page (it holds the token) can repoint the engine to another application registration, certificate or store provider module, and can seal a value of their choosing; the next runner start will then use it. That is the same reach as starting and stopping the runner, but with a longer effect. There are no accounts or roles; the backups let you see and undo what was changed.</li>
+</ul>
+<p><strong>On a shared server this means:</strong> anyone who is logged on to the same host can open <code>http://127.0.0.1:&lt;port&gt;/</code> in a browser
+on that host, read the page (which contains the token) and use every action, including starting and stopping the runner.
+Loopback keeps other computers out; it does not separate users on the same computer. There are no user names or roles. Run it
+on a host where everyone who can log on may do this, or stop it when you are done.</p>
+<h2 id="what-it-deliberately-cannot-do">What it deliberately cannot do</h2>
+<ul>
+<li>Call the tenant (except the one sign-in test of Set up), or collect anything itself. It only asks the runner to.</li>
+<li>Edit collectors, or edit the config file beyond the listed keys (Configuration) and what Set up writes (step 8, above). Feed settings go to the database; every other change to the config file or to a collector is made on
+disk as before.</li>
+<li>Create scheduled tasks or services, or restart a runner that died. It shows that, and you start one.</li>
+<li>Delete data, drop tables or edit landing tables. Requeue only resets visit item state; resync only forgets the state of a delta feed.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/publishing.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="publishing-handing-the-data-on">Publishing: handing the data on</h1>
+<p>The engine collects into one SQLite file. Some deployments also want the data somewhere else: a reporting database, a folder of
+files another system picks up. A <strong>publisher</strong> is a small PowerShell module you name in the config. After a feed's load is
+complete, the engine hands that load's rows to it.</p>
+<h2 id="what-it-is-and-what-it-is-not">What it is, and what it is not</h2>
+<ul>
+<li>It is a hook after a load. The SQLite file stays the working store in every install: collection, the ledger, resume, the
+single-instance lock and the <code>_Current</code> views work exactly as without a publisher.</li>
+<li>It is <strong>not</strong> a second working store. The file is still the resume state of the visit and delta feeds; a publisher's target can
+be wiped and refilled, the file cannot.</li>
+<li>A failed publish never fails a load. The load stays <code>Complete</code>, the exit code does not change, the run goes on with the next
+feed. The publish is recorded as <code>Failed</code> and tried again at the start of the next run.</li>
+<li>Without a <code>publish</code> block in the config nothing changes: same log lines, same exit codes, no new files.</li>
+</ul>
+<h2 id="config">Config</h2>
+<pre><code class="language-json">&quot;publish&quot;: {
+  &quot;provider&quot;: &quot;csv&quot;,
+  &quot;feeds&quot;: [&quot;graph-users&quot;, &quot;graph-licenses&quot;],
+  &quot;maxAttempts&quot;: 5,
+  &quot;settings&quot;: { &quot;path&quot;: &quot;..\\published&quot; }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>provider</code></td>
+<td>A built-in name (<code>csv</code>: the file <code>publishers\csv.psm1</code> of the repository) or the path of a <code>.psm1</code> module. A relative path is relative to the folder of the config file. Required.</td>
+</tr>
+<tr>
+<td><code>feeds</code></td>
+<td>The feeds to publish. Left out: every feed.</td>
+</tr>
+<tr>
+<td><code>maxAttempts</code></td>
+<td>Default 5. After this many failed attempts a load is left <code>Failed</code> and is not retried (raise the number and it is tried again).</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td>Opaque to the engine: it is handed to the provider as it is and never logged. Connection strings go here.</td>
+</tr>
+</tbody>
+</table>
+<p>The run stops before the first feed, with exit code 2 and a message that starts with <code>publish: </code>, when: a key is unknown, the
+provider cannot be found, the module does not export <code>Publish-MggLoad</code>, or its <code>Test-MggPublisher</code> throws.</p>
+<pre><code>ERROR stop exit=2 reason=&quot;publish: provider module not found: C:\mgg\config\providers\mine.psm1&quot;
+</code></pre>
+<h2 id="the-contract">The contract</h2>
+<p>A publisher is a module (<code>.psm1</code>) with these functions.</p>
+<p><strong><code>Publish-MggLoad</code></strong>, required. One parameter, <code>$Context</code>. It writes the load and returns <code>@{ rows = &lt;int&gt; }</code>, or throws.</p>
+<p><strong><code>Test-MggPublisher</code></strong>, optional. One parameter, <code>$Settings</code> (a provider that also declares a parameter <code>$ConfigDir</code> is given the
+folder of the config file). It runs once, before the first feed. It throws when the settings or the target are unusable, so the
+run stops at the start and not after an hour of collecting.</p>
+<p><code>$Context</code> is a hashtable:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>settings</code></td>
+<td><code>publish.settings</code> of the config, as a hashtable</td>
+</tr>
+<tr>
+<td><code>tenantName</code>, <code>configDir</code></td>
+<td>the tenant name of the config, the folder of the config file</td>
+</tr>
+<tr>
+<td><code>feed</code>, <code>shape</code></td>
+<td>the feed and its shape: <code>sweep</code>, <code>visit</code> or <code>delta</code></td>
+</tr>
+<tr>
+<td><code>loadId</code>, <code>startedUtc</code>, <code>endedUtc</code></td>
+<td>the load in the ledger; the times are UTC text (<code>2026-01-02T03:04:05Z</code>)</td>
+</tr>
+<tr>
+<td><code>mode</code></td>
+<td><code>replace</code>: a sweep, the load is the complete current content of its tables. <code>changes</code>: delta and visit, the load holds only the rows written in that load; in a delta a removed object is a row with <code>_Removed = 1</code>.</td>
+</tr>
+<tr>
+<td><code>tables</code></td>
+<td>an array, one entry per table the feed has landed (below)</td>
+</tr>
+</tbody>
+</table>
+<p>A table entry:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>the table</td>
+</tr>
+<tr>
+<td><code>columns</code></td>
+<td>the column names in table order, with the engine's columns: <code>_LoadId</code>, <code>_ItemKey</code>, <code>_CollectedUtc</code>, and <code>_Removed</code> on delta tables. <code>_RowId</code> is not included.</td>
+</tr>
+<tr>
+<td><code>keys</code></td>
+<td>the identity columns from the collector header (a delta feed); empty for sweep and visit feeds</td>
+</tr>
+<tr>
+<td><code>rowCount</code></td>
+<td>rows of this load in this table</td>
+</tr>
+<tr>
+<td><code>GetRows</code></td>
+<td>a script block: <code>foreach ($row in (&amp; $table.GetRows)) { ... }</code></td>
+</tr>
+<tr>
+<td><code>WriteCsv</code></td>
+<td>optional, an addition of the engine: <code>&amp; $table.WriteCsv $textWriter</code> writes this load as CSV lines (no header, CRLF) to the writer and returns the number of rows. It is the fast route of the reference <code>csv</code> publisher (compiled C#, or PowerShell when it cannot compile; <code>MGG_ROW_WRITER</code>, <code>docs\export.md</code>) and writes the bytes of the plain <code>GetRows</code> loop of <code>publishers\csv.psm1</code>. A provider may ignore it; one that finds it missing (an older engine) uses <code>GetRows</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><code>GetRows</code> returns a forward-only enumeration of the rows of this load, oldest first, one ordered dictionary per row (<code>$row.Name</code>,
+<code>$row['Name']</code>, <code>$row.Values</code>; NULL is <code>$null</code>; numbers arrive as numbers, everything else as text). It <strong>streams</strong>: it holds one
+row at a time, so a table of 600,000 rows is fine. Use it in a <code>foreach</code>; do not pipe it into something that collects. It can be
+called more than once (a second pass is a new enumeration); an enumeration that has been read cannot be read again.</p>
+<p>A minimal provider:</p>
+<pre><code class="language-powershell">function Test-MggPublisher {
+    param($Settings)
+    if (-not $Settings.target) { throw &quot;setting 'target' is missing&quot; }
+}
+
+function Publish-MggLoad {
+    param($Context)
+    $written = 0
+    foreach ($table in $Context.tables) {
+        foreach ($row in (&amp; $table.GetRows)) {
+            # write $row to your target; $table.columns says which columns there are
+            $written++
+        }
+    }
+    @{ rows = $written }
+}
+
+Export-ModuleMember -Function Publish-MggLoad, Test-MggPublisher
+</code></pre>
+<p>The module is loaded into a scope of its own and called through its module object. A function in it that is named like an engine
+function does not replace the engine's. The module's own <code>$script:</code> variables live as long as the run.</p>
+<h2 id="the-reference-publisher-csv">The reference publisher: <code>csv</code></h2>
+<p><code>publishers\csv.psm1</code>, about 80 lines: read it, copy it, change it.</p>
+<pre><code class="language-json">&quot;publish&quot;: { &quot;provider&quot;: &quot;csv&quot;, &quot;settings&quot;: { &quot;path&quot;: &quot;..\\published&quot; } }
+</code></pre>
+<p><code>path</code> is required; a relative path is relative to the config file's folder. For every table of a load it writes
+<code>&lt;path&gt;\&lt;Table&gt;\&lt;Table&gt;_&lt;loadId&gt;.csv</code>; for a sweep (mode <code>replace</code>) it also writes <code>&lt;path&gt;\&lt;Table&gt;\&lt;Table&gt;_latest.csv</code>, the same
+rows again. UTF-8 without byte order mark, a header line, RFC 4180 quoting, an empty field for NULL. Every file is written under
+a temporary name and renamed when it is complete, so a reader never sees half a file. The files of old loads stay: delete them
+on your schedule.</p>
+<h2 id="the-rules">The rules</h2>
+<p><strong>Sweep feeds.</strong> Only the newest complete load is ever published. If older loads of the feed are still owed (an earlier publish
+failed), they are marked <code>Superseded</code> and skipped: the target gets the current state, not every state on the way. When you turn a
+publisher on, the newest complete load of every sweep feed in scope is owed: the first run publishes the current state without
+collecting again.</p>
+<p><strong>Delta and visit feeds.</strong> Every publishable load after the publisher was configured is published, in <code>LoadId</code> order, none skipped,
+in mode <code>changes</code>. If load N failed and may still be retried, load N+1 of that feed waits until N has been published. A load that
+has used up its <code>maxAttempts</code> stays <code>Failed</code> and does not hold the next loads back: look at <code>Publish_Freshness</code> for these. A load
+that ended <code>Partial</code>: a visit load ends <code>Partial</code> as soon as one item is in error, so for <strong>visit</strong> feeds a <code>Partial</code> load is published too
+(the rows of the items that finished are final); a <code>Partial</code> load with no rows at all is skipped, not published with <code>rows = 0</code>. For sweep and
+delta feeds only <code>Complete</code> loads are published: a partial sweep is not the full content, a partial delta is fetched again. <code>Publish_Freshness</code>
+follows the same rule: for a visit feed its &quot;last load&quot; is the newest <code>Complete</code> or <code>Partial</code> load that has rows.</p>
+<p><strong>Turning it on later.</strong> For delta and visit feeds the loads that existed before the publisher was configured are not owed (that
+would replay 30 days). The publisher starts from the next load. The target needs a baseline some other way: run the feed's full
+baseline again (a delta feed: <code>resync</code> in the console, or clear its state; the baseline load is then published like any load), or
+export the <code>_Current</code> view once with <code>src\Export-MggView.ps1</code> and load that. Changing <code>provider</code> starts over in the same way.</p>
+<p><strong>Retry.</strong> At the start of every run, after the setup tables and before the first feed, whatever is owed is published, oldest
+first: loads that are complete and whose publish is <code>Pending</code> or <code>Failed</code> with fewer than <code>maxAttempts</code> failed attempts. A load
+that was published by one provider is owed again to another one (sweep) when you change <code>provider</code>. A run that is
+looping (<code>-Loop</code>) does the same at the start of each pass, and waits 10 minutes after a failed attempt before it tries again.</p>
+<p><strong>Purge.</strong> The daily clean-up of old loads (<code>runner.keepDays</code>) does not wait for publishing. A load whose rows are removed while
+its publish is still owed becomes <code>Superseded</code>, with the reason in <code>Error</code>.</p>
+<p><strong>The store is never held.</strong> The provider runs with no write transaction open on the store. <code>GetRows</code> reads through a read-only
+connection of its own, so a slow target does not block the collectors or the console.</p>
+<h2 id="looking-at-it">Looking at it</h2>
+<pre><code class="language-sql">SELECT * FROM Publish_Freshness;          -- per feed
+SELECT * FROM Publish WHERE Status &lt;&gt; 'Complete';
+</code></pre>
+<p><code>Publish_Freshness</code> has, per feed: the last complete load, whether it is published (<code>IsPublished</code>), <code>PublishStatus</code>, <code>Attempts</code>
+(failed attempts so far), <code>LastError</code>, <code>LastPublishedLoadId</code> and <code>Owed</code> (loads waiting or failed). <code>Publish</code> has one row per load:
+<code>LoadId, Feed, Provider, Status, Attempts, Rows, StartedUtc, EndedUtc, Error</code>; <code>Status</code> is <code>Pending</code>, <code>Complete</code>, <code>Failed</code> or
+<code>Superseded</code>. <code>src\Invoke-Mgg.ps1 -List</code> names the publisher and shows the view.</p>
+<p>The log has one line per published load, in the engine's format:</p>
+<pre><code>2026-01-02T03:04:05Z INFO publish feed=graph-users load=41 provider=csv tables=Entra_User rows=120000 seconds=96.3 result=Complete
+2026-01-02T03:06:10Z WARN publish feed=graph-licenses load=42 provider=mine.psm1 attempt=2 maxAttempts=5 seconds=3.1 result=Failed error=&quot;target unavailable&quot;
+</code></pre>
+<p><code>provider</code> is the built-in name or the file name of the module, never its folder. <code>settings</code> is never logged. The error text of
+a failed publish is logged and stored, so see the advice below.</p>
+<h2 id="writing-a-database-publisher">Writing a database publisher</h2>
+<p>Advice only; the engine has no code for any database.</p>
+<ul>
+<li><strong>A sweep is a replacement.</strong> In mode <code>replace</code> the load is the whole table. Do the replacement for each table inside one
+transaction on the target (delete what is there, insert the load, commit), so a reader sees the old state or the new one and
+never a half. For a large table, load into a staging table and swap, or use the bulk interface of your target.</li>
+<li><strong>Changes are a merge.</strong> In mode <code>changes</code> merge by the keys: a delta table has them in <code>keys</code>; for each row <code>_Removed = 1</code>
+means delete, otherwise insert or update. Rows of one load are in write order, so a later row of an identity wins. A visit feed
+replaces what it knows about an item: delete the rows of the items in the load (<code>_ItemKey</code>) and insert the load's rows.</li>
+<li><strong>Be idempotent.</strong> The same load can arrive twice (a crash after your commit, before the engine recorded it). Merge and
+replace are safe to repeat; plain inserts are not.</li>
+<li><strong>Keep long history on the target side.</strong> The SQLite file keeps loads for <code>runner.keepDays</code> and is meant to be small. If you
+need a year of history, keep it in the target, from the loads you receive.</li>
+<li><strong>Check early.</strong> Use <code>Test-MggPublisher</code> to connect and to check the settings, so a wrong password stops the run before the
+first feed.</li>
+<li><strong>No secrets in exception messages.</strong> The engine logs and stores the text of the error. Catch the driver's exception and throw
+a message without the connection string.</li>
+<li><strong>Return the real row count.</strong> <code>rows</code> is what the engine records and shows.</li>
+<li><strong>Do not hold the enumeration.</strong> Do not copy a whole table into an array; stream, and write in batches.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

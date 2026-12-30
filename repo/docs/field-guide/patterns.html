@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/field-guide/patterns.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="patterns">Patterns</h1>
+<p>Reusable techniques for reports built on the landing tables. Each one names the problem, the method and the failure it prevents. The SQL is SQLite; adapt it to your reporting database if you copy the data elsewhere.</p>
+<ol>
+<li><a href="#1-resolving-a-trustee-string">Resolving a trustee string</a></li>
+<li><a href="#2-expanding-nested-groups">Expanding nested groups</a></li>
+<li><a href="#3-guarding-a-load-against-mass-disappearance">Guarding a load against mass disappearance</a></li>
+<li><a href="#4-one-definition-of-a-derived-fact">One definition of a derived fact</a></li>
+<li><a href="#5-data-date-per-source-and-a-label-on-derived-values">Data date per source, confidence per value</a></li>
+<li><a href="#6-like-wildcards-and-other-matching-traps">LIKE wildcards and other matching traps</a></li>
+<li><a href="#7-flat-exports-per-question">Flat exports per question</a></li>
+</ol>
+<h2 id="resolving-a-trustee-string">1. Resolving a trustee string</h2>
+<p><strong>Problem.</strong> A permission names its holder as text: <code>Exo_MailboxPermission.User</code>, <code>Exo_RecipientPermission.Trustee</code>, the entries of <code>Exo_Mailbox.GrantSendOnBehalfTo</code>, the entries of <code>Exo_CalendarProcessing.ResourceDelegates</code>. The text can be a UPN, a primary address, <code>DOMAIN\name</code>, a display name, a GUID, an SID, or a distinguished name. Several directory objects can match one string.</p>
+<p><strong>Method.</strong> Keep one row per distinct trustee string (not per permission) and resolve each string in a fixed order. The first step that finds exactly one object wins. Record which step resolved it.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Test on the string</th>
+<th>Look up in</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>NT AUTHORITY\SELF</code> (the mailbox's own account)</td>
+<td>nothing</td>
+<td>Set aside as &quot;self&quot;; exclude from reviews and say so.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Is a GUID</td>
+<td><code>Entra_User.Id</code>, <code>Entra_Group.Id</code></td>
+<td><code>ObjectId</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Starts with <code>S-1-</code> (an SID)</td>
+<td>nothing</td>
+<td><code>Orphaned</code>: the account no longer exists.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Contains <code>@</code></td>
+<td><code>Entra_User.UserPrincipalName</code>, then <code>Entra_User.Mail</code>, then <code>Exo_Mailbox.PrimarySmtpAddress</code>, then <code>Entra_Group.Mail</code></td>
+<td><code>Upn</code> or <code>Smtp</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Is <code>DOMAIN\name</code>: take the part after the backslash</td>
+<td><code>Entra_User.OnPremisesSamAccountName</code>, then <code>Exo_Mailbox.Alias</code> or <code>Name</code></td>
+<td><code>SamAccountName</code> or <code>RecipientName</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>A bare name</td>
+<td><code>Exo_Mailbox.Alias</code>, <code>Name</code>, <code>DisplayName</code>, <code>Entra_Group.MailNickname</code>, <code>DisplayName</code></td>
+<td><code>RecipientName</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Nothing matched</td>
+<td></td>
+<td><code>Unresolved</code></td>
+</tr>
+</tbody>
+</table>
+<p>Rules that make it safe:</p>
+<ul>
+<li>Compare with <code>lower()</code> on both sides; trim the string first.</li>
+<li>Within one step, collect the distinct object ids. One id: resolved. More than one: outcome <code>Ambiguous</code>. Never pick the first.</li>
+<li><code>Ambiguous</code>, <code>Unresolved</code> and <code>Orphaned</code> are real outcomes with their own value in the result column. The permission row stays in the report with its raw text and the outcome. A report that joins to the directory with an inner join silently drops these rows; use a left join from the permission and show the outcome.</li>
+<li>Keep the raw text next to the resolved identity. When the raw text is all you have, show that.</li>
+<li>Carry the resolved object's type (user, group, mailbox) so a later step can decide whether to expand it.</li>
+<li>Resolve every distinct string once per load and reuse the answer for the next mailbox that has the same string. Re-resolve strings whose outcome is <code>Unresolved</code> or <code>Ambiguous</code> on every load; the directory may have changed.</li>
+</ul>
+<p><strong>Prevents.</strong> Rows that vanish because no join matched; the wrong person shown because two objects have the same display name; a guess that makes a review wrong in a way nobody can see; a count of &quot;people with access&quot; that excludes orphaned accounts.</p>
+<h2 id="expanding-nested-groups">2. Expanding nested groups</h2>
+<p><strong>Problem.</strong> A permission is granted to a group. The review needs the people, and a group can contain groups, which can contain the first group again.</p>
+<p><strong>Method.</strong> <code>Entra_GroupMember_Current</code> holds direct members only. Walk it with a recursive query that carries the depth and the path.</p>
+<p>Depth convention used in this guide:</p>
+<table>
+<thead>
+<tr>
+<th>Depth</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>The trustee is the person: a direct grant.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>The person is a direct member of the group that holds the grant.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A member of a group that is a member of the granted group, and so on.</td>
+</tr>
+</tbody>
+</table>
+<p>Guard against loops and runaway depth:</p>
+<ul>
+<li><strong>Cycle guard.</strong> Carry the path as text with the ids of the groups already visited, for example <code>|id1|id2|</code>. Do not follow a nested group whose id is already in the path.</li>
+<li><strong>Depth limit.</strong> Stop at a fixed depth, for example 10. Choose it, write it on the report, and flag the rows where the walk stopped because of the limit (a row at the limit that still has a nested group below it). The limit is a safety net, not a way to hide deep content.</li>
+<li>Only follow members whose <code>ODataType</code> is <code>#microsoft.graph.group</code>; emit users as result rows. Other kinds (devices, contacts, service principals) are listed with their kind, or left out on purpose, never counted as people by accident.</li>
+</ul>
+<pre><code class="language-sql">WITH RECURSIVE walk(grantGroup, groupId, memberId, odataType, depth, path) AS (
+  SELECT g.Id, g.Id, m.MemberId, m.ODataType, 1, '|' || lower(g.Id) || '|'
+  FROM Entra_Group_Current g
+  JOIN Entra_GroupMember_Current m ON lower(m.GroupId) = lower(g.Id)
+  WHERE lower(g.Id) IN (SELECT lower(ObjectId) FROM TrusteeGroup)     -- the groups you expand
+  UNION ALL
+  SELECT w.grantGroup, w.memberId, m.MemberId, m.ODataType, w.depth + 1,
+         w.path || lower(w.memberId) || '|'
+  FROM walk w
+  JOIN Entra_GroupMember_Current m ON lower(m.GroupId) = lower(w.memberId)
+  WHERE w.odataType = '#microsoft.graph.group'
+    AND instr(w.path, '|' || lower(w.memberId) || '|') = 0        -- cycle guard
+    AND w.depth &lt; 10                                              -- depth limit
+)
+SELECT grantGroup, memberId, depth, path FROM walk WHERE odataType = '#microsoft.graph.user';
+</code></pre>
+<p><code>TrusteeGroup</code> stands for the distinct group trustees found by pattern 1. A person can appear more than once for one grant (two routes); keep the shortest depth for &quot;how&quot; and keep a count of routes if a report needs it. Build the chain text (<code>Group A &gt; Group B &gt; person</code>) from the names along the path, not from the ids.</p>
+<p>Edge cases to state on the report:</p>
+<ul>
+<li>A trustee that is a group but not expandable here (a dynamic distribution group, or a group missing from <code>Entra_Group_Current</code>): show it as &quot;group, members unknown&quot;, not as a group with no members.</li>
+<li>A group with zero members is a valid result, and shows the grant as &quot;unused by anybody&quot;.</li>
+<li>Guests are users with <code>UserType = 'Guest'</code>; decide whether they count as people and say so.</li>
+</ul>
+<p><strong>Prevents.</strong> Infinite recursion; a review that shows direct group members but not nested ones, or the reverse; an &quot;empty group&quot; that is really an unexpandable one; an off-by-one in the reported nesting level that makes two reports disagree.</p>
+<h2 id="guarding-a-load-against-mass-disappearance">3. Guarding a load against mass disappearance</h2>
+<p><strong>Problem.</strong> A source returns far fewer rows than yesterday (throttling, a permission change, an API fault, a partial page list). If the load treats absence as deletion, the report shows an organisation that lost most of its mailboxes overnight.</p>
+<p><strong>Method.</strong></p>
+<ul>
+<li>The engine already shows only the newest complete load in <code>_Current</code> and never replaces it with a failed or partial one. Keep it that way: read <code>_Current</code>, not the raw table.</li>
+<li>For tables you build yourself (a materialised report table, a history table, a derived list), compare before you replace: the new row count against the previous one. Refuse the replacement, and keep the old data, when the new count is below a floor (for example 80 to 90 percent of the previous count) or when more than a few percent of the identities are about to be marked deleted. Apply a minimum absolute number so a table of ten rows does not trip the guard on one change.</li>
+<li>Make the override explicit and logged: a named setting or a one-off command, not a changed threshold.</li>
+<li>Treat &quot;no rows&quot; for an object that had rows as suspicious. In a visit feed (<code>Exo_MailboxPermissionVisit</code>), only <code>State = 'Active'</code> proves the read happened. A mailbox with no permission rows and no visit is &quot;not read&quot;, not &quot;nobody has access&quot;.</li>
+<li>Treat an absent column as &quot;keep&quot;, not as NULL. When a sub-call fails, the property is missing from the row; overwriting the stored value with NULL turns a failed call into data.</li>
+<li>Soft delete (a <code>DeletedAt</code> or &quot;last seen&quot; column) is better than a hard delete when a guard might be wrong.</li>
+<li>Show the guard result: &quot;load refused: 412 of 9,800 rows&quot; on the data-dates page.</li>
+</ul>
+<p><strong>Prevents.</strong> A report that looks fine and is wrong for a day; empty dashboards after a transient fault; an access review that lists a mailbox as having no access because its read failed.</p>
+<h2 id="one-definition-of-a-derived-fact">4. One definition of a derived fact</h2>
+<p><strong>Problem.</strong> &quot;Licensed&quot;, &quot;inactive&quot;, &quot;over quota&quot;, &quot;booking mode&quot;, &quot;direct access&quot; are computed in two reports with slightly different conditions. The numbers disagree and nobody knows which is right.</p>
+<p><strong>Method.</strong></p>
+<ul>
+<li>Define each derived fact once, in one view, and have every report read that view. Name the view after the fact (<code>Mailbox_Facts</code>, <code>Room_BookingMode</code>), and keep the rule's constants (thresholds, lists of codes) in a small table of setup data next to it.</li>
+<li>Put the rule's text or a rule id into a column of the view. The dimension views of this project do this with <code>&lt;Name&gt;Rule</code>: the value and the rule that produced it travel together.</li>
+<li>Define the &quot;not known&quot; case explicitly. A fact that cannot be computed is <code>Unknown</code>, not 0 and not &quot;No&quot;.</li>
+<li>Write the definition in one sentence on the report page. If the sentence needs &quot;it depends&quot;, the fact has two definitions and needs two names.</li>
+<li>Test with a reconciliation query: the totals of every report that shows the fact must equal <code>SELECT count(*) FROM &lt;fact view&gt; WHERE ...</code>.</li>
+<li>When the definition changes, change it in the view; do not patch a report.</li>
+</ul>
+<p><strong>Prevents.</strong> Two pages that show different counts for the same word; a threshold changed in one place and not the other; a fact quietly redefined by a report author.</p>
+<h2 id="data-date-per-source-and-a-label-on-derived-values">5. Data date per source and a label on derived values</h2>
+<p><strong>Problem.</strong> A report mixes sources of different age: the daily mailbox list, the weekly permission visits, a usage report that is two days old. A reader sees one page and assumes one date.</p>
+<p><strong>Method.</strong></p>
+<ul>
+<li>Provide one data-dates view with a row per source: source name, &quot;as of&quot; and age. Take the &quot;as of&quot; from <code>max(_CollectedUtc)</code> of the <code>_Current</code> view of the table, or from <code>Feed_Freshness</code> (last complete load, <code>IsStale</code>). For a CSV report use its own report date column, because it is older than the load that fetched it.</li>
+<li>Show the relevant date on each page, next to the figures that depend on it.</li>
+<li>Measure &quot;days since last activity&quot; against the report date of that source, not against the current date.</li>
+<li>A derived value carries a source or confidence label when more than one source or rule could have produced it: for example <code>Source = 'usage report'</code> or <code>'mailbox statistics'</code> for a size, or <code>Resolution = 'Smtp'</code> for a trustee. A reader can then see how sure the value is, and a report can filter to the strongest source.</li>
+<li>When two sources disagree, show which one the page uses and why; do not average them.</li>
+</ul>
+<p><strong>Prevents.</strong> Decisions on figures that are weeks old without anyone knowing; &quot;inactive&quot; status that flips every day with no change in data; unexplained differences between two pages.</p>
+<h2 id="like-wildcards-and-other-matching-traps">6. LIKE wildcards and other matching traps</h2>
+<table>
+<thead>
+<tr>
+<th>Trap</th>
+<th>Why it bites</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_</code> in <code>LIKE</code></td>
+<td>In <code>LIKE</code>, <code>_</code> is any single character. <code>'%SPE_E3%'</code> also matches <code>SPEXE3</code>. Product codes are full of underscores.</td>
+<td>Compare whole codes with <code>=</code>. If you must use <code>LIKE</code>, add <code>ESCAPE '\'</code> and write <code>\_</code>.</td>
+</tr>
+<tr>
+<td><code>%</code> in the middle of nothing</td>
+<td><code>'%E3%'</code> matches <code>SPE_E3</code>, <code>ENTERPRISEPACK_E3_X</code> and anything containing it.</td>
+<td>Match exact codes from a setup list.</td>
+</tr>
+<tr>
+<td>Substring on a joined list</td>
+<td>A text such as <code>A,B,C</code> hides <code>SPE_E3</code> inside <code>...SPE_E3_FOO</code>.</td>
+<td>Do not store lists as text. Join <code>Entra_UserLicense</code> to <code>Entra_License</code> and compare <code>SkuPartNumber</code> by equality. For a JSON list use <code>json_each</code>.</td>
+</tr>
+<tr>
+<td>Case</td>
+<td>SQLite <code>=</code> is case-sensitive; SQLite <code>LIKE</code> is case-insensitive for plain ASCII letters. The two behave differently.</td>
+<td>Use <code>lower()</code> on both sides of <code>=</code>. Remember that <code>LIKE</code> ignores case.</td>
+</tr>
+<tr>
+<td>Brackets</td>
+<td>Another database's <code>[abc]</code> character class does nothing in SQLite <code>LIKE</code>.</td>
+<td>Use <code>GLOB</code> for classes, or equality.</td>
+</tr>
+<tr>
+<td><code>NULL</code></td>
+<td><code>x &lt;&gt; 'Licensed'</code> is not true when <code>x</code> is NULL.</td>
+<td><code>x IS NOT 'Licensed'</code>, or <code>coalesce(x, '') &lt;&gt; 'Licensed'</code>.</td>
+</tr>
+<tr>
+<td>Integer division</td>
+<td><code>used / quota * 100</code> with two integers gives 0 or 100.</td>
+<td>Multiply by <code>1.0</code> first: <code>used * 100.0 / quota</code>.</td>
+</tr>
+<tr>
+<td>Text sizes</td>
+<td><code>CAST('1.5 GB (1,610,612,736 bytes)' AS REAL)</code> returns <code>1.5</code>.</td>
+<td>Parse the digits in brackets (see <a href="data-mapping.html">data-mapping.md</a>).</td>
+</tr>
+<tr>
+<td>Empty GUID</td>
+<td><code>00000000-0000-0000-0000-000000000000</code> is &quot;none&quot;, but it is a valid-looking value.</td>
+<td><code>nullif(x, '00000000-0000-0000-0000-000000000000')</code> at the first view.</td>
+</tr>
+<tr>
+<td>Empty string</td>
+<td>A property that Exchange leaves blank is stored as an empty string in some tables and NULL in others.</td>
+<td><code>nullif(trim(x), '')</code> at the first view.</td>
+</tr>
+<tr>
+<td>Booleans as words</td>
+<td>CSV reports hold <code>True</code>/<code>False</code> words; collector rows hold <code>0</code>/<code>1</code>.</td>
+<td>Normalise once in the first view.</td>
+</tr>
+<tr>
+<td>Duplicate keys</td>
+<td>Two objects with the same name or address multiply rows in a join.</td>
+<td>Test the key for uniqueness (<code>GROUP BY ... HAVING count(*) &gt; 1</code>) before you rely on it.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="flat-exports-per-question">7. Flat exports per question</h2>
+<p><strong>Problem.</strong> Access data is nested: mailbox, permission, trustee, group, nested group, person. One flat table that holds every combination has a row for each mailbox times each granted group times each member times each route. Its size grows with the product, it hits the row limit of the tool that reads it, and the path column becomes a long text that cannot be filtered.</p>
+<p><strong>Method.</strong> Build one flat view per question, each with a stable, small grain:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Grain (one row per)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who has which kind of access to this mailbox?</td>
+<td>mailbox, permission type, trustee (resolved or not)</td>
+</tr>
+<tr>
+<td>Which groups are used as trustees, and how big are they?</td>
+<td>trustee group, with a member count and the depth reached</td>
+</tr>
+<tr>
+<td>Which people reach this mailbox through a group?</td>
+<td>mailbox, permission type, person, shortest route</td>
+</tr>
+<tr>
+<td>What can this person reach? (the inverse)</td>
+<td>person, mailbox, permission type</td>
+</tr>
+<tr>
+<td>Which permissions could not be resolved?</td>
+<td>permission, with the outcome</td>
+</tr>
+</tbody>
+</table>
+<p>Rules:</p>
+<ul>
+<li>Keep the first view at the grain of the grant, with the group as a row. Expand to people only in the views that need people, and cache the expansion per group (one row per group and person), not per mailbox.</li>
+<li>Store the route as the shortest path and a route count, not every path. Paths are for display; filter on columns.</li>
+<li>Put the depth and the &quot;stopped at limit&quot; flag in columns, not in the path text.</li>
+<li>Check the expected row count before you build the export: sum over grants of the member count of the granted group. If it exceeds what the consuming tool can hold, aggregate (counts per group) or filter (one mailbox type, one question) instead of cutting rows.</li>
+<li>Make the inverse question its own export. Searching the large table for one person is slow and pushes the row count to the limit.</li>
+</ul>
+<p><strong>Prevents.</strong> A report that loads slowly or truncates silently at a tool's row limit; a path column nobody can query; the pressure to drop nested members to make the table fit.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

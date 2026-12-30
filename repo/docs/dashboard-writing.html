@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/dashboard-writing.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="writing-dashboards-variables-and-all">Writing dashboards: variables and &quot;All&quot;</h1>
+<p>Rules for the dashboards under <code>reports\&lt;pack&gt;\grafana\</code>. <code>tests\Test-GrafanaStates.ps1</code> and <code>tools\Test-MggDashboardQueries.ps1</code> enforce them, and run every panel
+the way Grafana sends the query (<code>tools\lib\GrafanaInterpolation.ps1</code>).</p>
+<h2 id="how-grafana-puts-a-variable-into-a-query-documented-behaviour">How Grafana puts a variable into a query (documented behaviour)</h2>
+<table>
+<thead>
+<tr>
+<th>Selection</th>
+<th><code>${v:sqlstring}</code> becomes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>one value <code>a</code></td>
+<td><code>'a'</code></td>
+</tr>
+<tr>
+<td>several values</td>
+<td><code>'a','b'</code> (each single-quoted, a quote inside doubled, joined with commas)</td>
+</tr>
+<tr>
+<td>All, variable <strong>without</strong> a custom all value</td>
+<td>every option value, formatted the same way: <code>'a','b','c'</code></td>
+</tr>
+<tr>
+<td>All, variable <strong>with</strong> a custom all value</td>
+<td>the custom all value <strong>as it is</strong>: no format, no quoting. <code>${v:raw}</code> and plain <code>$v</code> do nothing either</td>
+</tr>
+</tbody>
+</table>
+<p>Grafana substitutes only variables that exist: a variable query may use only variables defined above it, and a panel only variables of its own dashboard.</p>
+<h2 id="the-rule-for-all-one-pattern">The rule for &quot;All&quot; (one pattern)</h2>
+<ul>
+<li><p><strong>Default: no custom all value.</strong> <code>Col IN (${v:sqlstring})</code>. All expands to every option, quoted. Use this when the option list is complete and short enough to be sent as a list.</p>
+</li>
+<li><p><strong>Where All must mean &quot;no filter&quot;</strong> (the option list is cut with <code>LIMIT</code>, or can be long, or the column can hold values that are not options): set the variable's <code>allValue</code> to
+exactly <code>'*'</code> <strong>with the quotes</strong>, and write every use of the variable as</p>
+<pre><code class="language-sql">('*' IN (${v:sqlstring}) OR Col IN (${v:sqlstring}))
+</code></pre>
+<p>With All selected Grafana sends <code>('*' IN ('*') OR Col IN ('*'))</code>: valid SQL, true for every row. With one or two values the first term is false and the second filters.
+A bare <code>*</code> as all value is wrong: Grafana inserts it raw, giving <code>('*' IN (*) OR Col IN (*))</code>, a syntax error (this broke 49 panels in rc2).</p>
+</li>
+<li><p>A variable with a custom all value is used only inside <code>${v:sqlstring}</code> in the guard above; never in a title, a link, a text panel, <code>:queryparam</code>, or without the guard.
+The quotes of <code>'*'</code> would show there. Variables without a custom all value may be used anywhere a list or a value fits.</p>
+</li>
+<li><p>Multi-value variables use <code>IN (...)</code>; single-value variables may use <code>= ${v:sqlstring}</code>. Text boxes (<code>type: textbox</code>) always hold one value: <code>${v:sqlstring}</code> gives one quoted string.</p>
+</li>
+</ul>
+<h2 id="data-source-json-frser-sqlite-datasource">Data source JSON (frser-sqlite-datasource)</h2>
+<p>Every target has <code>queryType</code> (<code>table</code> or <code>time series</code>, a string), <code>queryText</code> equal to <code>rawQueryText</code> (strings), and <code>timeColumns</code> an <strong>array</strong> of strings (<code>[]</code> or <code>[&quot;time&quot;]</code>), never a bare string:
+the plugin fails with <code>cannot unmarshal string into Go struct field queryModel.timeColumns of type []string</code>.</p>
+<h2 id="footer-and-rows">Footer and rows</h2>
+<p>The last panel of every dashboard is the footer text panel, written by <code>tools\Update-MggFooter.ps1</code>. Grafana attaches every top-level panel that follows a row to that row, and a collapsed row hides what it owns:
+a dashboard that has rows therefore ends with its own expanded, empty row &quot;About&quot; and the footer right after it. <code>tests\Test-Footer.ps1</code> simulates that rule on every dashboard.</p>
+<h2 id="names">Names</h2>
+<p>Every dashboard title starts with its number inside the pack (<code>1 Overview</code>, <code>2 ...</code>); the pack's first dashboard is the overview. <code>tests\Test-GrafanaStates.ps1</code> and the pack tests check it.</p>
+<h2 id="the-cursor-budget-a-rule-of-the-dashboard-tests">The cursor budget (a rule of the dashboard tests)</h2>
+<p>A panel query may open at most <strong>320 cursors</strong> in the final plan of the engine's driver (<code>tools\Get-MggPanelCursors.ps1</code> lists the heaviest panels and views; <code>tools\Test-MggDashboardQueries.ps1 -Local</code> fails a panel above the budget). The SQLite inside Grafana's plugin (frser-sqlite-datasource 4.1.3 bundles SQLite 3.54.1) raises &quot;VIEWs and/or subqueries nested too deep&quot; when one statement reaches <strong>1000 cursors</strong> while CTEs are expanded; SQLite 3.46.1 (the engine's driver), 3.49.1 and 3.55.0 run the same SQL, so only a real Grafana shows the error. <strong>A heavy view that several panels read, or that one query names several times (the <code>r</code> and <code>tot</code> copies of a table panel, a union of selects), becomes a kept table</strong> (<code>reports\&lt;pack&gt;\kept.txt</code>; a kept table is one cursor); the pack's rules and the contract views then read the table, and in <code>kept.txt</code> it is listed before every kept table that reads it.</p>
+<h2 id="a-count-over-nothing-three-cases">A count over nothing: three cases</h2>
+<p>A figure over nothing is one of three different facts, and the panel says which one. Zero is only the answer when the source was collected and the count is truly zero.</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>The panel shows</th>
+<th>Never</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The source is collected (or the view is meant to be empty) and the count is truly zero</td>
+<td><code>0</code></td>
+<td>words</td>
+</tr>
+<tr>
+<td>The source is not collected or not set up (a feed that has not loaded, a price list that is not there, a setting that is not made)</td>
+<td>words that name it: <code>not collected</code>, <code>not set up</code>, <code>no price list loaded</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td>A filter of the page (a variable) matches nothing</td>
+<td>words: <code>nothing matches</code></td>
+<td><code>0</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Hand-built dashboards.</strong> A count over a variable that matches nothing returns no row, so the card says <code>nothing matches</code> through its <code>noValue</code> (rule N4 runs every stat that reads a variable in a state whose values match nothing and fails a number). A count over a source that is not collected has no row or a words value in the query, never <code>COUNT(*)</code> alone; the words are the ones above.</li>
+<li><strong>Generated dashboards</strong> (<code>docs\page-definition.md</code>; a pack has either its hand-built set in <code>grafana</code> or, once switched, its generated set in <code>grafana-generated</code>, never both: <code>src\lib\Mgg.PackDashboards.ps1</code>): the format says it. A visual lists the <code>Needs</code> of its source (a table <code>Needs</code> in the file: the view that must have rows, and the words); a tile whose filters can match nothing counts the rows of its filters first (<code>COUNT(*) = 0</code> and a filter chosen gives <code>nothing matches</code>), and a detail page with nothing chosen says <code>nothing chosen</code>. The generated tests run every tile in the state <code>nothing</code> (a key that is in no row) and in the state of each failing need.</li>
+<li>The rule for money is the same rule: an amount is shown only while a price list is loaded; otherwise the words <code>no price list loaded</code>.</li>
+</ul>
+<h2 id="a-tile-over-a-feed-that-was-not-read-round-18">A tile over a feed that was not read (round 18)</h2>
+<p>An empty view is correct when its feed was never read, so a <code>COUNT(*)</code> over it is 0, and a threshold paints 0 green. The engine says what a view rests on in the kept table <code>Mgg_ViewBasis</code> (one row per view: <code>complete</code>, <code>partial</code>, <code>not collected</code>); a stat, gauge or bar gauge that reads such a view asks that table, and the table is a table, so reading it does not name a view twice (the cursor budget grows by one table).</p>
+<table>
+<thead>
+<tr>
+<th>Basis of the worst view the panel reads</th>
+<th>The tile shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>complete</code></td>
+<td>the figure, as before</td>
+</tr>
+<tr>
+<td><code>partial</code></td>
+<td>the figure; a figure that is exactly 0 becomes the text <code>Partly collected</code> (a partly read 0 is not &quot;none&quot;), in the neutral colour (value mapping, colour <code>text</code>). A ranked gauge or bar gauge leaves out its placeholder row (&quot;No ...&quot;, 0) and its rows of 0</td>
+</tr>
+<tr>
+<td><code>not collected</code></td>
+<td>NULL in every column, which shows the panel's null mapping or no-value text <code>Not collected</code> in the neutral colour (a ranked gauge or bar gauge returns no row)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Written by a tool, checked by a test.</strong> <code>tools\Set-MggTileGuards.ps1</code> wraps the query (<code>SELECT CASE ... FROM (&lt;the query&gt;) AS q, (&lt;worst basis&gt;) AS b /* mgg-basis-guard */</code>), sets the mappings and, where the query always returns one row, <code>noValue</code> <code>Not collected</code>; it is idempotent and keeps the layout of the files. <code>tests\Test-TilesNotCollected.ps1</code> makes each feed of the packs never attempted on a copy of the demo store, rebuilds the kept tables and runs every tile of the hand-made dashboards of apps, licences, sites, retention, groups, copilot and home: no tile over a view that is not (fully) collected returns a 0. A tile that shows a true zero is listed with its reason in <code>tools\lib\TileGuard.ps1</code> (<code>$MggTileAllow</code>: counts of feeds in a state, the verdict of the store).</li>
+<li><strong>A look-up or a filtered tile keeps its own no-value text.</strong> Where no row can also mean &quot;the filter matches nothing&quot;, the panel keeps its <code>noValue</code> (<code>no data</code>, <code>choose an application above</code>); the guard still returns NULL, the null mapping of the panel shows its text, and the figure is never 0.</li>
+<li><strong>The tiles of the packs on the Home page</strong> read <code>Home_PackAction</code> and, for the state of one pack, <code>Mgg_PackFreshnessKept</code> (main feed) and <code>Mgg_RuleStateKept</code> (rules that are Not collected). No <code>COALESCE(..., 0)</code>: NULL counts mean the main feed was not collected; a count of 0 beside a rule that is Not collected, or beside a main feed that is only partly collected, is NULL too (no-value text <code>Not collected in full</code>). A pack that is installed, complete and clean has no row in the view: that, and only that, is 0.</li>
+<li><strong>What is not guarded:</strong> panels that read no view with a basis row (freshness, <code>Data as of</code>, the installed/skipped cards), row-count footers (no row when nothing is listed) and history lines (a time series, no figure).</li>
+</ul>
+<h2 id="first-n-of-m-is-a-note-under-the-table">&quot;First N of M&quot; is a note under the table</h2>
+<p>A table that shows fewer rows than the view holds, or more than it shows without scrolling, says how many of how many in a <strong>note panel under the table</strong> (a stat panel, description <code>mgg-table-note</code>, fed by a count query, empty when there is nothing to say). It is never a last row inside the result: a row of the result can be sorted away, exported, counted and read as data (rules T1 and T2 in <code>tools\lib\DashboardRules.ps1</code>).</p>
+<ul>
+<li>Wording: <code>Showing the first N of M rows</code> when the query cut the list, <code>M rows in all, scroll for the rest</code> when the rows are more than the table's height shows.</li>
+<li>A totals row of a generated table is its own one-row table panel (description <code>mgg-table-total</code>) between the table and the note; the totals are over all the rows in view, not over the rows shown.</li>
+</ul>
+<h2 id="product-lines-every-dashboard-keeps">Product lines every dashboard keeps</h2>
+<p>The same four lines hold for hand-built and generated dashboards; for generated ones the validator and <code>tests\Test-PageDefGrafana.ps1</code> enforce them (<code>docs\page-definition.md</code>, section 10).</p>
+<ul>
+<li>A page that lists findings or reclaim candidates says <strong>&quot;Signals, not proof.&quot;</strong> in a line of its own.</li>
+<li>No column presents a person as the one who did an action: MGG reports the owners of objects, not the actors of events.</li>
+<li>A person's last sign-in or days inactive is never on a decision page (a page that lists findings or reclaim candidates); an application's sign-in activity is allowed.</li>
+<li>Money is shown only while a price list is loaded; otherwise the words <code>no price list loaded</code>.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

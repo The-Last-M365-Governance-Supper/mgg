@@ -1,0 +1,853 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/page-definition.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="mgg-page-definition-format-version-1-draft">MGG page definition: format, version 1 (draft)</h1>
+<p>This describes one data file per pack that says what the pack's report pages contain. Two generators read it: one writes the Power BI report, one writes the Grafana dashboards. Neither generator adds content of its own, so a page defined once appears in both front ends with the same filters, the same numbers and the same sentences.</p>
+<p>Status: draft, in use by the Grafana generator and its tests. This file is the master text of the format; generators and tests follow it. Section 9 is what the first Grafana generator (<code>tools\New-MggGrafanaDashboards.ps1</code>) found. View and column names in the examples follow the licences pack as of 24 December 2026; key column names marked &quot;illustrative&quot; have to be confirmed during extraction.</p>
+<h2 id="principles">1. Principles</h2>
+<ol>
+<li><strong>The engine decides, the definition places.</strong> Every sentence, state and state colour comes from the pack's Status or Verdict view, looked up by Topic or Verdict key. The definition never contains a sentence template, a threshold or a colour rule.</li>
+<li><strong>Values are plain.</strong> A number on a page is one of: count of rows, count of distinct values, sum, minimum, maximum, or the value of a column on a single row; taken from one view; restricted by the page's filters and by fixed conditions written in the definition. Anything that needs more than that is a column or a view in the engine.</li>
+<li><strong>Every visual is its own test.</strong> Because a value is &quot;aggregation over a view with conditions&quot;, the same declaration tells a checker how to reproduce the number. Each visual has an Id so tests and findings can name it.</li>
+<li><strong>Layout is relative.</strong> Pages are rows of visuals on a 12-column width with a height class. A generator maps that to its own surface (pixels in Power BI, the 24-column grid in Grafana).</li>
+<li><strong>What a front end cannot draw, it degrades in a stated way.</strong> The definition says what is wanted; section 6 lists the agreed fallbacks. A generator never silently drops a visual.</li>
+<li><strong>No front-end words.</strong> The file contains no DAX, no SQL, no panel or visual type names of either product.</li>
+</ol>
+<h2 id="file">2. File</h2>
+<p>One file per pack, a PowerShell data file (<code>.psd1</code>); it allows comments. It is data and is never run: the reader (<code>Read-PdDefinitionFile</code> in <code>tools\lib\PageDefValidate.ps1</code>) accepts a file that holds exactly one hashtable made of texts, numbers, lists, hashtables, <code>$null</code>, <code>$true</code> and <code>$false</code>, and refuses anything else (a command, a method call, a sub-expression, any other variable, a statement beside the hashtable) with a message that names the line; nothing in a refused file is executed. The file may have any number of pages: the reader uses <code>Import-PowerShellDataFile -SkipLimitCheck</code>, which lifts only the size limit of the data-file reader (it stopped at about 18 pages) and still builds the value without evaluating code. Suggested name and place: <code>&lt;pack&gt;.pages.psd1</code> beside the pack.</p>
+<p>Top level:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Format</code></td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td><code>Pack</code></td>
+<td>pack name, for example <code>licences</code></td>
+</tr>
+<tr>
+<td><code>Title</code></td>
+<td>report title shown in the head band</td>
+</tr>
+<tr>
+<td><code>StatusView</code></td>
+<td>view with one row per Topic: Topic, Title, Sentence, State, Figure, Unit, Ord, Note</td>
+</tr>
+<tr>
+<td><code>VerdictView</code></td>
+<td>view with one row per Verdict key: Verdict, Sentence, State, Ord</td>
+</tr>
+<tr>
+<td><code>PackStatusView</code></td>
+<td>one-row view with the data-age sentence (<code>DataAsOfSentence</code>) and, for a pack that has money, the money note (<code>MoneyNote</code>) for the head band. A pack whose view has no <code>MoneyNote</code> column has no money and gets no Money panel</td>
+</tr>
+<tr>
+<td><code>Dimensions</code></td>
+<td>named filters, section 3</td>
+</tr>
+<tr>
+<td><code>Views</code></td>
+<td>for each view used: which dimensions reach it and through which column, section 3</td>
+</tr>
+<tr>
+<td><code>Pages</code></td>
+<td>ordered list of pages, section 4</td>
+</tr>
+<tr>
+<td><code>Needs</code></td>
+<td>named sources a figure may need before it says a number, with the words it says instead, section 5.1</td>
+</tr>
+<tr>
+<td><code>AsOfFeeds</code></td>
+<td>optional list of feeds ADDED to the ones the generator derives for the <code>Data as of</code> panel (section 9.3, item 14); on the file or on a page; never needed, and never able to remove a derived feed</td>
+</tr>
+<tr>
+<td><code>WaitsForViews</code></td>
+<td>views the whole file waits for; while one is not in the store the generator makes nothing from the file and says so (exit 4)</td>
+</tr>
+</tbody>
+</table>
+<p>States are the engine's keywords: <code>good</code>, <code>warn</code>, <code>crit</code>, <code>neutral</code>. The mapping of a state to a colour is the front end's theme, shared by both generators, and is not in this file.</p>
+<h2 id="dimensions-and-reach">3. Dimensions and reach</h2>
+<p>A dimension is something a reader can filter by.</p>
+<pre><code class="language-powershell">Dimensions = @{
+    Licence      = @{ View = 'Licence_Product'; Label = 'ProductName'; Key = 'SkuId'; Title = 'Licence' }          # Key illustrative
+    LicenceClass = @{ View = 'Licence_Product'; Label = 'Class';       Key = 'Class'; Title = 'Licence class' }
+    EntityGroup  = @{ View = 'Licence_Person';  Label = 'EntityGroupLabel'; Key = 'EntityGroupLabel'; Title = 'Entity group' }
+    Entity       = @{ View = 'Licence_Person';  Label = 'EntityLabel'; Key = 'EntityLabel'; Title = 'Entity'; Within = 'EntityGroup' }
+    Person       = @{ View = 'Licence_Person';  Label = 'PersonLabel'; Key = 'UserId'; Title = 'Person'; Search = $true }
+}
+</code></pre>
+<ul>
+<li><code>Label</code> is what the reader sees; <code>Key</code> is what is compared.</li>
+<li><code>Within</code> chains one filter under another (choosing an entity group narrows the entity list).</li>
+<li><code>Search = $true</code> asks for a type-to-search control.</li>
+</ul>
+<p>Reach says which views a dimension filters, and through which column of that view. A view not listed for a dimension is not filtered by it; this is how &quot;whole tenant&quot; is expressed, and it replaces any &quot;ignore filters&quot; logic in a front end.</p>
+<pre><code class="language-powershell">Views = @{
+    Licence_Projection = @{ Licence = 'SkuId'; LicenceClass = 'Class' }      # column names illustrative
+    Licence_Reconcile  = @{ Licence = 'SkuId'; LicenceClass = 'Class' }
+    Licence_Seat       = @{ Licence = 'SkuId'; Person = 'UserId'; Entity = 'EntityLabel'; EntityGroup = 'EntityGroupLabel' }
+    Licence_Cost       = @{ Licence = 'SkuId'; LicenceClass = 'Class' }
+}
+</code></pre>
+<p>Where a dimension reaches a view only through another view (a person's entity reaching a seat), the engine view should carry the column, so that reach stays a plain column match in both front ends.</p>
+<h2 id="pages">4. Pages</h2>
+<pre><code class="language-powershell">@{
+    Topic    = 'runway'              # row of StatusView; $null for a page with no state of its own
+    Name     = 'Pool and runway'     # page name on the rail; the engine's Title is a tooltip only
+    Question = 'How full is each pool, when does it run out, and what does it cost'
+    Filters  = @('Licence', 'LicenceClass')
+    Hidden   = $false                # $true for a page that is not on the rail: a detail page reached only by a drill link, or a variant kept for comparison
+    DrillKey = $null                 # a Dimension name when the page is a detail page, for example 'Person'
+    NothingChosen = 'Choose ...'     # required with DrillKey or Selection: the words the page says while nothing is chosen (typed, no digit); nothing chosen is never everything
+    Simulation = $true              # a what-if page; drawn only with a Selection
+    Selection = 'Person'             # the dimension whose ticked keys the simulation recalculates over (a strict filter: All means nothing ticked)
+    ListsFindings = $true           # the page lists findings or reclaim candidates: it carries the fixed line &quot;Signals, not proof.&quot; (section 10)
+    Decision = $true                # a page on which a person's own sign-in activity is never shown (every ListsFindings page is one; section 10)
+    WaitsForViews = @('View_Name')   # views this page waits for: left out, with a message, while one is not in the store
+    Rows     = @( ... )              # section 5
+}
+</code></pre>
+<p>The rail is not defined per page. Both generators build it from <code>Pages</code> in order (Name, link) joined to <code>StatusView</code> on Topic (Sentence, State). A page with <code>Topic = $null</code> shows its name only, or the fixed <code>RailHint</code> text if the page gives one.</p>
+<h2 id="rows-and-visuals">5. Rows and visuals</h2>
+<p>A row is a list of visuals. Each visual has <code>Id</code>, <code>Kind</code>, <code>Span</code> (1 to 12; the spans of a row add up to 12) and, where it matters, <code>Height</code> (<code>S</code>, <code>M</code>, <code>L</code>, <code>XL</code>).</p>
+<h3 id="values-and-conditions">5.1 Values and conditions</h3>
+<pre><code class="language-powershell">@{ Agg = 'count';    View = 'Licence_Demand'; Where = @( @{ Column = 'Shortfall'; Op = 'gt'; Value = 0 } ) }
+@{ Agg = 'sum';      View = 'Licence_Projection'; Column = 'Cost3M'; Format = 'whole'; UnitFrom = 'Currency' }
+@{ Agg = 'min';      View = 'Licence_Projection'; Column = 'RunOutDate'; Format = 'date' }
+@{ Agg = 'distinct'; View = 'Licence_Seat'; Column = 'UserId' }
+@{ Agg = 'value';    View = 'Licence_PackStatus'; Column = 'DataAsOfSentence' }       # single-row view
+</code></pre>
+<ul>
+<li><code>Agg</code>: <code>count</code>, <code>distinct</code>, <code>sum</code>, <code>min</code>, <code>max</code>, <code>value</code>.</li>
+<li><code>Where</code>: fixed conditions, all must hold. <code>Op</code>: <code>eq</code>, <code>ne</code>, <code>gt</code>, <code>ge</code>, <code>lt</code>, <code>le</code>, <code>in</code>, <code>empty</code>, <code>filled</code>. An element of the list may be an OR group, <code>@{ Any = @( condition, condition ) }</code> (at least two, one level only): the group holds when one of them holds. <code>Where</code> stands on a Tile (in <code>Value</code>), a Strip part, a <strong>Table</strong> and a <strong>Chart</strong> (rows of the view that are never listed or drawn).</li>
+<li><code>Format</code>: <code>whole</code>, <code>one</code> (one decimal), <code>percent</code>, <code>date</code>, <code>datetime</code>, <code>text</code>. <code>UnitFrom</code> names a column holding the unit or currency; when the rows in view hold more than one unit, the value is not shown and the visual says &quot;more than one currency&quot;.</li>
+<li><code>Empty</code>: what to show when there is no value. The default follows the aggregation: <code>count</code> and <code>distinct</code> show <code>0</code> (nothing counted is zero, a true statement, when the source is collected); <code>sum</code>, <code>min</code>, <code>max</code> and <code>value</code> show a dash. An explicit <code>Empty</code> wins: a number, or <code>$null</code> for a dash on a count. <code>Empty</code> is only a number or a dash; the words of the other two cases are in <code>Needs</code> and in the rule below.</li>
+<li><strong>A figure over nothing has three cases</strong> (docs\dashboard-writing.md): the source is collected and the count is truly zero: <code>0</code>; the source is not collected or not set up: the words of the source's <code>Needs</code> entry, never <code>0</code>; a filter that matches nothing: <code>nothing matches</code>, never <code>0</code>. A <code>Needs</code> table at the top of the file names the sources: <code>Needs = @{ SeatsCollected = @{ View = 'Feed'; Where = @( ... ); Words = 'not collected' }; PriceList = @{ View = 'Price'; Words = 'no price list loaded'; Money = $true } }</code>. A need holds when its view has at least one row (after its conditions). A visual lists the needs it depends on (<code>Needs = @('SeatsCollected')</code> on a Tile or Strip, on a table column, on a total). The first need that does not hold says its words in place of the figure; when all hold and the page's filters leave no row of the view, the tile says <code>nothing matches</code>; on a detail page with nothing chosen it says <code>nothing chosen</code>. The words are typed, one line, without a digit.</li>
+<li><strong>A need must point at a view that has rows only when the thing exists.</strong> A need holds when its view has a row, so a view that lists something for every licence (a price view with one row per licence, priced or not) never fails. The licences pack points the price list at its pack status view with a condition on the need: <code>PriceList = @{ View = 'Licence_PackStatus'; Where = @( @{ Column = 'Currencies'; Op = 'filled' } ); Words = 'no price list loaded'; Money = $true }</code>. The pack status view always has its one row; <code>Currencies</code> (the distinct currencies of the usable prices) is filled only while a usable price exists (a number and a currency; a price row with no currency is not used), so the need does not hold, and the pages say <code>no price list loaded</code>, while no usable price exists. A need is the conditions of its <code>Where</code> over its view (<code>eq</code>, <code>ne</code>, <code>gt</code>, <code>ge</code>, <code>lt</code>, <code>le</code>, <code>in</code>, <code>empty</code>, <code>filled</code>, and OR groups), the same format as a visual's <code>Where</code>.</li>
+<li><strong>A need never reads the view of the visual that has it.</strong> A need that points at the view the visual itself reads would name that view twice in one statement; the validator refuses it with a sentence naming the need and the view. Point the need at another view (the pack status view, a feed view), or put the condition in the visual's <code>Where</code>. This is the choice made (refuse, not fold into the same read): the need is a statement about the source being there at all, not about the rows in view.</li>
+<li><strong>One statement names a view once, and tests a need once.</strong> SQLite 3.54.1 (the version of the Grafana SQLite data source) expands a view or a common table expression again at every mention in a statement, which can stop the statement (&quot;VIEWs and/or subqueries nested too deep&quot;, &quot;no such table&quot;) or multiply its cost. No statement the generator writes names one view twice: the parts of a strip that share a view are the columns of one aggregate (each part's own conditions inside it); the test for more than one currency is made in the same read as the figures (the MIN and MAX of the valued unit, or a window over the groups of a chart); the largest value of a split bar drawn as columns is a window over the table's own rows. A need that a statement uses more than once (one money column after another, a totals row, the parts of a strip) is tested once: the statement joins a one-row table of the need's flags (<code>CROSS JOIN (SELECT NOT EXISTS (...) AS f0) AS nf</code>), or, for a totals row, computes the figures in an inner select beside the flags. A need used once stays where it is used. <code>tests\Test-PageDefGrafana.ps1</code> counts, over the generated licences pages, the statements that name a view twice (D2) and asserts none.</li>
+<li><strong>Money</strong> is shown only with a currency from a loaded price list. Two conditions, on every kind, and the validator fails a visual that misses one (the full rule is in section 10): the amount names a need marked <code>Money = $true</code> (<code>Needs</code> on a Tile, a Strip, a Chart, a table column, a bar column, a total), and the amount carries its currency (<code>UnitFrom</code> on a tile value, a strip part, a chart value, a total; in a table the currency column beside it, or the money note as the table's <code>NoteColumn</code>).</li>
+<li>A condition on an empty value is false for <code>eq</code>, <code>ne</code>, <code>gt</code>, <code>ge</code>, <code>lt</code>, <code>le</code> and <code>in</code>; only <code>empty</code> (no value, or an empty text) and <code>filled</code> look at emptiness.</li>
+<li><code>Format = 'percent'</code> and every bar value are rounded down to one decimal, so a share that is not full never reads 100. <code>date</code> is <code>yyyy-MM-dd</code>, <code>datetime</code> is <code>yyyy-MM-dd HH:mm</code>. <code>whole</code> and <code>one</code> are not rounded in the data; the front end rounds for display.</li>
+<li><code>UnitFrom</code>: the units are those of the rows that hold a value. With more than one the visual has no figure and says &quot;more than one currency&quot;. A strip joins the units of all its parts.</li>
+</ul>
+<h3 id="kinds">5.2 Kinds</h3>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Shows</th>
+<th>Keys beyond Id, Span, Height</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Verdict</code></td>
+<td>one sentence with its state</td>
+<td><code>Verdict</code> (key in VerdictView) or <code>Topic</code> (row in StatusView); <code>Size</code> = <code>Lead</code> or <code>Normal</code>; <code>Source</code>, note</td>
+</tr>
+<tr>
+<td><code>Tile</code></td>
+<td>one figure with a title</td>
+<td><code>Title</code>, <code>Value</code>; <code>StateFrom</code> = a Topic, when the tile should carry that topic's state; <code>Source</code>, note</td>
+</tr>
+<tr>
+<td><code>Table</code></td>
+<td>rows of one view</td>
+<td><code>Title</code>, <code>View</code>, <code>Where</code>, <code>Columns</code>, <code>Sort</code>, <code>Drill</code>, <code>GroupBy</code>, <code>Totals</code>; <code>Source</code>, note</td>
+</tr>
+<tr>
+<td><code>Chart</code></td>
+<td>categories or time against values</td>
+<td><code>Title</code>, <code>Form</code> (<code>bars</code>, <code>columns</code>, <code>stacked</code>, <code>share</code>, <code>line</code>), <code>View</code>, <code>Where</code>, <code>Category</code>, <code>Series</code> (on every form: one bar, segment or line per value of the column), <code>Values</code> (each <code>Label</code>, <code>Agg</code>, <code>Column</code>, <code>Format</code>, and <code>UnitFrom</code> for an amount; several only on a <code>line</code> without <code>Series</code>: one line per measure, named by its <code>Label</code>), <code>Sort</code> (by a value; with a <code>Series</code> the categories are ordered by the sum of their series), <code>Needs</code>; <code>Source</code>, note</td>
+</tr>
+<tr>
+<td><code>Strip</code></td>
+<td>one bar across the width, split into parts</td>
+<td><code>Title</code>, <code>Parts</code> (each a Value with a <code>Label</code> and a <code>Role</code>, and optionally <code>Within</code>), <code>Needs</code>; <code>Source</code>, note</td>
+</tr>
+<tr>
+<td><code>Note</code></td>
+<td>fixed explanatory text, of one or several lines; the panel is as high as the text needs at its width (a <code>Height</code> can make it higher, never lower)</td>
+<td><code>Text</code></td>
+</tr>
+<tr>
+<td><code>Banner</code></td>
+<td>a full-width warning line: the state dot, then the words</td>
+<td><code>Text</code> (typed, one line, no digit), <code>State</code></td>
+</tr>
+</tbody>
+</table>
+<p>A Tile, Table, Chart and Strip may carry <code>Subject = 'Application'</code> (section 10).</p>
+<p><strong><code>Form = 'share'</code></strong> is the share of a total, in percent: one value, with <code>Agg</code> <code>count</code> or <code>sum</code>. Without a <code>Series</code> every category is its share of all the categories in view; with a <code>Series</code> every series is its share of its category, stacked to 100. Shares are rounded down to one decimal, so the parts of a total add up to 100 less the rounding. A total of zero has no shares.</p>
+<p><strong>Money on a chart.</strong> A value that is an amount carries <code>UnitFrom</code> and the chart names the price-list need (<code>Needs = @('PriceList')</code>). A chart cannot say words, so a thin line directly under it says the currency of the amounts; while the need does not hold the chart draws nothing and the line says the words of the need, and while the amounts in view have more than one currency the chart draws nothing and the line says &quot;more than one currency&quot; (two currencies are never added up). A chart with a need that is not money (a source that may not be collected) gets the same line for its words.</p>
+<p>Titles are one line.</p>
+<p><strong><code>Source</code></strong> is the views the visual reads, one name or a list; it is hover text, never in the way of the reader. Every kind that reads a view has it (<code>Verdict</code>, <code>Tile</code>, <code>Table</code>, <code>Chart</code>, <code>Strip</code>); the validator requires it and checks that it lists every view the visual names and no other (the Status view of a <code>StateFrom</code> or <code>NoteFrom</code>, and the view of a <code>NoteColumn</code>, may be listed too).</p>
+<p><strong>A note</strong> is one line the reader must see without hovering. It is optional and one of three forms, never two:</p>
+<ul>
+<li><code>Note = '...'</code>: typed text, for a fixed explanation only. A typed note contains no digit: a number in a note must come from a view, so it can change without anyone editing the file (the validator rejects a digit).</li>
+<li><code>NoteFrom = '&lt;topic&gt;'</code>: the <code>Note</code> column of that topic's row in the Status view (for example the thresholds of the runway topic, which are settings).</li>
+<li><code>NoteColumn = @{ View = '...'; Column = '...' }</code>: a column of a single-row view, for a note that is a fact which can change. A view with more than one row is an error.</li>
+</ul>
+<p><strong><code>StateFrom</code></strong> on a tile: the tile carries the state of that topic, from the Status view by Topic. A tile whose topic row is missing shows no state, never a default colour.</p>
+<p><strong>Strip parts.</strong> A part is a Value with <code>Label</code> and <code>Role</code>. A part may carry <code>Within = '&lt;Label of another part&gt;'</code>: an &quot;of which&quot; value. It never adds to the strip's total, and it is never larger than its parent; the validator fails a <code>Within</code> that names no part, and the evaluator fails a value larger than its parent. A part inside another is one level only.</p>
+<h3 id="table-columns">5.3 Table columns</h3>
+<pre><code class="language-powershell">Columns = @(
+    @{ Header = 'Licence';  Column = 'ProductName' }
+    @{ Header = 'Pool used'; Bar = @{ Column = 'UtilisationPercent'; Of = 100; StateColumn = 'RunwayStateKey' } }
+    @{ Header = 'Run-out';  Column = 'RunOutDate'; Format = 'date' }
+    @{ Header = 'Weeks';    Column = 'WeeksToRunOut'; Format = 'one' }
+    @{ Header = 'State';    Column = 'RunwayState'; StateColumn = 'RunwayStateKey' }
+)
+Sort  = @( @{ Column = 'WeeksToRunOut'; Order = 'asc'; EmptyLast = $true } )
+Drill = @{ Page = 'person'; Key = 'UserId' }
+</code></pre>
+<ul>
+<li>A column is a column of the table's <code>View</code>. A table has one view; if a row needs a label from elsewhere, the engine view carries it. This rule exists because a table fed by two views multiplied its rows in the Power BI report.</li>
+<li><code>Bar</code>: a bar drawn in the cell. <code>Of</code> is a number or <code>'largest'</code> (the largest value in the table). <code>StateColumn</code> names a column holding a state keyword. <strong>The form is the same in both front ends:</strong> the state is a coloured dot in front of the bar or the word, and the bar and the word stay neutral. A column with a state is never coloured by itself.</li>
+<li><code>Bar</code> with <code>Parts</code> (several columns in one bar, each with a <code>Role</code> that is a state keyword) is a split bar. <code>SplitAs</code> says how a front end draws it where it cannot draw several parts in one cell: <code>'chart'</code> (the default) a stacked bar chart beside the table, same rows in the same order; <code>'columns'</code> one narrow bar column per part, each a share of the same maximum (the largest single part value in the rows in view), which lines up row by row.</li>
+<li><code>Sort</code> uses columns only, never a hidden sentinel. Rows with no value come first on an ascending sort, unless <code>EmptyLast</code> puts them at the end (on a descending sort they come last). Ties are broken by the first listed column, ascending, written out as an explicit second sort key, so a table and a chart beside it keep one order.</li>
+<li><code>GroupBy</code> (the Header of a plain column, in a list) asks for an expandable grouping of the same rows, the &quot;matrix&quot; form, with subtotals: a column with <code>Subtotal = 'sum'</code> (or <code>min</code>, <code>max</code>, <code>count</code>) is aggregated per group, over <strong>all</strong> the rows of the group in view, not only the rows the table shows. A subtotal of an amount needs the currency column in the table: a group that holds two currencies has no subtotal, and none is shown while the price list is not loaded. <code>AlsoFlat = $true</code> (a switch between the flat table and the matrix) is not drawn.</li>
+<li><code>Totals = @( @{ Header = 'Seats'; Agg = 'sum'; Format = 'whole' } )</code> adds a totals row under the table: the label <code>Total</code> in the first column, the aggregate of each named column over <strong>all</strong> the rows in view (not the rows the table shows). An amount total carries <code>UnitFrom</code> and a <code>Needs</code> entry marked <code>Money</code>.</li>
+<li>A column may carry <code>Needs = @('PriceList')</code>: it says the words of the need that does not hold instead of its value. A bar cannot say words: a <code>Bar</code> column with <code>Needs</code> shows nothing while the need does not hold (the currency column beside it says the words when it carries the same need).</li>
+<li><code>Drill = @{ Page = 'Person'; Key = 'UserId' }</code> goes to a page of this file. <code>Drill = @{ File = 'apps.pages.psd1'; Page = 'App passport'; Key = 'AppId' }</code> goes to a page of another pages file beside this one: the link carries that file's own uid and that page's own key variable; the file and the page must exist and the page must have a <code>DrillKey</code>.</li>
+</ul>
+<h3 id="the-default-need-what-a-figure-rests-on">5.4 The default need: what a figure rests on</h3>
+<p>An empty or not-collected value never reads as zero or &quot;no&quot;. So every Tile, Table, Chart and Strip has a need of its own <strong>without the definition saying anything</strong>: the basis of the view it reads, from the kept tables <code>Mgg_ViewBasis</code> (one row per view: <code>Basis</code> complete, partial or not collected, <code>Sentence</code>, <code>MissingFeeds</code>, and <code>Short</code>, two or three words: <code>Not collected</code>, <code>Partly collected</code>, NULL when complete) and <code>Mgg_ViewFeedState</code> (one row per view and feed: <code>Role</code> main, other or evidence, <code>Collected</code>). A Tile reads the view of its <code>Value</code>, a Table and a Chart their <code>View</code>, a Strip the views of its parts; a visual that reads several views takes the worst basis.</p>
+<p>Grafana interpolates a panel <strong>title</strong> and a panel <strong>description</strong>, not a panel's no-value text (measured in Grafana 13.4.0). So the words reach the page through hidden query variables, two per distinct set of views on a page (<code>mggbasis1</code>, <code>mggbasisd2</code>, ...; one query each per load, kept tables only): the first holds the separator <code>·</code> and the short words in lower case (<code> · not collected</code>, <code> · partly collected</code>) and is an EMPTY text while the view is complete, so the title is unchanged then and no separator dangles; the second holds <code>; </code> and the full <code>Sentence</code> and is the tail of the description. The variables are hidden, single-valued, and carried by no link (the rail carries the filters of the page only; a variable passed in a link is not refreshed on load).</p>
+<table>
+<thead>
+<tr>
+<th>Basis of the view</th>
+<th>Tile</th>
+<th>Table, Chart, Strip</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>not collected</td>
+<td>the short words (<code>Not collected</code>) in the value, at AUTO size (no fixed size: Grafana fits the words on one line; a fixed size made figures look like captions); no title tail (the value says it); the description ends with the full Sentence</td>
+<td>no row (a strip: every part empty); the title ends <code> · not collected</code>; the description ends with the full Sentence; the static no-value text is <code>nothing to show</code></td>
+</tr>
+<tr>
+<td>partial, the main feed read only in part</td>
+<td>the short words <code>Partly collected</code>; the title STARTS with <code>partial · </code> (a narrow tile cuts a tail, and a partial figure must not lose its warning)</td>
+<td>no row; <code> · partly collected</code></td>
+</tr>
+<tr>
+<td>partial, another (other or evidence) feed missing</td>
+<td>the figure stays; the title starts <code>partial · </code>; the description has the sentence</td>
+<td>the rows stay; the same title and description</td>
+</tr>
+<tr>
+<td>complete, or no row for the view</td>
+<td>the figure</td>
+<td>the rows</td>
+</tr>
+</tbody>
+</table>
+<p>No fake row: a table over a view that was not collected returns no row. A panel with no rows over a complete view keeps its meaning through the static text <code>nothing to show</code> (a panel that rests on the basis has that text in every state: it cannot hold a variable). A tile whose figure is NULL over a collected view and which has a <code>StateFrom</code> says the <code>Sentence</code> of that topic, not a dash. Order on a tile: nothing chosen, the basis words, a need that does not hold (fixed words), nothing matches, the figure.</p>
+<ul>
+<li><strong>Short words are at most 16 characters</strong> (<code>Not collected</code>, <code>Partly collected</code>). The <code>Words</code> of a need with <code>WordsFrom</code> are the short words of a tile: the validator refuses more than 16 characters (say <code>Not evaluated</code>, not <code>Rule not evaluated</code>). A table, chart or time series that rests on the basis has the static no-value text <code>nothing to show</code>; whether a bar chart or a time series draws it for an empty frame is up to Grafana (a bar chart was seen to say &quot;no data&quot;; a time series with an empty frame draws empty axes): where it does not, the title tail is the signal.</li>
+<li><strong>A store refreshed only with <code>-RefreshKept</code></strong> keeps the old text of <code>Mgg_ViewBasis</code> and has no column <code>Short</code>: the generator stops (exit 3) and says to reinstall the report packs.</li>
+<li><strong>Layout (round 26)</strong>: a tile has ONE field. The state of its <code>StateFrom</code> topic is a coloured circle at the START of its title (green, yellow, red, blue) through a hidden variable, one per status topic (<code>mggbasisstateN</code>; kept tables only, single value, never in a link); with a partial basis the order is <code>partial · </code>, circle, title (the partial mark always starts the title). The rule L2 counts fields, so a generated tile never breaks it and hand-made pages are judged as before. A verdict strip is 2 grid rows high for one line of its longest sentence (about 140 characters), 3 when it wraps (lines + 1: a table row is 36 px, a grid row 30 px). The subtitles of a row are all as high as the tallest, so the tiles do not stagger and the subtitle stays visible. A dashboard with no time series hides its time picker and has a constant time range (no <code>now</code>); a dashboard with a time series still has <code>now-90d</code>: classic dashboard JSON cannot take a time range from data. The rail shows the coloured circle only (the state word column is hidden) and its sentence wraps. A chart that is not collected keeps its height: a panel height is static in the JSON.</li>
+<li><strong>The sentence in plain sight</strong>: <code>ShowSentence = $true</code> on a Table, Chart or Strip adds the full Sentence as one transparent row under the chart (one grid row, no border; it has text only while the basis is not complete) or in the note under the table (with a separator before &quot;Showing the first 50 of N rows&quot;). Off by default.</li>
+<li><strong>Opt out</strong>: <code>Basis = 'off'</code> on the visual (pure setup and status counts, which rest on no feed). <strong>Another basis</strong>: <code>Basis = @('Other_View')</code> rests the visual on the basis of those views instead of the view it reads.</li>
+<li><strong>Override with a need of your own</strong> (a tile that rests on a feed other than the main feed of its view): a <code>Needs</code> entry over <code>Mgg_ViewBasis</code> or <code>Mgg_ViewFeedState</code> replaces the default of the visual that names it:
+<code>PoolRead = @{ View = 'Mgg_ViewFeedState'; Where = @( @{ Column = 'View'; Op = 'eq'; Value = 'Licence_Projection' }, @{ Column = 'Feed'; Op = 'eq'; Value = 'graph-licenses' } ); Holds = @( @{ Column = 'Collected'; Op = 'eq'; Value = 'complete' } ); WordsFrom = 'Sentence'; Words = 'Pool not read' }</code>.
+<code>Where</code> picks the row, <code>Holds</code> is what it must meet, <code>Words</code> (typed, no digit) is the SHORT words a tile says while it does not, and <code>WordsFrom</code> is the column that is the full sentence (the line under a chart with <code>ShowSentence</code>). WordsFrom works on the <code>Needs</code> of a Tile, Table, Chart or Strip, not on a column or a total; a Table takes only such needs over the two kept tables. Other needs (the price list) stay as they were and are added to the default.</li>
+<li><strong>A need that marks instead of saying words</strong> (<code>Mark = $true</code>): the figure, or the rows, stay and the visual carries the partial mark while a row of <code>Where</code> does not meet <code>Holds</code>: a tile starts its title with <code>partial · </code>, a table, chart or strip ends it with <code> · partly collected</code>. Use it where a feed that is missing makes the figure a lower bound that is still true (findings or holders counted from what was read), and keep a need with <code>WordsFrom</code> for a figure that is simply wrong without the feed. <code>Where</code> and <code>Holds</code> are written as for <code>WordsFrom</code> (<code>Holds</code> is what a row must meet for the figure to be complete); <code>Words</code> is required and is not shown. The need must read a kept table (<code>Mgg_...</code>: the mark reaches the title through the same hidden variables as the words, which never read a plain view), it is no basis need (the default of the visual stays, and the mark is added to it) and it never says words. Words win: while another need with <code>WordsFrom</code> of the visual fails, the tile says its words and has no mark. A rule that is Partial in <code>Mgg_RuleStateKept</code> (a soft feed, <code>~feed</code> in <code>rule-feeds.txt</code>) is marked by <code>Where</code> Pack and Rule, <code>Holds</code> State <code>ne</code> <code>Partial</code>; the same tile also has the words need over the same table (State <code>ne</code> <code>Not collected</code>), so the three states read: evaluated, the plain figure; Partial, the figure with <code>partial · </code>; not evaluated, <code>not evaluated</code>. A rule need reads <code>Mgg_RuleStateKept</code>, never the live view <code>Mgg_RuleState</code> (a hidden variable and a statement that names two views over it break the limit below). Not allowed on a column or a total (they cannot say it). Pinned in <code>tests\Test-PageDefGrafana.ps1</code> (E9b to E9f).</li>
+<li><strong>Limits kept</strong>: no query names a view twice (<code>Mgg_ViewBasis</code> and <code>Mgg_ViewFeedState</code> are tables and may be read often); no query reads the wall clock; no threshold colours a figure, so a zero over a basis that is not complete is never green.</li>
+<li><strong>A definition waits for the two tables</strong>: a store without them (no pack installed yet: every pack install brings them with the home report) gives the message <code>waiting for the views Mgg_ViewBasis, Mgg_ViewFeedState</code> and nothing is generated (exit 4), unless every visual says <code>Basis = 'off'</code>.</li>
+<li><strong>Several files of one pack</strong>: <code>-PagesPath a.pages.psd1, b.pages.psd1</code> reads them as one definition. A need, dimension or view table that two files define with different content is an error (exit 3, naming both files); no file silently wins (<code>Join-PdDefinitions</code> in <code>tools\lib\PageDefValidate.ps1</code>).</li>
+<li><strong>The gate</strong>: <code>tests\Test-GeneratedPagesNotCollected.ps1</code> makes each feed of a pack never attempted, then failed, rebuilds the kept results, runs every generated tile, table, chart and strip of the pack, and fails when a tile over a not collected view does not say short words, or a table or chart over it draws a row or is mute (its title, with the hidden variable resolved on that store, must say <code>not collected</code>). The list of packs it covers is data at the top of the suite (<code>$PacksCovered</code>).</li>
+<li><strong>The gate that a plain figure does not move</strong> (<code>tests\Test-PlainFiguresHold.ps1</code>, fails the build): for every feed of a switched pack (and of the licences pages), never attempted and failed, a visual that shows a PLAIN figure (no mark, not words) must show the same value as on the full store; a marked figure may differ; words always pass. Visuals are matched by dashboard uid and the id in the panel description (<code>[&lt;id&gt;] Source:</code>), never by title or panel id. Left out as status by design: verdict strips, the About page, visuals with <code>Basis = 'off'</code>, tables over <code>Mgg_RuleState</code> and <code>Room_TrendState</code>. A planted visual whose figure moves unmarked is the control. The same suite reads <code>tests\pages\&lt;pack&gt;.expected.psd1</code> (what each visual says, per feed and state): a page that says less than expected fails, one that says more is counted as a warning. It also prints, for the hand-made pages that remain, how many plain figures move (report only, never a failure). The five packs' own suites (<code>tests\Test-&lt;Pack&gt;Dashboards.ps1</code>) run the Sums and Equal entries of <code>tests\pages\&lt;pack&gt;.checks.psd1</code> (<code>tests\pages\CHECKS.md</code>).</li>
+</ul>
+<h2 id="agreed-fallbacks">6. Agreed fallbacks</h2>
+<table>
+<thead>
+<tr>
+<th>Wanted</th>
+<th>Power BI</th>
+<th>Grafana</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Split bar in a table cell</td>
+<td>drawn in the cell (<code>SplitAs</code> is ignored)</td>
+<td><code>SplitAs = 'chart'</code> (default): a stacked bar chart placed beside the table, same rows, same order. <code>SplitAs = 'columns'</code>: one narrow bar column per part, same maximum, lines up row by row</td>
+<td></td>
+<td>Bar with a &quot;today&quot; marker</td>
+<td>drawn in the cell</td>
+<td>plain bar; the marker is dropped and the date columns stay</td>
+</tr>
+<tr>
+<td><code>GroupBy</code> with <code>AlsoFlat</code></td>
+<td>two forms with a switch</td>
+<td>two tabs</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>Strip</code></td>
+<td>one drawn bar</td>
+<td>one horizontal stacked bar</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Clicking a bar to filter the page</td>
+<td>built in</td>
+<td>not offered; filters only</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>StateFrom</code> on a tile</td>
+<td>a coloured edge on the tile</td>
+<td>a state dot beside the figure: a second field of the same stat panel, drawn by a value mapping per state; a missing topic row draws nothing</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>A strip part <code>Within</code> another</td>
+<td>a marked value inside the parent's segment, not added</td>
+<td>not stacked: a separate marked line under the strip, &quot;of which <label>: <figure and unit>&quot;</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>Note</code> of any form</td>
+<td>a text line above the visual</td>
+<td>one thin stat panel above the visual, left-aligned</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>Source</code></td>
+<td>hover text</td>
+<td>hover text (the panel description)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Rail</td>
+<td>drawn at the left of every page</td>
+<td>one shared panel at the left of every dashboard</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Drill link</td>
+<td>the page's drill-through</td>
+<td>a link on the row, filters carried</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Simulation pages (&quot;what if&quot;) with a <code>Selection</code></td>
+<td>the reader ticks accounts or owners, the report recalculates</td>
+<td>the selection is a multi-select dashboard variable of the page (the list of the dimension, searchable, All = nothing ticked); every visual that the dimension reaches counts only the ticked keys, and says <code>nothing chosen</code> while none is ticked. No plugin and no panel beyond stat, table and text. Not drawn: ticking in a table with check boxes, a &quot;before and after of one figure&quot; (section 11)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>A simulation without a <code>Selection</code></td>
+<td>recalculated in the report</td>
+<td>left out</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Banner</td>
+<td>a full-width line</td>
+<td>a one-row table: the state dot, then the typed words</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>A detail page with nothing chosen</td>
+<td>the page asks for a choice</td>
+<td>one line under the head band says the page's <code>NothingChosen</code> words; the key variable counts All as nothing, so tiles say <code>nothing chosen</code> and tables are empty (never everybody)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Totals row</td>
+<td>the total of the visual</td>
+<td>one more table panel directly under the table, same columns, over all the rows in view; the note line goes under it</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Matrix with subtotals (<code>GroupBy</code>, <code>Subtotal</code>)</td>
+<td>a matrix</td>
+<td>Grafana's own &quot;group to nested table&quot; transformation: one expandable row per group with the subtotal columns. The transformation could only add up the rows the query returns (the first N of M), so the subtotal is computed by the query over all the rows of the group (a window over the group columns) and carried on every row as <code>&lt;Header&gt; (subtotal)</code>, hidden in the rows; the transformation shows that value as <code>&lt;Header&gt; (sum)</code></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>A <code>Series</code> on <code>bars</code>, <code>columns</code>, <code>stacked</code>, <code>share</code></td>
+<td>one bar or segment per series</td>
+<td>the query returns one row per category and series; Grafana's &quot;grouping to matrix&quot; transformation turns the series into fields of one bar chart, with a legend</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>Form = 'share'</code></td>
+<td>a 100 percent stacked bar</td>
+<td>the share is computed in the query (percent, 0 to 100), drawn as horizontal bars and stacked normally; Grafana's own percent stacking is not used (house rule U1)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Money on a chart</td>
+<td>the unit in the axis or the title</td>
+<td>one thin line directly under the chart: the currency, &quot;more than one currency&quot;, or the words of the need; in the last two cases the chart has no bar</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>A file whose pages are all hidden</td>
+<td>no navigation</td>
+<td>the rail panel stays, with no row, and says <code>no pages</code></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>A <code>Note</code> longer than one line of its width</td>
+<td>the text box grows</td>
+<td>the panel is as high as the text needs (the estimate of house rule L1); the head band grows the same way for a long question</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>A drill into a page of another file</td>
+<td>a drill-through to another report</td>
+<td>a link by that file's uid, setting that page's key variable</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>More than four tiles in a row</td>
+<td>wrap above five</td>
+<td>wrap into rows of at most four (prefer equal rows)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>A generator that meets something it cannot draw and that has no fallback here stops with an error naming the page and the visual Id.</p>
+<h2 id="worked-example">7. Worked example</h2>
+<p>The licences pack, as the file <code>reports\licences\licences.pages.psd1</code> holds it (this block is a copy; the file is the master). Briefing shows the engine-driven kinds; Pool and runway is an ordinary page with filters, tiles, a table with a bar cell and charts; Briefing variant is a hidden page that repeats the table row of the briefing with the split bar drawn as columns, so a reader can compare the two forms. <strong>The file waits for the status and verdict views</strong> (<code>WaitsForViews</code>): the generator says so and makes nothing until they are in the store. The constructs added later (<code>Where</code> on a table or chart, OR groups, <code>Totals</code>, <code>GroupBy</code>, banners, nothing chosen, a drill into another file, a simulation) are shown by the test pack <code>tests\fixtures\pagedef-test.pages.psd1</code>, which runs on invented views.</p>
+<pre><code class="language-powershell"># Page definition of the licences pack, format 1 (docs\page-definition.md, section 7 made real).
+# Visual keys: Source (the views it reads, hover text), Note (one visible line: typed text without digits, NoteFrom a topic, NoteColumn a column of a single-row view).
+# Data only: no SQL, no sentence, no threshold, no colour. Key and column names were checked against reports\licences\views.sql.
+#
+# The status and verdict views and the Class column of the per-licence views are made by reports\licences\views.sql (this tree). A per-licence detail page ('licence') does not exist, so the Drill of 4.10 is left out.
+@{
+    Format         = 1
+    Pack           = 'licences'
+    Title          = 'Licences'
+    StatusView     = 'Licence_Status'
+    VerdictView    = 'Licence_Verdict'
+    PackStatusView = 'Licence_PackStatus'
+
+    # A figure that needs a source says words, never 0, while the source is not there; money needs the price list (docs\page-definition.md, section 10).
+    Needs = @{
+        PriceList = @{ View = 'Licence_PackStatus'; Where = @( @{ Column = 'Currencies'; Op = 'filled' } ); Words = 'no price list loaded'; Money = $true }
+    }
+
+    Dimensions = @{
+        Licence      = @{ View = 'Licence_Product'; Label = 'ProductName';      Key = 'SkuId';            Title = 'Licence' }
+        LicenceClass = @{ View = 'Licence_Product'; Label = 'Class';            Key = 'Class';            Title = 'Licence class' }
+        EntityGroup  = @{ View = 'Licence_Person';  Label = 'EntityGroupLabel'; Key = 'EntityGroupLabel'; Title = 'Entity group' }
+        Entity       = @{ View = 'Licence_Person';  Label = 'EntityLabel';      Key = 'EntityLabel';      Title = 'Entity'; Within = 'EntityGroup' }
+        Person       = @{ View = 'Licence_Person';  Label = 'PersonLabel';      Key = 'UserId';           Title = 'Person'; Search = $true }
+    }
+
+    Views = @{
+        Licence_Product     = @{ Licence = 'SkuId'; LicenceClass = 'Class' }
+        Licence_Projection  = @{ Licence = 'SkuId'; LicenceClass = 'Class' }
+        Licence_Reconcile   = @{ Licence = 'SkuId'; LicenceClass = 'Class' }
+        Licence_Demand      = @{ Licence = 'SkuId'; LicenceClass = 'Class' }
+        Licence_UserChange  = @{ Licence = 'SkuId'; LicenceClass = 'Class' }
+        Licence_PoolHistory = @{ Licence = 'SkuId'; LicenceClass = 'Class' }
+        Licence_Cost        = @{ Licence = 'SkuId'; LicenceClass = 'Class' }
+        Licence_ReclaimCost = @{ Licence = 'SkuId'; LicenceClass = 'Class' }
+        Licence_Seat        = @{ Licence = 'SkuId'; Person = 'UserId'; Entity = 'EntityLabel'; EntityGroup = 'EntityGroupLabel' }
+    }
+
+    Pages = @(
+        @{
+            Topic = 'briefing'; Name = 'Briefing'; Question = 'What to look at first'
+            Filters = @()
+            Rows = @(
+                , @( @{ Id = 'B.1'; Kind = 'Verdict'; Span = 12; Verdict = 'runway'; Size = 'Lead'; Source = 'Licence_Verdict' } )
+                , @( @{ Id = 'B.2'; Kind = 'Verdict'; Span = 12; Verdict = 'group-licensing'; Size = 'Normal'; Source = 'Licence_Verdict' } )
+                , @( @{
+                        Id = 'B.3'; Kind = 'Strip'; Span = 12; Height = 'S'
+                        Title = 'Where the money goes, per year'
+                        Source = @('Licence_Cost', 'Licence_ReclaimCost', 'Licence_PackStatus'); Needs = @('PriceList')
+                        Note = 'Full width is what is bought.'
+                        Parts = @(
+                            @{ Label = 'Consumed';            Role = 'neutral'; Agg = 'sum'; View = 'Licence_Cost';        Column = 'ConsumedPerYear'; UnitFrom = 'Currency' }
+                            @{ Label = 'Unused';              Role = 'warn';    Agg = 'sum'; View = 'Licence_Cost';        Column = 'UnusedPerYear';   UnitFrom = 'Currency' }
+                            # &quot;of which&quot;: a value inside 'Unused', shown as its own line under the strip, never added to the total
+                            @{ Label = 'Certain to take back'; Role = 'good'; Within = 'Unused'; Agg = 'sum'; View = 'Licence_ReclaimCost'; Column = 'ReclaimPerYear'; UnitFrom = 'Currency' }
+                        )
+                    } )
+                , @(
+                    @{
+                        Id = 'B.4'; Kind = 'Table'; Span = 6; Height = 'XL'
+                        Title = 'Which pool runs out first'
+                        Source = 'Licence_Projection'
+                        NoteFrom = 'runway'
+                        View = 'Licence_Projection'
+                        Columns = @(
+                            @{ Header = 'Licence';   Column = 'ProductName' }
+                            @{ Header = 'Pool used'; Bar = @{ Column = 'UtilisationPercent'; Of = 100; StateColumn = 'RunwayStateKey' } }
+                            @{ Header = 'Run-out';   Column = 'RunOutDate'; Format = 'date' }
+                            @{ Header = 'Weeks';     Column = 'WeeksToRunOut'; Format = 'one' }
+                            @{ Header = 'Buy 3M';    Column = 'UnitsToBuy3M'; Format = 'whole' }
+                            @{ Header = 'Cost 3M';   Column = 'Cost3MText'; Needs = @('PriceList') }
+                            @{ Header = 'State';     Column = 'RunwayState'; StateColumn = 'RunwayStateKey' }
+                        )
+                        Sort = @( @{ Column = 'WeeksToRunOut'; Order = 'asc'; EmptyLast = $true } )
+                    }
+                    @{
+                        Id = 'B.5'; Kind = 'Table'; Span = 6; Height = 'XL'
+                        Title = 'Membership against licences'
+                        Source = 'Licence_Reconcile'
+                        Note = 'Group members against people licensed through the group.'
+                        View = 'Licence_Reconcile'
+                        Columns = @(
+                            @{ Header = 'Licence';     Column = 'ProductName' }
+                            @{ Header = 'Members / licensed'; Bar = @{ Parts = @(
+                                    @{ Column = 'UsersViaGroup';         Role = 'neutral' }
+                                    @{ Column = 'MembersWithoutLicence'; Role = 'warn' } ); Of = 'largest' } }
+                            @{ Header = 'Members';     Column = 'GroupMembers'; Format = 'whole' }
+                            @{ Header = 'Licensed';    Column = 'UsersViaGroup'; Format = 'whole' }
+                            @{ Header = 'No licence';  Column = 'MembersWithoutLicence'; Format = 'whole' }
+                            @{ Header = 'Not member';  Column = 'LicensedNotMember'; Format = 'whole' }
+                            @{ Header = 'Unexplained'; Column = 'Unexplained'; Format = 'whole' }
+                        )
+                        Sort = @( @{ Column = 'Unexplained'; Order = 'desc' } )
+                    }
+                )
+            )
+        }
+
+        @{
+            Topic = 'runway'; Name = 'Pool and runway'
+            Question = 'How full is each pool, when does it run out, and what does it cost'
+            Filters = @('Licence', 'LicenceClass')
+            Rows = @(
+                , @( @{ Id = '4.0'; Kind = 'Verdict'; Span = 12; Verdict = 'runway'; Size = 'Normal'; Source = 'Licence_Verdict' } )
+                , @(
+                    @{ Id = '4.1'; Kind = 'Tile'; Span = 2; Title = 'Fullest pool'; Source = 'Licence_Projection'; Note = 'Consumed over purchased units'
+                       Value = @{ Agg = 'max'; View = 'Licence_Projection'; Column = 'UtilisationPercent'; Format = 'percent' } }
+                    @{ Id = '4.2'; Kind = 'Tile'; Span = 2; Title = 'Earliest run-out'; Source = 'Licence_Projection'; Note = 'At the current weekly growth'; StateFrom = 'runway'
+                       Value = @{ Agg = 'min'; View = 'Licence_Projection'; Column = 'RunOutDate'; Format = 'date' } }
+                    @{ Id = '4.3'; Kind = 'Tile'; Span = 2; Title = 'Cost to last three months'; Source = @('Licence_Projection', 'Licence_PackStatus'); Needs = @('PriceList'); Note = 'Units to buy at the price table price'
+                       Value = @{ Agg = 'sum'; View = 'Licence_Projection'; Column = 'Cost3M'; Format = 'whole'; UnitFrom = 'Currency' } }
+                    @{ Id = '4.4'; Kind = 'Tile'; Span = 2; Title = 'Licences short of demand'; Source = 'Licence_Demand'; Note = 'Groups ask for more than is bought'
+                       Value = @{ Agg = 'count'; View = 'Licence_Demand'; Where = @( @{ Column = 'Shortfall'; Op = 'gt'; Value = 0 } ) } }
+                    @{ Id = '4.5'; Kind = 'Tile'; Span = 2; Title = 'Seats gained'; Source = 'Licence_UserChange'; Note = 'Since the previous load'
+                       Value = @{ Agg = 'count'; View = 'Licence_UserChange'; Where = @( @{ Column = 'Change'; Op = 'eq'; Value = 'Gained' } ) } }
+                    @{ Id = '4.6'; Kind = 'Tile'; Span = 2; Title = 'Seats lost'; Source = 'Licence_UserChange'; Note = 'Since the previous load'
+                       Value = @{ Agg = 'count'; View = 'Licence_UserChange'; Where = @( @{ Column = 'Change'; Op = 'eq'; Value = 'Lost' } ) } }
+                )
+                , @(
+                    @{ Id = '4.7'; Kind = 'Chart'; Span = 4; Height = 'M'; Form = 'bars'
+                       Title = 'Pool used, per licence'; Source = 'Licence_Projection'; Note = 'Percent of purchased units.'
+                       View = 'Licence_Projection'; Category = 'ProductName'
+                       Values = @( @{ Label = 'Pool used'; Agg = 'max'; Column = 'UtilisationPercent'; Format = 'percent' } )
+                       Sort = @( @{ Value = 'Pool used'; Order = 'desc' } ) }
+                    @{ Id = '4.8'; Kind = 'Chart'; Span = 8; Height = 'M'; Form = 'line'
+                       Title = 'Consumed units over the stored loads'; Source = 'Licence_PoolHistory'; Note = 'One point per load.'
+                       View = 'Licence_PoolHistory'; Category = 'LoadedUtc'; Series = 'ProductName'
+                       Values = @( @{ Label = 'Consumed'; Agg = 'sum'; Column = 'ConsumedUnits'; Format = 'whole' } ) }
+                )
+                , @(
+                    @{
+                        Id = '4.10'; Kind = 'Table'; Span = 12; Height = 'L'
+                        Title = 'Buy or reclaim'
+                        Source = 'Licence_Projection'; Note = 'A straight line through the stored loads: a signal, not a forecast.'
+                        View = 'Licence_Projection'
+                        Columns = @(
+                            @{ Header = 'Licence';  Column = 'ProductName' }
+                            @{ Header = 'Pool used'; Bar = @{ Column = 'UtilisationPercent'; Of = 100; StateColumn = 'RunwayStateKey' } }
+                            @{ Header = 'State';    Column = 'RunwayState'; StateColumn = 'RunwayStateKey' }
+                            @{ Header = 'Run-out';  Column = 'RunOutDate'; Format = 'date' }
+                            @{ Header = 'Weeks';    Column = 'WeeksToRunOut'; Format = 'one' }
+                            @{ Header = 'Buy 3M';   Column = 'UnitsToBuy3M'; Format = 'whole' }
+                            @{ Header = 'Cost 3M';  Column = 'Cost3MText'; Needs = @('PriceList') }
+                            @{ Header = 'Certain seats'; Column = 'CertainSeats'; Format = 'whole' }
+                            @{ Header = 'Days gained';   Column = 'DaysGainedByReclaim'; Format = 'whole' }
+                            @{ Header = 'In words'; Column = 'RunwaySentence' }
+                        )
+                        Sort  = @( @{ Column = 'WeeksToRunOut'; Order = 'asc'; EmptyLast = $true } )
+                        # Drill = @{ Page = 'licence'; Key = 'SkuId' }   a per-licence detail page does not exist yet
+                    }
+                )
+            )
+        }
+
+        # The same row of two tables with the split bar of the second drawn as one bar column per part (SplitAs = 'columns'), so a reader can say which form reads better.
+        # A variant: Hidden (not on the rail), no topic of its own; the dashboard file is licences-briefing-variant.json.
+        @{
+            Topic = $null; Name = 'Briefing variant'; Hidden = $true; Question = 'The table row of the briefing, with the split bar of the second table as one bar column per part'
+            Filters = @()
+            Rows = @(
+                , @(
+                    @{
+                        Id = 'V.4'; Kind = 'Table'; Span = 6; Height = 'XL'
+                        Title = 'Which pool runs out first'
+                        Source = 'Licence_Projection'
+                        NoteFrom = 'runway'
+                        View = 'Licence_Projection'
+                        Columns = @(
+                            @{ Header = 'Licence';   Column = 'ProductName' }
+                            @{ Header = 'Pool used'; Bar = @{ Column = 'UtilisationPercent'; Of = 100; StateColumn = 'RunwayStateKey' } }
+                            @{ Header = 'Run-out';   Column = 'RunOutDate'; Format = 'date' }
+                            @{ Header = 'Weeks';     Column = 'WeeksToRunOut'; Format = 'one' }
+                            @{ Header = 'Buy 3M';    Column = 'UnitsToBuy3M'; Format = 'whole' }
+                            @{ Header = 'Cost 3M';   Column = 'Cost3MText'; Needs = @('PriceList') }
+                            @{ Header = 'State';     Column = 'RunwayState'; StateColumn = 'RunwayStateKey' }
+                        )
+                        Sort = @( @{ Column = 'WeeksToRunOut'; Order = 'asc'; EmptyLast = $true } )
+                    }
+                    @{
+                        Id = 'V.5'; Kind = 'Table'; Span = 6; Height = 'XL'
+                        Title = 'Membership against licences'
+                        Source = 'Licence_Reconcile'
+                        Note = 'Group members against people licensed through the group.'
+                        View = 'Licence_Reconcile'
+                        Columns = @(
+                            @{ Header = 'Licence';     Column = 'ProductName' }
+                            @{ Header = 'Members / licensed'; Bar = @{ SplitAs = 'columns'; Parts = @(
+                                    @{ Column = 'UsersViaGroup';         Role = 'neutral' }
+                                    @{ Column = 'MembersWithoutLicence'; Role = 'warn' } ); Of = 'largest' } }
+                            @{ Header = 'Members';     Column = 'GroupMembers'; Format = 'whole' }
+                            @{ Header = 'Licensed';    Column = 'UsersViaGroup'; Format = 'whole' }
+                            @{ Header = 'No licence';  Column = 'MembersWithoutLicence'; Format = 'whole' }
+                            @{ Header = 'Not member';  Column = 'LicensedNotMember'; Format = 'whole' }
+                            @{ Header = 'Unexplained'; Column = 'Unexplained'; Format = 'whole' }
+                        )
+                        Sort = @( @{ Column = 'Unexplained'; Order = 'desc' } )
+                    }
+                )
+            )
+        }    )
+}
+</code></pre>
+<h2 id="open-points">8. Open points</h2>
+<ol>
+<li><strong>Key columns.</strong> The example assumes each view carries the dimension keys it is filtered by. Where a view carries only a label, either the label becomes the key or the engine adds the key.</li>
+<li><strong>Money in two currencies.</strong> <code>UnitFrom</code> says where the unit is; the Strip and summed tiles need a rule when rows mix currencies. Proposed: no figure, and the text &quot;more than one currency&quot;, matching what the Status view does.</li>
+<li><strong>Heights.</strong> <code>S</code>, <code>M</code>, <code>L</code>, <code>XL</code> need agreed sizes in each front end once the first two pages are rendered in both.</li>
+<li><strong>Simulation pages.</strong> Done as far as a variable can carry it: a page with <code>Simulation = $true</code> and a <code>Selection</code> (section 5, pages) recalculates over the ticked keys. What stays open is the front end: Grafana ticks in a dropdown, not in a table with check boxes.</li>
+<li><strong>Detail pages.</strong> Done: <code>DrillKey</code> with <code>NothingChosen</code>. Nothing chosen says words and shows no row, in both front ends.</li>
+<li><strong>Texts.</strong> Titles and typed notes are in the file in English. If the product is ever translated, they move to a text table keyed by visual Id.</li>
+</ol>
+<h2 id="grafana-generator-what-maps-what-does-not">9. Grafana generator: what maps, what does not</h2>
+<p>Which set of a pack Grafana gets: Which dashboards a pack has is decided in one place (<code>src\lib\Mgg.PackDashboards.ps1</code>): the JSON in <code>reports\&lt;pack&gt;\grafana-generated\</code> when that pack is switched, otherwise the JSON in <code>reports\&lt;pack&gt;\grafana\</code>; never both, because two sets would answer the same question with different numbers. A pack is switched when its hand-made <code>grafana</code> folder is gone (or holds no JSON); while both folders exist the hand-made set is used, the other is ignored, and every tool prints a NOTE saying so. The export, the import, the footer updater, the console and the tests all follow that rule.</p>
+<p>Written from the generator: <code>tools\New-MggGrafanaDashboards.ps1</code> (with <code>tools\lib\PageDef*.ps1</code>) writing <code>reports\&lt;pack&gt;\grafana-generated\</code>, the independent evaluator <code>tools\Get-MggPageValues.ps1</code> (<code>tools\lib\PageDefEvaluate.ps1</code>), the named filter states <code>tests\pagedef-states.psd1</code>, and the proof <code>tests\Test-PageDefGrafana.ps1</code>, which runs on a scratch store of invented views and the test pack <code>tests\fixtures\pagedef-test.pages.psd1</code> (and <code>-b</code>, the target of a drill into another file). The licences definition <code>reports\licences\licences.pages.psd1</code> waits for its views (<code>WaitsForViews</code>); a test covers that the generator refuses it with a clear message while they are absent. The hand-built dashboards in <code>reports\&lt;pack&gt;\grafana</code> are untouched, and the generated ones follow the same writing rules (<code>docs\dashboard-writing.md</code>).</p>
+<h3 id="how-the-proof-works">9.1 How the proof works</h3>
+<p>Two routes to every number. The generator turns a visual into SQL (one small function per construct, in one dialect file, <code>tools\lib\PageDefSqlite.ps1</code>). The evaluator reads whole views and does the filtering, aggregation, grouping and sorting itself, in PowerShell, with no SQL of a generator. The test runs the SQL of every generated panel in every named state that applies to its page (<code>none</code>, <code>one</code>, <code>nothing</code>, <code>chained</code>; the keys on the demo are printed by the test) and compares. <code>tools\Get-MggPageValues.ps1 -PagesPath -StorePath -FilterState &lt;JSON or hashtable&gt; [-Page] [-VisualId]</code> prints the expected values as one JSON document (tiles with value, unit, outcome and state; tables with rows, state keys and bar maxima; charts; strips with parts, <code>Within</code> and total; verdicts; notes; the rail); another generator's tests can call it, and read the same states file through <code>tools\lib\PageDefStates.ps1</code>.</p>
+<h3 id="what-maps-without-a-decision">9.2 What maps without a decision</h3>
+<p>Verdict (sentence and state from the Verdict or Status view), Tile (aggregate, conditions, filters through the reach table, <code>Empty</code>, <code>UnitFrom</code>, <code>StateFrom</code>), Table (listed columns, sort with empty rules, bar cells, state dots, cut note, both split-bar forms), Chart <code>bars</code>, <code>columns</code>, <code>stacked</code>, <code>share</code> and <code>line</code>, each with or without a <code>Series</code>, Strip with <code>Within</code>, filters as dashboard variables (label shown, key compared, All, chained with <code>Within</code>), notes, sources, the rail, the head band and the footer. A view not listed for a dimension is not filtered: no condition is generated.</p>
+<h3 id="how-grafana-draws-what-it-cannot-draw-directly">9.3 How Grafana draws what it cannot draw directly</h3>
+<ol>
+<li><p><strong>A state is a dot (the form of the format, section 5.3).</strong> A Grafana table cell takes its colour from its own value, never from another column. The format therefore says the state is a coloured dot in front of the bar or the word, and the bar and word stay neutral. In Grafana the dot is a narrow column of its own, drawn by a value mapping per state. A Verdict is a one-row table: state dot, then sentence. <code>Lead</code> and <code>Normal</code> differ by row height only (5 and 4 grid rows); a table cell has no font size.</p>
+</li>
+<li><p><strong><code>StateFrom</code> on a tile.</strong> Chosen: a second field in the same stat panel (<code>SELECT &lt;figure&gt; AS Value, (SELECT State FROM &lt;status view&gt; WHERE Topic = ...) AS State</code>), shown beside the figure and drawn by a value mapping per state with a transparent mapping for no state. It needs no extra panel and passes the house rules for stats. A topic row that is missing gives NULL, which draws nothing, never a default colour. The alternative, a one-row table, was heavier and gives up the stat's big figure.</p>
+</li>
+<li><p><strong>Note.</strong> One thin stat panel above the visual (two grid rows), the same for every kind, left-aligned; the text is a SQL literal (typed note), the status row's <code>Note</code> (<code>NoteFrom</code>), or a column of a single-row view (<code>NoteColumn</code>). A note that is empty draws nothing. <code>Source</code> is the panel description (the info icon), prefixed by the visual Id (<code>[4.1] Source: Licence_Projection</code>).</p>
+</li>
+<li><p><strong>Split bar.</strong> Default (<code>SplitAs = 'chart'</code>): a stacked bar chart beside the table, a third of the table's span (at least 2 format columns, so the table must be at least 4 wide). Rows are the same and in the same order, but a bar chart does not line up with table rows. <code>SplitAs = 'columns'</code>: one narrow bar column per part (the header is the table header of the same column, plus &quot;(bar)&quot;), each a share of the largest single part value in the rows in view, drawn by a gauge cell with its text hidden and the colour of the part's role; they line up row by row. The page &quot;Briefing variant&quot; (<code>licences-briefing-variant</code>, hidden, not on the rail) draws the briefing's table row with the second form for comparison.</p>
+</li>
+<li><p><strong>Strip <code>Within</code>.</strong> The stacked bar holds only the parts that are not <code>Within</code>. Each <code>Within</code> part is a separate thin stat line under the bar, &quot;of which <label>: <figure and unit>&quot;, never stacked; with more than one currency the line says so. A thin stat also shows the unit of the bar.</p>
+</li>
+<li><p><strong>Line chart.</strong> The x axis follows the time picker (default 90 days), so a load older than the picker is not on the chart, although the SQL returns it.</p>
+</li>
+<li><p><strong><code>Search</code>.</strong> A Grafana dropdown variable is always searchable; <code>Search = $true</code> adds nothing, and a very long list (people) is loaded whole.</p>
+</li>
+<li><p><strong>Rail.</strong> A table panel at the left of every dashboard, six of 24 columns, with the state dot (one column; the marker column of the first rounds drew the dot a second time and is gone), the page name (with the link), and the sentence. Library panels cannot be provisioned from files, so the panel is repeated, generated by one function: byte-identical on every dashboard except the one literal that marks the current page (tested). The engine's Title is not shown as a tooltip. A page with <code>Topic = $null</code> shows <code>RailHint</code> or nothing. Hidden pages are not in the rail.</p>
+</li>
+<li><p><strong>Variables carried by links.</strong> A link can carry a variable only if the target dashboard has it, so every dashboard defines the variables of all pages, and hides (<code>hide: 2</code>) those its own page does not list. The rail link is <code>/d/&lt;uid&gt;?...&amp;var-ds=${ds}&amp;${&lt;name&gt;:queryparam}...</code>; a drill link sets the target page's <code>DrillKey</code> variable from a hidden key column of the row.</p>
+</li>
+<li><p><strong>More than four tiles in a row</strong> (house rule): wrap into rows of at most four, as equal as possible (six becomes 3 + 3). Section 6.</p>
+</li>
+<li><p><strong>House rules that cost something.</strong> A table whose rows are more than the panel shows without scrolling has a note panel directly under it (and under its totals row): &quot;Showing the first N of M rows&quot; when the query cut the list (<code>TableLimit</code> 50), &quot;M rows in all, scroll for the rest&quot; otherwise. It is a count query of its own and never a row of the table's result (rules T1 and T2). A strip part with Role <code>good</code> gets its green by a regular-expression override, because the colour rule allows green by series name only for a list of names. A stat's <code>noValue</code> must be words, so a failed or empty query reads &quot;no data&quot;; the dash of the format is the mapping for a NULL value.</p>
+</li>
+<li><p><strong>The generated queries are checked against the store.</strong> SQLite does not fail on a double-quoted name that is no column: it returns the name itself as text, so a panel can show the word <code>MoneyNote</code> as its data. With <code>-StorePath</code> the generator therefore reads every query it wrote (panels and variables) and requires that every double-quoted name is a column of the view it is read from: a name after <code>AS</code> is one the query gives (accepted in <code>ORDER BY</code> only), a name after <code>FROM</code> or <code>JOIN</code> is a view, any other name must be a column of the view of its own <code>SELECT</code>. A fault stops the run (exit 3, nothing written) with the dashboard, the panel and the name. Without <code>-StorePath</code> the check cannot run; the generator warns that only the format is checked.</p>
+</li>
+<li><p><strong>The Money panel of the head band</strong> is written only for a pack whose pack status view has the column <code>MoneyNote</code> (decided from the store given with <code>-StorePath</code>; the generator prints a <code>NOTE</code> line when it leaves the panel out). Without a store the panel is written, as the format describes the view.</p>
+</li>
+<li><p><strong>The <code>Data as of</code> panel of the head band</strong> replaces the old <code>Data age</code> sentence (house rule D1, <code>tools\lib\DashboardRules.ps1</code>). It is a stat titled <code>Data as of</code> with four fields, <code>Oldest data</code> (the oldest last-complete END time among the feeds that DID load), <code>Newest data</code>, <code>Oldest source</code> (the feed that sets the oldest) and <code>Not loaded yet</code> (the feeds with no complete load, on a line of their own, <code>none</code> when there is none), read from <code>Feed_DataFreshness</code> once (the no-clock view; a page never reads <code>Feed_Freshness</code>, the clock). A feed with no complete load is no part of the first three fields (round 28: one missing feed no longer blanks them); the list in the fourth is cut to what one line of the panel holds, <code>exo-calendar-processing and 4 more</code>, because a wrapped line overprinted the next field. The feed list is derived, not typed by the author: with <code>-StorePath</code> the generator takes every name in the page's queries (panels and variables, comments left out) that is a view of the kept table <code>Mgg_ViewFeedState</code> and lists its feeds of role <code>main</code> and <code>other</code>; <code>evidence</code> feeds are left out, as D1 leaves out the pack's <code># evidence-only</code> tables. <code>AsOfFeeds</code> (file or page) adds feeds and never removes one. Without a store the list is not known at generation time, so the panel reads the same kept table when it runs (<code>&quot;View&quot; IN (the views of its queries) AND Role &lt;&gt; 'evidence'</code>). D1 checks the typed list against the feeds of the landing tables the page's queries read, through the view texts and the store's <code>FeedTable</code>: a list that drifts fails the test. A page that reads no feed says <code>no source read</code>. The head band is 4 rows high (<code>PdStatusHeight</code>), as high as the four fields need. The pack status view's <code>DataAsOfSentence</code> stays the engine's sentence for the rail and the console; the generated head band no longer shows it.</p>
+</li>
+<li><p><strong>The rail, round 27.</strong> One column of dots: the query has no state column at all (a raw state word cannot be shown, mapped or hidden by mistake), and a page with no state has a blank dot (a space), never <code>no data</code>. The sentence is capped at 70 characters in the query (<code>PdRailSentenceChars</code>, an ellipsis at the cut); the full sentence is a hidden column <code>Full</code>, the hover text of the cell (<code>cellOptions.tooltip</code>) and what the cell inspection shows (<code>custom.inspect</code>). Capped rather than &quot;row height follows the text&quot;: a table row in a fixed-height cell cannot follow wrapped text, so the cap is what guarantees nothing is cut.</p>
+</li>
+<li><p><strong>Time range from the data, no clock.</strong> A pack with a page that has a time series (a <code>Chart</code> of <code>Form = 'line'</code>) gives every rail row two hidden columns, <code>FromMs</code> and <code>ToMs</code>: epoch milliseconds computed in the rail query from the first and last date of the page's series (<code>strftime('%s', ...)</code> of a stored value, never <code>now</code>), one read of each series view for the whole rail, a page without a series gets the range of all series. The link of the rail is <code>/d/&lt;uid&gt;?orgId=1${__data.fields.Range:raw}&amp;var-ds=...</code> where <code>Range</code> is a hidden TEXT column, <code>&amp;from=&lt;digits&gt;&amp;to=&lt;digits&gt;</code> or an empty text when the series is empty (round 28: <code>FromMs</code> and <code>ToMs</code> are numbers with the unit <code>locale</code>, and the link carried <code>from=1,795,494,720,000</code>, which Grafana read as 1970-01-01; and an empty series made the word <code>null</code>; a text column carries bare digits, and <code>noValue</code> of the column is empty so no <code>no data</code> is written into the URL). Measured in the first rounds with the two number columns: measured in Grafana 13.4 by the page author (the target opens with that range, Grafana rewrites it to dates, it survives a reload, it works with the two columns hidden by an override). A page opened directly still has the default <code>now-90d</code> range, and says so in one line under the head band: <code>Opened directly, this page shows the last 90 days; the menu on the left opens it on the dates the data covers.</code> Test <code>T1</code> checks that no rail link to a page with a time series lacks from and to. A pack with no time series keeps <code>${__url_time_range}</code>. A rail with a series reads that view once, so its cursor cost is the view's, within the panel budget.</p>
+</li>
+<li><p><strong>Variables say why they are empty.</strong> Every filter variable has a description: <code>An empty list means the data behind it was not collected (see Data as of).</code> The gate (<code>tests\Test-GeneratedPagesNotCollected.ps1</code>) judges a page that needs something chosen (it has the nothing-chosen line) after choosing the first key each visible query variable offers on that store; a variable that offers no key passes only if its description says not collected and the view its list reads has the basis <code>not collected</code>; the tile then correctly says <code>nothing chosen</code>. The gate carries its own fixture page with a person variable.</p>
+</li>
+<li><p><strong>Height of a verdict strip and axis of a narrow bar chart.</strong> A strip of 2 grid rows (68 px) has a 42 px table row (<code>md</code>), one of 3 rows or more the large row (<code>lg</code>), so the one row fills as much of the panel as the table allows; the smallest height that holds a table row is 2 grid rows, so a one-line strip cannot be lower. A bar chart narrower than 9 grid columns (a third of the content is 6) has a value axis of a fixed 64 px; wider charts keep the automatic width.</p>
+</li>
+<li><p><strong>Round 28, nine display fixes seen in a real Grafana 13.4.</strong> (a) The rail link carries <code>Range</code>, see item 16. (b) One dot column (item 8). (c) The rail sentence wraps inside its column: the dot column is 50 px wide (Grafana never draws it narrower, so 36 px made the table 14 px wider than the panel and cut the sentence at the edge), the cap of 70 characters stays and ends in an ellipsis, the full sentence is the hidden column <code>Full</code>; the rail panel is <code>2 * pages + 2</code> grid rows high, not <code>3 * pages + 2</code>. (d) A verdict strip of the full width is 2 grid rows (<code>Get-PdVerdictRows</code>, no <code>+ 1</code>): a one-line sentence has no blank row under it, a two-line sentence still fits. The state block column of a verdict strip and a banner is 50 px wide, not 36 (Grafana never draws it narrower, so the table was 14 px wider than its panel and showed a scrollbar as soon as the page itself had one). (e) The last label of the value axis of a narrow bar chart (&quot;2,500&quot; shown as &quot;2,50&quot;) is NOT fixed: Grafana 13.4 draws the label centred on the end of the axis with about 8 px of room on the right, and the classic JSON has no right padding, no tick count and no axis in text form that is narrower (tried: <code>axisWidth</code>, <code>axisPlacement</code>, a right legend, the unit <code>short</code>, which is no narrower); the generator leaves it. (f) <code>Data as of</code>, item 14. (g) The line under a partly collected chart or strip (<code>ShowSentence</code>) is the first sentence of the basis and how many more there are, the whole text is in the description of the visual; its height is <code>Get-PdSentenceLineRows</code> from the width of the visual (the sentence of a basis can be 400 characters, which no fixed height holds). (h) In a table that rests on the basis, an empty cell is a dash (<code>PdTexts.CellNoValue</code>); <code>nothing to show</code> stays the text of a table with no row. (i) A tile whose value is words (a need with <code>WordsFrom</code>, a need that does not hold, the words of the basis) has no <code>partial · </code> in its title: the hidden title variable tests the same conditions, but only over kept tables (a variable never reads a plain view); a figure that is a lower bound keeps the mark.</p>
+</li>
+</ol>
+<h3 id="engine-columns-needed-views-are-not-edited-by-the-generator">9.4 Engine columns needed (views are not edited by the generator)</h3>
+<p><code>Licence_Projection</code>, <code>Licence_Demand</code>, <code>Licence_UserChange</code>, <code>Licence_PoolHistory</code> (and <code>Licence_Cost</code>, <code>Licence_ReclaimCost</code>, <code>Licence_Reconcile</code>): the licence class (<code>Class</code>, as in <code>Licence_Product</code>), so that the example's <code>LicenceClass</code> filter reaches the page &quot;Pool and runway&quot;. Until then the page leaves the filter out. A per-licence detail page for the <code>Drill</code> of visual 4.10 does not exist, so the drill is left out of the file (the generator draws drills: tested on a fixture page).</p>
+<h3 id="layout-constants">9.5 Layout constants</h3>
+<p>Content is 18 of 24 columns to the right of the rail (6 columns); one format column is 1.5 Grafana columns, rounded so neighbours never overlap. Height classes in grid rows: S 4, M 8, L 11, XL 14. Defaults: Tile 3, Verdict Normal 4 and Lead 5, Chart 8, Table 11, Strip 4, Note 2 or as many rows as its text needs, the lines under a strip or a chart 2. The caption above a visual (its <code>Note</code>) is a thin line of 1 to 3 rows by the length of its text (2 when the text comes from a view); the whole row shares the highest caption band: a caption sits at the bottom of the band, a tile without one starts under the band (the tiles of a row stay on one line), any other visual without one starts at the top of the row and is that much higher. Every figure has a fixed size (tile number 28 px, tile text 20, sentence 14, caption 12): a figure without one is scaled by Grafana to fill its panel. Under the page title the data-age line is 2 rows, as wide as the content when the pack has no money note. All are in <code>tools\lib\PageDefTheme.ps1</code> with the state colours (green <code>#0aac23</code>, amber <code>#fbb315</code>, red <code>#dc3c3d</code>, neutral blue <code>#2370cd</code>, grey <code>#a3a3a3</code>).</p>
+<h3 id="open-questions">9.6 Open questions</h3>
+<ol>
+<li>Which split bar reads better, the chart beside the table or the bar columns? Both are generated; the tester answers.</li>
+<li>A <code>Banner</code> and a <code>Simulation</code> page with a <code>Selection</code> are drawn (sections 6 and 11). A <code>Banner</code> is typed text with a state; it cannot show a number from a view yet.</li>
+<li>Does the note line above every tile (six on the &quot;Pool and runway&quot; page) make the page too busy? If so, the tile notes move to <code>Source</code>-style hover text.</li>
+</ol>
+<h2 id="product-lines-the-format-enforces">10. Product lines the format enforces</h2>
+<p>The validator (<code>tools\lib\PageDefValidate.ps1</code>) and the generator hold these, and <code>tests\Test-PageDefGrafana.ps1</code> checks each one with a definition that breaks it.</p>
+<ol>
+<li><strong>&quot;Signals, not proof.&quot;</strong> every page that lists findings or reclaim candidates carries this line, written by the generator under the head band (a fixed text of the theme, not of the definition). A page is one of these when a Table reads a view whose name says finding, action, reclaim or candidate; it must then be marked <code>ListsFindings = $true</code>, otherwise the validator fails the table, so the line cannot be forgotten.</li>
+<li><strong>No actor.</strong> No column, header, category, series or value presents a person as the one who did an action. MGG reports the owners of objects, never the actors of events (the owner of a site, a group, an application is a column; who changed it is not). The rule reads names, and it is this:
+<ul>
+<li>Refused: the word <code>actor</code> or <code>initiator</code>, <code>who did</code>, and an action followed by <code>by</code>: done, performed, changed, modified, created, deleted, initiated, updated, executed, assigned, removed, added, granted, revoked, approved, requested (<code>ChangedBy</code>, <code>Assigned by</code>, <code>CreatedByUser</code>).</li>
+<li>Not refused: the same action when the name itself says that a group, an entity, a policy or a rule did it, directly or after one word (<code>AssignedByGroupId</code>, <code>AssignedByGroupName</code>, <code>AssignedByListedGroup</code>, <code>Assigned by group</code>, <code>CreatedByPolicy</code>): that names an object or a mechanism something came through, not a person. A person of that object is refused again (<code>AssignedByGroupOwner</code>, and the same with member, manager, admin).</li>
+<li><code>actor</code> counts as a word (<code>Actor</code>, <code>ChangeActor</code>, <code>actor name</code>), not as letters inside another word (<code>Factor</code>, <code>Contractor</code>).</li>
+<li>Known limit: a name that says an action by somebody and nothing more is refused even when the column holds a kind and not a person (a column <code>AssignedBy</code> holding <code>Direct</code> or <code>Group</code>). The rule cannot see the values; such a column needs a name that says what it holds (the rooms pack calls it <code>AssignmentKind</code>).</li>
+</ul>
+</li>
+<li><strong>No person''s sign-in activity on a decision page.</strong> A person''s last sign-in, days inactive, last activity and the like never appear on a decision page: a page marked <code>ListsFindings</code> or <code>Decision = $true</code>. An application''s sign-in activity is allowed: the visual says <code>Subject = ''Application''</code>.</li>
+<li><strong>Money only with a currency from a loaded price list.</strong> The rule, as the validator holds it:
+<ul>
+<li><em>What an amount is.</em> A value with <code>UnitFrom</code>; or a column whose name says cost, price, money, saving, spend, amount, budget, per year, per month, yearly, monthly, annual, EUR or USD (<code>UnusedPerYear</code>, <code>YearlyPrice</code>, <code>Cost3M</code>); or a table column marked <code>Money = $true</code>. Not an amount: a count (<code>Agg</code> <code>count</code> or <code>distinct</code>); a count of what has or lacks a price (<code>PricedSeats</code>, <code>Unpriced</code>, <code>NotPriced</code>, <code>SeatsNoPrice</code>); words about money (a name that ends in <code>Note</code>, <code>Sentence</code> or <code>Reason</code>, so <code>MoneyNote</code>); the currency column itself.</li>
+<li><em>Condition 1, the price list.</em> Every amount names a need marked <code>Money</code>: <code>Needs</code> on the Tile, the Strip, the Chart, the table column (a bar column too), the total. While the need does not hold the visual says its words (<code>no price list loaded</code>); a bar, a chart and a subtotal, which cannot say words, show nothing, and the words are beside them (the currency column, the line under the chart).</li>
+<li><em>Condition 2, the currency.</em> An amount that is an aggregate (a tile value, a strip part, a chart value, a total) carries <code>UnitFrom</code>: the figure is shown with its currency, and rows in two currencies are never added up (the visual says &quot;more than one currency&quot;). An amount in a table cell or a bar is allowed when the table also shows the currency column (a plain column whose name says currency), or when the table's note is the money note (<code>NoteColumn = @{ View = &lt;PackStatusView&gt;; Column = 'MoneyNote' }</code>). A <code>Subtotal</code> of an amount needs the currency column (the money note is not enough for a sum). An amount the engine wrote as text with its currency in it (a column whose name ends in <code>Text</code>, such as <code>Cost3MText</code>) needs condition 1 only.</li>
+<li>Anything else is refused, with a message that names the page, the visual and which of the two conditions is missing. The generator writes the words and the currency test into the query, so the front end cannot show a bare number. The evaluator and the tests run every such visual on a store with no price list.</li>
+</ul>
+</li>
+</ol>
+<h2 id="constructs-asked-for-and-not-done-requests-of-the-page-definition-drafts">11. Constructs asked for and not done (requests of the page-definition drafts)</h2>
+<p>Written from <code>FORMAT-REQUESTS.md</code> of the drafting round. Done: 1 (where on table and chart), 2 (where with OR), 3 (aggregated rows, as a matrix with subtotals over all the rows of a group: a flat table of one aggregate per group, without the detail rows, is not drawn), 4 (totals row), 5 (empty words per outcome), 6 (drill target in another file), 9 (banner), 17 (<code>UnitFrom</code> on chart values: a chart of amounts says its currency or &quot;more than one currency&quot; in the line under it), 18 (a <code>Note</code> of several lines, as high as its text), 20 (nothing chosen), 25 (two measures on a line chart), 7 (simulation with a selection, as far as a variable carries it). Not done, and why:</p>
+<ul>
+<li><strong>8, before and after of one figure (change line under a tile).</strong> A panel cannot ignore one filter of the page; the &quot;before&quot; figure would need a second query that skips the variable, which breaks the reach rule (a view not listed for a dimension is not filtered, a listed one always is). It needs a key like <code>IgnoreFilters</code> on a value; not added.</li>
+<li><strong>10, switch between flat and matrix; 11, priority mark; 12, split bar with named roles; 13, tile click-through; 14, reach per visual; 15, single-select; 16, text colour; 19, export of the filtered list; 21 to 24, 26, 27, 28.</strong> Not part of this round.</li>
+</ul>
+<h2 id="changes-since-the-first-draft">Changes since the first draft</h2>
+<p><code>Format</code> stays 1.</p>
+<ol>
+<li><code>Subtitle</code> and <code>SubtitleNoteFrom</code> are gone. <code>Source</code> (the views a visual reads, hover text, required for the kinds that read a view) and <code>Note</code> (one visible line: typed text without digits, <code>NoteFrom</code> a topic, or <code>NoteColumn</code> a column of a single-row view) replace them.</li>
+<li>A strip part may carry <code>Within = '&lt;Label of its parent part&gt;'</code>: an &quot;of which&quot; value that never adds to the total and is never larger than its parent.</li>
+<li><code>StateFrom</code> on a tile stays: the state dot beside the figure (Power BI: a coloured edge); a missing topic row shows no state.</li>
+<li><code>Empty</code> defaults by aggregation: <code>count</code> and <code>distinct</code> to 0, <code>sum</code>, <code>min</code>, <code>max</code> and <code>value</code> to a dash; an explicit <code>Empty</code> (a number, or <code>$null</code>) wins.</li>
+<li>Sort: rows with no value come first on an ascending sort unless <code>EmptyLast</code>; ties are broken by the first listed column, as an explicit second key.</li>
+<li>A state in a table is a dot in front of a neutral bar or word in both front ends (section 5.3), not a fallback.</li>
+<li><code>Bar</code> with <code>Parts</code> takes <code>SplitAs</code> (<code>'chart'</code> default, <code>'columns'</code>).</li>
+<li>Section 6 gains: more than four tiles in a row, <code>StateFrom</code>, <code>Within</code>, notes, source.</li>
+<li><code>Hidden</code> also marks a variant page kept for comparison.</li>
+<li>Meanings fixed in section 5.1: conditions on empty values, rounding of percent and bars, date formats, the units of a visual.</li>
+<li>Added with the merge of the dashboard writing rules (<code>Format</code> stays 1): <code>Needs</code> and the three cases of a figure over nothing (words for a source that is not collected, not set up or has no price list, <code>nothing matches</code> for a filter, <code>nothing chosen</code> for a detail page); <code>Banner</code> drawn; <code>Where</code> on a Table and a Chart and OR groups; <code>Totals</code>; <code>GroupBy</code> with <code>Subtotal</code> (a matrix with subtotals); several <code>Values</code> on a line chart; <code>Drill.File</code>; <code>Selection</code> on a simulation page; <code>ListsFindings</code>, <code>Decision</code>, <code>Subject</code>; <code>WaitsForViews</code>. The &quot;Showing the first N of M rows&quot; line is a note panel under the table, not a last row.</li>
+<li>After the first use on real page definitions (<code>Format</code> stays 1): a file of any size is read, strictly as data; a file whose pages are all hidden gives valid pages; the &quot;no actor&quot; rule no longer refuses a group, an entity, a policy or a rule; the money rule knows the per-year columns, asks for the currency as well as the price list, and covers bars, charts and subtotals; charts take a <code>Series</code> on every form, <code>Form = 'share'</code>, and amounts (<code>UnitFrom</code> on a value, <code>Needs</code> on the chart); matrix subtotals cover all the rows of a group; a <code>Note</code> is as high as its text; with a store the generator checks every double-quoted name of its queries against the columns of the views, and writes the Money panel only for a pack whose pack status view has <code>MoneyNote</code>.</li>
+<li>Generation 11 (<code>Format</code> stays 1): a need's <code>Where</code> with <code>Op = 'filled'</code> is the form of the licences price-list need (the pack status view with <code>Currencies</code> filled); a need that points at the view of the visual that has it is refused; a file without <code>Dimensions</code> and/or without <code>Views</code> is generated when no page lists a filter, and refused in one sentence naming the missing table when a page does (or when <code>Views</code> has no <code>Dimensions</code> to name); no statement names a view twice, and a need is tested once per statement (section 5.1).</li>
+<li>The default need (Format stays 1): every Tile, Table, Chart and Strip reads the basis of its view (section 5.4); new keys Basis (on those four kinds), Needs on a Table, and WordsFrom and Holds in a Needs entry; several files of one pack are joined, and two files that define one need differently are an error.</li>
+<li>A Needs entry with <code>Mark = $true</code> (Format stays 1): the figure or the rows stay and the visual carries <code>partial · </code> (a tile) or <code> · partly collected</code> (a table, chart, strip) while a row of its <code>Where</code> does not meet <code>Holds</code>; section 5.4.</li>
+</ol>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

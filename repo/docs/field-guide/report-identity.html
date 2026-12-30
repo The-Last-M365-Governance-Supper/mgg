@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/field-guide/report-identity.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="report-pack-identity-field-guide">Report pack: identity (field guide)</h1>
+<p>How to read &quot;used&quot; in the identity and licences reports. Field sources: <a href="data-mapping.html">data-mapping.md</a>.</p>
+<p><strong>The rule.</strong> The last sign-in date is collected and shown, and is never used to decide whether a licence or a service is used. An account can be used for a long time without a fresh interactive sign-in; shared, room and equipment mailboxes and service accounts are never signed in to and are not unused; and a sign-in says nothing about a particular paid service. MGG reports whether the licensed services are used, not what people do: a person may be fully at work in ways Microsoft 365 never sees.</p>
+<p><strong>Inputs.</strong> <code>Report_ActiveUserDetail_Current</code> (one row per user: the last activity date of Exchange, OneDrive, SharePoint, Teams), <code>Report_MailboxUsageDetail_Current</code>, <code>Report_TeamsUserActivityDetail_Current</code>, <code>Exo_Mailbox_Current</code> (the recipient type) and <code>Entra_User_Current</code>. <code>Exo_MailboxStatistics_Current</code> (last user action, last interaction) is a date read from the mailbox itself, a different kind of date: it is shown as <code>ExchangeStatsLastActivity</code> and is never the evidence of use, never extends it and is never compared with a report's date (the later of the two is not computed). Only dates are read: never a count of messages, mails, meetings or files.</p>
+<p><strong>Per account</strong> (view <code>Identity_Activity</code>, copied as <code>Licence_Activity</code>): the date each service recorded use; <code>LastActivityUtc</code> (shown &quot;Last recorded use&quot;) and <code>LastActivityService</code> (shown &quot;Service&quot;); <code>ActivityAsOfUtc</code>, the Report Refresh Date of the report that supplied the date; <code>DaysSinceActivity</code>, counted to that date and never to today; <code>ActivityState</code>:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Used</td>
+<td>Use recorded within <code>InactiveDays</code> (90) of the refresh date.</td>
+</tr>
+<tr>
+<td>No recent use</td>
+<td>The newest recorded use is older than that.</td>
+</tr>
+<tr>
+<td>No use recorded</td>
+<td>A collected usage report LISTS the account and shows no use of the services for it: Microsoft looked and found nothing.</td>
+</tr>
+<tr>
+<td>Not known</td>
+<td>Nobody looked: either no usage report is collected (<code>ActivityReason</code> &quot;usage reports not collected&quot;), or no report lists the account (<code>ActivityReason</code> &quot;not listed in Microsoft's usage reports&quot;; guests and unlicensed accounts mostly). An unknown is never treated as unused: no rule raises a finding on it. <code>Identity_ActivityStatus.AccountsNotListed</code> counts them.</td>
+</tr>
+<tr>
+<td>Not applicable</td>
+<td>Shared, room, equipment and scheduling mailboxes (recipient type), and the accounts the operator lists in <code>ActivityExempt</code>. Names are not guessed: the setting <code>BuiltInServiceAccountPatterns</code> is 0 by default, suggested name rows are in <code>ActivityExempt.suggestions.txt</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sentences</strong> name the source and its date: &quot;No use of Exchange, Teams, SharePoint or OneDrive recorded in Microsoft's usage report as of 2026-12-18&quot; (<code>ActivityNote</code>).</p>
+<p><strong>Traps.</strong> The usage reports are 2 to 8 days behind. A tenant can hide user names in them (Microsoft 365 admin center, Settings, Org settings, Services, Reports: &quot;Display concealed user, group, and site names in all reports&quot;): the names then match no account, the columns of use stay empty and <code>Identity_ActivityStatus.Note</code> says so. The mailbox usage report is requested with period D7; observed: with period D7 the last-activity dates still reach back beyond the period, so the period does not limit them. The per-user usage report lists some guest accounts and not others, and a listed account may carry no date for any service: a listed guest is judged like any account, an unlisted guest is Not known. Acceptance of an invitation is one fact, recorded use another.</p>
+<p><strong>The sign-in date</strong> is a fact about how someone authenticates, not about whether they work, and nothing derived reads it. It is shown only in the look-up and export views (<code>Identity_Person</code> and <code>Licence_Person</code>: <code>LastSignInInteractive</code>, <code>LastSignInNonInteractive</code>, <code>LastSignInSuccessful</code>, each as landed and not combined, and <code>SignInDataCollected</code>, 0 when the feed has landed nothing: an empty date then says nothing, it is not &quot;never signed in&quot;). With device sign-in and long-lived tokens people work for weeks without the date moving; a restart and a password log-in do not count; work done through an application appears on the application, not on the person. A view whose name ends in <code>Person</code>, <code>Lookup</code> or <code>Export</code> may select a sign-in column plainly; every other use fails <code>tests\Test-SignInGuard.ps1</code>.</p>
+<p><strong>What is measured against what.</strong> Every age of use counts to the refresh date of the report (<code>ActivityAsOfUtc</code>), and every other age of the identity pack counts to <code>Identity_Setting.DataDate</code>, the day the newest complete load of <code>graph-users</code> ended; no view of the identity, mailboxes or sites packs uses the clock (<code>tests\Test-NoClock.ps1</code>). <code>Identity_ActivityStatus</code> carries the refresh date of each report, the day the reports were loaded and the lag in days between them, and the Use page of the dashboards shows them in its header.</p>
+<p><strong>Guests.</strong> The pack finds a guest that never accepted the invitation from the invitation state and its age (not a sign-in fact). Whether a guest signs in is not asked. Where a usage report lists the guest, the state of use is used (GUEST-NO-USE-RECORDED, GUEST-NO-RECENT-USE); a guest no report lists is Not known and is never a finding.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

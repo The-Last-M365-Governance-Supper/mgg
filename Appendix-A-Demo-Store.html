@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Appendix A Demo Store</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a class="here" href="Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="Appendix-B-Installing.html">Installing</a></li>
+<li><a href="Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="The-Book.html">Contents</a></li>
+<li><a href="AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="appendix-a-the-demo-store">Appendix A: The demo store</h1>
+<hr />
+<p><em>From <code>docs/demo-store.md</code> of MGG 1.0.0.</em></p>
+<h2 id="the-demo-store-invented-data">The demo store (invented data)</h2>
+<p><code>tools\New-MggDemoStore.ps1</code> builds <code>demo\mgg-demo.db</code>: a SQLite store of <strong>invented</strong> data (tenant contoso) with every report pack and the home pack installed,
+so the Grafana dashboards are populated with no tenant (setup: <code>grafana\README.md</code>). The file is git-ignored (<code>*.db</code>); the generator is committed. <code>demo\</code> and <code>config\mgg.demo.json</code> are created inside the clone and are git-ignored too.</p>
+<pre><code>pwsh -NoProfile -File tools\New-MggDemoStore.ps1                       about 5 minutes, writes demo\mgg-demo.db
+pwsh -NoProfile -File tools\New-MggDemoStore.ps1 -Seed 7 -Scale 0.5    another world, half the size
+pwsh -NoProfile -File tools\New-MggDemoStore.ps1 -Data Sites -Report sites,retention -Output $env:TEMP\sites.db     one area while working on it
+pwsh -NoProfile -File tools\New-MggDemoStore.ps1 -ShowTables                                           also print the progress and the rows of every table
+</code></pre>
+<p>The build prints a short summary (tables with rows, rows in all, time, the planted faults in one line) and, with <code>-WriteConfig</code>, the &quot;Next:&quot; commands. <code>-ShowTables</code> (or <code>-Verbose</code>) adds the per-area progress and the row count of every table. <code>-Scale</code> below 0.5 is refused when the Groups area is built: it plants more faults than a smaller world has groups for.</p>
+<h3 id="point-a-config-at-the-demo-store">Point a config at the demo store</h3>
+<p>The dashboards and the engine read the store named by <code>database</code> in a config. Two ways to make that config:</p>
+<p><strong>One command.</strong> Add <code>-WriteConfig</code>:</p>
+<pre><code>pwsh -NoProfile -File tools\New-MggDemoStore.ps1 -WriteConfig config\mgg.demo.json
+</code></pre>
+<p>It builds the store, then writes <code>config\mgg.demo.json</code> from <code>config\mgg.example.json</code> (contoso values, no real tenant) with <code>database</code> set to the store and <strong><code>&quot;demo&quot;: true</code></strong>, and prints the two commands to run next:</p>
+<pre><code>pwsh -NoProfile -File src\Invoke-Mgg.ps1 -ConfigPath config\mgg.demo.json -List
+pwsh -NoProfile -File src\Start-MggConsole.ps1 -ConfigPath config\mgg.demo.json
+</code></pre>
+<p>The &quot;Next:&quot; commands come last. The build already installs every report pack and builds their kept results, so the separate <code>Install-MggReport.ps1</code> step is only needed for a real store.</p>
+<p>It refuses to overwrite an existing file (it checks before it builds anything); add <code>-Force</code> to overwrite.</p>
+<p><strong>By hand.</strong></p>
+<ol>
+<li>Copy <code>config\mgg.example.json</code> to <code>config\mgg.json</code>.</li>
+<li>In <code>config\mgg.json</code>, set <code>database</code> to the full path of the demo store, for example <code>&quot;database&quot;: &quot;C:\\mgg\\demo\\mgg-demo.db&quot;</code> (a backslash is doubled in JSON; forward slashes also work).</li>
+<li>List the feeds: <code>pwsh -NoProfile -File src\Invoke-Mgg.ps1 -List</code>.</li>
+<li>Start the console: <code>pwsh -NoProfile -File src\Start-MggConsole.ps1</code>.</li>
+</ol>
+<p><strong>Demo mode is on when the config says <code>&quot;demo&quot;: true</code> OR the store carries the demo marker.</strong> The builder writes both: <code>&quot;demo&quot;: true</code> into the config it writes (with <code>-WriteConfig</code>), and a marker <strong>inside the store</strong> (the <code>Meta</code> key <code>DemoMarker</code>, a JSON text with <code>demo</code>, <code>builtUtc</code> and <code>generator</code>). So a config made by hand that points at a demo store, with no <code>&quot;demo&quot;</code> key or even <code>&quot;demo&quot;: false</code>, is still a demo: the console and the runner read the marker when they open the store, and the marker wins over the config. Where demo mode comes from is shown as <code>config</code>, <code>store</code> or <code>both</code>: in <code>src\Invoke-Mgg.ps1 -List</code> (a line &quot;Demo store (invented data), demo mode from: ...&quot;), in <code>GET /api/status</code> (<code>demoSource</code>) and as the tooltip of the console's demo bar. In demo mode:</p>
+<ul>
+<li>the console shows &quot;Demo store: invented data. Collecting is switched off.&quot; on every page, disables Start pass, Start loop and Run now, and the server refuses those requests as well; its sign-in line is neutral and it shows the invented host <code>CONTOSO-GRID-1</code> and file names, never the operator's machine name or folders (<code>console.md</code>, &quot;Demo mode&quot;);</li>
+<li><code>src\Invoke-Mgg.ps1</code> refuses to run a feed against the config (exit 6, a message); <code>-List</code> works.</li>
+</ul>
+<p><strong>The marker is one way.</strong> Only <code>tools\New-MggDemoStore.ps1</code> writes it (<code>Set-MggDemoMarker</code>); a real store never gets it, and nothing in the engine sets it. There is deliberately <strong>no tool and no function that removes it</strong>: a demo store cannot be turned into a real one. To collect from a tenant, build a new store (point <code>database</code> at a new file; the runner makes it). A copy of a demo store is a demo store too.</p>
+<p>The demo config has a fake tenant id and thumbprint; nothing is collected with it. The demo store itself names only invented hosts (<code>CONTOSO-GRID-1</code>, <code>-2</code>, <code>-3</code>) and no real machine name or user name: <code>tests\Test-Demo.ps1</code> checks every table of a built store for them.</p>
+<h3 id="what-is-in-it">What is in it</h3>
+<p>One world, invented from a fixed seed (<code>-Seed</code>, default 20260101; the same seed gives the same people, groups and sites; only the dates move with the clock):
+about 2,560 users (160 guests), 320 groups, 360 team, communication and classic sites plus personal sites, 2,300 mailboxes, 56 rooms, 6 licence products,
+140 applications with 300 service principals. <code>tools\lib\DemoCore.ps1</code> makes the world; one file per area lands it into the landing tables through the engine itself
+(<code>Register-MggFeed</code> from the collector headers, <code>Start-MggLoad</code>, <code>Write-MggRows</code>, visit items), so the store is shaped like one a runner filled:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Lands</th>
+<th>Packs fed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tools\lib\DemoIdentity.ps1</code></td>
+<td>users, sign-in activity, authentication methods, licences, licensing groups, the setup tables of both packs</td>
+<td>identity, licences</td>
+</tr>
+<tr>
+<td><code>tools\lib\DemoSubscriptions.ps1</code></td>
+<td>the commercial subscriptions of the licences (every lifecycle state, one licence whose subscriptions do not add up to the pool, a trial, a deleted subscription)</td>
+<td>licences</td>
+</tr>
+<tr>
+<td><code>tools\lib\DemoGroups.ps1</code></td>
+<td>groups (a baseline and delta loads), members, owners, service health, issues, message centre</td>
+<td>groups, service</td>
+</tr>
+<tr>
+<td><code>tools\lib\DemoSites.ps1</code></td>
+<td>sites, owners, admin properties, permissions, property bags, preservation holds, usage report, retention setup</td>
+<td>sites, retention</td>
+</tr>
+<tr>
+<td><code>tools\lib\DemoMailboxes.ps1</code></td>
+<td>mailboxes, statistics, permissions, folder permissions, calendar processing, rooms, room lists, schedules</td>
+<td>mailboxes, rooms</td>
+</tr>
+</tbody>
+</table>
+<p>The rooms of the demo carry the 2.0 findings from their index, not from the seeded random stream (so no other pack's numbers move): a room in twenty-three is hidden from the address list, one in three has a calendar delegate, one in six has a Send As holder, one in nine processes outside meeting messages, one in four keeps the subject, one in eleven does not enforce the scheduling horizon; a fifth of the rooms state no working week and a few work Monday to Saturday 09:00 to 13:00.
+| <code>tools\lib\DemoApps.ps1</code> | applications, service principals, credentials, permissions, consents, owners, directory roles, setup tables | apps (and the privileged panels of identity) |
+| <code>tools\lib\DemoCollab.ps1</code> | teams, channels, channel members and team settings, distribution lists, dynamic lists and their members, mail contacts, Power BI workspaces, the Graph usage reports (no pack reads them: they keep the feeds and the console consistent) | (none) |
+| <code>tools\lib\DemoCopilot.ps1</code> | the Copilot usage report (user detail, Microsoft's summary and trend, refresh date four days before &quot;now&quot;), two Copilot licence products added to the pool and the user licences, their price, class and name in the licence files; seats in seven entities and one under the floor of five, all four states, two seats with no row in the report, two report rows with no seat, Copilot Studio holders who are not seats; it uses its own seed (Seed + 4242), so no other area's data moves | copilot |
+| <code>tools\lib\DemoEngine.ps1</code> | HTTP telemetry (with a few throttle refusals), hosts, feed problems for the home page (one late, one failing, one switched off, parked visit items) | engine, home |</p>
+<p>Most sweep feeds have several weekly loads, so the history and change panels have a line. Faults are planted on purpose (ownerless groups, expiring secrets,
+guests with no use recorded, accounts without strong authentication, near-quota mailboxes, open sharing...), so the &quot;needs attention&quot; panels have findings, and one feed (<code>graph-licenses</code>) is shown as Failed with a 403 message so that the failing-feed views have something to show: that is planted, not a real failure; some counts are
+larger than a handful because the tenant is large. <strong>Feeds the demo leaves never run.</strong> On a full build, 10 of the 75 registered feeds have no run at all: <code>exo-app-role-assignments</code>, <code>exo-application-access-policies</code>, <code>exo-service-principals</code>, <code>graph-app-consent-requests</code>, <code>graph-app-credential-signin-activity</code>, <code>graph-directory-audit-licences</code>, <code>graph-report-m365-app-user-detail</code>, <code>graph-report-onedrive-usage-account</code>, <code>graph-report-sharepoint-activity-user</code> and <code>graph-user-employment-dates</code>. The demo builder plants no data for them, and no report pack reads their tables, so nothing on the report pages is missing. The console shows them as <strong>Not collected</strong>: a neutral state of its own (own count on the Pipeline page, not in the FAIL number, not in the number on the menu), because a feed that was never attempted is not a failure. This is separate from the three planted feed problems above (one failing, one late, one switched off); a build prints the number of never-run feeds on its own line. A partial build (<code>-Data</code>, <code>-Report</code>) leaves more feeds never run.</p>
+<p>Then every pack and the home pack are installed (<code>src\Install-MggReport.ps1</code>) and their kept results are built (<code>-RefreshKept</code>).</p>
+<p><strong>Cases planted for the pages (invented):</strong> one control is set up for the apps pack (<code>Setup_Control</code>, one row decided by the rule NOOWNER, so the Controls page has a row and <code>App_PackStatus.ControlCount</code> is 1); one registered application has an empty implicit-grant flag (it reads <code>Not known</code> in <code>App_Inventory.ImplicitAccessTokenLabel</code>, not <code>Not allowed</code>); one application changed its sign-in audience between the two newest loads (<code>App_Change</code> has a row with the audience words); and the nine licensing groups of the identity area are in the group list (<code>Group_UsedFor</code> has licence rows).</p>
+<p><strong>Change cases.</strong> <code>-ChangeCase FullLatest</code> builds a store whose newest load of every feed is a full load, <code>-ChangeCase SingleLoad</code> one where every feed has one complete load only; the changes pages then say &quot;cannot be compared yet&quot; and the change tables are empty (the same two edits as <code>tests\Test-PackStatusTrio.ps1</code>, R1, made before the packs are installed).</p>
+<p><strong>The findings loop</strong> (docs\reports.md, &quot;The findings loop&quot;) is shown at the end of the build by one function, <code>Add-MggDemoFindingLoop</code> in <code>tools\lib\DemoFindingLoop.ps1</code>: the history of every pack goes back weeks (first seen 0 to 119 days ago), 800 or so findings are closed (fixed after 1 to 25 days) and two dozen are reopened, so <code>Mgg_FindingTrend</code> and <code>Mgg_FindingFixTime</code> have a line; two exceptions are on the list (<code>Setup_Exception</code>: one in the groups pack that ends in 6 days, with a cost, and one in the apps pack that ended 4 days ago, so its finding is Open again and says &quot;exception ended on ...&quot;); one rule of the groups pack is in observe mode (<code>Setup_GroupRule</code>); and the licences pack is held as stale (the demo's late usage feed), which <code>Mgg_FindingGuard</code> shows. The dates are relative to the day the demo is built.</p>
+<p>Nothing is read from a real store and no tenant is called. The dashboards' <strong>Look-up</strong> pages start with an empty text box on purpose (you type a name); they are empty until you do.</p>
+<h3 id="adding-to-it">Adding to it</h3>
+<p>A new area is a file <code>tools\lib\Demo&lt;Name&gt;.ps1</code> defining <code>Add-MggDemo&lt;Name&gt;($ctx)</code> (returns the rows landed) and listing it in <code>-Data</code>. Use only the seeded helpers (<code>Demo-Pick</code>,
+<code>Demo-Chance</code>, <code>Demo-Int</code>, <code>Demo-Guid</code>), never <code>Get-Random</code>, or the store stops being reproducible. Check it with <code>tools\Test-MggDashboardQueries.ps1</code>.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+<p><a href="https://github.com/The-Last-M365-Governance-Supper/mgg">The source code and the releases are on GitHub</a></p>
+</footer></main></body></html>

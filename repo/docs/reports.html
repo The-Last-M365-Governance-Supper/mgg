@@ -1,0 +1,850 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/reports.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="reports">Reports</h1>
+<p>The engine lands data. A report is a set of views over that data, kept in a file, plus whatever tool shows them (Grafana, Power BI,
+Excel on a flat export). This page covers the file and the command that puts its views into the store.</p>
+<h2 id="what-a-report-is">What a report is</h2>
+<p>A folder under <code>reports\</code> with a <code>views.sql</code> file:</p>
+<pre><code>reports\
+  licences\
+    views.sql
+</code></pre>
+<p>The file holds <code>DROP VIEW IF EXISTS</code> and <code>CREATE VIEW</code> statements, written over the <code>_Current</code> views of the landing tables:</p>
+<pre><code class="language-sql">-- One row per department: how many people it has.
+DROP VIEW IF EXISTS People_ByDepartment;
+CREATE VIEW People_ByDepartment AS
+SELECT Department, COUNT(*) AS Users
+FROM Entra_User_Current
+GROUP BY Department;
+</code></pre>
+<p>Say at the top of the file which tables it reads and which feeds fill them, so the reader knows what to run first.</p>
+<h2 id="putting-it-into-the-store">Putting it into the store</h2>
+<pre><code>pwsh -NoProfile -File src\Install-MggReport.ps1 -List
+pwsh -NoProfile -File src\Install-MggReport.ps1 -Report licences
+pwsh -NoProfile -File src\Install-MggReport.ps1 -File C:\Reports\my-views.sql
+</code></pre>
+<ul>
+<li><code>-List</code> names the reports found under <code>reports\</code>. The engine ships <code>licences</code>, <code>apps</code>, <code>mailboxes</code>, <code>identity</code>, <code>sites</code>, <code>rooms</code>, <code>retention</code>, <code>groups</code>, <code>service</code>, <code>copilot</code>, <code>powerbi</code> and <code>home</code>. The first eleven read your data (<code>copilot</code> stands alone and does not need <code>licences</code>: <a href="field-guide/report-copilot.html">field-guide\report-copilot.md</a>); <code>home</code> reads only the engine's own views and joins the others (see &quot;Joining the home page&quot;).</li>
+<li><code>-Report &lt;name&gt;</code> applies <code>reports\&lt;name&gt;\views.sql</code>. Every pack install also leaves the basis tables in the store, for the packs that are installed: <code>Mgg_ViewBasis</code>, <code>Mgg_ViewFeedState</code>, <code>Mgg_PackFreshnessKept</code> and <code>Mgg_RuleStateKept</code> (&quot;What a figure rests on&quot;) are built by the <code>home</code> report, so the installer installs <code>home</code> after a pack when the store has none (one printed line says so; with <code>home</code> in place every install refreshes the rows of the packs). A tile therefore never meets a missing table, whether or not the home pages are wanted; a reports folder without <code>home</code> gets a WARN instead.</li>
+<li><code>-File &lt;path&gt;</code> applies a file kept anywhere, for views of your own that do not belong in the repository.</li>
+<li><code>-ConfigPath</code> picks the config file, as for the runner. <code>paths.reports</code> moves the reports folder.</li>
+</ul>
+<p>The whole file is applied in one transaction: all of its views, or none. Apply it again after every change to the file; it does no
+harm to apply it twice. It works while a runner is collecting, and waits for a moment when the runner is writing.</p>
+<p>After that the views are there for any tool that reads the store, and for the flat export:</p>
+<pre><code>pwsh -NoProfile -File src\Export-MggView.ps1 -View Licence_Demand
+</code></pre>
+<h2 id="what-the-file-may-contain">What the file may contain</h2>
+<p>Only views. The command reads the file before it touches the store and refuses it when it finds anything else.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every statement is <code>DROP VIEW IF EXISTS &lt;name&gt;</code> or <code>CREATE VIEW &lt;name&gt; AS ...</code></td>
+<td>A report file cannot change or remove landed data.</td>
+</tr>
+<tr>
+<td>A dropped view is created again in the same file</td>
+<td>A report cannot remove another report's view.</td>
+</tr>
+<tr>
+<td>No name ending in <code>_Current</code>, <code>_Dim</code> or <code>_Wide</code>, no name starting with <code>Mgg_</code> or <code>sqlite_</code>, and no name of a table</td>
+<td>Those belong to the engine.</td>
+</tr>
+<tr>
+<td>A view that exists already needs its <code>DROP VIEW IF EXISTS</code> before the <code>CREATE</code></td>
+<td>So that applying twice is always the same as applying once.</td>
+</tr>
+</tbody>
+</table>
+<p>Comments (<code>--</code> and <code>/* */</code>) are fine. A <code>;</code> inside a quoted text does not end the statement.</p>
+<h2 id="a-view-over-data-that-is-not-there-yet">A view over data that is not there yet</h2>
+<p>A report can declare the landing tables its views read in <code>landing-tables.txt</code> next to <code>views.sql</code>, one line <code>&lt;Table&gt;: &lt;Column&gt;, &lt;Column&gt;</code> per table (the columns of its <code>_Current</code> view that the views read; <code>#</code> starts a comment). The installer then makes each table that does not exist yet as an empty table with its <code>_Current</code> view, so every view of the report is readable on a store where no feed has run, and returns no rows (or its own &quot;no data&quot; marker). Nothing is registered for a feed: the first real load of the feed finds the empty table, drops it and makes the table as it would have without it (typed columns, indexes, owner, view of its shape); the declared columns that load does not name stay as columns without a type, so the views keep reading. A table that exists is never emptied and none of its rows is touched; a declared column it lacks (an older version's collector did not land it) is added empty (NULL, no type, never dropped or retyped), the <code>_Current</code> view of that table is made again by the engine, and the install logs one INFO line naming the columns added, so the views are readable before the feed runs again. A column that a view reads but <code>landing-tables.txt</code> does not declare is not added (the view is then &quot;not readable yet&quot;). Keep the file in step with <code>views.sql</code>: a test that installs the report on an empty store and reads every view fails when a view reads an undeclared column.</p>
+<p><strong>Evidence-only tables.</strong> A line of <code>landing-tables.txt</code> may end with the comment <code># evidence-only</code>:</p>
+<pre><code>Teams_Team: id, displayName    # evidence-only
+</code></pre>
+<p>The table is evidence the pack uses where it can (&quot;a team is built on this group&quot;), not something its main figures stand on. The installer records the list in <code>Meta</code> as <code>EvidenceTables:&lt;pack&gt;</code>. A feed whose tables for this pack are all evidence-only (<code>Mgg_PackFreshness.Evidence = 1</code>) <strong>never makes the pack stale and never sets its data date</strong>: <code>Mgg_FindingPackAsOf</code> leaves it out of <code>DataAsOfUtc</code>, <code>DataIsStale</code> and <code>StaleFeeds</code>, and names it in <code>NotCollected</code> while it has no complete load. The pack's own views say &quot;not checked: ...&quot; where they would have used it (for the groups pack <code>Group_UsedForNote</code>; for retention the state of <code>Retention_OwnerState</code>), and the pack's <code>&lt;Prefix&gt;_DataDate</code> view lists it in <code>NotCollected</code> (&quot;not collected&quot;). A &quot;Data as of&quot; card of a dashboard names the required feeds only. A table that a main figure reads stays required.</p>
+<p><strong>Evidence is never undated, and it has an age limit of its own.</strong> Every pack with evidence-only tables has a view <code>&lt;Prefix&gt;_EvidenceState</code> (<code>App_</code>, <code>Group_</code>, <code>Licence_</code>, <code>Retention_</code>): one row per evidence feed with the date of ITS OWN newest complete load, a <code>State</code> (<code>Current</code>, <code>Old</code> or <code>Not collected</code>) and a <code>Text</code> (<code>mailbox data as of 2026-12-10</code>, <code>... (old)</code>, or <code>site data not collected</code>). The pack's <code>&lt;Prefix&gt;_DataDate</code> view carries the same texts in <code>EvidenceText</code> and the old ones in <code>OldEvidence</code>, so a page or a status line that shows the data date shows each evidence date beside it. Evidence is <code>Old</code> when its newest load is more than <code>EvidenceOldCadences</code> cadences of the feed before the data date of the pack; the setting is a row of the pack's own setup table (<code>Setup_AppSetting</code>, <code>Setup_GroupSetting</code>, <code>Setup_LicenceSetting</code>, <code>Setup_RetentionSetting</code>), default 2, the same rule the required feeds use. Old evidence does not make the pack stale and does not hold the finding history.</p>
+<p><strong>Evidence may support a finding; its age or absence never makes one certain.</strong> What each pack does with it:</p>
+<ul>
+<li>licences: <code>Licence_Reclaim</code> is <code>1 Certain</code> only on current mailbox data. With the mailbox feeds old, or the mailbox list not collected, a row that would be Certain because &quot;no mailbox is on record&quot; becomes <code>2 Check first</code> (<code>6 Not checked against mailboxes</code>) and says &quot;Mailbox data is old (as of <date>)&quot; or &quot;Mailbox data not collected&quot;; frees no seat and carries no saving. Rows that rest on a mailbox fact say &quot;mailbox data is old (as of <date>)&quot; in their detail. Tidy-up and do-not-delete rows rest on no mailbox fact and do not change. The do-not-delete signal &quot;Inactive for longer than ...&quot; is not judged on old activity data.</li>
+<li>groups: ABANDONED and EMPTY name old evidence with its date (&quot;the evidence is old, so it may have changed since: team data as of ... (old)&quot;) and always say &quot;Check first&quot; or &quot;Do not delete it&quot;.</li>
+<li>apps: with the sign-in data old or not collected, <code>App_Unused.Status</code> is <code>No data</code>: nobody is called unused (<code>SignInEvidence</code> says why).</li>
+<li>retention: never-released says the site may match a Classification row when the property bag is old or not collected, and held-exceeds-live says the live size comes from an old usage report; both start &quot;Check first:&quot;. The owner state carries the date of the user list (<code>UsersEvidence</code>). Marked today: groups (licence assignments, sites, teams, directory roles), apps (sign-in activity of applications, groups and their members), licences (mailboxes, mailbox statistics and usage report, the usage reports of the services, sign-in activity, subscriptions), retention (the property bag, the site usage report, the users). <code>tests\Test-EvidenceFeeds.ps1</code> checks the rule: a pack with a required feed missing is stale, with only an evidence-only feed missing it is not and the text names what was not collected.</li>
+</ul>
+<p>A view over a table that is neither declared nor landed is created all the same. The command says so:</p>
+<pre><code>WARN report report=licences view=Licence_Group result=&quot;not readable yet&quot; reason=&quot;... no such table: Entra_LicensingGroup_Current&quot;
+</code></pre>
+<p>Run the feed, and the view works; there is no need to apply the report again. (The reports shipped with the engine declare their landing tables, so this only happens to a report of your own that does not.)</p>
+<h2 id="status-and-verdict-views">Status and verdict views</h2>
+<p>Every pack carries three views, with the prefix of the pack (Mailbox_, Identity_, Group_, Site_, Room_, Retention_, Svc_, PowerBi_, Copilot_, Licence_, App_), so that a page can draw a status strip without knowing the pack. The shape is the one of the licences pack; a front end shows <code>Sentence</code> as it is, maps <code>State</code> to its own colour and never composes or recomputes a sentence.</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>Rows</th>
+<th>Columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;Prefix&gt;_Status</code></td>
+<td>one per topic of the pack</td>
+<td><code>Pack</code>, <code>Topic</code>, <code>Title</code>, <code>Sentence</code>, <code>State</code>, <code>Figure</code>, <code>Unit</code>, <code>Ord</code>, <code>Note</code> (a pack may add more at the end)</td>
+</tr>
+<tr>
+<td><code>&lt;Prefix&gt;_Verdict</code></td>
+<td>one: the first-look sentence of the pack</td>
+<td><code>Pack</code>, <code>Verdict</code> (<code>first-look</code>), <code>Sentence</code>, <code>State</code>, <code>Ord</code>, then <code>Topic</code>, <code>Figure</code>, <code>Unit</code> of the topic it comes from. The licences pack has one row per verdict instead</td>
+</tr>
+<tr>
+<td><code>&lt;Prefix&gt;_PackStatus</code></td>
+<td>one</td>
+<td><code>OldestCompleteUtc</code>, <code>OldestFeed</code>, <code>NewestCompleteUtc</code>, <code>FeedCount</code>, <code>FeedsNotFresh</code>, <code>FeedsNeverCompleted</code>, <code>DataAsOfSentence</code>; then, where the pack has money, <code>Currencies</code>, <code>MoneyNote</code>, <code>PriceRowsNoCurrency</code>, <code>PriceRowsNote</code>; then <code>SetupCount</code>, <code>SetupFilled</code>, <code>HasSetup</code>, <code>SetupNote</code>; then <code>FeedsPartial</code> (see What a figure rests on)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>State</code> is one of <code>good</code>, <code>warn</code>, <code>crit</code>, <code>neutral</code>. <code>Figure</code> is the number the sentence is about; <code>Unit</code> a word or the currency.</li>
+<li>Empty must never read as no. A topic whose data was not collected (no complete load of a feed it stands on) or whose customer setup is empty says so in its sentence (<code>... not collected</code>, <code>... not set up</code>), is <code>neutral</code> and has no <code>Figure</code>: never 0, never <code>good</code>. The verdict counts such topics in a closing sentence, and says <code>Nothing can be judged yet</code> when nothing could be judged.</li>
+<li><code>&lt;Prefix&gt;_PackStatus.SetupNote</code> says <code>Not set up: &lt;tables&gt;</code> for the customer setup tables the pack reads and the customer is expected to fill (rules and settings are not counted: they have defaults), <code>Set up: ...</code> when filled, <code>No customer setup is needed for this pack.</code> when the pack reads none.</li>
+<li>The three views are kept tables (<code>kept.txt</code>: <code>&lt;Prefix&gt;_PackStatus</code>, <code>&lt;Prefix&gt;_Status</code> which reads it, <code>&lt;Prefix&gt;_Verdict</code> which reads Status, in that order), read by the side rail of every page. Each reads a view once and derives several values from that read. The data age they carry is the age at the build, which the runner refreshes after every pass. The apps pack keeps the core of its status and builds the rest live (older shape: <code>Note</code> before <code>Ord</code>); the licences shape is the reference. <code>Copilot_Status</code> and <code>Copilot_Verdict</code> keep the older column order too (<code>Note</code> before <code>Ord</code>).</li>
+<li>Each topic tests the feed or feeds its own figure comes from, never the pack as a whole, and tests in this order: collected? then set up? then judge. <code>actions</code> needs the main list feed of its pack (mailboxes and rooms: the mailbox list, identity: the user list, groups: the group list, sites: the site list, retention: the preservation hold library, services: the service health, powerbi: the two sharing lists and the workspace scan): with another feed loaded and the main list never completed it says <code>not collected</code>, never <code>0 open findings</code>. A setup that is filled but whose feed is missing says <code>not collected</code>; <code>not set up</code> is said only when the feed is there and the setup is empty.</li>
+<li><code>Figure</code> and <code>Unit</code> go together: when <code>Figure</code> is NULL, <code>Unit</code> is NULL. A topic that is only partly collected (a part of the accounts not read yet, one of several access lists missing, a use check that cannot see every source) may keep its <code>Figure</code> only when its <code>Sentence</code> says what the figure covers and what is missing; its <code>Note</code> is then <code>partial</code> and its <code>State</code> is never <code>good</code>.</li>
+<li><code>changes</code> is not known yet, never 0: it says <code>cannot be compared yet</code>, neutral, with no <code>Figure</code>, when a feed it compares has fewer than two complete loads or its newest complete load is a full reload (<code>Load.IsBaseline = 1</code>, a delta feed that started with empty state), because a full load says nothing about what changed. Where a pack compares several feeds (mailboxes, sites, rooms, identity) the figure counts the feeds that can be compared, and the sentence names the ones that cannot (<code>Note</code> <code>partial</code>). The identity topic counts accounts added, accounts removed, accounts whose sign-in tier went up and accounts whose tier went down, and gives the four parts.</li>
+<li>An overview sentence that breaks a total into kinds adds up to the total (an <code>other</code> part is named when the kinds do not cover it). The <code>groups</code> topic <code>indicators</code> counts the rules that judge (<code>Figure</code>); a rule that is only observed is not in the <code>Figure</code> and the sentence says <code>N switched on, M observed only</code>.</li>
+<li>Verdict order: crit first, then warn; among topics of equal state the open findings (<code>actions</code>) come first, then the topics in the order the pack names. Topics added in this round: identity <code>methods</code> (the sign-in methods registered, by tier, from <code>Identity_Method</code>), groups <code>entities</code> (groups placed and not placed in an entity, from <code>Group_ObjectEntity</code>), <code>overview</code> as the first topic of retention and powerbi (the services pack keeps <code>services</code> as its first topic).</li>
+<li>Topic keys are lower-case words, the same across packs where the topic exists: <code>overview</code> (the size of what the pack looks at), <code>actions</code> (open findings; <code>crit</code> while a priority 1 finding is open), <code>ownership</code>, <code>changes</code> (not known yet, never 0, with fewer than two loads), <code>indicators</code> (the groups pack: rules switched on), <code>data-age</code>, <code>setup</code>.</li>
+<li>Governance, not security: no topic names the person who did something, and no last sign-in is a topic. <code>tests\Test-PackStatusTrio.ps1</code> checks the shape on the demo store and the &quot;nothing collected&quot; rule on an empty one.</li>
+</ul>
+<h2 id="what-a-figure-rests-on">What a figure rests on</h2>
+<p>A figure is only as whole as the feeds it was read from. &quot;Empty must never read as no&quot;: a feed that was never attempted has no <code>Feed</code> row, no <code>Load</code> row and no landing row, and looks the same as a feed that ran and found nothing, unless the engine knows which feeds a pack and a view rest on without any load. This section says where that is known and what a page tests.</p>
+<p><strong>Which feeds a pack reads, without a load.</strong> The installer writes <code>Mgg_PackFeed</code> (<code>Pack</code>, <code>Feed</code>, <code>TableName</code>, <code>Role</code>) from the collector headers (<code>collectors\*.ps1</code>, <code>tables:</code>) crossed with the pack's <code>landing-tables.txt</code>; <code>docs\feeds.md</code> is made from the same two sources. <code>Role</code> is <code>main</code> (the main feed of the pack, <code>reports\&lt;pack&gt;\basis.txt</code>, line <code>* = &lt;feed&gt;</code>), <code>evidence</code> (every table of the feed in this pack is marked <code># evidence-only</code>) or <code>other</code>. A pack installed before this table existed gets its rows when it is installed again. <code>Mgg_PackFreshness</code> reads <code>Mgg_PackFeed</code>: a declared feed that never ran is a row with <code>State</code> <code>Never</code>, <code>Attempted</code> 0, <code>Collected</code> <code>none</code>. <code>&lt;Prefix&gt;_PackStatus.FeedCount</code> counts the feeds the pack declares, never attempted ones included.</p>
+<p><strong>Three words, one meaning everywhere.</strong> A feed is <code>complete</code> (a Complete load exists), <code>partial</code> (no Complete load, a Partial load that carried rows: collected in part) or <code>none</code> (never attempted, failed, abandoned, or only running). <code>Mgg_PackFreshness.Collected</code> says it per pack and feed. <code>FeedsNeverCompleted</code> counts the <code>none</code> feeds; a <code>partial</code> feed is not in it but in <code>FeedsPartial</code> (appended to <code>&lt;Prefix&gt;_PackStatus</code>), and <code>DataAsOfSentence</code> names both. A topic that rests on a partial feed keeps its figure when the sentence says what is missing, carries the Note <code>partial</code> and is never <code>good</code>. A topic whose main feed is <code>none</code> is neutral with no <code>Figure</code> and no <code>Unit</code>, and says <code>not collected</code>.</p>
+<p><strong>Topics.</strong> Each pack's <code>&lt;Prefix&gt;_Status</code> names the feeds each topic rests on (the <code>tf</code> list in the view: <code>!feed</code> = the topic is about that feed and has no figure without it, any other feed makes the topic partial). The list is checked by <code>tests\Test-NeverAttempted.ps1</code>, which makes each feed of a pack never attempted in turn and looks at every topic.</p>
+<p><strong>Rules.</strong> <code>reports\&lt;pack&gt;\rule-feeds.txt</code> (<code>RULE: feed, feed|feed</code>: a comma is AND, a bar is OR, for a fact that two sources can tell, such as the lock state of a site from the site settings or from the tenant's site list) names the feeds a rule judges from; <code>Mgg_RuleFeed</code> holds it and <code>Mgg_RuleState</code> says per rule <code>Evaluated</code>, <code>Partial</code> or <code>Not collected</code> with the missing feeds in words. A rule that is <code>Not collected</code> gives no finding: the rule list of the pack's <code>ActionAll</code> leaves it out (a not-read input never satisfies a rule). <strong>A soft feed (<code>~feed</code>).</strong> A feed written with a tilde, <code>NOPROT: ~exo-mailboxes, graph-users</code>, is one the rule reads only to leave some objects out (the mailbox list, to leave shared, room and equipment mailboxes out of the identity use findings). A rule whose only unmet clause is a soft feed with no completed load is <code>Partial</code> in <code>Mgg_RuleState</code> (column <code>Mgg_RuleFeed.Soft</code> = 1, engine schema version 13): it still gives its findings, <code>Missing</code> names the feed, and the pack's <code>actions</code> topic says the count is not complete. A feed without the tilde keeps its meaning: no completed load, <code>Not collected</code>, no finding. A tilde in a bar group (<code>a|~b</code>) marks that feed only; a clause is soft when all its feeds are.
+<code>NOUSE-LICENSED</code> of the identity pack judges an account on every report that records use of a service: the active-users report, the mailbox usage report and the Teams activity report (all three are in its <code>rule-feeds.txt</code>, ANDed). Without one of them the rule is <code>Not collected</code> and gives no finding: with fewer reports fewer uses are seen, and an account that looks unused only because a report was missing would be a false finding (round 16; it was a known limit before, and <code>tests\Test-NeverAttempted.ps1</code> exempted it). An account, mailbox or site that was not read is counted by the topic sentence (<code>N not read, so not judged</code>), never judged.</p>
+<p><strong>Seeing it on the demo store.</strong> <code>tools\New-MggDemoStore.ps1 -NeverAttempted &lt;feed,feed&gt;</code> builds the store with those feeds never attempted (no <code>Feed</code> row, no <code>Load</code> row, no landing row) and <code>-FailedFeeds &lt;feed,feed&gt;</code> with those feeds attempted and failed (a <code>Feed</code> row, Failed loads only, no landing row). <code>Set-MggDemoFeedState</code> (<code>tools\lib\DemoCore.ps1</code>) does the same on a store that is built.</p>
+<p><strong>Counters.</strong> A column of <code>App_Counter</code>, <code>Group_Counter</code>, <code>Identity_Counter</code>, <code>Mailbox_Counter</code>, <code>PowerBi_Counter</code>, <code>Site_Counter</code> (and, from round 14, rooms and retention) that is nothing but what one feed read is NULL while that feed has no completed load, never 0; a column that several feeds add up (the trustees of three access lists) keeps its number and the status topic says what is missing. The columns that count findings (<code>Actions</code>, <code>OpenFindings</code>, the priority counts) follow the rules: a rule that is Not collected gives no finding in the list nor in the count. Columns that say how much was NOT read (<code>NotRead</code>, <code>SearchUnknown</code>, <code>NoActivityDataSites</code>) stay numbers: they are the way a page says it.
+<strong>A zero is a count, never the absence of a read (round 17).</strong> The test 	ests\Test-ZeroFigures.ps1 makes each of the declared feeds never attempted and then failed, one at a time, rebuilds the kept tables and compares every column of every <code>&lt;Prefix&gt;_Status</code>, <code>&lt;Prefix&gt;_Verdict</code>, <code>&lt;Prefix&gt;_PackStatus</code>, <code>&lt;Prefix&gt;_Counter</code> and <code>Home_Verdict</code> with the full store: a figure that was not 0 must be NULL (not 0) or keep its number with the Note <code>partial</code>, a State must not become <code>good</code>, a sentence must not start with <code>No </code> or <code>0 </code> because of a missing feed, and no sentence becomes NULL. What the test allows is listed in the test with a reason each: counts of findings (the rule that is Not collected is left out, the topic <code>actions</code> says not collected), counts of what was NOT read (<code>NotRead</code>, <code>MembersNotKnown</code>, <code>SearchUnknown</code>: with no list there is nothing to be unread), loaded flags (<code>PlacesLoaded</code>, <code>GroupsLoaded</code>) and the counts of feeds in a state of <code>Home_Verdict</code> (a feed made never attempted is no longer failing, late or off, it is in <code>Never</code>).
+The status topics follow the same rule when a topic rests on several feeds and only some are missing: the topic is partial (Note <code>partial</code>, never <code>good</code>); when its figure would then be 0, the figure is NULL (a 0 that counts only what was read is not &quot;none&quot;) and the sentence says <code>&lt;Title&gt; not counted in full (&lt;what was not read&gt; not read)</code>; a topic whose sentence would be built from a NULL counter says so the same way. A column that belongs to one topic only (<code>NotPriced</code>, <code>UnitsWithoutSeat</code>, <code>KeptSeats</code>, <code>UnlimitedLicences</code> ...) is NULL while that topic is not collected. The licences <code>briefing</code> says how many topics are not collected in full and has no figure and no <code>good</code> when nothing else is known.</p>
+<p><strong>Views.</strong> <code>Mgg_ViewBasis</code> is a kept table (reports\home, rebuilt with the other kept tables) with one row per report view that a page can read, in every pack: <code>View</code>, <code>Pack</code>, <code>MainFeed</code>, <code>FeedsNeeded</code>, <code>FeedsMissing</code> (never attempted included), <code>MissingFeeds</code> (in words: <code>Mgg_FeedWord</code>, <code>reports\engine\feed-words.txt</code>), <code>Basis</code> (<code>complete</code>, <code>partial</code>, <code>not collected</code>), <code>Sentence</code> (empty when complete; else plain words: what was not read and what the figure then counts), <code>FeedsPartial</code>. The feeds of a view are derived at install: the landing tables its definition reads, through the views and kept tables it reads (<code>Mgg_ViewFeed</code>; evidence-only tables do not count). The main feed is the main feed of the pack when the view rests on it, else the only feed it rests on, else declared in <code>reports\&lt;pack&gt;\basis.txt</code> (<code>&lt;View&gt; = &lt;feed&gt;</code>; <code>&lt;View&gt; = *</code> says the view rests on several feeds and none is the main one, so it is judged by how many were read). A page tile tests ONE row of this table: <code>Basis = 'not collected'</code> shows no figure, <code>partial</code> shows the figure and the <code>Sentence</code>.</p>
+<p><strong>One row per view and feed (round 16).</strong> The truth is per figure; a view is one verdict. <code>Mgg_ViewFeedState</code> (kept, reports\home, built before <code>Mgg_ViewBasis</code>, which is built from it, so the two agree) has one row per view and feed: <code>View</code>, <code>Pack</code>, <code>Feed</code>, <code>Role</code> (<code>main</code>, <code>other</code>, <code>evidence</code>), <code>FeedTitle</code>, <code>Collected</code> (<code>complete</code>, <code>partial</code>, <code>none</code>), <code>HasCompleteLoad</code> (0 or 1), <code>State</code> in words (<code>read</code>, <code>read in part</code>, <code>never attempted</code>, <code>not read</code> for a feed that was attempted and failed, was abandoned or only runs) and <code>Sentence</code> (what a page says next to the figure when the feed is not complete). A tile whose figure stands on one feed of a view that rests on several tests the row of that feed (<code>WHERE Pack = ... AND &quot;View&quot; = ... AND Feed = ...</code>), not the whole view. Evidence feeds are rows too (they were in no feed list before): a feed the view uses only through an evidence-only landing table of the pack (the teams, the site list and the licensing groups behind <code>Group_UsedFor</code>; the mailbox statistics behind <code>Licence_Reclaim</code>; the usage reports behind the retention tenant views; the capacities of <code>PowerBi_Counter</code>) is <code>Role evidence</code> (<code>Mgg_ViewFeed.IsMain</code> 2). A view whose required feeds are complete but whose evidence feed was not read is <code>partial</code> (never <code>complete</code>) and <code>Mgg_ViewBasis.EvidenceMissing</code> counts them; a view that rests on evidence only is <code>complete</code> (it says itself what was read, like <code>Group_EvidenceState</code>). <code>Mgg_ViewBasis.FeedsNeeded</code>, <code>FeedsMissing</code>, <code>MissingFeeds</code> count and name evidence feeds too. The main feed of a view is the feed its figure is about: the pack main when the view reads it, else the only feed, else declared in <code>basis.txt</code>; round 16 declares the pool views of the licences pack (<code>Licence_Projection</code>, <code>Licence_Cost</code>, <code>Licence_Product</code>, <code>Licence_FirstSeen</code>: graph-licenses, the licences the tenant bought, not the licences held by users), the room usage views (the room schedule), <code>Room_Approver</code>, <code>Room_ListSummary</code>, <code>Site_AdminSetting</code>, <code>App_DirectoryRole</code>, <code>App_PermissionRequested</code> and <code>App_Redirect</code>, where an audit found that the pack main feed made a view without its own subject only <code>partial</code>. The copilot views read <code>Copilot_UseAsOf</code> (the usage report's own date) and not <code>Copilot_AsOf</code> (which also reads the summary and the trend), so a missing trend report no longer turns a seat count to words. <code>Mgg_ViewBasis</code> has one more column at the end, <code>Short</code> (round 25): two or three words for a tile that has no room for the <code>Sentence</code> (<code>Not collected</code> when the basis is not collected, <code>Partly collected</code> when it is partial, NULL when complete); the page generator puts it in the tile and, in lower case, after the title of a table or a chart (docs\page-definition.md, section 5.4).</p>
+<p><strong>Rule states and kept status tables (round 16).</strong> <code>Mgg_RuleStateKept</code> (kept, reports\home: the columns of <code>Mgg_RuleState</code> and, appended, <code>Title</code>, the title of the rule as the pack says it, never the key; one cursor where the view costs 73) is what a page reads when a tile holds a rule state beside a second view. The title is not a column of the view <code>Mgg_RuleState</code>: the rule lists of every pack read that view, and a join to the rule titles of all packs there made the sources of five kept tables too deep for SQLite 3.54.1. <code>Copilot_Status</code> and <code>Copilot_Verdict</code> are kept tables like the status of the other packs. The identity rules <code>WEAK-PHONE</code> and <code>PHONE-BESIDE-STRONG</code> (default off) have rows too: they read the sign-in methods. <code>Mgg_ViewBasis</code>, <code>Mgg_ViewFeedState</code>, <code>Mgg_PackFreshnessKept</code> and <code>Mgg_RuleStateKept</code> are rebuilt after a load that failed as well as after one that completed.</p>
+<p><strong>Which name a page reads for freshness.</strong> <code>Mgg_PackFreshnessKept</code> (kept, the same columns as <code>Mgg_PackFreshness</code>, one cursor). The view stays for the readers that exist. Pages read <code>Mgg_ViewBasis</code> and <code>Mgg_PackFreshnessKept</code>, never the views behind them.</p>
+<p><strong>What rebuilds them.</strong> The runner pass (<code>Invoke-Mgg.ps1</code>) rebuilds a kept table when <code>Mgg_KeptResult.Stale</code> is 1. The pack status, status and verdict tables of every pack, <code>Mgg_ViewBasis</code> and <code>Mgg_PackFreshnessKept</code> also go stale after a load that failed, was abandoned or is held (before this they went stale only after a load that completed or carried rows, so a feed that began to fail left the kept status saying fresh), and the home tables are rebuilt after every install. <code>Install-MggReport.ps1 -RefreshKept</code> does the same by hand. The runner also rebuilds the pack status, status and verdict tables once a day (the first pass of a new day) even when no load came, because <code>Late</code> is a matter of the clock; the home tables are rebuilt once a day too. Nothing rebuilds a kept table between passes otherwise: the age in <code>DataAsOfSentence</code> is the age at the build.</p>
+<p><strong>Tiles of the hand-made dashboards (round 18).</strong> A stat, gauge or bar gauge of the dashboards of apps, licences, sites, retention, groups, copilot and home that reads a view with a row in <code>Mgg_ViewBasis</code> asks this table in its own query: a basis <code>not collected</code> gives NULL (the tile says <code>Not collected</code>), <code>partial</code> keeps the figure and turns a figure of exactly 0 into the text <code>Partly collected</code>; never a 0 coloured as good. Rule, tool and test: <code>docs\dashboard-writing.md</code>, &quot;A tile over a feed that was not read&quot;.</p>
+<h2 id="kept-results">Kept results</h2>
+<p>A view reads its tables again on every query. A view that adds up a whole directory (every group, every room, every held item) takes seconds to minutes on a large store, and a dashboard page asks for it ten times. A pack can say which of its views are <strong>kept</strong>: the engine then keeps the result in a table with the same name, and rebuilds it after the feeds have loaded. The SQL of the pack and the dashboards do not change. They read the same name.</p>
+<p>A pack declares them in <code>kept.txt</code> next to <code>views.sql</code>. One line per kept view, in build order (a kept view may read a kept view above it). <code>#</code> starts a comment. After the colon, each parenthesis is an index to make on the table. The indexes are optional.</p>
+<pre><code># reports\groups\kept.txt
+Group_Inventory: (GroupId); (Kind, Priority)
+Group_Flag: (GroupId)
+Group_GuestSummary
+</code></pre>
+<p>An index column may be followed by <code>NOCASE</code> (<code>(Department NOCASE)</code>) when the dashboard compares it without regard to case. One index has 1 to 4 columns, a table at most 4 indexes. Name the columns the panels filter and join on.</p>
+<p><strong>At install.</strong> <code>Install-MggReport.ps1 -Report &lt;pack&gt;</code> installs the SELECT of a kept view as the view <code>&lt;Name&gt;__src</code>, and <code>&lt;Name&gt;</code> becomes a table filled from it, with the indexes. Until the table is built, <code>&lt;Name&gt;</code> is a view over <code>&lt;Name&gt;__src</code>, so a reader never finds the name missing. The pack file itself is unchanged: it still has only <code>DROP VIEW IF EXISTS</code> and <code>CREATE VIEW</code> statements. A name may move into <code>kept.txt</code> or out of it between two installs; the install drops what is no longer needed. A table is built after the install transaction, so a long SELECT never holds the write lock. On an empty store the tables are made empty.</p>
+<p><strong>When they refresh.</strong> Every kept table records what it depends on: the landing tables of the pack (<code>landing-tables.txt</code>) and its setup tables (<code>setup-tables.txt</code>). A kept table is <strong>stale</strong> when it was never built, when a feed that writes one of those landing tables finished a load after the table was built (a load that landed no rows does not count for a delta or partial load), or when a setup table of the pack was loaded from its customer file after it. All the kept tables of a pack share these dependencies, so they go stale together. After the feeds of a pass the runner rebuilds every stale table, in the order of <code>kept.txt</code>, and logs one line per table:</p>
+<pre><code>2026-12-17T08:01:12Z INFO kept report=groups table=Group_Inventory rows=121450 seconds=41.2 result=built
+</code></pre>
+<p>A table is built aside and put in place with one short rename, so a reader (Grafana) sees the old table or the new one, never a missing or half filled one. If a build fails, the error is logged and kept with the table, the old rows stay, the later tables of the same pack wait, and the runner goes on. The same failing build is not tried again for 15 minutes. The runner config can turn it off or space it out:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>runner.keptResults</code></td>
+<td><code>true</code> (default): refresh after the feeds of a pass. <code>false</code>: never; refresh by hand.</td>
+</tr>
+<tr>
+<td><code>runner.keptMinMinutes</code></td>
+<td>A table built less than this many minutes ago waits (default 0). Use it when a visit feed finishes a load every few minutes.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>By hand.</strong> Rebuild now, without installing again (after a change of a setup file the runner has not seen, or with the runner off):</p>
+<pre><code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report groups -RefreshKept
+</code></pre>
+<p><strong>Seeing the state.</strong> The view <code>Mgg_KeptResult</code> has one row per kept table: <code>Report</code>, <code>Name</code>, <code>BuiltUtc</code>, <code>Rows</code>, <code>Seconds</code>, <code>Stale</code> (1 = a feed or setup table is newer than the table) and <code>Error</code> (the last failed build, empty after a good one). A dashboard of freshness reads it.</p>
+<p><strong>The product line.</strong> The view <code>Mgg_Product</code> has one row: <code>Product</code>, <code>Version</code>, <code>Vendor</code> and <code>FooterText</code> (for example <code>Moises Governance Grid 1.0.0 - X Domino Consulting</code>), written from <code>src\lib\Mgg.Version.psd1</code> when the store is created or opened for writing (the next run after a version bump brings it up to date). A Power BI or other report shows the same line by reading <code>SELECT FooterText FROM Mgg_Product</code>. The Grafana dashboards carry it as their last panel (<code>tools\Update-MggFooter.ps1</code>, checked by <code>tests\Test-Footer.ps1</code>).</p>
+<p><strong>Which feeds a pack reads.</strong> The view <code>Mgg_PackFreshness</code> has one row per pack and feed: <code>Pack</code>, <code>Feed</code>, <code>Tables</code>, <code>State</code> (<code>Fresh</code>, <code>Late</code>, <code>Failing</code>, <code>Never</code>, <code>Off</code>, as in <code>Home_Freshness</code>, or <code>No feed</code> when a landing table of the pack has no registered feed), <code>LastCompleteUtc</code>, <code>AgeMinutes</code>, <code>CadenceMinutes</code>, <code>LastLoadStatus</code>. It is derived from the landing tables a pack declares (<code>landing-tables.txt</code>, kept with the kept results) and the engine's <code>FeedTable</code> and <code>Feed</code> tables, so only packs with a <code>kept.txt</code> appear and no list of feeds is written by hand. A pack panel that must warn when a feed behind it is silent reads it with <code>WHERE Pack = '&lt;pack&gt;'</code>.</p>
+<p>What to know:</p>
+<ul>
+<li>A kept table is as old as its last build. A dashboard that must show the minute (a count of the running feeds) should not read a kept view. <code>Feed_Freshness</code> is not kept.</li>
+<li>The table has the columns of the view and the same declared types (SQLite gives a table made from a SELECT the type of each expression: a column of a table keeps its type, a computed column has none). Comparisons and sorting behave as they did on the view. A collation written inside the SELECT list of a view (<code>x COLLATE NOCASE AS Name</code>) is not kept by the table; put <code>NOCASE</code> on the index and write the collation in the query that needs it.</li>
+<li>Builds need disk space for the table twice (the new one is built next to the old one) and, while running, a scratch file <code>&lt;store&gt;.kept-&lt;Name&gt;</code> next to the store, which is deleted afterwards.</li>
+<li>Anything that changes what a view says without a load (a changed <code>Setup_*</code> row inside the store, dimension rules) does not make a table stale. Use <code>-RefreshKept</code>.</li>
+</ul>
+<h2 id="words-for-codes-and-flags-names-beside-keys">Words for codes and flags, names beside keys</h2>
+<p>A code or a flag in a view is never the only thing a page can show. The word is <strong>added beside</strong> the raw column, as a new column at the end of the view (the old columns and their order do not change; a page that reads the raw column keeps working; where a contract names a last column, as Class in the licence views that carry it, the words come before it). The conventions:</p>
+<ul>
+<li><strong>A flag as words</strong> is <code>Yes</code> / <code>No</code> / <code>Not known</code>; an enabled flag is <code>Enabled</code> / <code>Disabled</code> / <code>Not known</code>; an allowed setting is <code>Allowed</code> / <code>Not allowed</code> / <code>Not known</code> (the old <code>App_Inventory.ImplicitAccessTokenLabel</code> and its two neighbours, which every new flag column follows in name: <code>&lt;Flag&gt;Label</code>). An empty flag is <code>Not known</code>, never <code>No</code> (empty never reads as no). A column whose raw value cannot be empty (a flag worked out from the text of a landed row) has no <code>Not known</code> in its words.</li>
+<li><strong>A code in words</strong> is <code>&lt;Column&gt;Name</code> (<code>TemplateName</code>, <code>GroupVisibilityName</code>, <code>SignInAudienceName</code>, <code>ErrorName</code>). A code the view does not know is shown as landed, and an empty code is <code>Not known</code>. Where the empty value has a meaning of its own the word says it (<code>No group</code> for a site that carries no group id, <code>No member error</code> for a licensing group whose members have no error, <code>Not applicable</code> for the enabled flag of a nested group). The words of the sign-in audience are the words of <code>App_Change</code>; the words of the site templates, the method types and the licensing errors are those of <code>tools\lib\readable-names.json</code>, the file the pages use.</li>
+<li><strong>Customer free text</strong> (notes, descriptions, exemption reasons, deciders) is shown as filled or empty only (<code>HasDescription</code>, <code>HasReason</code>, <code>HasExemptReason</code>, 1 or 0), never as the text and never as a guess at its meaning. The dynamic membership rule of a group is a setting of the object: <code>Group_Directory.MembershipRule</code> shows it verbatim, <code>HasMembershipRule</code> says whether one is set, and nothing translates it into words.</li>
+<li><strong>Sizes in gigabytes</strong> (<code>UsedGB</code>, <code>LimitGB</code>, <code>SizeGB</code>, <code>QuotaGB</code>, <code>ArchiveGB</code>) are the bytes divided by 1,073,741,824, two decimals, empty when the bytes are empty.</li>
+<li><strong><code>RuleTitle</code></strong> is the last-but-optional column of every pack's <code>&lt;Prefix&gt;_Action</code> (and of <code>App_Accepted</code>): the title of the rule beside its key. The eight columns of the action contract and their order do not change.</li>
+<li><strong>Entity labels</strong> (<code>EntityLabel</code>, <code>EntityGroupLabel</code>, <code>7 Unknown</code> when the dimension has no row) are on the views the entity filters of the pages reach.</li>
+</ul>
+<p>The word columns, by pack:</p>
+<table>
+<thead>
+<tr>
+<th>Pack</th>
+<th>View</th>
+<th>Word columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sites</td>
+<td><code>Site_Inventory</code></td>
+<td><code>TemplateName</code>, <code>GroupVisibilityName</code>, <code>TeamName</code>, <code>UsedGB</code>, <code>LimitGB</code></td>
+</tr>
+<tr>
+<td>sites</td>
+<td><code>Site_Owner</code>, <code>Site_GroupAccess</code>, <code>Site_Counter</code>, <code>Site_Action</code></td>
+<td><code>RoleName</code>; <code>GroupVisibilityName</code>; <code>UsedGB</code>; <code>RuleTitle</code></td>
+</tr>
+<tr>
+<td>apps</td>
+<td><code>App_Inventory</code>, <code>App_Redirect</code>, <code>App_Credential</code>, <code>App_Permission</code>, <code>App_ThirdParty</code>, <code>App_Rule</code></td>
+<td><code>SignInAudienceName</code>; <code>IsWildcardLabel</code>, <code>IsHttpLabel</code>, <code>IsLocalhostLabel</code>, <code>IsCustomSchemeLabel</code>; <code>StateShown</code>; <code>ConsentKind</code>; <code>EnabledLabel</code>, <code>VerifiedLabel</code>, <code>HighPermissionLabel</code>; <code>StateName</code></td>
+</tr>
+<tr>
+<td>apps</td>
+<td><code>App_Action</code>, <code>App_Accepted</code></td>
+<td><code>RuleTitle</code></td>
+</tr>
+<tr>
+<td>licences</td>
+<td><code>Licence_Action</code></td>
+<td><code>RuleTitle</code>, <code>ObjectTypeName</code></td>
+</tr>
+<tr>
+<td>licences</td>
+<td><code>Licence_AssignmentError</code></td>
+<td><code>AssignmentPathName</code>, <code>StateName</code>, <code>ErrorName</code>, <code>ErrorTitle</code>, <code>ErrorFix</code></td>
+</tr>
+<tr>
+<td>licences</td>
+<td><code>Licence_UserChange</code>, <code>Licence_Reclaim</code>, <code>Licence_DoNotDelete</code>, <code>Licence_Reconcile</code></td>
+<td><code>AssignmentPathName</code>; <code>AssignmentPathName</code>, <code>MailboxTypeName</code>; <code>KindName</code>; <code>MemberErrorTopName</code></td>
+</tr>
+<tr>
+<td>licences</td>
+<td><code>Licence_Group</code>, <code>Licence_GroupHistory</code>, <code>Licence_GroupPlan</code></td>
+<td><code>CriteriaName</code> (how the group came to be listed as a licensing group)</td>
+</tr>
+<tr>
+<td>licences</td>
+<td><code>Licence_BaselineRule</code>, <code>Licence_FamilyRule</code>, <code>Licence_FamilyOverlap</code>, <code>Licence_FirstSeen</code></td>
+<td><code>ProductName</code>; <code>ProductName</code>, <code>SkuId</code>; <code>KeepProductName</code>, <code>EntityLabel</code>, <code>EntityGroupLabel</code>; <code>GroupNames</code></td>
+</tr>
+<tr>
+<td>licences</td>
+<td><code>Licence_Drift</code>, <code>Licence_WhatIf</code></td>
+<td><code>EntityLabel</code>, <code>EntityGroupLabel</code>; <code>EntityGroupLabel</code></td>
+</tr>
+<tr>
+<td>mailboxes</td>
+<td><code>Mailbox_Access</code>, <code>Mailbox_Trustee</code>, <code>Mailbox_Inventory</code>, <code>Mailbox_AccessSummary</code>, <code>Mailbox_SharedNoDelegate</code>, <code>Mailbox_Rule</code></td>
+<td><code>TrusteeEnabledLabel</code>; <code>AccountEnabledLabel</code>; <code>HasArchiveLabel</code>, <code>SizeGB</code>, <code>QuotaGB</code>, <code>ArchiveGB</code>; <code>FolderReadLabel</code>, <code>SizeGB</code>; <code>FolderReadLabel</code>, <code>SizeGB</code>; <code>EnabledLabel</code></td>
+</tr>
+<tr>
+<td>mailboxes</td>
+<td><code>Mailbox_Action</code>, <code>Mailbox_ActionAll</code>, <code>Mailbox_AccessSummary</code>, <code>Mailbox_Access</code>, <code>Mailbox_OrphanTrustee</code>, <code>Mailbox_ExternalTrustee</code>, <code>Mailbox_FolderAnonymous</code>, <code>Mailbox_NearQuota</code></td>
+<td><code>RuleTitle</code>; <code>EntityLabel</code>, <code>EntityGroupLabel</code> (from the new kept view <code>Mailbox_Entity</code>); <code>SizeGB</code>, <code>QuotaGB</code></td>
+</tr>
+<tr>
+<td>identity</td>
+<td><code>Identity_Guest</code>, <code>Identity_Role</code>, <code>Identity_Action</code>, <code>Identity_MethodTier</code>, <code>Identity_Method</code>, <code>Identity_User</code></td>
+<td><code>InvitationStateName</code>, <code>DomainApprovedLabel</code>; <code>ViaName</code>, <code>IsPrivilegedLabel</code>, <code>GroupName</code>, <code>UserPrincipalName</code>, <code>DisplayName</code>; <code>RuleTitle</code>, <code>ObjectTypeName</code>; <code>MethodName</code>; <code>MethodName</code>, <code>CountsAsMethodLabel</code>; <code>EnabledLabel</code>, <code>HasPhoneLabel</code>, <code>HasExemptReason</code></td>
+</tr>
+<tr>
+<td>identity</td>
+<td><code>Identity_Rule</code>, <code>Identity_Exemption</code>, <code>Identity_NoProtection</code>, <code>Identity_Privileged</code></td>
+<td><code>Meaning</code>, <code>Topic</code>; <code>HasReason</code>; <code>HasExemptReason</code>; entity labels (also on <code>Identity_Guest</code> and <code>Identity_User</code>)</td>
+</tr>
+<tr>
+<td>groups</td>
+<td><code>Group_Inventory</code>, <code>Group_Flag</code>, <code>Group_Directory</code></td>
+<td><code>VisibilityName</code>, <code>IsDynamicLabel</code>, <code>HasMembershipRule</code>, entity labels; <code>VisibilityName</code>, <code>IsDynamicLabel</code>, entity labels; <code>HasDescription</code>, <code>HasMembershipRule</code></td>
+</tr>
+<tr>
+<td>groups</td>
+<td><code>Group_Guest</code>, <code>Group_GuestSummary</code>, <code>Group_Person</code>, <code>Group_Owner</code>, <code>Group_Member</code>, <code>Group_Change</code></td>
+<td><code>VisibilityName</code>, <code>ExternalUserStateName</code>, <code>GuestEnabledLabel</code>; <code>ExternalUserStateName</code>, <code>GuestEnabledLabel</code>; <code>AccountEnabledLabel</code>, <code>ExternalUserStateName</code>; <code>EnabledLabel</code>; <code>MemberTypeName</code>, <code>EnabledLabel</code>, <code>GroupName</code>; <code>SubjectName</code>, <code>MemberTypeName</code></td>
+</tr>
+<tr>
+<td>groups</td>
+<td><code>Group_UsedFor</code>, <code>Group_Edge</code>, <code>Group_Link</code>, <code>Group_Rule</code>, <code>Group_Action</code></td>
+<td><code>GroupName</code>, <code>GroupKind</code>; <code>ParentName</code>, <code>ChildName</code>; <code>GroupName</code>; <code>Meaning</code>, <code>Topic</code>; <code>RuleTitle</code></td>
+</tr>
+<tr>
+<td>rooms, retention, copilot, service, powerbi</td>
+<td><code>&lt;Prefix&gt;_Action</code></td>
+<td><code>RuleTitle</code> (the rule's title, or its meaning in the packs whose rule view has no title)</td>
+</tr>
+</tbody>
+</table>
+<p><code>tests\Test-WordColumns.ps1</code> holds all of it: every word column exists, is never empty where its raw column is not, says <code>Not known</code> (or the stated word) where the raw column is empty, and takes only the words above.</p>
+<h3 id="not-collected-is-not-zero-round-14">Not collected is not zero (round 14)</h3>
+<p>A rule state or a counter whose feed has no completed load is never <code>Evaluated</code> and never 0. In the rooms pack <code>Room_RuleState</code> says <code>Not collected</code> for the booking rules (<code>BOOK-*</code>, until the calendar-processing feed has read a mailbox), the location rules that stand on Places or on room lists, the use rules (free/busy) and <code>DUP-CANDIDATE</code> (Places); <code>Room_Counter</code> is NULL for the booking, access, Places and room-list counters and for <code>DuplicatePairs</code>; the topic <code>duplicates</code> of <code>Room_Status</code> is neutral with no Figure and no Unit without Places. <code>Retention_Counter</code> is NULL for every count and size while the visit feed has no load. The other packs' counters were not changed in this round (listed in the changelog).</p>
+<h3 id="deleted-accounts-rights-and-type-codes-in-words-round-14">Deleted accounts, rights and type codes in words (round 14)</h3>
+<p><code>ApproverNameShown</code> (<code>Room_Approver</code>), <code>TrusteeNameShown</code> (<code>Room_FullAccess</code>, <code>Room_SendAs</code>, <code>Mailbox_Access</code>, <code>Mailbox_Trustee</code>, <code>Mailbox_OrphanTrustee</code>) read <code>Deleted account</code> where the name column holds a raw security identifier; the raw text stays in its own column (<code>Entry</code>, <code>Trustee</code>, <code>TrusteeText</code>). <code>RightsWords</code> holds a stored rights array as comma-separated right names. In <code>Room_Change</code> the area Room says <code>Room</code> or <code>Equipment</code>, no longer the mailbox type code.</p>
+<h3 id="columns-round-retention-rooms">Columns round (retention, rooms)</h3>
+<p>Retention: every size in bytes has a gigabytes column (<code>...GB</code>, two decimals) in <code>Retention_Counter</code>, <code>Retention_Site</code>, <code>Retention_WhatIf</code>, <code>Retention_WhatIfTotal</code>, <code>Retention_WhatIfSite</code>, <code>Retention_Release</code>, <code>Retention_Projection</code>; <code>MonthStart</code> (first day of the month, a date) beside every month text; <code>HeldBytes</code> and <code>KeptBytes</code> per what-if site; <code>HeldPercentOfSite</code> and <code>Kind</code> on <code>Retention_Site</code> (and <code>Kind</code> on <code>Retention_WhatIfSite</code>); <code>HeldBytes</code> on <code>Retention_OwnerState</code>; <code>VersionSharePercent</code> and <code>SitesRead</code> on <code>Retention_Counter</code> (the <code>versions</code> topic figure is <code>VersionSharePercent</code>, one decimal); <code>SiteUrl</code>, <code>MonthStart</code>, <code>MatchScopeName</code> on <code>Retention_Item</code>; <code>ScopeName</code> / <code>MatchScopeName</code> words for the scope; <code>ClassificationRows</code> in <code>Retention_PackStatus</code> (before the setup columns, which stay last). New views: <code>Retention_PolicyReach</code> and <code>Retention_ScopeHeld</code> (kept: which policy covers which site, held space per scope; status topic <code>policy-reach</code>, partial: a label rule covers items, not sites), <code>Retention_NamedScenario</code> (named scenarios only, never the policy in force), <code>Retention_Change</code> (a site's newest visit against its previous one, held bytes and items; a visit that stopped at its limit is <code>Not comparable</code>). Rooms: <code>Room_Booking.WindowBand</code>, <code>Room_Duplicate</code> <code>BusyShareA/B</code> and <code>LicenceA/B</code>, <code>Room_Cleanup.AgeDays</code>, new kept view <code>Room_LicenceSummary</code> (one row per licence held by a room account, seats per outcome, price and currency).</p>
+<h3 id="access-below-the-top-level-sites">Access below the top level (sites)</h3>
+<p><code>Site_BelowTopSignal</code> (kept, one row per site the access visit landed): <code>SharingLinkGroups</code> (hidden groups whose name starts with <code>SharingLinks.</code>, SharePoint makes one per sharing link on an item), their split by the kind word in the name (<code>AnyoneLinkGroups</code>, <code>OrganisationLinkGroups</code>; the other kinds are only in <code>OtherLinkGroups</code>: the name does not give them reliably), <code>LimitedAccessPrincipals</code> (principals holding Limited Access on the root web, SharePoint's mark of access to something below the top level; the sharing-link groups and the system group of limited access are not counted), <code>HasSignal</code> and <code>HasSignalLabel</code> (<code>Yes</code>, <code>No</code>, <code>Not known</code>). <code>No</code> only for a site read in full; a site that was not read, is gone, locked, or read in part with no signal is <code>Not known</code>. <code>Site_Status</code> topic <code>below-top</code>: <code>N sites show access given below the top level</code>, Note <code>partial</code>, never good, and the sentence says a site with no signal is not proven clean. Nothing below the site is read: no collector and no permission were added.</p>
+<h2 id="joining-the-home-page">Joining the home page</h2>
+<p><strong>What the home pages read.</strong> Not the unions themselves: <code>Mgg_Action</code> and <code>Mgg_Ownership</code> are unions of every pack's own view, so a panel that reads them opens cursors in proportion to the number of packs (316 of the budget of 320 with eleven packs). The <code>home</code> pack keeps two copies as tables, <code>Home_OpenActions</code> (= <code>Mgg_Action</code>) and <code>Home_OwnerRows</code> (= <code>Mgg_Ownership</code>), and every home panel reads those: 62 cursors at most with the same packs, however many packs there are (<code>tests\Test-HomeCursorBudget.ps1</code> installs every pack and generated packs beside them). The copies are kept tables that depend on EVERYTHING (the file <code>depends-on-all.txt</code> beside <code>kept.txt</code>; <code>KeptResult.Landing</code> and <code>SetupKeys</code> are <code>*</code>): stale after any complete load that carried rows and after any setup import, built after every other kept table of every pack, rebuilt after every install and once a day (an exception that ended). A pack changes nothing to join: it keeps offering its own <code>&lt;Prefix&gt;_Action</code>.</p>
+<p>The <code>home</code> pack is the first page an operator opens: what needs doing across every pack, whether the data is fresh and complete, who owns what. It works with no pack installed, with one, or with all of them, and it knows nothing about any pack. A pack joins it by offering two views with fixed names and fixed columns. Both are optional. (A third contract, <code>&lt;Prefix&gt;_ObjectEntity</code>, is described below.)</p>
+<p>The engine finds them, checks them and joins them into <code>Mgg_Action</code>, <code>Mgg_Ownership</code> and <code>Mgg_ObjectEntity</code> (<code>Mgg_Action</code> also leaves out the findings an active exception accepts, see &quot;The findings loop&quot;). It does this after every <code>Install-MggReport.ps1</code> (a report of the engine or a file of your own), so there is nothing to register. A pack that is not installed is simply not in the union. A store with no pack has both views, empty.</p>
+<h3 id="the-action-contract-prefix_action">The action contract: <code>&lt;Prefix&gt;_Action</code></h3>
+<p>One row per finding, &quot;this needs doing&quot;. Any prefix: <code>Group_Action</code>, <code>Site_Action</code>, <code>Contoso_Action</code>. The view or kept table must have these eight columns (extra columns are ignored):</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Pack</code></td>
+<td>The name of the pack, the same on every row (<code>groups</code>).</td>
+</tr>
+<tr>
+<td><code>Rule</code></td>
+<td>A short code for the rule that found it (<code>NOOWNER</code>).</td>
+</tr>
+<tr>
+<td><code>Priority</code></td>
+<td>1 high, 2 medium, 3 low. The home pages colour them red, amber and blue.</td>
+</tr>
+<tr>
+<td><code>ObjectType</code></td>
+<td>What kind of object (<code>Group</code>, <code>Site</code>, <code>Application</code>).</td>
+</tr>
+<tr>
+<td><code>ObjectKey</code></td>
+<td>The object's key in your pack (lower case id, or URL).</td>
+</tr>
+<tr>
+<td><code>ObjectName</code></td>
+<td>The name a person knows it by.</td>
+</tr>
+<tr>
+<td><code>Detail</code></td>
+<td>One sentence: what is wrong with this object.</td>
+</tr>
+<tr>
+<td><code>WhatToDo</code></td>
+<td>One sentence: what to do about it.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What a rule may say.</strong> A rule never fires as certain on absence of evidence, and its <code>WhatToDo</code> never orders a delete, a removal or a retirement as if the pack knew what the object is used for: it says what to check first (the owner, the sign-in activity, what uses the group) or states the check the data already made. A rule that proposes a deletion on &quot;nothing found&quot; says &quot;no use found in what is collected&quot; and names what was NOT collected (the groups pack: <code>Group_UsedFor</code>, <code>Group_UsedForCheck</code>, <code>Group_UsedForNote</code>). <code>tests\Test-CheckFirst.ps1</code> reads every text.</p>
+<p>Say in a comment at the view which rules exist and that one situation is reported once, as the engine's packs do. Offer a setup table <code>&lt;Prefix&gt;Rule (Rule, Enabled, Priority)</code> so that an operator can switch a rule off, put it in observe mode or change its priority without touching SQL (see <code>Group_Rule</code>, and &quot;The findings loop&quot; below: the pack's rule view has a <code>Mode</code> column and its action view sits over <code>&lt;Prefix&gt;_ActionAll</code>).</p>
+<h3 id="the-ownership-contract-prefix_ownership">The ownership contract: <code>&lt;Prefix&gt;_Ownership</code></h3>
+<p>One row per object and person who owns it, &quot;who is responsible for this&quot;. Only people: a group, an app or a mailbox that owns something is not a person. Columns:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Pack</code>, <code>ObjectType</code>, <code>ObjectKey</code>, <code>ObjectName</code></td>
+<td>As in the action contract.</td>
+</tr>
+<tr>
+<td><code>PersonKey</code></td>
+<td>A key that is the same for the same person in every pack: the lower case object id of the directory user. The home pages put the same person from different packs together on this key.</td>
+</tr>
+<tr>
+<td><code>PersonName</code></td>
+<td>The name to show; empty when the pack does not know it.</td>
+</tr>
+<tr>
+<td><code>PersonState</code></td>
+<td><code>Active</code>, <code>Disabled</code>, <code>Gone</code> (the directory no longer holds the person), <code>Guest</code>, or NULL when the pack cannot tell. Say in a comment how you decide.</td>
+</tr>
+<tr>
+<td><code>OwnerCount</code></td>
+<td>How many PEOPLE own the object: distinct directory users who are owners. Groups and applications that are owners are not people and are counted apart (see &quot;What an owner count means&quot; below).</td>
+</tr>
+<tr>
+<td><code>IsSoleOwner</code></td>
+<td>1 when this person is the only owner of the object of ANY kind (so <code>OwnerCount</code> is 1 and no group or application owns it too), else 0. The leaver list uses it: the objects such a person owns alone are the ones that lose their only owner.</td>
+</tr>
+</tbody>
+</table>
+<p>Map data you have; do not add logic of your own to it. Mailbox delegates are not owners, so the mailboxes pack offers no ownership list. A pack gives one row per object and person.</p>
+<p><strong>What an owner count means (one definition for every pack).</strong></p>
+<ul>
+<li>An <em>owner</em> of an object is a principal the product lists as its owner. A <em>person</em> is a directory user (<code>OwnerType</code> user). Groups, applications (service principals) and &quot;everyone&quot; can be owners too, but they are not people.</li>
+<li><code>OwnerCount</code> in <code>&lt;Prefix&gt;_Ownership</code> counts people, and only people. A pack's own views count the other kinds apart, in columns of their own (the applications pack: <code>PeopleOwners</code> and <code>ServicePrincipalOwners</code> in <code>App_OwnerStatus</code>; the groups pack: <code>PeopleOwners</code> and <code>OtherOwners</code> in <code>Group_Inventory</code>), and never add them into one number that is then called &quot;owners&quot; without saying of which kinds.</li>
+<li>An object that is owned only through a group or an application is <strong>owned</strong>: that is a state (<code>OwnedThrough</code> = <code>Applications only</code> in the applications pack, <code>OwnerState</code> = <code>Owned by applications only</code> in the groups pack), not a zero. Zero people owners with an owner of another kind is not &quot;no owner&quot;: a rule that says &quot;no owner&quot; fires only when there is no owner of any kind, and only when the owners were read (no owner is never claimed for an object nobody has looked at). Such an object has no row in <code>&lt;Prefix&gt;_Ownership</code>, because there is no person to give a row to.</li>
+<li><code>IsSoleOwner</code> is about losing the last owner of any kind (see the table above).</li>
+<li>The packs that offer <code>&lt;Prefix&gt;_Ownership</code> and what each counts: apps, groups and retention follow this definition. The sites pack (<code>Site_Ownership</code>, not edited here) still counts every principal (people, groups, apps, everyone) in <code>OwnerCount</code>, and so does the powerbi pack (<code>PowerBi_Ownership</code>: every owner of a link or a workspace, people or not; only people get a row). identity, mailboxes, rooms, licences, service and copilot offer no ownership view.</li>
+</ul>
+<h3 id="what-the-engine-checks">What the engine checks</h3>
+<p>A view named <code>&lt;Prefix&gt;_Action</code> or <code>&lt;Prefix&gt;_Ownership</code> that does not have every column of its contract is <strong>left out and reported</strong>, never joined: one broken pack must not break the page of the others. So is a view that cannot be read (a table behind it is missing). Both are reported in three places: the installer logs a <code>WARN contract ... skipped=&lt;view&gt; reason=...</code> line, <code>Mgg_Contract</code> has a row with <code>Included = 0</code> and the reason, and the Collection page of the home pack lists it.</p>
+<pre><code>2026-12-17T08:01:12Z WARN contract view=Mgg_Action skipped=Contoso_Action reason=&quot;missing column(s): WhatToDo&quot;
+</code></pre>
+<p><code>Mgg_Contract</code> has one row for every view that was looked at: <code>Contract</code> (Action, Ownership or ObjectEntity), <code>ViewName</code>, <code>Included</code> (1 or 0) and <code>Reason</code>. A kept table counts as a view; its work names (<code>&lt;Name&gt;__src</code>) are never looked at.</p>
+<p>To make the unions by hand, for example after you dropped a pack's views by hand:</p>
+<pre><code>Import-Module .\src\lib\Mgg.Store.psm1, .\src\lib\Mgg.Materialize.psm1
+$s = Open-MggStore -Path &lt;store&gt; -DriverPath &lt;driver&gt;
+Update-MggContractViews -Store $s
+</code></pre>
+<p>The runner does not need to call it. The SQL of the unions is made by <code>Get-MggContractViewSql</code>, which the store seam (<code>src\lib\Mgg.Store.psm1</code>) forwards to the active provider (the built-in one is <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code>). The column lists of both contracts (<code>Get-MggContract</code>) are in <code>src\lib\Mgg.StoreCommon.psm1</code>.</p>
+<h3 id="the-entity-contract-prefix_objectentity">The entity contract: <code>&lt;Prefix&gt;_ObjectEntity</code></h3>
+<p>One row per object, &quot;which organisational unit does this belong to, and how do we know&quot;. Offered by <code>identity</code> (<code>Identity_ObjectEntity</code>, users), <code>groups</code> (<code>Group_ObjectEntity</code>) and <code>apps</code> (<code>App_ObjectEntity</code>, applications and service principals); joined into <code>Mgg_ObjectEntity</code> exactly like the other two, with the same <code>Mgg_Contract</code> check. Columns: <code>Pack</code>, <code>ObjectType</code>, <code>ObjectKey</code>, <code>ObjectName</code>, <code>Entity</code>, <code>EntityGroup</code>, <code>Confidence</code> (a numbered label, '1 Set explicitly' to '7 Unknown'), <code>Source</code>, <code>Detail</code>. The tables it reads (<code>Setup_Entity</code>, <code>Setup_EntityMap</code>, <code>Setup_EntityException</code>, <code>Setup_EntitySetting</code>) are engine setup tables, made empty at every install. All of it is in <code>docs\entity-dimension.md</code>.</p>
+<h3 id="which-pack-feeds-which-contract">Which pack feeds which contract</h3>
+<p><code>tests\Test-ContractCoverage.ps1</code> compares this table with the views of every <code>reports\&lt;pack&gt;\views.sql</code>, so it cannot go stale. A contract view that a pack does not offer is not an oversight to fill with a guess: the reason is in the last column, and where the product has no definition of an owner the question is written down instead of answered.</p>
+<table>
+<thead>
+<tr>
+<th>Pack</th>
+<th>Action</th>
+<th>Ownership</th>
+<th>ObjectEntity</th>
+<th>Why a contract is not offered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>apps</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td></td>
+</tr>
+<tr>
+<td>groups</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td></td>
+</tr>
+<tr>
+<td>licences</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+<td>Ownership: a licence, a licence pool and an assignment have no owner in the product, and the people who hold licences do not own them; the owners of a licensing group are the groups pack's <code>Group_Ownership</code>; a do-not-delete row names who decided it as text, not as a directory person. ObjectEntity: the pack READS <code>Mgg_ObjectEntity</code> (<code>Licence_Person</code>, <code>Licence_DoNotDelete</code>), so offering its own would make those views read themselves; the entity a customer typed on a do-not-delete row (<code>RequestedByEntity</code>) is shown beside the entity the dimension gives.</td>
+</tr>
+<tr>
+<td>retention</td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+<td>Ownership: the owner the site usage report names is mapped to the person through the users list (<code>Retention_OwnerState</code>); a name the directory does not hold has no row and the state &quot;Owner named by the report, not found in the directory&quot;; a scenario has no owner. ObjectEntity: a held library has no organisational unit in the data; the property bag classification is not an entity.</td>
+</tr>
+<tr>
+<td>service</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+<td>A service, an incident and a Message Center post belong to Microsoft's service, not to anybody in the tenant; none has an organisational unit.</td>
+</tr>
+<tr>
+<td>home</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>The home pack is the consumer of the three contracts and offers none.</td>
+</tr>
+<tr>
+<td>identity</td>
+<td>yes</td>
+<td>no</td>
+<td>yes</td>
+<td>Ownership: an account has no owner in the product, and the pack has no view that names one; the inviter of a guest and the manager of a person appear only in the advice texts, as people to ask.</td>
+</tr>
+<tr>
+<td>mailboxes</td>
+<td>yes</td>
+<td>no</td>
+<td>yes</td>
+<td>Ownership: delegates are not owners, and the product has no definition of the owner of a mailbox.</td>
+</tr>
+<tr>
+<td>sites</td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+<td>ObjectEntity: a site has no organisational unit in what is collected, and the pack has no entity view and reads none; the department of an owner (<code>Site_Owner</code>) is the directory attribute of that person, not the unit of the site.</td>
+</tr>
+<tr>
+<td>rooms</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+<td>Ownership: approvers, calendar delegates and Full Access holders answer for or manage a room and are not its owners (<code>Room_Approver</code>, <code>Room_CalendarAccess</code>, <code>Room_FullAccess</code>), and the product has no definition of the owner of a room. ObjectEntity: the pack READS <code>Mgg_ObjectEntity</code> (the entity of the room account, a user, in <code>Room_Inventory</code>), so it offers none of its own.</td>
+</tr>
+<tr>
+<td>copilot</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+<td>Ownership: a Copilot seat is a licence held by a person, and the holder does not own it (as in the licences pack). ObjectEntity: the pack READS <code>Mgg_ObjectEntity</code> (the entity of the seat holder), so it offers none of its own.</td>
+</tr>
+<tr>
+<td>powerbi</td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+<td>ObjectEntity: a workspace and a shared link have no organisational unit in what is collected.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-home-pack">The home pack</h3>
+<p><code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report home</code> installs twelve views. <code>Home_DataDate</code> (the data date of the pack, per feed and for the whole store), <code>Home_OpenActions</code> and <code>Home_OwnerRows</code> (kept copies of the engine's <code>Mgg_Action</code> and <code>Mgg_Ownership</code>, which every panel of the home pages reads instead of the unions), <code>Home_PackAction</code> (open actions per pack and priority, the top rule), <code>Home_Freshness</code> (state of each feed), <code>Home_Collection</code> (items collected, missing with a known reason, missing that needs a look), <code>Home_Verdict</code> (one sentence for the store), <code>Home_KeptProblem</code> (kept results that are stale or failed), <code>Home_Owned</code>, <code>Home_Person</code>, <code>Home_PersonPack</code> and <code>Home_Leaver</code> (people). The dashboards are in <code>docs\grafana-home.md</code>.</p>
+<h2 id="the-data-date-one-today">The data date: one &quot;today&quot;</h2>
+<p>A page is a statement about the data, not about the moment somebody opens it. A store whose collection stopped three days ago must say what was true three days ago, and must say the same on every page, whenever it is read. So <strong>no view of a report pack uses the clock</strong> (<code>date('now')</code>, <code>julianday('now')</code>, <code>datetime('now')</code>, <code>strftime(..., 'now')</code>, <code>CURRENT_DATE</code>): every age, days-since, days-to, window and &quot;past a date&quot; test counts from the pack's <strong>data date</strong>.</p>
+<p>The data date of a pack is the one the findings loop already uses (<code>Mgg_FindingPackAsOf.DataAsOfUtc</code>): the oldest, over the REQUIRED feeds that write the pack's landing tables (not the evidence-only ones, see &quot;Evidence-only tables&quot;), of the start of each feed's newest complete load. Each pack has ONE small view for it, with the same two columns: <code>DataDateUtc</code> (the moment) and <code>DataDate</code> (the day, yyyy-mm-dd), both empty when no required feed ever completed, and a third column <code>NotCollected</code> naming the evidence-only feeds with no complete load:</p>
+<table>
+<thead>
+<tr>
+<th>Pack</th>
+<th>View</th>
+<th>Pack</th>
+<th>View</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>apps</td>
+<td><code>App_DataDate</code></td>
+<td>retention</td>
+<td><code>Retention_DataDate</code></td>
+</tr>
+<tr>
+<td>groups</td>
+<td><code>Group_DataDate</code></td>
+<td>service</td>
+<td><code>Svc_DataDate</code></td>
+</tr>
+<tr>
+<td>licences</td>
+<td><code>Licence_DataDate</code></td>
+<td>home</td>
+<td><code>Home_DataDate</code> (one row per feed and one for the store, see below)</td>
+</tr>
+<tr>
+<td>copilot</td>
+<td><code>Copilot_DataDate</code> (the two date columns only; use is measured against the usage report's own refresh date, <code>Copilot_AsOf</code>)</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>A pack view that needs an age reads <code>(SELECT DataDateUtc FROM &lt;Prefix&gt;_DataDate)</code> and nothing else. The review date of an exemption (<code>ReviewOn</code>), the end of an exception (<code>EndsOn</code>) and the validity of a price are compared with the data date too, and the text says so (<code>as of the data's date</code>). The retention projections default their as-of date to it (<code>AsOfDate</code> in <code>Setup_RetentionSetting</code> may still pin a date on purpose). The home pack has no landing tables of its own: <code>Home_DataDate</code> gives, per feed, the start of its newest complete load (or partial load that carried rows), and for the whole store the newest of those; an item of a visit feed is collected when its last visit is within two cadences of its own feed's newest load, and the age of a kept result runs to the newest load of the store.</p>
+<p><strong>Where the clock stays, on purpose.</strong> These engine views measure the age of the DATA against the wall clock, because their whole job is to say that collection stopped:</p>
+<ul>
+<li><code>Feed_Freshness</code> (<code>AgeMinutes</code>, <code>IsStale</code>, <code>StaleItems</code>), read by the runner, the console and the notifier, and <code>Mgg_FindingPackAsOf.DataIsStale</code> (the findings loop holds its update when collection stopped). No report view reads them: <code>tests\Test-NoClock.ps1</code>, part F, lists the engine views that use the clock (and every engine view that reads one) and fails when a view or a dashboard query of a report pack names one. <code>Visit_Freshness</code> has no clock at all (it counts items).</li>
+<li>Every report view reads <code>Feed_DataFreshness</code> instead: the same columns as <code>Feed_Freshness</code>, counted from the start of the newest load of the store that completed (or was partial with rows), the same date as <code>Home_DataDate</code> with <code>Feed = ''</code>. A feed is <code>Late</code> there when its newest complete load is more than twice its cadence older than the newest load of any feed. <code>Mgg_PackFreshness</code> (State, AgeMinutes, StaleItems), <code>Home_Freshness</code>, <code>Home_Verdict</code> and the pack status views therefore say the same on the day of the load and a week later. <code>Home_Freshness</code> also has one row (State <code>Never</code>) for every feed a pack declares (<code>Mgg_PackFeed</code>) that nobody registered, so <code>Home_Verdict</code> counts it in its total and as never loaded.</li>
+<li><code>Notify_AsOf</code> uses today only when no feed ever loaded (an empty store has no data date), and <code>Notify_FindingAge.DaysSinceFirstNotice</code> is the age of a mail that was sent on the wall clock.</li>
+</ul>
+<p>Everything else of the engine counts from the data date: <code>Mgg_FindingState.DaysOpen</code> (to the data date of the pack, or to the last time the finding was seen when the pack has no feed information), <code>Mgg_FindingFixTime</code> (the window ends at the data date), and the <code>Ended</code> flag of an exception (<code>Mgg_ExceptionRow</code>: ended when its <code>EndsOn</code> is before the data date of its pack: the data time of the last applied update of the findings loop, <code>FindingPack.AsOfUtc</code>, a table, so that the open list stays light). <code>tests\Test-NoClock.ps1</code> scans every pack's views and dashboard queries and the engine views for the clock against an allow-list, and checks that each data date view reads the feeds of its pack and gives the same date as the engine.</p>
+<h2 id="the-findings-loop">The findings loop</h2>
+<p>A finding exists in a pack's view only while the data shows it. Left like that it has no first-seen date, no &quot;fixed since&quot;, no way to be accepted for a while, and no way to run a new rule quietly first. The engine keeps that memory once, for every pack, report and notification. It is built from the contract views the packs already give, so a pack that follows the action contract gets it without a change; a pack that wants more offers three optional views.</p>
+<h3 id="the-history">The history</h3>
+<p>The table <code>Finding</code> has one row per pack, rule, object type and object key (keys compare without regard to case). Columns: <code>Pack</code>, <code>Rule</code>, <code>ObjectType</code>, <code>ObjectKey</code>, <code>ObjectName</code>, <code>Priority</code>, <code>Detail</code>, <code>WhatToDo</code> (the latest texts), <code>FirstSeenUtc</code>, <code>LastSeenUtc</code>, <code>ClosedUtc</code>, <code>TimesSeen</code>, <code>ReopenedCount</code>, <code>ReopenedUtc</code>, and two columns the pack's optional views fill (<code>IsUnknown</code>, <code>AcceptedReason</code>/<code>AcceptedBy</code>). One engine function, <code>Update-MggFindingHistory</code> (store seam, <code>Update-MggFindings</code> in <code>src\lib\Mgg.Materialize.psm1</code>), brings it in step with the pack's findings, set-based, in one transaction:</p>
+<table>
+<thead>
+<tr>
+<th>The finding is...</th>
+<th>The history</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>new (no row for the key)</td>
+<td>inserted, <code>FirstSeenUtc</code> = <code>LastSeenUtc</code> = the data time</td>
+</tr>
+<tr>
+<td>there, and not closed</td>
+<td><code>LastSeenUtc</code> = the data time, <code>TimesSeen</code> + 1, the texts are the latest</td>
+</tr>
+<tr>
+<td>gone</td>
+<td><code>ClosedUtc</code> = the data time</td>
+</tr>
+<tr>
+<td>there again after it was closed</td>
+<td><code>ClosedUtc</code> empty, <code>ReopenedCount</code> + 1, <code>ReopenedUtc</code> = the data time; <code>FirstSeenUtc</code> stays</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A finding closes only because fresh data no longer shows it.</strong> Nothing closes one by a click, and no setting does. A rule that is switched off closes nothing either: its findings are left as they were and are not listed (<code>Mgg_FindingState</code> leaves them out) until the rule is on again.</p>
+<p><strong>The time is the data's.</strong> <code>FirstSeenUtc</code>, <code>LastSeenUtc</code> and <code>ClosedUtc</code> are the data time of the pack, <code>DataAsOfUtc</code> in <code>Mgg_FindingPackAsOf</code>: the oldest last-complete load start among the feeds the pack reads (<code>Mgg_PackFreshness</code>), not the clock of the update. Running the update twice on the same data changes nothing, and a pack that no feed has information on (a report of your own with no <code>kept.txt</code>) uses the clock. An update whose data time is older than the last applied one is skipped.</p>
+<p><strong>When it runs.</strong> <code>Install-MggReport.ps1</code> records the findings of the pack once after the install. The runner does it after the kept tables of a pass (<code>Update-MggFindings -Due</code>), for every pack whose kept tables were built in the pass, whose data is newer than its last update, or that is held. One log line per pack:</p>
+<pre><code>2026-12-24T08:01:12Z INFO findings pack=groups result=applied asof=2026-12-24T07:55:02Z opened=3 closed=5 reopened=0 open=241 reason=&quot;&quot;
+</code></pre>
+<p><strong>Stale data holds the update.</strong> A pack's data is stale when a feed it reads never completed or its last complete load is older than <code>StaleAfterCadences</code> (default 2) of the feed's cadences. While it is stale nothing is closed, reopened or advanced, <code>Mgg_FindingGuard</code> says <code>Held</code> 1 with a reason that starts <code>Stale data</code>, and the update is applied by itself at the first refresh with fresh data. <code>StaleAfterCadences</code> 0 turns the check off. A feed that is switched off ages like any other; a landing table that no feed fills (State <code>No feed</code> in <code>Mgg_PackFreshness</code>) is not counted.</p>
+<p><strong>A list whose newest load failed or is held holds the update (<code>HeldFeed</code>).</strong> Stale data is about age; this is about today. When a feed the pack reads is a <strong>list</strong> (<code>Completeness</code> list in <code>Mgg_PackFreshness</code>: what exists, which must be whole), is switched on, and its newest load is <code>Failed</code> or <code>Held</code> (the shrink guard), the older complete load is still shown and still recent, so the data is not stale, yet a finding closed, reopened or advanced from it could be wrong (the users load today, the user-licences read fails, yesterday's licences stay: a person disabled and unlicensed today shows as a licence to reclaim for a seat already free). Nothing is closed, reopened or advanced, <code>FindingPack.Status</code> is <code>HeldFeed</code>, <code>Mgg_FindingGuard</code> says <code>Held</code> 1 with a reason that starts <code>A list this pack reads</code> and names each feed with its status (<code>Mgg_FindingPackAsOf.BadFeeds</code>), and the update is applied by itself at the first refresh after a good load of that feed. Not a reason: a loop (it arrives item by item), a rolling feed (never whole), a feed that is switched off, a load that is still running. When a list is both stale and failed the pack is <code>HeldStale</code>. Only the finding history waits: the kept tables and the packs' views are not gated, and nothing is promoted.</p>
+<p><strong>The mass-change guard.</strong> An update that would make the open findings of a pack rise by more than <code>GuardRisePercent</code> (default 50) <strong>and</strong> by more than <code>GuardMinChange</code> (default 100) findings, or drop to zero from more than <code>GuardMinChange</code>, is not applied. The pack is held with the reason (<code>Mass change: ...</code>), the numbers in <code>PreviousCount</code> and <code>CurrentCount</code>, and the live views keep showing the data as it is. The hold ends when an update is within the limits, or when an operator releases it:</p>
+<pre><code>pwsh -NoProfile -File src\Invoke-Mgg.ps1 -ConfigPath config\mgg.json -ReleaseFindings groups,apps
+</code></pre>
+<p>That applies the update now, for the named packs, with the guard off, and ends (it takes no lock and collects nothing, so it works while a runner is running). The first update of a pack, and an update when the pack had no open findings, is never held.</p>
+<p><strong>Settings</strong> (the file <code>FindingSetting.csv</code>, <code>Setting,Value</code>, in the setup tables folder; the view <code>Mgg_FindingSetting</code> shows the effective values):</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>StaleAfterCadences</code></td>
+<td>2</td>
+<td>A feed older than this many of its cadences, or never complete, makes the pack's data stale. 0 = never stale.</td>
+</tr>
+<tr>
+<td><code>GuardRisePercent</code></td>
+<td>50</td>
+<td>The guard holds a rise of open findings by more than this percent ...</td>
+</tr>
+<tr>
+<td><code>GuardMinChange</code></td>
+<td>100</td>
+<td>... and by more than this many findings; also the size a fall to zero has to start from.</td>
+</tr>
+<tr>
+<td><code>ExceptionMayBeOpenEnded</code></td>
+<td>0</td>
+<td>1 = an exception may have no end date.</td>
+</tr>
+<tr>
+<td><code>FixTimeWindowDays</code></td>
+<td>180</td>
+<td><code>Mgg_FindingFixTime</code> counts findings closed within this many days.</td>
+</tr>
+<tr>
+<td><code>ClosedKeepDays</code></td>
+<td>730</td>
+<td>A closed finding (and the trend rows older than that) is forgotten after this many days.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rule-modes">Rule modes</h3>
+<p>Every pack's rule setup table (<code>Setup_&lt;Pack&gt;Rule</code>: <code>Rule</code>, <code>Enabled</code>, <code>Priority</code>) now takes a third value in <code>Enabled</code> beside on and off: <strong><code>observe</code></strong>. The rule is evaluated and its findings are recorded and counted, but they are marked Observed and are not in the open list. The rule view of each pack (<code>&lt;Prefix&gt;_Rule</code>, for retention <code>Retention_ActionRule</code>) has a <code>Mode</code> column, <code>On</code>, <code>Observe</code> or <code>Off</code>; <code>Enabled</code> is unchanged (observe counts as 1, a rule that is evaluated).</p>
+<p>How it is wired, and why this way: the body of each pack's action view stays as it is under a new name, <strong><code>&lt;Prefix&gt;_ActionAll</code></strong>: every finding of the evaluated rules, observed ones included. <strong><code>&lt;Prefix&gt;_Action</code></strong>, the contract view with its eight columns, is now a thin view over it that leaves out the rules whose <code>Mode</code> is <code>Observe</code> (and, where the pack has them, the findings it could not judge). The engine reads <code>&lt;Prefix&gt;_ActionAll</code> and takes the mode from <code>Mgg_RuleMode</code> (made from the rule views with the contract views). This changes one view per pack, not its SQL: the alternative (a second contract view, <code>&lt;Prefix&gt;_ActionObserved</code>, with the whole query again, or a mode column on every branch of a view with 25 UNION branches) would have written each pack's rules twice. A pack that offers only <code>&lt;Prefix&gt;_Action</code> still works: its findings are all Open.</p>
+<p>A new rule can start silent: in the rule view, <code>WHEN d.Rule IN () THEN 'Observe'</code> (empty in every pack now) takes the rule's code, and a row in the setup table (<code>on</code>, <code>observe</code>, <code>off</code>) overrides it.</p>
+<table>
+<thead>
+<tr>
+<th>Pack</th>
+<th>Rule view</th>
+<th>Setup table</th>
+<th>Views</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>apps</td>
+<td><code>App_Rule</code></td>
+<td><code>Setup_AppRule</code></td>
+<td><code>App_ActionAll</code> (also the unknown findings), <code>App_Action</code></td>
+</tr>
+<tr>
+<td>groups</td>
+<td><code>Group_Rule</code></td>
+<td><code>Setup_GroupRule</code></td>
+<td><code>Group_ActionAll</code> (kept), <code>Group_Action</code></td>
+</tr>
+<tr>
+<td>identity</td>
+<td><code>Identity_Rule</code></td>
+<td><code>Setup_IdentityRule</code></td>
+<td><code>Identity_ActionAll</code> (kept), <code>Identity_Action</code></td>
+</tr>
+<tr>
+<td>licences</td>
+<td><code>Licence_Rule</code></td>
+<td><code>Setup_LicenceRule</code></td>
+<td><code>Licence_ActionAll</code> (kept), <code>Licence_ActionUnknown</code> (kept), <code>Licence_Action</code></td>
+</tr>
+<tr>
+<td>retention</td>
+<td><code>Retention_ActionRule</code></td>
+<td><code>Setup_RetentionRule</code></td>
+<td><code>Retention_ActionAll</code> (kept), <code>Retention_Action</code></td>
+</tr>
+<tr>
+<td>rooms</td>
+<td><code>Room_Rule</code></td>
+<td><code>Setup_RoomRule</code></td>
+<td><code>Room_ActionAll</code> (kept), <code>Room_ActionUnknown</code> (kept), <code>Room_Action</code></td>
+</tr>
+<tr>
+<td>copilot</td>
+<td><code>Copilot_Rule</code></td>
+<td><code>Setup_CopilotRule</code></td>
+<td><code>Copilot_ActionAll</code>, <code>Copilot_Action</code></td>
+</tr>
+<tr>
+<td>service</td>
+<td><code>Svc_Rule</code></td>
+<td><code>Setup_ServiceRule</code></td>
+<td><code>Svc_ActionAll</code>, <code>Svc_Action</code></td>
+</tr>
+<tr>
+<td>sites</td>
+<td><code>Site_Rule</code></td>
+<td><code>Setup_SiteRule</code></td>
+<td><code>Site_ActionAll</code> (kept), <code>Site_Action</code></td>
+</tr>
+</tbody>
+</table>
+<p>A kept table is rebuilt only when a feed or setup file changed; the mode is read when <code>&lt;Prefix&gt;_Action</code> is read, so <code>observe</code> takes effect at once. Switching a rule <strong>off</strong> or <strong>on</strong> changes what <code>&lt;Prefix&gt;_ActionAll</code> has and needs <code>-RefreshKept</code>, as it always did. The counters and flag views of a pack (<code>FlagCount</code>, <code>Flagged...</code>) state what is evaluated, observed rules included; the counts of the open list (<code>Group_Counter.ActionsHigh</code>, <code>Site_Counter.ActionHigh</code>, <code>Mgg_Action</code>) leave them out.</p>
+<h3 id="exceptions">Exceptions</h3>
+<p>One list for every pack: the setup table <code>Setup_Exception</code>, loaded from the file <code>Exception.csv</code> (an example is in <code>reports\engine\setup-tables\Exception.example.csv</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Pack</code></td>
+<td>The pack of the finding (<code>groups</code>). Required.</td>
+</tr>
+<tr>
+<td><code>Rule</code></td>
+<td>The rule code, or <code>*</code> (or empty) for any rule of the object.</td>
+</tr>
+<tr>
+<td><code>Kind</code></td>
+<td><code>ObjectKey</code> (the finding's object key, case ignored; empty means this) or <code>NamePattern</code> (the object's name; <code>*</code> is any text, case ignored). Like <code>Setup_DoNotDelete.Kind</code>.</td>
+</tr>
+<tr>
+<td><code>ObjectKey</code></td>
+<td>The key, or the pattern. Required.</td>
+</tr>
+<tr>
+<td><code>Reason</code></td>
+<td>Why it is accepted. <strong>Required.</strong></td>
+</tr>
+<tr>
+<td><code>ApprovedBy</code></td>
+<td>Who approved it. <strong>Required.</strong></td>
+</tr>
+<tr>
+<td><code>DecidedOn</code></td>
+<td>The date (<code>yyyy-mm-dd</code>).</td>
+</tr>
+<tr>
+<td><code>EndsOn</code></td>
+<td>The last day it holds (<code>yyyy-mm-dd</code>). <strong>Required</strong>, unless the setting <code>ExceptionMayBeOpenEnded</code> is on.</td>
+</tr>
+<tr>
+<td><code>Cost</code>, <code>Currency</code></td>
+<td>What the accepted finding costs, as the customer typed it: a number AND its currency (a cost with no currency is refused at load). It is the customer's figure: <code>Mgg_ExceptionState</code> shows it with its currency and <code>CostSource</code> = <code>Customer figure (Setup_Exception)</code>, and it is never added to money the engine computes (licence cost, retention price) or across currencies. Optional.</td>
+</tr>
+<tr>
+<td><code>Note</code></td>
+<td>Free text.</td>
+</tr>
+</tbody>
+</table>
+<p>A finding that an exception matches has State <code>Accepted</code>: it leaves the open list (<code>Mgg_Action</code>) and stays visible in <code>Mgg_FindingState</code>, with the reason, the approver and the end date. <strong>When <code>EndsOn</code> has passed the finding is Open again by itself</strong>, its <code>Detail</code> ends with <code>(exception ended on &lt;date&gt;)</code>. When several exceptions match, an active one wins over an ended one, a named rule over <code>*</code>, a key over a pattern. An exception that matches no finding (the object no longer has it) is <code>Unused</code> in <code>Mgg_ExceptionState</code>.</p>
+<p>A row with a missing reason, approver or end date is <strong>refused at load</strong>: the run stops before any feed starts, with exit code 2 and a message that names the rows, nothing is loaded and the list from the last good file stays (<code>Assert-MggExceptionRows</code>):</p>
+<pre><code>ERROR stop exit=2 reason=&quot;setup table: Setup table file ...\Exception.csv: the exception list is refused, 2 row(s) are incomplete: row 3 (groups NOOWNER 0000...): Reason is missing | row 5 (sites * https://...): EndsOn is missing (an exception needs an end date; ...). Nothing was loaded; the list from the last good file stays.&quot;
+</code></pre>
+<p>The file needs all eleven columns in its header (cells may be empty). A row that got into the table another way and is incomplete does not count (<code>Mgg_ExceptionState.Complete</code> 0, <code>Problem</code> says why).</p>
+<p><strong>How it relates to the pack's own lists.</strong> <code>Setup_AppExpected</code> (apps: an application expected to be as it is) and <code>Setup_DoNotDelete</code> (licences: accounts whose licence is kept) are pack-specific forms of the same idea, and they keep working unchanged. A finding on <code>Setup_AppExpected</code> is in <code>App_Accepted</code>, not in <code>App_Action</code>, and the engine shows it as State <code>Accepted</code> (the reason and <code>DecidedBy</code> of that row as <code>ExceptionReason</code> and <code>ExceptionApprovedBy</code>). <code>Setup_DoNotDelete</code> does not accept findings: it keeps a licence from being proposed for reclaim (<code>Licence_Reclaim</code>), and its own upkeep (past review date, parked, account gone) is reported by the <code>protection-*</code> rules. A pack can offer <code>&lt;Prefix&gt;_Accepted</code> (<code>Rule</code>, <code>ObjectType</code>, <code>ObjectKey</code>, <code>Reason</code>, <code>DecidedBy</code>) to have its own list shown as Accepted.</p>
+<h3 id="unknown">Unknown</h3>
+<p>A finding the pack could not judge (the data it needs is not collected) is State <code>Unknown</code>, not Open and not silence. A pack offers the optional view <code>&lt;Prefix&gt;_ActionUnknown</code> (<code>Rule</code>, <code>ObjectType</code>, <code>ObjectKey</code>): the findings of <code>&lt;Prefix&gt;_ActionAll</code> it lists are Unknown, and <code>&lt;Prefix&gt;_Action</code> leaves them out. Wired now: rooms (<code>Room_ActionUnknown</code>: BOOK-SUBJECT of a room that keeps the subject while the folder permission feed has landed but not read its calendar), apps (<code>App_ActionUnknown</code>: an application whose owners the owner visit has not read, rule NOOWNER, which App_Finding says nothing about) and licences (<code>Licence_ActionUnknown</code>: the <code>disabled-check</code> finding of a licence whose every disabled holder is &quot;6 Not checked against mailboxes&quot;). Candidates found, not done: identity NOPROT when authentication methods are not collected, groups OWNERSDISABLED/NOOWNER while the owners feed has not visited, sites (SEARCHOPEN where the search restriction is unknown, <code>Site_SearchExposure.SearchRestriction = 'Unknown'</code>), rooms (BOOK-APPR-GONE/BOOK-APPR-DISABLED while approvers are not resolved; BOOK-SUBJECT is wired) and the apps rules that need permissions (<code>App_Coverage</code> says which).</p>
+<h3 id="the-views-to-read">The views to read</h3>
+<p><code>Mgg_FindingState</code> (the columns are fixed; others read them): <code>Pack</code>, <code>Rule</code>, <code>ObjectType</code>, <code>ObjectKey</code>, <code>ObjectName</code>, <code>Priority</code>, <code>Detail</code>, <code>WhatToDo</code>, <code>State</code> (<code>Open</code>, <code>Observed</code>, <code>Accepted</code>, <code>Closed</code>, <code>Unknown</code>), <code>FirstSeenUtc</code>, <code>LastSeenUtc</code>, <code>ClosedUtc</code>, <code>DaysOpen</code> (whole days from first seen to now, to <code>ClosedUtc</code> for a closed one), <code>ExceptionReason</code>, <code>ExceptionApprovedBy</code>, <code>ExceptionEndsOn</code>, <code>DataAsOfUtc</code>, <code>DataIsStale</code>. The order that decides the state: Closed, Unknown, Observed, Accepted, Open.</p>
+<p><code>Mgg_FindingGuard</code> (fixed): <code>Pack</code>, <code>Held</code> (1 for a stale hold, a held list (<code>HeldFeed</code>) and for the guard), <code>Reason</code>, <code>PreviousCount</code>, <code>CurrentCount</code>.</p>
+<p>For reports: <code>Mgg_FindingTrend</code> (<code>Pack</code>, <code>Rule</code>, <code>Day</code>, <code>Opened</code>, <code>Closed</code>, <code>Reopened</code>, <code>OpenAtEnd</code>: per data day, the counts of the day's updates and the open findings at the end of its last one), <code>Mgg_FindingFixTime</code> (<code>Pack</code>, <code>Rule</code>, <code>ClosedCount</code>, <code>MedianDaysToFix</code>, <code>P90DaysToFix</code>, <code>WindowDays</code>: findings closed within <code>FixTimeWindowDays</code>; median is the middle value or the mean of the two middle ones, the 90th percentile is nearest rank, the ceil(0.9 n)-th smallest), <code>Mgg_ExceptionState</code> (<code>ExceptionId</code>, <code>Pack</code>, <code>Rule</code>, <code>Kind</code>, <code>ObjectKey</code>, <code>Reason</code>, <code>ApprovedBy</code>, <code>DecidedOn</code>, <code>EndsOn</code>, <code>Ended</code>, <code>Complete</code>, <code>Problem</code>, <code>MatchedFindings</code>, <code>Unused</code>, <code>Cost</code>, <code>Currency</code>, <code>Note</code>), and the helpers <code>Mgg_FindingPackAsOf</code>, <code>Mgg_FindingSetting</code>, <code>Mgg_RuleMode</code>, <code>Mgg_FindingSource</code>, <code>Mgg_FindingSourcePack</code>, <code>Mgg_ExceptionRow</code>, <code>Mgg_ExceptionActive</code>, <code>Mgg_ExceptionMatch</code>. All of them exist, empty, on a store with no pack.</p>
+<h3 id="what-changes-in-mgg_action">What changes in <code>Mgg_Action</code></h3>
+<p><code>Mgg_Action</code> keeps its eight columns and its meaning, the open list. It now leaves out, besides what the packs' <code>&lt;Prefix&gt;_Action</code> views leave out (rules switched off, <strong>observed rules</strong>, <strong>unknown findings</strong>, accepted findings of the pack's own list), the findings that an <strong>active exception</strong> matches. Its counts fall by exactly those. The readers: the home pack (<code>Home_PackAction</code>, <code>Home_Leaver</code>, the home dashboards) read <code>Mgg_Action</code> and show the smaller numbers; the pack views and dashboards that read <code>&lt;Prefix&gt;_Action</code> directly (Group, App, Site counters, Licence_ActionEntity) get the observe and unknown rule applied through the view, <strong>not</strong> the engine exceptions, which only <code>Mgg_Action</code> and <code>Mgg_FindingState</code> apply.</p>
+<h2 id="exit-codes">Exit codes</h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Applied. Also when a view is not readable yet.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>The store refused a statement. Nothing changed. Or a kept table could not be built (the views are installed).</td>
+</tr>
+</tbody>
+</table>
+<p>Order inside an install: the views are made (one transaction), then the kept tables are built, then the contract views are joined and every view is checked for readability. The kept build comes first because a kept name is only a placeholder view over <code>&lt;Name&gt;__src</code> until its table exists, and every view that reads it makes SQLite plan the whole nested definition again (the readability check takes minutes without the tables in place and seconds with them). A kept view that cannot be read or built does not stop the install: the failure is recorded on that table's row, the old table (if any) stays, later tables of the pack are skipped, the contract views and the readability check still run (the view gets its <code>not readable yet</code> warning) and the exit code is 1 with the reason.
+| 2 | Configuration, a report that was not found, or a statement that is not allowed. Nothing changed. |</p>
+<h2 id="writing-views-that-stay-fast">Writing views that stay fast</h2>
+<ul>
+<li>Join on the columns the feed has an index for (the <code>indexes:</code> line in the collector header) and write the join with
+<code>COLLATE NOCASE</code>; without it the index is not used.</li>
+<li>Join the <code>_Current</code> view directly. Wrapping it in <code>WITH x AS MATERIALIZED (...)</code> copies the whole table first and gives up the index.
+It still helps for a small table that is read many times.</li>
+<li>State every rule that is a choice (what counts as inactive, what counts as an error) in a comment at the view that makes it.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

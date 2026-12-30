@@ -1,0 +1,676 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>README.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../The-Book.html">Contents</a></li>
+<li><a href="../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="moises-governance-grid-mgg">Moises Governance Grid (MGG)</h1>
+<p>Collects Microsoft 365 inventory and governance data into one SQLite file, for reporting with Grafana, Power BI, Excel or any
+tool that reads SQLite or CSV.</p>
+<h2 id="see-it-in-about-15-minutes-no-tenant-needed">See it in about 15 minutes (no tenant needed)</h2>
+<p>You need Windows with PowerShell 7.4 or later and outbound HTTPS to <code>api.nuget.org</code> (once, for the SQLite driver). Everything below uses invented data (tenant contoso) and calls no tenant. Unpack the zip (it makes one folder, <code>mgg</code>), open PowerShell 7 (<code>pwsh</code>) and change into that folder (for example <code>cd .\mgg</code>; for a <code>git clone</code>, the folder git made). Run the commands below from there. The demo build alone takes 5 to 8 minutes; the restore and the console add a few more, and the optional report step below a few more again. If you downloaded the zip with a browser, run the first command once before anything else: Windows marks files downloaded with a browser, and PowerShell refuses to run marked scripts (&quot;is not digitally signed&quot;). A clone made with <code>git clone</code> does not need it.</p>
+<pre><code class="language-powershell"># 0. only for a zip downloaded with a browser: remove the Windows mark from every file of the folder
+Get-ChildItem -Recurse -File | Unblock-File
+
+# 1. get the SQLite driver (five pinned packages into lib\sqlite, nothing installed system-wide)
+pwsh -NoProfile -File .\tools\Restore-Dependencies.ps1
+
+# 2. build the demo store, with a demo config next to it (5 to 8 minutes); every report pack is installed into it, and a short summary is printed
+pwsh -NoProfile -File .\tools\New-MggDemoStore.ps1 -WriteConfig config\mgg.demo.json
+
+# 3. list the feeds in it (reads the store, collects nothing)
+pwsh -NoProfile -File .\src\Invoke-Mgg.ps1 -ConfigPath config\mgg.demo.json -List
+
+# 4. start the console and open the address it prints
+pwsh -NoProfile -File .\src\Start-MggConsole.ps1 -ConfigPath config\mgg.demo.json
+</code></pre>
+<p>Two options are optional: add <code>-Port 8765</code> to pick the port, and <code>-NoBrowser</code> to stop the console opening your browser. The demo build already installs every report pack, so you do not run <code>Install-MggReport.ps1</code> for the demo store (that step is for a real store).</p>
+<p><strong>Then export a report pack and open a report on it (a demonstration, no server in between).</strong> You now hold a store full of invented data. Two steps. (1) Export the licences pack to a folder inside the unpacked folder (the demo store from the steps above is the source): <code>pwsh -NoProfile -File .\src\Export-MggView.ps1 -ConfigPath config\mgg.demo.json -Pack licences -OutDir .\exports\licences</code> (it writes one CSV file per view of the pack, the engine's own views, a one-row <code>Mgg_Export.csv</code> and a <code>manifest.json</code>, and prints a line saying that the folder holds invented data); (2) open the report. It needs Power BI Desktop (the only step that does). The package ships the report as <code>powerbi\MGG-Licences.zip</code>: unpack it into an empty folder, open <code>MGG Licences.pbip</code> in it, and set the report's one parameter, <code>SourceFolder</code>, to the full path of the folder the export wrote (the <code>exports\licences</code> folder inside the unpacked <code>mgg</code> folder; Power BI wants a full path). <code>powerbi\README.md</code> has the steps. The report reads the CSV files in the folder and nothing else, so there is no server in the path. Details of the command: <code>docs\export.md</code>. This path is a demonstration of the product working end to end and carries no promise: the files' names and columns may change in any release, the store's own tables and the paid server store are not promised to have the same shape, and later functionality will not always be part of the free edition.
+The demo config says <code>&quot;demo&quot;: true</code> and carries a fake tenant id, so nothing can be collected with it: the console shows a banner and disables Start pass, Start loop and Run now (the server refuses those requests too), and <code>Invoke-Mgg.ps1</code> refuses to run a feed against it (exit 6); <code>-List</code> works. To see the Grafana dashboards on the same store, see <code>docs\demo-store.md</code> and <code>grafana\README.md</code>.</p>
+<ul>
+<li><strong>Collect first, decide later.</strong> A collector writes what the service returned. No filtering, joining or name resolution on the way in.</li>
+<li><strong>Read-only collectors.</strong> Every collector only reads from the tenant. By default nothing is sent: governance notifications are built as mail files in an outbox. An optional sender, off until you configure it, can send notification mail from one mailbox you name; it cannot read mail (see Notifications).</li>
+<li><strong>Your rules are files, not code.</strong> Which groups matter, how objects are grouped, your own lists and your report views each
+have a fixed place outside the engine.</li>
+<li><strong>One host, one process, one file.</strong> No database server, no service, no scheduled task installed for you.</li>
+</ul>
+<p><code>DESIGN.md</code> is the contract of the engine. <code>docs\README.md</code> is the index of everything else.
+For a security assessor: <code>docs\security-assessment.md</code> (what is read, what is never written, hosts, permissions, secrets, data at rest, known limits), proved by <code>tests\Test-SecurityClaims.ps1</code>.
+For a manager or service owner: <code>docs\what-you-get.md</code> (what each report pack answers, what it cannot tell you, what it needs and costs; no commands).
+For the person installing or running it: <code>docs\troubleshooting.md</code> (symptom, cause, what to do, with the message texts).
+For upgrading, going back, moving a store and removing the product: <code>docs\upgrade-and-uninstall.md</code>.
+For someone who reads the code: <code>docs\low-level-design.md</code> (the decisions, with the reasons, the costs and the tests that pin them) and <code>docs\collectors\README.md</code> (one page per feed that has run on a tenant: endpoints, tables, state, throttling, open marks).</p>
+<h2 id="notifications">Notifications</h2>
+<p>Governance notifications turn the open findings into mails for the people who have to act: the owner of the item, the focal point of a unit, the governance team. A mail says what is wrong, what to do, how long it has been open and which notice it is; a person with nothing to do gets no mail; what nobody could be told goes to the governance team. Ten definitions ship (<code>notify\</code>): your actions, a unit's actions, licence reclaim, licence reconciliation, the do-not-delete review, the licence runway, high-risk applications, site owners, groups and credentials.</p>
+<p><strong>MGG builds the mails; it does not send them. Delivery is yours: point your own mail tool at the outbox</strong> (each mail is an <code>.eml</code>, an <code>.html</code> and a <code>.json</code> envelope, a documented contract). An optional Graph sender, off by default, can send them from one mailbox you name, with a separate app registration that holds only <code>Mail.Send</code>; it cannot read mail. Try it on the demo: <code>Send-MggNotification.ps1 -ConfigPath &lt;demo config&gt; -Name my-actions -WhatIf</code>, or open the console's <strong>Notifications</strong> page. Details: <code>docs\notifications.md</code>.</p>
+<h2 id="status">Status</h2>
+<p>Version 1.0.0. Twenty-three of the 75 collectors have completed at least one read-only run on a Microsoft 365 tenant: users, groups and group owners, licences, applications, service principals, their owners, grants, role assignments and sign-in activity, directory roles, Exchange mailboxes with recipient and folder permissions, two Graph usage reports, service health and issues, and SharePoint sites with their admin properties, access and property bags. The other 52 collectors are preview: they were tested offline against recorded or faked responses only and have not completed a run on any tenant (their <code>VERIFY ON TENANT</code> marks are still open). The report packs and Grafana dashboards are query-tested on fixture stores; no person has checked the report views against a tenant, and the dashboards have not been looked at in Grafana (only the Look-up page of the licences pack has). A second tenant has not been tried, so expect assumptions that only show up elsewhere. The table of every feed and pack is in <code>docs\status.md</code>; what changed is in <code>CHANGELOG.md</code>.</p>
+<p><strong>No tenant yet? Go straight to &quot;See it in about 15 minutes&quot; above: it needs no app registration and no certificate.</strong> The requirements below are for collecting from a real tenant.</p>
+<p><strong>No support, no promise.</strong> The software is free and given as it is (Apache License 2.0, no warranty). There is no support, and no promise of compatibility or of updates: views, tables and the export format may change in any version. The project is based in the European Union and follows its regulations. The engine reads data about your staff; whether and how you may process it depends on the law where you are, and that is yours to check before you run it. Please send no data of a tenant to this project, in an issue or anywhere else: descriptions and patterns only. How the project is released, what is maintained and how to contribute a fix, a collector, a setup, a case or a connector is in <code>CONTRIBUTING.md</code> and in <code>DESIGN.md</code>, section 15.</p>
+<h2 id="what-you-need">What you need</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host</td>
+<td>Windows with PowerShell 7.4 or later (get it from Microsoft's official page, &quot;Installing PowerShell on Windows&quot; on learn.microsoft.com). Outbound HTTPS to Microsoft 365.</td>
+</tr>
+<tr>
+<td>App registration</td>
+<td>One Entra app with a certificate. The certificate (with private key) in the Windows certificate store of the account that runs the engine.</td>
+</tr>
+<tr>
+<td>Permissions</td>
+<td>Application permissions, read-only, per collector: see the table below. Grant only those of the collectors you run. What is read and the smallest set per pack: <a href="docs/permissions.html">docs/permissions.md</a>.</td>
+</tr>
+<tr>
+<td>SQLite driver</td>
+<td>Downloaded once from <code>api.nuget.org</code> into <code>lib\sqlite</code> by <code>tools\Restore-Dependencies.ps1</code> (five pinned packages). Needs outbound HTTPS to <code>api.nuget.org</code>. Nothing is installed system-wide.</td>
+</tr>
+<tr>
+<td>Exchange feeds only</td>
+<td>The <code>ExchangeOnlineManagement</code> module already installed on the host. The engine never downloads it.</td>
+</tr>
+<tr>
+<td>Disk</td>
+<td>Grows with the rows landed, for each load that is kept; the demo store shows the size of a small tenant.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="install">Install</h2>
+<p><strong>Step 0 (before anything else): get the files and the SQLite driver.</strong> Nothing below works without the driver.</p>
+<ol>
+<li>Install PowerShell 7.4 or later from Microsoft's official page, &quot;Installing PowerShell on Windows&quot; (learn.microsoft.com). Either the MSI or the <strong>portable zip build</strong> works; the zip needs no administrator rights (unpack it anywhere and start <code>pwsh.exe</code> from there). Start MGG with <code>pwsh</code>, not <code>powershell.exe</code> (Windows PowerShell 5.1 is not supported). MGG checks the version at start and refuses an older one with a clear message.</li>
+<li>Get the code: <code>git clone</code>, or download the zip and unpack it. Either works. The release zip holds one folder, <code>mgg</code>.</li>
+<li>Open PowerShell 7 and change into the folder (<code>cd .\mgg</code> for the zip). If you downloaded the zip with a browser, unblock it first (see &quot;If a zip you downloaded will not run&quot; below, or step 0 of the quick start above). Then restore the driver. It needs outbound HTTPS to <code>api.nuget.org</code>. Success looks like this: a few seconds later it lists the restored dlls and ends with a <code>restored to ...\lib\sqlite</code> line; every package was checked against its recorded hash first (a failed check stops it with an error instead):</li>
+</ol>
+<pre><code class="language-powershell">pwsh -NoProfile -File .\tools\Restore-Dependencies.ps1
+</code></pre>
+<p>It downloads five pinned NuGet packages into <code>lib\sqlite</code> and installs nothing system-wide. It checks the version pin, HTTPS and a <strong>SHA-512 of every package against <code>tools\dependency-hashes.json</code></strong>; on a mismatch, or a package with no recorded hash, it stops and extracts nothing (<code>docs\security-assessment.md</code>, section 7). The shipped hash file has the values filled in. It is empty only if the restore stops with &quot;no SHA-512 recorded for <package>&quot; (you can also open <code>tools\dependency-hashes.json</code>: each package under <code>packages</code> should show a long hex value). Then record them once with <code>pwsh -NoProfile -File .\tools\Restore-Dependencies.ps1 -RecordHashes</code>, compare them with the package pages on nuget.org, then run the restore as above.</p>
+<p><strong>If a zip you downloaded will not run.</strong> Windows marks files from a browser download with a &quot;from the Internet&quot; zone mark (an alternate data stream). Microsoft's
+<code>about_Execution_Policies</code> page says that with the default policy on Windows, RemoteSigned, PowerShell does not run an unsigned script that carries the mark, unless the script is
+unblocked with <code>Unblock-File</code>. Unblock the whole folder once, before you use it (run this inside the unpacked folder; it is the same command as step 0 of the quick start):</p>
+<pre><code class="language-powershell">Get-ChildItem -Recurse -File | Unblock-File
+</code></pre>
+<p>You can also right-click the zip, choose Properties and tick Unblock before you unpack it. Files fetched by <code>git clone</code> come from git, not from a browser, so they normally carry no mark. The same page says that <code>Invoke-WebRequest</code> downloads (which the restore uses) may not be marked either. Changing the execution policy is not needed.
+Source: <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies">https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies</a>.</p>
+<p><strong>Certificates.</strong> A certificate in <code>CurrentUser\My</code> needs no elevated prompt. A certificate in <code>LocalMachine\My</code> needs a prompt started with &quot;Run as administrator&quot;, to create it there.</p>
+<p><strong>The quick way: start the console and follow Set up.</strong> After step 0:</p>
+<pre><code class="language-powershell">pwsh -NoProfile -File .\src\Start-MggConsole.ps1
+</code></pre>
+<p>The console opens in your browser (add <code>-Port 8765</code> to pick the port, <code>-NoBrowser</code> to stop it opening). With no config yet it opens on <strong>Set up</strong>: nine short steps, one per screen, each checked before the next opens. Step 1 checks this machine and, if step 0 was skipped, offers to fetch the SQLite driver. It then takes the tenant and the application, makes or chooses the certificate, lets you pick report packs and shows exactly which permissions they need, tests the sign-in once (only when you press the button), picks the store and the pace, writes the config, installs the packs, runs a small first collection, and tells you what to set in Grafana. Set up never exports a private key and writes nothing until step 8. If you reload the page you come back to the same step. Details: <code>docs\console.md</code>, &quot;Set up&quot;.</p>
+<p><strong>By hand</strong> (the same, without the pages). Step 0 first: the restore must have run.</p>
+<pre><code class="language-powershell"># 1. your config (git-ignored; copy the example, the example itself is not read): tenant, app id, certificate thumbprint, where the store goes
+Copy-Item .\config\mgg.example.json .\config\mgg.json
+notepad .\config\mgg.json
+
+# 2. see what there is, without running anything
+pwsh -File .\src\Invoke-Mgg.ps1 -List
+
+# 3. a first small run: one feed that needs only User.Read.All
+pwsh -File .\src\Invoke-Mgg.ps1 -Feed graph-users
+
+# 4. everything that is due
+pwsh -File .\src\Invoke-Mgg.ps1
+</code></pre>
+<p><strong>No tenant yet?</strong> Try the demo store: <code>pwsh -NoProfile -File .\tools\New-MggDemoStore.ps1 -WriteConfig .\config\mgg.demo.json</code> builds it (5 to 8 minutes) and writes a config that points at it, then prints three commands to run: list the feeds, start the console, and build the notification mails of the demo (<code>-WhatIf</code> first). By hand: copy <code>config\mgg.example.json</code> to <code>config\mgg.json</code>, set <code>database</code> to the demo store path and add <code>&quot;demo&quot;: true</code>, run <code>src\Invoke-Mgg.ps1 -List</code>. See <code>docs\demo-store.md</code>.</p>
+<p>Without <code>-ConfigPath</code>, these commands read <code>config\mgg.json</code>; add <code>-ConfigPath &lt;file&gt;</code> to use another config (as the demo commands above do).</p>
+<p><code>-List</code> shows every feed, its cadence and when it last completed. A run prints one line per feed and writes the same lines to
+<code>logs\</code>.</p>
+<p>To keep it current, schedule step 4 yourself (Task Scheduler), or run it with <code>-Loop</code>. <code>-BudgetMinutes</code> limits how long the
+per-item feeds work in one pass; they carry on where they stopped.</p>
+<p><strong>Which account runs the schedule.</strong> Run the scheduled runner as a group managed service account (gMSA) or another dedicated account that no person signs in with, not
+as a person's own account. A gMSA has a password that Active Directory makes and rotates, so nobody knows it, nobody types it and nothing in the scheduled task stores it.
+Give the sign-in certificate's private key to that account only: the key must be readable by it and by no one else (plus the administrators who install it). The two cmdlets
+involved are <code>New-ADServiceAccount</code> (create the account) and <code>Install-ADServiceAccount</code> (make it usable on the host that runs the task); your directory
+administrator knows the rest. A person who leaves, changes their password or has their account locked then cannot stop the collection, and the collection does not
+run with that person's rights.</p>
+<h3 id="in-the-config">In the config</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tenantName</code></td>
+<td>The <code>&lt;name&gt;</code> of <code>&lt;name&gt;.sharepoint.com</code>.</td>
+</tr>
+<tr>
+<td><code>auth.tenantId</code>, <code>auth.clientId</code>, <code>auth.thumbprint</code></td>
+<td>The app registration and its certificate.</td>
+</tr>
+<tr>
+<td><code>database</code></td>
+<td>The SQLite file. Created on the first run.</td>
+</tr>
+<tr>
+<td><code>exo.organization</code></td>
+<td><code>&lt;name&gt;.onmicrosoft.com</code>, for the Exchange feeds.</td>
+</tr>
+<tr>
+<td><code>runner.keepDays</code></td>
+<td>How long earlier loads are kept (default 30). Raise it if you want history.</td>
+</tr>
+<tr>
+<td><code>collectors.&lt;name&gt;</code></td>
+<td>Input for one collector, for example which groups are licensing groups.</td>
+</tr>
+<tr>
+<td><code>publish</code></td>
+<td>Optional. Hand every complete load to a publisher module: <code>provider</code>, <code>feeds</code>, <code>maxAttempts</code>, <code>settings</code> (<code>docs\publishing.md</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>Never commit <code>config\mgg.json</code>. It is git-ignored, as are the store, the logs and the exports.</p>
+<p><strong>Sealed secrets.</strong> A config value that is a secret (a password, a client secret; no connector needs one yet) is never written in plain text.
+Seal it with the sign-in certificate and paste the printed text into the config:</p>
+<pre><code>pwsh -NoProfile -File .\tools\Protect-MggSecret.ps1 -Name connectors.contosoapi.auth.password -ConfigPath .\config\mgg.json
+</code></pre>
+<p>The tool asks for the secret without showing it (or reads it from the pipeline, or from <code>-FromEnvironment &lt;VAR&gt;</code>); it takes no secret as an
+argument. Use the config path as the name. See &quot;Sealed secrets&quot; in <code>docs\security-assessment.md</code>.</p>
+<h2 id="collectors">Collectors</h2>
+<table>
+<thead>
+<tr>
+<th>Collector</th>
+<th>What it lands</th>
+<th>Permission (application)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>graph-users</code></td>
+<td>every user, with the fifteen extension attributes and the manager</td>
+<td>Graph <code>User.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-user-signin-activity</code></td>
+<td>last sign-in times per user</td>
+<td>Graph <code>User.Read.All</code>, <code>AuditLog.Read.All</code>; Entra ID P1 or P2</td>
+</tr>
+<tr>
+<td><code>graph-directory-audit-licences</code></td>
+<td>directory audit entries of licence changes and of members added to or removed from licensing groups; movements and trends, never which person</td>
+<td>Graph <code>AuditLog.Read.All</code>, <code>Group.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-user-auth-methods</code></td>
+<td>authentication methods per user</td>
+<td>Graph <code>UserAuthenticationMethod.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-user-employment-dates</code></td>
+<td>optional, off by default: employee hire date and leave date per user (capacity planning, never a judgement of a person)</td>
+<td>Graph <code>User.Read.All</code>, <code>User-LifeCycleInfo.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-groups</code></td>
+<td>every group and its direct members; after the first run only what changed</td>
+<td>Graph <code>Group.Read.All</code>, <code>GroupMember.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-group-owners</code></td>
+<td>the owners of every group</td>
+<td>Graph <code>Group.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-licenses</code></td>
+<td>every licence the tenant has, units bought and used, service plans</td>
+<td>Graph <code>LicenseAssignment.Read.All</code> or <code>Directory.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-user-licenses</code></td>
+<td>every licence on every user, and whether a group or a person assigned it</td>
+<td>Graph <code>User.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-subscriptions</code></td>
+<td>the commercial subscriptions: units, status, trial flag, created and next lifecycle date (built, not yet run against a tenant)</td>
+<td>Graph <code>Organization.Read.All</code> or <code>Directory.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-licensing-groups</code></td>
+<td>the groups you name, the licences each assigns, their members</td>
+<td>Graph <code>Group.Read.All</code>, <code>User.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-report-active-users</code></td>
+<td>the active user detail report</td>
+<td>Graph <code>Reports.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-report-m365-app-user-detail</code></td>
+<td>the Microsoft 365 Apps usage report, one row per user: last activity and use per app and platform</td>
+<td>Graph <code>Reports.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-report-copilot-usage-user-detail</code>, <code>graph-report-copilot-user-count-summary</code>, <code>graph-report-copilot-user-count-trend</code></td>
+<td>the Microsoft 365 Copilot usage report, Microsoft's own summary and trend (preview)</td>
+<td>Graph <code>Reports.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-report-mailbox-usage</code></td>
+<td>the mailbox usage detail report</td>
+<td>Graph <code>Reports.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-report-onedrive-usage-account</code></td>
+<td>the OneDrive usage report, one row per account</td>
+<td>Graph <code>Reports.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-report-sharepoint-activity-user</code></td>
+<td>the SharePoint activity report, one row per user</td>
+<td>Graph <code>Reports.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-report-sharepoint-site-usage</code></td>
+<td>the SharePoint site usage detail report, one row per site</td>
+<td>Graph <code>Reports.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-report-teams-team-activity</code></td>
+<td>the Teams team activity detail report, one row per team</td>
+<td>Graph <code>Reports.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-report-teams-user-activity</code></td>
+<td>the Teams user activity detail report, one row per user</td>
+<td>Graph <code>Reports.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-teams</code></td>
+<td>every Teams team (id, name, description, visibility)</td>
+<td>Graph <code>Team.ReadBasic.All</code></td>
+</tr>
+<tr>
+<td><code>graph-team-settings</code></td>
+<td>the settings of every team (archived, member, guest, messaging and fun settings), one call per team</td>
+<td>Graph <code>TeamSettings.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-team-channels</code></td>
+<td>every channel of every team with its type (standard, private, shared) and host, one call per team</td>
+<td>Graph <code>Channel.ReadBasic.All</code></td>
+</tr>
+<tr>
+<td><code>graph-team-channel-members</code></td>
+<td>the direct members and roles of every private and shared channel, one call per channel</td>
+<td>Graph <code>ChannelMember.Read.All</code></td>
+</tr>
+<tr>
+<td><code>exo-mailboxes</code></td>
+<td>every mailbox with its properties</td>
+<td><code>Exchange.ManageAsApp</code> and a view-only Exchange role</td>
+</tr>
+<tr>
+<td><code>exo-recipient-permissions</code></td>
+<td>Send As on every recipient</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>exo-mailbox-permissions</code></td>
+<td>Full Access on shared, room and equipment mailboxes</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>exo-mailbox-folder-permissions</code></td>
+<td>folder permissions per mailbox</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>exo-mailbox-statistics</code></td>
+<td>size, item counts, last logon per mailbox</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>exo-calendar-processing</code></td>
+<td>booking settings of rooms and equipment</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>exo-mail-contacts</code></td>
+<td>mail contacts and mail users, with their external address</td>
+<td>same (View-Only Recipients)</td>
+</tr>
+<tr>
+<td><code>exo-distribution-groups</code></td>
+<td>distribution and mail-enabled security groups: owners, who may send, moderation</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>exo-dynamic-distribution-groups</code></td>
+<td>dynamic distribution groups and their recipient filter</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>exo-dynamic-distribution-group-members</code></td>
+<td>the current members of each dynamic group (count and list)</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>graph-places</code></td>
+<td>rooms and room lists: capacity, building, floor</td>
+<td>Graph <code>Place.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-room-schedule</code></td>
+<td>when each room was busy, per half hour; no subjects, no organisers</td>
+<td>Graph <code>Calendars.ReadBasic.All</code></td>
+</tr>
+<tr>
+<td><code>graph-service-health</code></td>
+<td>the health of every Microsoft 365 service now, one row per service</td>
+<td>Graph <code>ServiceHealth.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-service-issues</code></td>
+<td>every incident and advisory of the service health, with the posts of its timeline</td>
+<td>Graph <code>ServiceHealth.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-service-messages</code></td>
+<td>every Message Center post, raw: category, severity, services, tags, action-required date, body</td>
+<td>Graph <code>ServiceMessage.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-app-credential-signin-activity</code></td>
+<td>when each secret or certificate of an application last signed in (Graph beta endpoint)</td>
+<td>Graph <code>AuditLog.Read.All</code>; Entra ID P1 or P2</td>
+</tr>
+<tr>
+<td><code>graph-app-role-assigned-to</code></td>
+<td>who is assigned to each enterprise application, one call per service principal</td>
+<td>Graph <code>Application.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-assigned-group-sizes</code></td>
+<td>member count and dynamic flag of each group that an application is assigned to</td>
+<td>Graph <code>Group.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-app-consent-requests</code></td>
+<td>admin consent requests waiting for approval, without who asked or who reviewed</td>
+<td>Graph <code>ConsentRequest.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-publisher-tenants</code></td>
+<td>name and default domain of the tenant that publishes each application of another tenant</td>
+<td>Graph <code>CrossTenantInformation.ReadBasic.All</code></td>
+</tr>
+<tr>
+<td><code>graph-app-audit-entries</code></td>
+<td>optional: directory audit entries of application objects, by the kind of actor (never which person)</td>
+<td>Graph <code>AuditLog.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-app-token-issues</code></td>
+<td>optional (beta endpoint): token issues of applications per day, aggregated; no user, address or place</td>
+<td>Graph <code>AuditLog.Read.All</code>; Entra ID P1 or P2</td>
+</tr>
+<tr>
+<td><code>graph-app-governance-settings</code></td>
+<td>optional: tenant settings that govern applications (registration, consent, credential lifetime limits)</td>
+<td>Graph <code>Policy.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-app-management-policies</code></td>
+<td>optional: custom application management policies and what they are assigned to</td>
+<td>Graph <code>Policy.Read.All</code>, <code>Application.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-app-federated-credentials</code></td>
+<td>optional: federated identity credentials of applications (issuer, subject)</td>
+<td>Graph <code>Application.Read.All</code></td>
+</tr>
+<tr>
+<td><code>graph-site-app-grants</code></td>
+<td>optional, off by default: which applications were granted access to a site (selected sites)</td>
+<td>Graph <code>Sites.FullControl.All</code> (full control of all sites; a separate grant from the SharePoint one)</td>
+</tr>
+<tr>
+<td><code>exo-application-access-policies</code></td>
+<td>Exchange application access policies: application, scope group, access right</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>exo-service-principals</code></td>
+<td>the service principal references of Exchange Online</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>exo-app-role-assignments</code></td>
+<td>Exchange role assignments of service principals with their management scopes</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>spo-sites</code></td>
+<td>every site collection</td>
+<td>Graph <code>Sites.Read.All</code></td>
+</tr>
+<tr>
+<td><code>spo-site-propertybag</code></td>
+<td>every property bag key and value per site</td>
+<td>SharePoint <code>Sites.FullControl.All</code></td>
+</tr>
+<tr>
+<td><code>spo-site-owners</code></td>
+<td>site collection admins and owners per site</td>
+<td>SharePoint <code>Sites.FullControl.All</code></td>
+</tr>
+<tr>
+<td><code>spo-site-web</code></td>
+<td>language, time zone, dates per site</td>
+<td>SharePoint <code>Sites.FullControl.All</code></td>
+</tr>
+<tr>
+<td><code>spo-site-preservation-hold</code></td>
+<td>what each site's Preservation Hold library keeps: sizes, dates, labels; no file names</td>
+<td>SharePoint <code>Sites.FullControl.All</code></td>
+</tr>
+<tr>
+<td><code>spo-site-admin</code></td>
+<td>tenant-administration properties of each site: search restriction (Restricted Content Discovery, needs SharePoint Advanced Management), sharing, lock, label; whole answer as JSON; read from the admin host</td>
+<td>SharePoint <code>Sites.FullControl.All</code></td>
+</tr>
+<tr>
+<td><code>spo-site-access</code></td>
+<td>who holds a role on the root web of each site: role assignments and site group members (Everyone, guests, people); not folders, files or links</td>
+<td>SharePoint <code>Sites.FullControl.All</code></td>
+</tr>
+<tr>
+<td><code>powerbi-workspaces</code></td>
+<td>every workspace</td>
+<td>Power BI read-only admin API</td>
+</tr>
+<tr>
+<td><code>powerbi-published-to-web</code></td>
+<td>every item published to the web (open to the internet), with the owner of the link</td>
+<td>Power BI read-only admin API (<code>Tenant.Read.All</code>, or a service principal allowed for it by the tenant setting)</td>
+</tr>
+<tr>
+<td><code>powerbi-shared-to-org</code></td>
+<td>every item shared by a link with the whole organisation, with the owner of the link</td>
+<td>the same</td>
+</tr>
+<tr>
+<td><code>powerbi-scan</code></td>
+<td>the metadata scan, light: workspaces (personal ones as their own kind), reports, datasets, the people with a role on each workspace; groups of 100, one at a time</td>
+<td>the same, with the detailed metadata setting for the users</td>
+</tr>
+<tr>
+<td><code>powerbi-capacities</code></td>
+<td>every capacity: id, name, SKU, region, state</td>
+<td>the same</td>
+</tr>
+</tbody>
+</table>
+<p>SharePoint gives app-only callers no narrower permission that can read site users and the property bag; <code>Sites.FullControl.All</code>
+is what the API demands. The collectors still only read.</p>
+<p>Writing your own: <code>docs\writing-a-collector.md</code>. What each collector that has run on a tenant calls and writes: <code>docs\collectors\README.md</code>.</p>
+<h2 id="where-your-own-things-go">Where your own things go</h2>
+<table>
+<thead>
+<tr>
+<th>You want to</th>
+<th>Put it in</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>say which groups are licensing groups, or give a collector other input</td>
+<td><code>collectors.&lt;name&gt;</code> in the config</td>
+<td>the collector's header</td>
+</tr>
+<tr>
+<td>group objects by department, company, country, cost centre</td>
+<td><code>config\dimension-rules.json</code> (copy <code>config\dimension-rules.example.json</code> to that name; only the example ships)</td>
+<td><code>docs\dimension-rules.md</code></td>
+</tr>
+<tr>
+<td>bring your own list: product names, prices, a baseline, exceptions</td>
+<td>a CSV in <code>config\setup-tables\</code> (the packs ship starters as <code>reports\&lt;pack&gt;\setup-tables\&lt;Name&gt;.example.csv</code>: copy one there and drop <code>.example</code> from the name)</td>
+<td><code>docs\setup-tables.md</code></td>
+</tr>
+<tr>
+<td>turn property bag keys into columns</td>
+<td>a CSV in <code>config\setups\</code></td>
+<td><code>docs\examples\spo-propertybag.md</code></td>
+</tr>
+<tr>
+<td>define a report</td>
+<td><code>reports\&lt;name&gt;\views.sql</code>, or a file of your own</td>
+<td><code>docs\reports.md</code></td>
+</tr>
+<tr>
+<td>hand someone a flat table</td>
+<td><code>src\Export-MggView.ps1 -View &lt;name&gt;</code></td>
+<td><code>docs\export.md</code></td>
+</tr>
+<tr>
+<td>also land the data in another database or in files</td>
+<td>a publisher module (<code>publishers\csv.psm1</code> is the reference), named in <code>publish</code> in the config</td>
+<td><code>docs\publishing.md</code></td>
+</tr>
+</tbody>
+</table>
+<p>None of these needs a change to the engine.</p>
+<h2 id="looking-at-the-data">Looking at the data</h2>
+<ul>
+<li><strong>Views.</strong> Every landing table has a <code>&lt;Table&gt;_Current</code> view with the rows of the last complete load. Reports are views on top:
+<code>pwsh -File .\src\Install-MggReport.ps1 -Report licences</code>. Reports that ship: <code>licences</code>, <code>apps</code>, <code>mailboxes</code>, <code>identity</code>, <code>sites</code>, <code>rooms</code>, <code>retention</code>, <code>groups</code>, <code>service</code>, <code>copilot</code> (needs the licence feeds), <code>powerbi</code>, and <code>home</code> (the first page: what needs doing across the packs you installed, is the data fresh and complete, who owns what). Whatever pack you install, the installer installs <code>home</code> after it when the store has none, because it holds the basis tables (<code>Mgg_ViewBasis</code> and three more) that every tile asks whether its figure was collected; one line says so, and <code>-Report home</code> alone still works.</li>
+<li><strong>Ask.</strong> An AI assistant that speaks MCP can ask the store through <code>src\Start-MggAskServer.ps1</code> (off until <code>ask.enabled</code> is set): named views only, read-only, every answer with where it comes from. <strong>What it returns leaves this machine if your assistant is hosted elsewhere:</strong> read the privacy statement first, <code>docs\ask.md</code>; the same page describes the exam for the assistant you connect (<code>tools\Test-MggAssistant.ps1</code>).</li>
+<li><strong>Flat export.</strong> <code>pwsh -File .\src\Export-MggView.ps1 -View Licence_Demand</code> writes a CSV that Excel opens.</li>
+<li><strong>Grafana.</strong> Tested: Grafana OSS 13.4 with the frser-sqlite-datasource plugin 4.1.3 (older versions not tried); on a hardened Windows host see the Microsoft Defender note in <code>grafana\README.md</code>. A SQLite data source on the store file (path options <code>_pragma=query_only(1)&amp;_pragma=busy_timeout(10000)&amp;_pragma=temp_store(2)</code>: not <code>mode=ro</code>, which cannot recover a WAL and fails with &quot;database is locked (261)&quot;; without <code>temp_store(2)</code> heavier queries fail with &quot;unable to open database file (14)&quot;); <code>grafana\README.md</code> provisions the data source and every pack dashboard, <code>tools\New-MggDemoStore.ps1</code> builds a store of invented data to try it with no tenant (<code>docs\demo-store.md</code>); <code>dashboards\</code> holds more dashboards as files. <strong>Generated and hand-made pages.</strong> The packs identity, powerbi, service, mailboxes and rooms (and the licences pages beside its hand-made ones) have pages that <code>tools\New-MggGrafanaDashboards.ps1</code> writes from a page definition (<code>reports\&lt;pack&gt;\&lt;pack&gt;.pages.psd1</code>, <code>docs\page-definition.md</code>, <code>reports\&lt;pack&gt;\grafana-generated\</code>); the other packs, the engine dashboards (<code>reports\engine\grafana\</code>) and <code>dashboards\shared-mailboxes.json</code> stay hand-made. A pack is read from one folder only (<code>src\lib\Mgg.PackDashboards.ps1</code>). <strong>Pages with a time axis open on the last 90 days when they are opened directly</strong>; the menu on the left of a generated page opens it on the dates the data covers. <strong>Known blemishes of the generated pages:</strong> on the Action list pages the findings table shows three to four rows before it scrolls, because the text columns wrap (the line under the table says how many rows there are); the last label of the value axis on a narrow bar chart can be cut.</li>
+<li><strong>Console.</strong> <code>pwsh -File .\src\Start-MggConsole.ps1</code> opens a local page (this machine only) with feeds, loads and freshness:
+<code>docs\console.md</code>.</li>
+<li><strong>Is it fresh?</strong> <code>Feed_Freshness</code> and <code>Visit_Freshness</code> say when each collector last completed and what is still queued.</li>
+</ul>
+<p>Before building a report, read <code>docs\field-guide\</code>: which field means what, and the traps.</p>
+<h2 id="tests">Tests</h2>
+<p>The full suite (well over a hundred suites) takes well over an hour; plan for two to three hours on a modest host.</p>
+<pre><code class="language-powershell">pwsh -NoProfile -File .\tools\Invoke-MggTests.ps1
+</code></pre>
+<p>Temporary files: every run gets its own folder (<code>mgg-tests-&lt;id&gt;</code>) under the system temp folder, each suite works in a subfolder of it as its <code>TEMP</code>, and the whole folder is removed when the run ends (also after a failure, a time limit or Ctrl+C; the size removed is printed); to put it on another drive give <code>-TempRoot &lt;folder&gt;</code> or set the environment variable <code>MGG_TEST_TEMP</code>, and <code>-KeepTemp</code> keeps it for inspection.</p>
+<p>All offline, no tenant needed. The runner runs every <code>tests\Test-*.ps1</code> in turn and ends with one table: suites run, passed, failed, SKIPPED (with the reason) and total time. It exits non-zero if a suite failed or was skipped (<code>-AllowSkip</code> accepts skips). It stops before running anything, with &quot;run tools\Restore-Dependencies.ps1 first&quot;, when <code>lib\sqlite</code> is missing. Tests that need the SQLite driver print <code>SKIPPED</code> when it is missing. Each suite has a time limit (<code>-TimeoutMinutes</code>, default 30, or a <code># mgg-test-timeout-minutes: N</code> line in the suite) and a memory ceiling for its process tree (<code>-MaxMemoryGB</code>, default 8); a suite over either is stopped with all its child processes and reported FAILED (&quot;timed out after N minutes&quot;, &quot;stopped: memory above N GB&quot;), and the run goes on. No child of the runner outlives it (Windows: job object; Linux: stopped in a finally block, so a SIGKILL of the runner is not covered).</p>
+<p>Two suites, <code>Test-ViewsOnSqlite</code> and <code>Test-DashboardsOnSqlite</code>, need the environment variable <code>MGG_SQLITE_CLI</code> set to the path of the <code>sqlite3</code> command-line tool (<code>sqlite3.exe</code>) of version 3.54.1; without it those suites are SKIPPED and the runner ends <code>NOT CLEAN</code> with exit 1 although nothing failed, and it says so in its last lines. Set the variable and run again, or accept the skip with <code>-AllowSkip</code>. The tool is not part of the package: it is the <code>sqlite-tools</code> download for Windows from sqlite.org (unpack it anywhere; nothing is installed), and <code>sqlite3.exe --version</code> prints its version as the first word.</p>
+<h3 id="a-clean-run-from-the-release-zip-no.git-folder">A clean run from the release zip (no .git folder)</h3>
+<p>Unpack the zip, copy or restore <code>lib\sqlite</code> (<code>tools\Restore-Dependencies.ps1</code>), set <code>MGG_SQLITE_CLI</code> as described above, and run the same command. A clean run looks like this: every <code>tests\Test-*.ps1</code> suite run, all passed, 0 failed, 0 SKIPPED, <code>Result: OK</code>, exit 0 (the number of suites grows; the runner's table prints it). Nothing is skipped because there is no git: <code>tests\Test-HygieneZip.ps1</code> uses the unpacked folder itself as the tree it copies (that is exactly the case it proves: a folder with no <code>.git</code>), and says so in its first line (<code>source of the copy: the unpacked tree itself (no git)</code>). The count grows when suites are added; what matters is <code>0 failed, 0 SKIPPED</code>.</p>
+<h3 id="what-the-tests-skip-and-why">What the tests skip and why</h3>
+<p><code>lib\</code> is not in git (<code>.gitignore</code>), so a fresh clone or a <code>git worktree add</code> has no <code>lib\sqlite</code> until <code>tools\Restore-Dependencies.ps1</code> is run or the folder is copied from another installation. Without it, <strong>every suite that opens a store prints one <code>SKIPPED</code> line and exits 0</strong>, which looks like a pass. With the driver in place, on Windows with PowerShell 7, no suite is skipped (the runner reports it if one is).</p>
+<table>
+<thead>
+<tr>
+<th>Skip</th>
+<th>Suites</th>
+<th>Reason</th>
+<th>Legitimate?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SKIPPED: SQLite driver not found</code> (whole suite)</td>
+<td>App/Group/Home/Identity/Mailbox/PowerBi/Retention/Room/Service/Site <code>Report</code> and <code>Dashboards</code>, PlainFiguresHold, Report, Kept, Publish, Runner, Store, SetupTables, LandingTables, Indexes, Dimensions, Delta, Export, Console, Throttle, EngineDashboards, Setup</td>
+<td>a missing tool: <code>lib\sqlite\Microsoft.Data.Sqlite.dll</code></td>
+<td>yes, they need a real store; run <code>pwsh -File tools\Restore-Dependencies.ps1</code> (downloads five pinned NuGet packages) or copy <code>lib\sqlite</code></td>
+</tr>
+<tr>
+<td><code>SKIPPED</code> for the store part only</td>
+<td>Import, Materialize, StoreProvider (K5, K6)</td>
+<td>same driver; the part without a store still runs</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>SKIPPED: the certificate checks need the Windows certificate store</code></td>
+<td>Setup</td>
+<td>platform: not Windows</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>SKIPPED: no Edge or Chrome found</code> (whole suite)</td>
+<td>ConsoleScript</td>
+<td>a missing tool: a Chromium-based browser (Edge, Chrome; or name one in <code>MGG_TEST_BROWSER</code>); the suite parses the console page's script in a headless browser</td>
+<td>yes; it needs no store and no driver</td>
+</tr>
+<tr>
+<td><code>NOTE S4 skipped</code> (one check)</td>
+<td>Console</td>
+<td>no network adapter with a non-loopback IPv4 address up</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>none</td>
+<td>Exo, Collector(s), Http, Policy, Seal, SecurityClaims, the other <code>*Collectors</code></td>
+<td>these never need the driver; Exo uses fake Exchange functions and never imports <code>ExchangeOnlineManagement</code></td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+<h2 id="attribution">Attribution</h2>
+<p>Every place a person looks shows one line, <code>Moises Governance Grid &lt;version&gt; - X Domino Consulting</code>: the footer of the console (also in demo mode), the first line of <code>Invoke-Mgg.ps1 -List</code>, the last panel of every Grafana dashboard, and the engine view <code>Mgg_Product</code> for other front ends. It comes from one place, <code>src\lib\Mgg.Version.psd1</code> (<code>Product</code>, <code>Vendor</code>, <code>Version</code>); after a change run <code>tools\Update-MggFooter.ps1</code> to rewrite the dashboards (<code>tests\Test-Footer.ps1</code> fails when they are out of date).</p>
+<p>How this project was made, and by whom, is in <code>AI-INVOLVEMENT.md</code>.</p>
+<h2 id="licence-and-changes">Licence and changes</h2>
+<p>Apache License 2.0. See <code>LICENSE</code> and <code>NOTICE</code>. The names Moises Governance Grid and MGG are not licensed for use by others (section 6 of the licence). Changes: <code>CHANGELOG.md</code>. What has run where: <code>docs\status.md</code>. Security: <code>SECURITY.md</code>. Contributing: <code>CONTRIBUTING.md</code>.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

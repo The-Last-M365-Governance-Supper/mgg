@@ -1,0 +1,601 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/grafana-sites.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="grafana-dashboards-sharepoint-sites">Grafana dashboards: SharePoint sites</h1>
+<p><code>reports\sites\grafana\</code> holds nine Grafana dashboards, one per question, over the views of the sites report (<code>reports\sites\views.sql</code>).
+The engine only collects; the dashboards only read views. Install the views with
+<code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report sites</code>.</p>
+<p><strong>Not rendered yet.</strong> These dashboards have not been opened in Grafana. What was checked is the JSON (it parses, uids, tag strip, data links,
+the fixed colours) and that every panel query runs on fixture stores (<code>tests\Test-SiteDashboards.ps1</code>). Layout, colours and the hidden key columns follow the licence pages; these pages have not been looked at in Grafana.</p>
+<h2 id="what-is-collected-and-what-is-not">What is collected, and what is not</h2>
+<p>The report builds on what the site collectors land today: the site list (<code>spo-sites</code>), the owners and administrators of each site (<code>spo-site-owners</code>),
+the root web (<code>spo-site-web</code>), the property bag (<code>spo-site-propertybag</code>), the tenant-administration properties of each site (<code>spo-site-admin</code>: search restriction, sharing, lock, label), the root-web permissions (<code>spo-site-access</code>: who holds a role, Everyone and Everyone except external users included), the groups with their members (<code>graph-groups</code>) and the users (<code>graph-users</code>).
+<strong>Two facts the pages need are not collected by any feed yet</strong> (a third, the group owners, has a collector, <code>graph-group-owners</code>, written for another report: this report reads its table). The views read them from landing tables that the installer makes empty, so every view and
+every page works without them and says what is missing (see &quot;Missing facts, proposed feeds&quot;):</p>
+<table>
+<thead>
+<tr>
+<th>Missing</th>
+<th>Landing table</th>
+<th>Pages it fills</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage used, quota, template, last activity, file counts per site</td>
+<td><code>Report_SharePointSiteUsageDetail</code></td>
+<td>Storage, Activity (size, inactive and large), Overview (storage card), Change log (storage jumps)</td>
+</tr>
+<tr>
+<td>Sharing setting, lock and archive state, sensitivity label, Teams connection, group id</td>
+<td><code>Spo_SiteAdmin</code> (feed <code>spo-site-admin</code>, one visit per site) or <code>Spo_TenantSite</code> (a sweep, not built)</td>
+<td>Sharing (setting, more open than tenant), Lifecycle (locked, read-only, archived), Exposure and access</td>
+</tr>
+<tr>
+<td>Owners of each group (collector <code>graph-group-owners</code> exists; this report only reads its table)</td>
+<td><code>Entra_GroupOwner</code></td>
+<td>Ownership (group owners against site owners)</td>
+</tr>
+</tbody>
+</table>
+<p>The site list (<code>spo-sites</code>) does not land a group id. The group id of a site comes from the owner visit, the root web visit or the tenant properties;
+a site that none of them has read has no group id, so &quot;group deleted&quot; is only judged for sites a visit has read.</p>
+<h2 id="requirements">Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Version</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grafana</td>
+<td>Tested: OSS 13.4 with frser-sqlite-datasource 4.1.3; older versions not tried</td>
+<td>Dashboard schema version 39, core panels only (stat, bar chart, donut, time series, table, text, row).</td>
+</tr>
+<tr>
+<td>SQLite data source plugin <code>frser-sqlite-datasource</code></td>
+<td>4.1 or later</td>
+<td>Options as in <code>docs\grafana-licences.md</code>.</td>
+</tr>
+<tr>
+<td>The sites report in the store</td>
+<td><code>reports\sites\views.sql</code></td>
+<td>See above.</td>
+</tr>
+<tr>
+<td>Feeds</td>
+<td><code>spo-sites</code> (needed for a first page); <code>spo-site-owners</code>, <code>spo-site-web</code>, <code>spo-site-propertybag</code>, <code>spo-site-admin</code>, <code>spo-site-access</code>, <code>graph-groups</code>, <code>graph-users</code> (optional, each adds columns and rows)</td>
+<td>Each with at least one complete load.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="import">Import</h2>
+<ol>
+<li><strong>Dashboards</strong> &gt; <strong>New</strong> &gt; <strong>Import</strong>, upload each <code>sites-*.json</code> (or all nine through a provisioning folder).</li>
+<li>Pick the SQLite data source in <strong>Data source</strong> on any page; the strip carries the choice to the other pages.</li>
+<li>The strip lists the dashboards tagged <code>mgg-sites</code>. The titles start with a number to keep the pages in order.</li>
+</ol>
+<h2 id="variables">Variables</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Pages</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ds</code> Data source</td>
+<td>all</td>
+<td>Which SQLite data source the panels read.</td>
+</tr>
+<tr>
+<td><code>kind</code> Kind</td>
+<td>2, 3, 4</td>
+<td>Personal, Group-connected, Communication, Channel, Team site, Other. Default All. Use it to leave personal sites (OneDrive) out.</td>
+</tr>
+<tr>
+<td><code>label</code> Property label</td>
+<td>6</td>
+<td>The labels you gave property-bag keys in <code>SitePropertyMap</code>. Default All.</td>
+</tr>
+<tr>
+<td><code>site</code></td>
+<td>9</td>
+<td>Text box: a site address or its exact title. The list on the page finds sites by part of the name; the other pages link here with the box filled in.</td>
+</tr>
+<tr>
+<td><code>search</code>, <code>grant</code> (query variables), <code>site</code>, <code>who</code> (text boxes)</td>
+<td>6</td>
+<td>The two filters of the sites table (search restriction; Everyone grant), the site address of the drill-down and the person or group of the reverse lookup.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-pages">The pages</h2>
+<p>Each page has its question as description and header band, and a Data as of card (the oldest last complete load of the feeds the page needs; &quot;not loaded yet&quot; when one has none).</p>
+<table>
+<thead>
+<tr>
+<th>Page (file, uid)</th>
+<th>Question</th>
+<th>Panels</th>
+<th>Views</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Overview (<code>sites-overview.json</code>, <code>mgg-site-overview</code>)</td>
+<td>What do we have and what needs a decision?</td>
+<td>Two large cards with history (sites, storage used); four status cards (high, medium, low findings, sites with a reason); sites by kind; findings by rule and priority; <strong>scan health</strong> (per visit feed: visited, not yet visited, failed, running); sites over time; the one <strong>Needs attention</strong> table (Site_Action)</td>
+<td><code>Site_Counter</code>, <code>Site_CounterHistory</code>, <code>Site_Inventory</code>, <code>Site_Action</code>, <code>Site_ScanHealth</code></td>
+</tr>
+<tr>
+<td>2 Storage (<code>sites-storage.json</code>, <code>mgg-site-storage</code>)</td>
+<td>How much storage, against the entitlement, held by whom, growing where?</td>
+<td>Cards: used, entitled and purchased, percent of entitlement, sites in the report; used against entitlement; by kind; by template; largest sites; biggest growth between the two newest loads; over time; table of the 100 largest</td>
+<td><code>Site_StorageEntitlement</code>, <code>Site_Inventory</code>, <code>Site_Change</code>, <code>Site_CounterHistory</code></td>
+</tr>
+<tr>
+<td>3 Activity (<code>sites-activity.json</code>, <code>mgg-site-activity</code>)</td>
+<td>Which sites are used, which inactive, which inactive sites are large?</td>
+<td>Cards: active, inactive, inactive and large, no data; active/inactive share by kind; days since activity; storage held by inactive sites; table of inactive sites, largest first</td>
+<td><code>Site_Inventory</code>, <code>Site_Flag</code></td>
+</tr>
+<tr>
+<td>4 Ownership (<code>sites-ownership.json</code>, <code>mgg-site-ownership</code>)</td>
+<td>Who owns the sites; which have nobody; whose group was deleted; where do the two owner lists disagree?</td>
+<td>Cards: no owner, owners gone, one owner, guest owner, everyone is owner, <strong>group deleted, site remains</strong> (count and storage); sites by number of owners; owner scan status; problems by kind; table of sites whose group was deleted (by storage); table comparing group owners with site owners</td>
+<td><code>Site_Counter</code>, <code>Site_Inventory</code>, <code>Site_Flag</code>, <code>Site_OwnerMismatch</code></td>
+</tr>
+<tr>
+<td>5 Sharing and exposure (<code>sites-sharing.json</code>, <code>mgg-site-sharing</code>)</td>
+<td>How open are the sites; who can reach them through the group, and who directly?</td>
+<td>Sharing setting cards and charts; <strong>section &quot;Access through the team or group membership&quot;</strong> (public groups, guest members, visibility, table of groups with members and guests); <strong>section &quot;Access granted directly on the SharePoint site&quot;</strong> (everyone as owner, guest owners, principals by kind, table of broad or outside principals). The two sections are separate rows and never merged</td>
+<td><code>Site_Inventory</code>, <code>Site_Counter</code>, <code>Site_GroupAccess</code>, <code>Site_Owner</code>, <code>Site_Flag</code></td>
+</tr>
+<tr>
+<td>6 Exposure and access (<code>sites-exposure.json</code>, <code>mgg-site-exposure</code>)</td>
+<td>Which sites are kept out of organisation-wide search and Copilot, and who can reach each one (Everyone, guests, people)?</td>
+<td>Cards: restricted, not restricted, unknown, not read; open to everyone; <strong>open to everyone and not restricted from search (the worst combination)</strong>; sites with guests; search restriction by kind and by template; a table of sites with two filters; the table &quot;open to search and looks sensitive&quot;; the drill-down &quot;who has access to the chosen site&quot;; &quot;sites a person or group can reach&quot;; scan health of the two feeds</td>
+<td><code>Site_SearchExposure</code>, <code>Site_Counter</code>, <code>Site_AccessBase</code>, <code>Site_PersonGroup</code>, <code>Site_ExposureScanHealth</code>, <code>Site_Inventory</code></td>
+</tr>
+<tr>
+<td>7 Lifecycle (<code>sites-lifecycle.json</code>, <code>mgg-site-lifecycle</code>)</td>
+<td>When created, which locked, read-only or archived, how classified?</td>
+<td>Cards: open, locked or read-only, archived, no longer answer, no created date; sites created per month (running total by kind); lifecycle status; classification; values of a chosen property label; table of sites not Open</td>
+<td><code>Site_CreatedMonth</code>, <code>Site_Inventory</code>, <code>Site_Property</code></td>
+</tr>
+<tr>
+<td>8 Change log (<code>sites-changes.json</code>, <code>mgg-site-changes</code>)</td>
+<td>What changed between the two newest loads?</td>
+<td>Cards: created, deleted, owners added and removed, storage grew and shrank; changes by kind; sites over time; table of changes</td>
+<td><code>Site_Change</code>, <code>Site_CounterHistory</code></td>
+</tr>
+<tr>
+<td>9 Look-up (<code>sites-lookup.json</code>, <code>mgg-site-lookup</code>)</td>
+<td>Everything about one site</td>
+<td>Cards: site, kind, used, last activity, status, sharing, reasons; matching sites; owners and administrators; access through the group; changes; mapped properties</td>
+<td><code>Site_Inventory</code>, <code>Site_Flag</code>, <code>Site_Owner</code>, <code>Site_GroupAccess</code>, <code>Site_Change</code>, <code>Site_Property</code></td>
+</tr>
+</tbody>
+</table>
+<p>Every site name in a table or bar chart on pages 1 to 8 is a data link to the Look-up with the site filled in (<code>/d/mgg-site-lookup?var-site=&lt;key&gt;</code>); on page 6 it is also a link to the drill-down of that page.
+The Look-up and Exposure and access are the pages with more than two tables.</p>
+<h2 id="exposure-and-access-page-6">Exposure and access (page 6)</h2>
+<p>Two feeds, both one visit per site that is not personal, weekly, both with <code>Sites.FullControl.All</code> (the same permission and the same accepted risk as the other SharePoint feeds, <code>docs\security-assessment.md</code>).</p>
+<p><strong><code>spo-site-admin</code>: the tenant-administration properties, above all <code>RestrictContentOrgWideSearch</code>.</strong> Restricted Content Discovery keeps a site out of organisation-wide search and Copilot. One GET per site against the <strong>admin</strong> host: <code>GET https://&lt;tenant&gt;-admin.sharepoint.com/_api/SPO.Tenant/sites('&lt;site id&gt;')</code>. The host is built from the site host
+(<code>contoso.sharepoint.com</code> and <code>contoso-my.sharepoint.com</code> both give <code>contoso-admin.sharepoint.com</code>); anything that does not fit is refused before a call. It lands <code>Spo_SiteAdmin</code> (key <code>SiteId</code>, <code>SiteUrl</code>; the columns <code>RestrictContentOrgWideSearch</code>, <code>SharingCapability</code>, <code>LockState</code>, <code>SensitivityLabel</code>,
+<code>RestrictedAccessControl</code>, <code>RestrictedAccessControlGroups</code>, <code>DenyAddAndCustomizePages</code>, <code>ConditionalAccessPolicy</code>, <code>BlockDownloadPolicy</code>, <code>ArchiveStatus</code>, <code>IsTeamsConnected</code> and more, as returned, and the whole answer in <code>AnswerJson</code>) and <code>Spo_SiteAdminVisit</code> (state Active, Deleted, Locked, NotFound or Denied).
+Setting <code>collectors.spo-site-admin.keepAnswerJson</code> to false drops the JSON column (the answer is 5 to 10 KB per site).</p>
+<ul>
+<li><strong>Where it is documented.</strong> Microsoft documents the property only through the PowerShell cmdlet (<code>Set-SPOSite -RestrictContentOrgWideSearch</code>, <code>Get-SPOSite ... | Select RestrictContentOrgWideSearch</code>, <a href="https://learn.microsoft.com/en-us/sharepoint/restricted-content-discovery">https://learn.microsoft.com/en-us/sharepoint/restricted-content-discovery</a>). No Microsoft page documents a REST form. The GET above is the one the PnP CLI uses (<code>src/utils/spo.ts</code>, <code>SPO.Tenant/sites('&lt;id&gt;')?$select=OwnerLoginName</code>); the POST forms (<code>GetSitePropertiesByUrl</code>, <code>GetSitePropertiesFromSharePointByFilters</code>) are what the cmdlets use. <strong>The whole call is <code>VERIFY ON TENANT</code>.</strong> A tenant that refuses it shows as Denied or NotFound per site, and the pages say &quot;not read&quot;, not &quot;not restricted&quot;.</li>
+<li><strong>Licence.</strong> The feature needs SharePoint Advanced Management; without it the value is absent. Microsoft says the capabilities are available when at least one user holds a Microsoft 365 Copilot licence or when the SharePoint Advanced Management Plan 1 add-on is bought (<a href="https://learn.microsoft.com/en-us/sharepoint/sharepoint-advanced-management-prerequisites">https://learn.microsoft.com/en-us/sharepoint/sharepoint-advanced-management-prerequisites</a>); the exact packaging is <code>VERIFY ON TENANT</code>. A tenant without it may return no such property, or false: the feed lands what comes, an absent property is an empty column and a false one is 0.</li>
+<li><strong>Why a visit and not one list.</strong> <code>Get-SPOSite -Limit All</code> pages the tenant through a POST, which this product does not use. A GET list under the tenant object may exist (<code>VERIFY ON TENANT</code>); if it does, one sweep of a few hundred pages would replace one visit per site and the same table could be filled from it. One visit per site costs two calls (the site id from the site, then the admin call); the calls per week grow with the number of sites.</li>
+</ul>
+<p><strong><code>spo-site-access</code>: who holds a role on the root web.</strong> <code>GET /_api/web/roleassignments?$expand=Member,RoleDefinitionBindings</code> (every principal with its roles) and, for each SharePoint site group that holds a role, <code>GET /_api/web/sitegroups/getbyid(&lt;id&gt;)/users</code>. It lands <code>Spo_SiteRoleAssignment</code> (one row per principal and role: login name, title, e-mail, principal type, role id, name and kind, base permissions), <code>Spo_SiteGroupMember</code> (the members of each group) and <code>Spo_SiteAccessVisit</code>.
+Paging: 500 per page, the next link is followed. A site is capped at <code>maxRowsPerSite</code> (default 20,000 role and member rows) and <code>maxMinutesPerSite</code> (default 10); a site that reaches either is landed as far as read and marked <code>Truncated</code> (the assignments are read first, so what is missing is the tail of the member lists).
+<strong>Not read, on purpose:</strong> unique permissions below the root web (subsites, lists, folders, files) and sharing links. Those need a deep scan of every item. A site that looks closed here can still have an open folder. Entra group members are not expanded in the views; a Microsoft 365 group claim is one principal. <code>Spo_SiteAccessVisit.GroupsNotRead</code> counts site groups that did not answer.</p>
+<p><strong>Views.</strong> <code>Site_AdminSetting</code> (one row per site, kept): the properties as words, <code>ReadStatus</code> (Read, Not read yet, Site gone, Locked, Not found, Not allowed, Not collected) and <code>SearchRestriction</code> (Restricted, Not restricted, Unknown, Not applicable for personal sites) with <code>UnknownReason</code>.
+<code>Site_AccessBase</code> and <code>Site_Access</code> (one row per site and principal: kind User, Guest, Security group, Microsoft 365 group, Everyone, Everyone except external users, App, System, SharePoint group, Other claim; highest role; direct, via site group or via Microsoft 365 group claim; Limited Access (RoleType kind 1) and Web-Only Limited Access (kind 9, <code>RestrictedGuest</code>) do not count: they only open a single shared item); <code>Site_AccessSummary</code> (kept: people, guests, groups, full-control holders, Everyone and EEEU, best role given to them, <code>LimitedOnly</code> = principals whose only roles are the two limited ones, so a page can say &quot;N permissions, M limited access only&quot;, and <code>EveryoneDirect</code>);
+<code>Site_EveryoneGrant</code> (kept: the sites where an everyone claim holds a role, with the site's group status and <code>ExpectedByDesign</code>, <code>PrivateGroupMismatch</code>); <code>Site_SearchExposure</code> (kept, one row per site that is not personal: search restriction, sharing, label, storage, owners, group, access, and the data-driven signals Label, ExternalSharing, OwnersGone, GroupGone); <code>Site_ExpectRestricted</code>; <code>Site_PersonGroup</code>; <code>Site_ExposureScanHealth</code>.
+Role kinds are the values of the SharePoint <code>RoleType</code> enumeration (0 None, 1 Guest = Limited Access, 2 Reader, 3 Contributor, 4 WebDesigner, 5 Administrator, 6 Editor, 7 Reviewer, 8 RestrictedReader, 9 RestrictedGuest = Web-Only Limited Access, 255 System). Microsoft's reference (<a href="https://learn.microsoft.com/en-us/dotnet/api/microsoft.sharepoint.client.roletype?view=sharepoint-csom">https://learn.microsoft.com/en-us/dotnet/api/microsoft.sharepoint.client.roletype?view=sharepoint-csom</a>) lists 0 to 8 and 255 and gives no descriptions; 9 <code>RestrictedGuest</code> is in the member list of the client library (<a href="https://github.com/sharepoint/sp-dev-docs/issues/10428">https://github.com/sharepoint/sp-dev-docs/issues/10428</a>) and in PnP (<a href="https://pnp.github.io/pnpcore/api/PnP.Core.Model.SharePoint.RoleType.html">https://pnp.github.io/pnpcore/api/PnP.Core.Model.SharePoint.RoleType.html</a>). The kind 9 rows can be a large share of all role rows; counted as read access they inflate every count of who can reach a site.
+The everyone claims are recognised by login name: Everyone <code>c:0(.s|true</code>, Everyone except external users <code>c:0-.f|rolemanager|spo-grid-all-users/&lt;tenant id&gt;</code> (<code>VERIFY ON TENANT</code>). <code>Site_Inventory</code> also reads <code>Spo_SiteAdmin</code>, so sharing, lock, archive state, label and Teams connection fill from this feed; a numeric <code>SharingCapability</code> is turned into its name (0 Disabled, 1 ExternalUserSharingOnly, 2 ExternalUserAndGuestSharing, 3 ExistingExternalUserSharingOnly: <code>VERIFY ON TENANT</code>).</p>
+<p><strong>Rules</strong> (in <code>Site_Action</code>, switchable and re-prioritised through <code>SiteRule</code>, like the others):</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Fires when</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EVERYONEPRIVATEGROUP</code></td>
+<td>Everyone or Everyone except external users holds a role on the root web of a site whose linked Microsoft 365 group is <strong>Private</strong>: the group says members only, the site says everyone (a mismatch between the group's privacy and the site's grant)</td>
+<td>enabled; priority 1</td>
+</tr>
+<tr>
+<td><code>EVERYONE</code></td>
+<td>Everyone or Everyone except external users holds a role on the root web, and it is neither expected by design nor the private-group mismatch: a site with no group, a group that is gone or not loaded, any direct grant, Everyone (with external users) on any site</td>
+<td>enabled; priority 1 when the role allows editing (Contribute or above), else 2</td>
+</tr>
+<tr>
+<td><code>EVERYONEOPENSEARCH</code></td>
+<td>the same grant as <code>EVERYONE</code> or <code>EVERYONEPRIVATEGROUP</code> (never one that is expected by design), and the site is not restricted from search (anyone in the organisation can surface the content, also through Copilot)</td>
+<td>enabled; priority 1</td>
+</tr>
+<tr>
+<td><code>SEARCHOPEN</code></td>
+<td>the site matches a row of the setup table <code>SiteExpectRestricted</code> and is not restricted from search</td>
+<td><strong>switched off</strong>; add <code>SEARCHOPEN,1,2</code> to <code>SiteRule</code> to switch it on</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Expected by design, and the reverse.</strong> Microsoft 365 puts Everyone except external users into the members group of a public group's site, so on a Public group's site that claim, held only through a site group, is <strong>expected by design</strong>: it is not an action and is in no rule. It is counted (<code>ExpectedByDesign</code> in <code>Site_EveryoneGrant</code> and <code>Site_SearchExposure</code>, <code>ExpectedByDesignSites</code> in <code>Site_Counter</code>). Everyone (including external users) and any direct grant stay findings on a public group's site. The reverse, a Public group whose site has no everyone grant, is <strong>not an action</strong> (an organisation may have removed the grant on purpose); <code>PublicGroupNoGrant</code> in <code>Site_SearchExposure</code> and <code>PublicNoGrantSites</code> in <code>Site_Counter</code> expose it. The group's state is <code>GroupStatus</code> (No group, Not loaded, Gone, Public, Private, Other). The facts (<code>HasEveryoneGrant</code>, <code>EveryoneOpenSearch</code>, the dashboard counts) are unchanged and include the by-design grants; the columns <code>EveryoneFinding</code>, <code>EveryonePrivateGroup</code> and <code>EveryoneOpenSearchFinding</code> are what the rules read. A public-group site carries the claim by design; a private-group site that carries it is the finding. The site group is not checked by name (it is localised): any site group that holds the claim counts.</p>
+<p><code>SiteExpectRestricted</code> (<code>Kind, Name, Value</code>, example <code>reports\sites\setup-tables\SiteExpectRestricted.example.csv</code>) maps sites to &quot;should be restricted&quot; without any built-in organisation logic: <code>Kind</code> SensitivityLabel with <code>Value</code> the label id as SharePoint returns it for the site; <code>Kind</code> Property with <code>Name</code> a label from <code>SitePropertyMap</code> and <code>Value</code> the value, or <code>*</code> for any value. Matching ignores case.</p>
+<p><strong>Reading the page.</strong> &quot;Unknown&quot; is never counted as &quot;not restricted&quot;. A card is 0 and a table says why when the feed has not run, when the tenant does not return the property or when the app was not allowed. &quot;Looks sensitive&quot; is a plain count of data signals, no judgment, and external sharing is on for most sites of most tenants, so read the signal list and not only the count.
+The drill-down reads one site in milliseconds; the person lookup reads all permission rows (it grows with the number of permission rows) and follows a Microsoft 365 group claim to its members only when the groups and users feeds are loaded (direct members; nested groups, Entra security groups and a group's owners claim are not expanded, and the page says so).</p>
+<p><strong>Cost.</strong> The slow views are <code>Site_AccessSummary</code> and <code>Site_EveryoneGrant</code> (they read every permission row); <code>Site_AdminSetting</code>, <code>Site_SearchExposure</code>, <code>Site_Action</code> and <code>Site_Counter</code> are fast; on the page every card, the sites table and the drill-down are fast and &quot;sites a person can reach&quot; is the slowest. The per-principal view <code>Site_Access</code> is not kept and not meant for one site: filtering it by site reads every permission row; the page groups <code>Site_AccessBase</code> with the address in the WHERE instead.</p>
+<h2 id="colours">Colours</h2>
+<p>Core panels only. The look follows the licence Overview: header band and Data as of; two large cards with a history line and four status cards; charts of comparison as horizontal bars; one table at the bottom of the Overview.</p>
+<ul>
+<li><strong>Identity colours, the same on every page.</strong> Kind: Personal <code>#7e8a97</code>, Group-connected <code>#338ced</code>, Communication <code>#9887ef</code>, Channel <code>#00a888</code>, Team site <code>#e76624</code>, Other <code>#a3a3a3</code>. Priority: High <code>#dc3c3d</code>, Medium <code>#fbb315</code>, Low <code>#4c8fd6</code>. Activity: Active <code>#0aac23</code>, Inactive <code>#fbb315</code>, No data <code>#a3a3a3</code>. Lifecycle: Open <code>#4f6d9a</code>, Read-only <code>#c2761b</code>, Locked <code>#b5527a</code>, Archived <code>#7e8a97</code>, No access <code>#dc3c3d</code>, Gone <code>#6a1b9a</code>. Sharing setting: Organisation only <code>#1757ac</code>, Existing guests <code>#4c8fd6</code>, New and existing guests <code>#fbb315</code>, Anyone <code>#dc3c3d</code>. The test checks that every series named like a kind or a priority has its colour.</li>
+<li><strong>Status colours only for status.</strong> Good <code>#0aac23</code>, warning <code>#fbb315</code>, critical <code>#dc3c3d</code>: a card is green at 0 and amber or red from 1. A count that is not a status is blue or its identity colour.</li>
+<li><strong>Empty panels say why</strong>, in one explanatory row (&quot;Needs the usage report feed...&quot;, &quot;Set ClassificationLabel in SiteSetting...&quot;, &quot;Needs a second complete load of the feeds&quot;).</li>
+</ul>
+<h2 id="setup-tables">Setup tables</h2>
+<p>Four optional files (<code>reports\sites\setup-tables\*.example.csv</code>; format and loading as in <code>docs\setup-tables.md</code>). An absent or empty table means the defaults.</p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Columns</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SiteSetting</code></td>
+<td>Setting, Value</td>
+<td><code>InactiveDays</code> 180, <code>LargeSiteGB</code> 10, <code>QuotaWarnPercent</code> 90, <code>StorageJumpPercent</code> 50, <code>StorageJumpMinGB</code> 1, <code>GroupGoneMinGB</code> 1, <code>TenantSharing</code> (empty: the most common setting stands in), <code>ClassificationLabel</code> (empty: no classification is read).</td>
+</tr>
+<tr>
+<td><code>SiteRule</code></td>
+<td>Rule, Enabled, Priority</td>
+<td>Switch a rule off (<code>0</code>, <code>false</code>, <code>no</code>, <code>off</code>) or give it priority 1, 2 or 3. No row means enabled with the default priority.</td>
+</tr>
+<tr>
+<td><code>SitePropertyMap</code></td>
+<td>PropertyKey, Label</td>
+<td>Which property-bag keys become labels: any key, no code. Keys are matched without regard to case. <code>Site_Property</code> shows the mapped values; the Lifecycle page charts them.</td>
+</tr>
+<tr>
+<td><code>SiteStorageEntitlement</code></td>
+<td>Kind, Label, Gigabytes</td>
+<td><code>Kind</code> is <code>Entitled</code> or <code>Purchased</code>; one row per source; 1 TB = 1024 GB. The Storage page shows used against the sum.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="views-and-rules">Views and rules</h2>
+<p>Every view has its rule written above it in <code>views.sql</code>; this is the summary. Keys: <code>SiteKey</code> is the site URL in lower case without a trailing slash.</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Site_Setting</code></td>
+<td>One row of thresholds and two choices, from <code>SiteSetting</code>.</td>
+</tr>
+<tr>
+<td><code>Site_Rule</code></td>
+<td>The fourteen rules with default priority, <code>Enabled</code>, <code>Priority</code> and <code>PrioritySet</code> from <code>SiteRule</code>.</td>
+</tr>
+<tr>
+<td><code>Site_Property</code></td>
+<td>Property-bag values of the keys named in <code>SitePropertyMap</code>, with their label.</td>
+</tr>
+<tr>
+<td><code>Site_Inventory</code></td>
+<td>One row per site collection (personal sites included): kind, template, created, group and its visibility, owner counts, size and quota, last activity and status, lifecycle status, sharing setting, classification.</td>
+</tr>
+<tr>
+<td><code>Site_Flag</code></td>
+<td>The clean-up reasons as 0/1 columns and <code>FlagCount</code>, <code>FlagList</code>; one row per site, nothing hidden.</td>
+</tr>
+<tr>
+<td><code>Site_Action</code></td>
+<td>One row per finding: Pack (<code>sites</code>), Rule, Priority, ObjectType, ObjectKey, ObjectName, Detail, WhatToDo.</td>
+</tr>
+<tr>
+<td><code>Site_Owner</code></td>
+<td>Owners and administrators of each site, one row per principal, with what each is and whether the account is enabled.</td>
+</tr>
+<tr>
+<td><code>Site_Ownership</code></td>
+<td>The ownership contract view for the home page (<code>docs\reports.md</code>): one row per site and person who owns or administers it (a person once, even as administrator and as member of the owners group), with the state Active, Disabled, Gone (not in the directory) or Guest, the number of owner principals of the site and 1 when the person is the only one. Groups, apps and &quot;everyone&quot; are counted but get no row.</td>
+</tr>
+<tr>
+<td><code>Site_OwnerMismatch</code></td>
+<td>Per group-connected site: people on the site side, owners on the group side, who is only on one side.</td>
+</tr>
+<tr>
+<td><code>Site_GroupAccess</code></td>
+<td>Per group-connected site: the group, its visibility, direct member count and guest members.</td>
+</tr>
+<tr>
+<td><code>Site_CreatedMonth</code></td>
+<td>Sites created per month and kind, with running totals.</td>
+</tr>
+<tr>
+<td><code>Site_StorageEntitlement</code></td>
+<td>One row: entitled, purchased, used, percent used and a status.</td>
+</tr>
+<tr>
+<td><code>Site_ScanHealth</code></td>
+<td>Three rows (owners, root web, property bag): sites in scope, visited, waiting, failed, from the engine's visit ledger.</td>
+</tr>
+<tr>
+<td><code>Site_Change</code></td>
+<td>Created, deleted, owner added and removed, storage grew and shrank between the two newest complete loads.</td>
+</tr>
+<tr>
+<td><code>Site_Counter</code></td>
+<td>One row of headline numbers; each equals the count of a list view.</td>
+</tr>
+<tr>
+<td><code>Site_CounterHistory</code></td>
+<td>Headline numbers per complete load.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Clean-up reasons (flags).</strong> All are facts about the site; the setup rules decide only which become findings and at which priority.</p>
+<table>
+<thead>
+<tr>
+<th>Flag / Rule</th>
+<th>Priority</th>
+<th>A site has it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NoOwner</code></td>
+<td>1</td>
+<td>The owner visit read the site (not personal) and found no person and no owning group among its owners and administrators.</td>
+</tr>
+<tr>
+<td><code>OwnerGone</code></td>
+<td>1</td>
+<td>Owned by people only, and every one is disabled or no longer in the directory (needs users loaded).</td>
+</tr>
+<tr>
+<td><code>OpenToEveryone</code></td>
+<td>1</td>
+<td>&quot;Everyone&quot; or &quot;everyone except external users&quot; is an owner or administrator. Only the owner level is read: see the missing facts.</td>
+</tr>
+<tr>
+<td><code>GroupGone</code></td>
+<td>1 if the site holds at least <code>GroupGoneMinGB</code> (1), else 2</td>
+<td>The site carries a group id and that group is not in the newest groups load. Reads NULL on <code>Site_Inventory</code> when no groups load exists. <code>GroupLastSeen</code> is the end of the last load that still had the group. The site survives its group, usually because a retention policy or hold covers it; the right reader is the retention administrator, not the former owners. A <code>SiteRule</code> priority overrides the size rule.</td>
+</tr>
+<tr>
+<td><code>ExternalOwner</code></td>
+<td>2</td>
+<td>A guest is an owner or administrator.</td>
+</tr>
+<tr>
+<td><code>InactiveLarge</code></td>
+<td>2</td>
+<td>Inactive (see <code>Inactive</code>: needs a usage report row) and at least <code>LargeSiteGB</code> used.</td>
+</tr>
+<tr>
+<td><code>NearQuota</code></td>
+<td>2</td>
+<td>At least <code>QuotaWarnPercent</code> of the storage limit used.</td>
+</tr>
+<tr>
+<td><code>OpenerThanTenant</code></td>
+<td>2</td>
+<td>The site's sharing setting is more open than the tenant default.</td>
+</tr>
+<tr>
+<td><code>SingleOwner</code></td>
+<td>3</td>
+<td>Exactly one person and no owning group.</td>
+</tr>
+<tr>
+<td><code>PublicGroup</code></td>
+<td>3</td>
+<td>The connected group is public.</td>
+</tr>
+<tr>
+<td><code>Inactive</code></td>
+<td>3</td>
+<td>The newest use in the usage report is older than <code>InactiveDays</code> before the report's refresh date (<code>ReportAsOfUtc</code>, never today), and the report has a row and a date for the site. A site the usage report does not list (or any site when the report table is empty) is <code>No data</code> in <code>ActivityStatus</code>, never inactive: a silent source is a warning, not a zero (<code>NoActivityDataSites</code> in <code>Site_Counter</code> counts them). A site that is also large gets <code>InactiveLarge</code> only.</td>
+</tr>
+<tr>
+<td><code>Locked</code></td>
+<td>3</td>
+<td>Locked, no access, read-only or archived.</td>
+</tr>
+<tr>
+<td><code>SiteGone</code></td>
+<td>3</td>
+<td>A visit got 404 for a site still in the site list.</td>
+</tr>
+<tr>
+<td><code>NoClassification</code></td>
+<td>3</td>
+<td><code>ClassificationLabel</code> is set, the site is not personal, and the mapped property is missing or empty.</td>
+</tr>
+</tbody>
+</table>
+<p>Not hidden by default: personal sites (OneDrive) are in every list and count, named by Kind; a rule you switch off is the only thing that leaves <code>Site_Action</code>.
+Owner rules only judge sites the owner visit has read: a site not yet visited is &quot;Not scanned&quot;, a personal site is &quot;Not collected&quot; (the visit collectors skip personal sites).</p>
+<p><strong>Two kinds of owner.</strong> <code>Site_OwnerMismatch</code> keeps the owners of a Microsoft 365 group (group side) apart from the administrators and owners-group members of the
+SharePoint site (site side): they are managed in different places and often disagree. The group side needs the group owners (<code>Entra_GroupOwner</code>, collector <code>graph-group-owners</code>); until it has run
+then the group-side columns and <code>Differ</code> are NULL and the page says so. A site that lists the group's owners as a single claim counts as agreeing.</p>
+<p><strong>Two kinds of access.</strong> The Sharing page separates access through the team or group membership (<code>Site_GroupAccess</code>: members and guest members of the group) from access granted
+directly on the site (<code>Site_Owner</code>: owners and administrators only). Site members and visitors, site groups and sharing links are not collected, so the direct section is the
+owner level only and says so.</p>
+<h2 id="kept-results">Kept results</h2>
+<p><code>reports\sites\kept.txt</code> keeps <code>Site_Inventory</code>, <code>Site_Flag</code>, <code>Site_Action</code>, <code>Site_Counter</code>, <code>Site_Owner</code>, <code>Site_Ownership</code>, <code>Site_OwnerMismatch</code>, <code>Site_GroupAccess</code>, <code>Site_CreatedMonth</code> and <code>Site_Change</code> as tables, with indexes on <code>SiteKey</code>. They are slow at large size, which is why they are kept. The runner rebuilds them after the feeds have loaded; <code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report sites -RefreshKept</code> does it by hand. The pack's SQL and the dashboards are unchanged. A kept view is as old as its last build (see <code>docs\reports.md</code>, &quot;Kept results&quot;).</p>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li><strong>Owners through a group are not expanded.</strong> <code>graph-groups</code> lands members, not owners. A site owned through its group's owners claim counts as owned and is never a one-owner site; who those owners are is the missing group-owner feed.</li>
+<li><strong>Two kinds of date, two columns, never combined</strong>: <code>ReportLastActivity</code> is the usage report's last activity date (with <code>ReportAsOfUtc</code>, the report's refresh date, and <code>ReportLagDays</code>, how many days it was behind the load); <code>ObjectLastModified</code> is the latest of the dates read from the site itself (the tenant property's last content change, the root web's last item change, the site list's last modified time). The later of the two is never taken as the activity: the status, the day count and the history counters use the usage report alone, counted to its refresh date and not to the clock or the end of the load. <code>ActivityData</code> says which source spoke (Usage report, Site data only, None).</li>
+<li><strong>The tenant sharing default is a stand-in</strong> (the most common setting among the sites) unless you set <code>TenantSharing</code>.</li>
+<li><strong>Direct members of groups only</strong>: nested groups count as one member each; a guest in a nested group is not counted.</li>
+<li><strong>Visit feeds compare only sites read in both loads</strong> (owner changes), and are weekly: the change log is as fresh as the visit.</li>
+<li><strong>Multi-geo tenants</strong>: <code>getAllSites</code> answers one geography per call (a note in the collector).</li>
+<li><strong>Concealed names</strong>: if the tenant conceals user, group and site names in Microsoft 365 reports (the default), the usage report owner columns are hashed; the report does not depend on them (owners come from the owner visit). Microsoft also lists <code>Site Id</code> and <code>Site URL</code> of the site usage report among the concealed properties, so on such a tenant the usage figures cannot be matched to <code>Spo_Site</code>; see <code>docs\field-guide\data-mapping.md</code>, section 10.</li>
+</ul>
+<h2 id="missing-facts-proposed-feeds">Missing facts, proposed feeds</h2>
+<p>Public APIs, to be checked on a tenant. The two Graph usage report feeds below now exist (their endpoints, columns and the concealed-names rule are in <code>docs\field-guide\data-mapping.md</code>, sections 10 and 11); the other rows are still proposals:</p>
+<table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Proposed feed</th>
+<th>API</th>
+<th>Permission</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage used, quota, template, last activity, file counts per site</td>
+<td><code>graph-report-sharepoint-site-usage</code> <strong>exists</strong> (header-only collector like <code>graph-report-mailbox-usage</code>; <code>Report_SharePointSiteUsageDetail</code>)</td>
+<td><code>GET /reports/getSharePointSiteUsageDetail(period='D180')?$format=text/csv</code></td>
+<td>Graph <code>Reports.Read.All</code> (application)</td>
+</tr>
+<tr>
+<td>Sharing setting, lock state, archive state, sensitivity label, Teams connection, group id, template</td>
+<td>per site: <code>spo-site-admin</code> (<code>Spo_SiteAdmin</code>) <strong>exists</strong>. All sites in one list: <code>spo-tenant-sites</code> (<code>Spo_TenantSite</code>), still a proposal</td>
+<td>per site: <code>GET /_api/SPO.Tenant/sites('&lt;id&gt;')</code> on the admin host (see &quot;Exposure and access&quot;). One list: <code>POST /_api/SPO.Tenant/GetSitePropertiesFromSharePointByFilters</code> (the call behind <code>Get-SPOSite -Limit All</code>) would need a read-only POST and its allow-list entry; or a GET list form, if the tenant has one</td>
+<td>SharePoint <code>Sites.FullControl.All</code> (application) over the admin site; unverified</td>
+</tr>
+<tr>
+<td>Group owners</td>
+<td><code>graph-group-owners</code> (<code>Entra_GroupOwner</code>): <strong>exists</strong> (collector written for another report), not a proposal</td>
+<td><code>GET /groups/{id}/owners</code></td>
+<td>Graph <code>Group.Read.All</code> (application)</td>
+</tr>
+<tr>
+<td>Per-site sharing links (anyone, organisation, specific people)</td>
+<td>no feed</td>
+<td>Graph <code>GET /sites/{id}/drive/root/permissions</code> and <code>/drives/{id}/items/{id}/permissions</code> per item is too heavy to sweep; use the audit sharing events or per-site sampling</td>
+<td>Graph <code>Sites.FullControl.All</code> or <code>Files.Read.All</code>; unverified</td>
+</tr>
+<tr>
+<td><strong>Broad access claims at member and visitor level</strong> (&quot;Everyone&quot;, &quot;Everyone except external users&quot; granted on a site, directly or inside a site group)</td>
+<td><code>spo-site-access</code> (visit): <strong>exists</strong> (Spo_SiteRoleAssignment, Spo_SiteGroupMember). Proposed name was <code>spo-site-role-assignments</code></td>
+<td>Per site: <code>GET /_api/web/RoleAssignments?$expand=Member,RoleDefinitionBindings</code> and, for each SharePoint group found, <code>GET /_api/web/SiteGroups/GetById({id})/Users</code>; match login names for the everyone claims</td>
+<td>SharePoint <code>Sites.FullControl.All</code> (application); unverified</td>
+</tr>
+<tr>
+<td>Teams usage per team (messages in channels and chats, meetings, calls, active users)</td>
+<td><code>graph-report-teams-team-activity</code> <strong>exists</strong> (<code>Report_TeamsTeamActivityDetail</code>, landed raw, no view yet); a per-user Teams report (<code>getTeamsUserActivityUserDetail</code>) is not built</td>
+<td><code>GET /reports/getTeamsTeamActivityDetail(period='D180')?$format=text/csv</code> (v1.0, confirmed in Microsoft's documentation)</td>
+<td>Graph <code>Reports.Read.All</code> (application)</td>
+</tr>
+</tbody>
+</table>
+<p>What each feeds or would feed: the usage report fills Storage, Activity and the storage change log; the tenant properties fill Sharing and Lifecycle; the group owners fill the Ownership comparison; the role assignments
+would make the direct-access section of Sharing complete (and extend the <code>OpenToEveryone</code> rule from owner level to member and visitor level, priority 1 on sites that are not meant to be public); the Teams reports
+would add a Teams usage section to Activity (a team with no messages, meetings or calls in the period and guests present) and a column to the Look-up. The Overview and every rule keep working without them.</p>
+<h2 id="unverified">Unverified</h2>
+<ul>
+<li>That the usage report's <code>Site Id</code> is the site collection id of <code>Spo_Site.SiteId</code> (matched first) and that <code>Site URL</code>, when the id is missing, matches <code>Spo_Site.WebUrl</code> (trailing slash removed, case ignored); and that deleted sites carry <code>Is Deleted = True</code>. In the preview data the URL column was empty and the id matched.</li>
+<li>The tenant property values: <code>SharingCapability</code> (<code>Disabled</code>, <code>ExistingExternalUserSharingOnly</code>, <code>ExternalUserSharingOnly</code>, <code>ExternalUserAndGuestSharing</code>), <code>LockState</code> (<code>Unlock</code>, <code>NoAccess</code>, <code>ReadOnly</code>), <code>ArchiveStatus</code> (<code>NotArchived</code>, <code>RecentlyArchived</code>, <code>FullyArchived</code>, <code>Reactivating</code>).</li>
+<li>That <code>getAllSites</code> lists every site collection a visit later answers 404 for, and that a site that is deleted but held by retention still appears in it (the <code>GroupGone</code> finding does not depend on that).</li>
+<li>The Entra group ids are lower case in <code>Entra_Group</code> and <code>Entra_User</code> (joins are plain equality for speed); the collectors lower-case the site side.</li>
+<li>Whether a group deleted into the recycle bin (soft-deleted) is absent from the groups delta, as assumed for <code>GroupGone</code>.</li>
+<li>The Exposure page, like the others, has not been opened in Grafana; its two query variables (<code>search</code>, <code>everyone</code>) are written as plain SQL queries for the SQLite plugin.</li>
+<li>The admin and access calls and the everyone login names: see the <code>VERIFY ON TENANT</code> notes in <code>collectors\spo-site-admin.ps1</code> and <code>collectors\spo-site-access.ps1</code>.</li>
+<li>The dashboards in Grafana (see the top of this page).</li>
+</ul>
+<h2 id="cost">Cost</h2>
+<p>Panel queries read the report views, so a panel costs what its view costs. The cards of the Overview each evaluate <code>Site_Counter</code>, which reads <code>Site_Flag</code> and so <code>Site_Inventory</code> once;
+a page with many cards on a large tenant is slower than one with few. The ranking is in the next section.</p>
+<p>Cost ranking (views counted with <code>SELECT COUNT(*)</code>, one at a time; no timings of a real store are published):</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Site_Setting</code>, <code>Site_Rule</code>, <code>Site_StorageEntitlement</code>, <code>Site_ScanHealth</code>, <code>Site_Property</code>, <code>Site_CounterHistory</code></td>
+<td>fast</td>
+</tr>
+<tr>
+<td><code>Site_OwnerMismatch</code>, <code>Site_Owner</code></td>
+<td>a little over the fast ones</td>
+</tr>
+<tr>
+<td><code>Site_Inventory</code>, <code>Site_Flag</code>, <code>Site_CreatedMonth</code></td>
+<td>slow at large size</td>
+</tr>
+<tr>
+<td><code>Site_Counter</code>, <code>Site_GroupAccess</code>, <code>Site_Action</code>, <code>Site_Change</code></td>
+<td>slowest at large size</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Slow at large size: <code>Site_Inventory</code> and everything built on it (<code>Site_Flag</code>, <code>Site_Action</code>, <code>Site_Counter</code>, <code>Site_CreatedMonth</code>), <code>Site_GroupAccess</code> and <code>Site_Change</code>.</strong> They were rewritten
+once (the owner aggregate reads the user table once per distinct person, a self-join in the change view became a semi-join, the monthly view materialises the inventory so that
+no filter is pushed into it) and cannot go much lower: the inventory joins nine feeds per site, and a SQLite view cannot keep a copy between two queries.
+The cost is spread over the four visit-shaped <code>_Current</code> views, the owner aggregate, the usage report and tenant properties and the final select; it grows linearly with the number of sites, and a page with many cards reads it once per card.
+<code>Site_GroupAccess</code> is bound by the engine's delta view of the group members (<code>Entra_GroupMember_Current</code>) plus a guest lookup per member; <code>Site_Change</code> reads
+two loads of the owners and of the usage report. What would bring it down is a materialised copy (a table the engine refreshes after each load), which is an engine decision,
+not a view rewrite; until then the Overview and Ownership pages are slow on a large tenant and the Look-up (one site) is as slow as the inventory.</p>
+<h2 id="owner-state-and-keys">Owner state and keys</h2>
+<p>Site_Inventory.OwnerState says what the owners are, in the words of the other packs: Owned by people, Owned through a group (an owning group, Microsoft 365 or security, and nobody listed as a person: not No owner), Owned by people and through a group, No owner, Not known (personal site, or the owner scan has not read the site). DirectOwners counts people and OwnerGroups groups, apart; Site_Ownership.OwnerCount counts people only, as in the other packs, and a site owned only through a group has no row there. Every key of the contract views is the site key (the address in lower case, no trailing slash); the pack has no entity view. Findings that propose to archive, delete or retire a site start with Check first.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

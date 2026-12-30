@@ -1,0 +1,400 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/examples/spo-propertybag.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="example-the-sharepoint-site-property-bag">Example: the SharePoint site property bag</h1>
+<p>This page is for a SharePoint administrator who has not seen this project before.</p>
+<h2 id="what-the-example-shows">What the example shows</h2>
+<p>Every SharePoint site has a property bag: a list of name and value pairs that SharePoint itself, other products and
+administrators store on the site. This example visits every site of the tenant, writes every key and every value of that
+bag to a table without judging them, and then shows the keys you care about as one row per site and one column per key.
+Which keys you care about is a list in a CSV file, not code: two tenants with different keys differ only in that file.</p>
+<h2 id="the-chain">The chain</h2>
+<pre><code>spo-sites (sweep, daily)           Graph /sites/getAllSites
+        |  writes one row per site collection
+        v
+Spo_Site  -&gt;  Spo_Site_Current                 newest complete load of the sweep
+        |  the &quot;keys&quot; query of the visit collector reads this view
+        v
+spo-site-propertybag (visit, weekly)           one call pair per site, SharePoint REST
+        |  writes every key and value of the root web property bag
+        v
+Spo_SitePropertyBag  (landing table, everything)
+Spo_SitePropertyBagVisit  (one row per site: Active, Deleted or Locked)
+        |
+        v
+Spo_SitePropertyBag_Current                    per site, the rows of its last successful visit
+        |  filtered and pivoted by the setup rows
+        v
+PropertySetup (rows loaded from CSV files)  -&gt;  Spo_SitePropertyBag_Wide   one row per site, one column per setup row
+        |
+        v
+the report (reads only Spo_SitePropertyBag_Wide)
+</code></pre>
+<p>The engine creates the <code>_Current</code> views and the wide view. You do not write any SQL for them.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>The app registration used by the project needs the application permission
+<strong>SharePoint <code>Sites.FullControl.All</code></strong>, on the SharePoint resource (not Microsoft Graph). This is what the header of
+<code>collectors\spo-site-propertybag.ps1</code> states in its <code>permissions:</code> line. Reading <code>/_api/web/AllProperties</code> of every site
+with an app-only token needs this permission; the project's position is that SharePoint offers no narrower application
+permission for it. That statement cannot be checked offline, see &quot;What is unverified&quot;.</li>
+<li>The site list comes from <code>spo-sites</code>, which needs <strong>Microsoft Graph <code>Sites.Read.All</code></strong> (application).</li>
+<li>SharePoint accepts app-only tokens only when the app authenticates with a certificate, so <code>auth</code> in the config uses a
+<code>thumbprint</code> (or <code>pfxPath</code> and <code>pfxPasswordEnv</code>). No secret is stored in the repository or written to a log.</li>
+<li>Config values in <code>config\mgg.json</code> (copy <code>config\mgg.example.json</code>): <code>tenantName</code> (the part before <code>.sharepoint.com</code>,
+for example <code>contoso</code>), <code>auth</code> (<code>tenantId</code>, <code>clientId</code> and the certificate), <code>database</code> (the SQLite file), and the
+<code>pivots</code> entry shown in the template. The <code>connectors.spo</code> block (retries, backoff, throttle limits) is optional; the
+template carries sensible values.</li>
+</ul>
+<h2 id="the-collector">The collector</h2>
+<p>The file is <code>collectors\spo-site-propertybag.ps1</code>. Nothing has to be registered: the runner reads every <code>*.ps1</code> in
+<code>collectors\</code> at the start of each run.</p>
+<h3 id="the-header">The header</h3>
+<pre><code>&lt;#mgg
+name: spo-site-propertybag
+shape: visit
+connector: spo
+cadenceMinutes: 10080
+tables: Spo_SitePropertyBag, Spo_SitePropertyBagVisit
+keys: SELECT WebUrl AS ItemKey FROM Spo_Site_Current WHERE IsPersonalSite = 0
+maxAttempts: 3
+permissions: SharePoint Sites.FullControl.All (application)
+description: Root web property bag of a site collection: every key and value, one row each. Item key = site URL.
+#&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>The feed name. Must equal the file name without <code>.ps1</code>. Used with <code>-Feed</code>.</td>
+</tr>
+<tr>
+<td><code>shape: visit</code></td>
+<td>The collector runs once per item (here: once per site), not once per load.</td>
+</tr>
+<tr>
+<td><code>connector: spo</code></td>
+<td>Calls go through the SharePoint connector: the token is requested for the host of the site being visited, and throttling and retry rules of <code>connectors.spo</code> apply.</td>
+</tr>
+<tr>
+<td><code>cadenceMinutes: 10080</code></td>
+<td>Every site is visited again after seven days.</td>
+</tr>
+<tr>
+<td><code>tables</code></td>
+<td>The only tables this collector may write. Writing any other table is an error.</td>
+</tr>
+<tr>
+<td><code>keys</code></td>
+<td>One SELECT that returns a column <code>ItemKey</code>. See below.</td>
+</tr>
+<tr>
+<td><code>maxAttempts: 3</code></td>
+<td>A site that fails with an <code>Error</code> is tried up to three times, then parked until its next cycle.</td>
+</tr>
+<tr>
+<td><code>permissions</code>, <code>description</code></td>
+<td>Documentation only.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="where-the-sites-come-from">Where the sites come from</h3>
+<p>Before each visit pass the runner runs the <code>keys</code> query and gives the result to the item list: a new URL becomes a queued
+item that is due immediately, a URL that the query no longer returns is marked as gone and disappears from the <code>_Current</code>
+views. The query reads <code>Spo_Site_Current</code>, the view over the newest complete load of the <code>spo-sites</code> sweep, and leaves out
+personal sites (OneDrive). If <code>spo-sites</code> has never run, the table does not exist yet; the runner then logs <code>waiting</code> and
+tries again on the next pass. Sweeps always run before visits within one pass.</p>
+<h3 id="what-one-visit-does">What one visit does</h3>
+<p>For one site URL the code does this, in order:</p>
+<ol>
+<li>It checks that the key looks like <code>https://&lt;name&gt;.sharepoint.com/...</code>. If not, the item ends with <code>Fail</code> and no call is
+made.</li>
+<li>It calls <code>GET &lt;site&gt;/_api/site?$select=Id,GroupId</code>. This returns the site collection id and, for a Microsoft 365 group
+site, the group id. Both are written in lower case; an empty or all-zero group id becomes NULL.</li>
+<li>It calls <code>GET &lt;site&gt;/_api/web/AllProperties</code>. The answer is one JSON object whose members are the property bag keys.
+Members whose name starts with <code>odata.</code> or <code>@odata.</code> are protocol annotations and are skipped.</li>
+<li>It writes one row per key to <code>Spo_SitePropertyBag</code>, sorted by key, and one row to <code>Spo_SitePropertyBagVisit</code>.</li>
+</ol>
+<p>Rows written to <code>Spo_SitePropertyBag</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SiteId</code>, <code>SiteUrl</code></td>
+<td>The site collection id (lower case) and the URL without trailing slash.</td>
+</tr>
+<tr>
+<td><code>PropertyKey</code></td>
+<td>The key, decoded (see below).</td>
+</tr>
+<tr>
+<td><code>PropertyKeyRaw</code></td>
+<td>The key exactly as SharePoint returned it.</td>
+</tr>
+<tr>
+<td><code>PropertyValue</code></td>
+<td>The value as text. Numbers are written as invariant text, booleans as <code>true</code> / <code>false</code>, dates as ISO 8601 UTC, objects and arrays as compact JSON, and a null stays NULL.</td>
+</tr>
+</tbody>
+</table>
+<p>The engine adds the columns <code>_RowId</code>, <code>_LoadId</code>, <code>_ItemKey</code> and <code>_CollectedUtc</code> to every landing table.</p>
+<p>Row written to <code>Spo_SitePropertyBagVisit</code>: <code>SiteId</code>, <code>SiteUrl</code>, <code>State</code>, <code>GroupId</code>, <code>KeyCount</code>. For a normal site <code>State</code> is
+<code>Active</code> and <code>KeyCount</code> is the number of keys written (0 for an empty bag).</p>
+<h3 id="a-deleted-or-locked-site">A deleted or locked site</h3>
+<p>SharePoint answers <code>404</code> for a site that no longer exists and <code>423</code> for a locked site. The collector asks for the site
+with <code>-AllowStatus 404, 423</code>, so these are not failures: it writes one visit row with <code>State = 'Deleted'</code> or
+<code>State = 'Locked'</code>, <code>SiteId</code> and <code>KeyCount</code> NULL, and no property rows. The item counts as <code>Done</code>. Any other 4xx answer
+(for example <code>410</code>) ends the item with <code>Fail</code>; a <code>403</code> or a server error is retried by the connector and then ends the
+item with <code>Error</code>; a throttling answer with a long wait ends it with <code>Retry</code>. In all of these cases no row of that visit is
+kept.</p>
+<h3 id="encoded-key-names">Encoded key names</h3>
+<p>SharePoint returns the property bag keys in an encoded form: an underscore is written <code>_x005f_</code>, a space <code>_x0020_</code>, and a
+name that could not start a JSON member name (the test data has <code>OData__x005f_hidden</code> for a key <code>_hidden</code>) gets the prefix
+<code>OData_</code>. <code>PropertyKey</code> is the decoded name (the prefix
+<code>OData_</code> is removed and every <code>_xHHHH_</code> is replaced by its character); <code>PropertyKeyRaw</code> keeps what SharePoint sent. Example
+from the tests: the raw name <code>Custom_x005f_Setting_x005f_1</code> becomes the key <code>Custom_Setting_1</code>. Setup rows are matched
+against the decoded <code>PropertyKey</code>, so write the keys in the CSV in their normal form. The match ignores case.</p>
+<h2 id="the-setup-which-keys-become-columns">The setup: which keys become columns</h2>
+<h3 id="the-csv-format">The CSV format</h3>
+<p>A setup file has the header <code>SetupName,Source,PropertyKey,OutputName</code>, one row per column of the wide view.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SetupName</code></td>
+<td>A label for yourself (<code>standard</code>, <code>contoso</code>). It has no effect on the result.</td>
+</tr>
+<tr>
+<td><code>Source</code></td>
+<td>What the row applies to. For this example always <code>spo-propertybag</code>. It must match <code>setupSource</code> in the pivot entry of the config.</td>
+</tr>
+<tr>
+<td><code>PropertyKey</code></td>
+<td>The decoded property bag key to look for. Case-insensitive.</td>
+</tr>
+<tr>
+<td><code>OutputName</code></td>
+<td>The column name in the wide view. Letters, digits and underscore only, starting with a letter, at most 61 characters. Must be unique in the view and must not be <code>SiteId</code> or <code>SiteUrl</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Empty lines are ignored. The file is UTF-8 without a byte order mark.</p>
+<h3 id="the-shipped-file">The shipped file</h3>
+<p><code>setups\propertybag.standard.csv</code> ships with the product and holds 29 standard Microsoft keys (group, retention policy,
+Project Web App and similar, for example <code>GroupId</code>, <code>dlc_sitehaspolicy</code>, <code>NoCrawl</code>, <code>SiteClosed</code>). It contains no
+keys of any particular organisation. Do not edit it; a product update replaces it.</p>
+<h3 id="adding-your-own-keys">Adding your own keys</h3>
+<p>Create a file with any name ending in <code>.csv</code> in <code>config\setups\</code>, next to your <code>config\mgg.json</code> (the folder is
+<code>&lt;folder of the config file&gt;\setups</code>, or <code>paths.deploymentSetups</code> in the config). It is not committed. The runner imports
+the product's files first and then yours, so a row of yours with the same <code>Source</code> and <code>PropertyKey</code> as a shipped row
+replaces the shipped row (the new <code>OutputName</code> and <code>SetupName</code> win).</p>
+<p>Worked example, <code>config\setups\contoso.csv</code>, with three invented keys:</p>
+<pre><code>SetupName,Source,PropertyKey,OutputName
+contoso,spo-propertybag,Contoso_Classification,Classification
+contoso,spo-propertybag,Contoso_CostCenter,CostCenter
+contoso,spo-propertybag,Contoso_ReviewDate,ReviewDate
+</code></pre>
+<h3 id="the-view-that-is-generated">The view that is generated</h3>
+<p>This is the text <code>Get-MggPivotSql</code> produces for exactly these three rows (it was generated by calling the function
+offline; the runner prints nothing like it, it runs it against the database):</p>
+<pre><code class="language-sql">DROP VIEW IF EXISTS &quot;Spo_SitePropertyBag_Wide&quot;;
+CREATE VIEW &quot;Spo_SitePropertyBag_Wide&quot; AS
+SELECT
+    &quot;SiteId&quot;, &quot;SiteUrl&quot;,
+    MAX(CASE WHEN &quot;PropertyKey&quot; = 'Contoso_Classification' COLLATE NOCASE THEN &quot;PropertyValue&quot; END) AS &quot;Classification&quot;,
+    MAX(CASE WHEN &quot;PropertyKey&quot; = 'Contoso_CostCenter' COLLATE NOCASE THEN &quot;PropertyValue&quot; END) AS &quot;CostCenter&quot;,
+    MAX(CASE WHEN &quot;PropertyKey&quot; = 'Contoso_ReviewDate' COLLATE NOCASE THEN &quot;PropertyValue&quot; END) AS &quot;ReviewDate&quot;
+FROM &quot;Spo_SitePropertyBag_Current&quot;
+GROUP BY &quot;SiteId&quot;, &quot;SiteUrl&quot;;
+</code></pre>
+<p>In a real run the view also contains the columns of the 29 standard keys, and the columns are ordered by <code>OutputName</code>.
+A site that does not have a key gets NULL in that column. Keys that are not in the setup do not appear in this view at all;
+they stay in the landing table.</p>
+<p>To see the exact text for your own setup without a database, load the module and call the function with the rows of your
+CSV (this changes nothing):</p>
+<pre><code class="language-powershell">Import-Module src\lib\Mgg.Materialize.psm1
+$rows = Import-Csv config\setups\contoso.csv
+Get-MggPivotSql -ViewName Spo_SitePropertyBag_Wide -SourceTable Spo_SitePropertyBag_Current `
+    -KeyColumns SiteId, SiteUrl -NameColumn PropertyKey -ValueColumn PropertyValue -Setup $rows
+</code></pre>
+<h3 id="what-happens-when-you-add-or-remove-a-row">What happens when you add or remove a row</h3>
+<p>No code changes. Each run of <code>src\Invoke-Mgg.ps1</code> does this, in this order: it reads the collectors, imports the CSV files
+into the <code>PropertySetup</code> table (an upsert on <code>Source</code> and <code>PropertyKey</code>), runs the feeds that are due, and then, at the end
+of every pass, regenerates every view listed under <code>pivots</code> in the config from the enabled <code>PropertySetup</code> rows. The
+regeneration happens even when no feed was due. The log line is <code>pivot view=Spo_SitePropertyBag_Wide ... result=created</code>
+(or <code>result=waiting</code> while <code>Spo_SitePropertyBag_Current</code> does not exist yet).</p>
+<ul>
+<li><strong>Add a row</strong>: save the CSV, start the runner. The new column appears at the end of that run, and it is filled
+immediately from data already collected, because the landing table holds every key. No site is visited again for this.</li>
+<li><strong>Change an <code>OutputName</code></strong>: same, the column is renamed.</li>
+<li><strong>Remove a row</strong>: delete the line from the CSV and start the runner. A CSV file is the whole truth for every
+<code>SetupName</code> and <code>Source</code> pair it names: a row of that pair that is no longer in the file is deleted from
+<code>PropertySetup</code>, and the column is gone at the end of that run. Two consequences: a <code>SetupName</code> belongs to one file
+(two files sharing a name would delete each other's rows), and a file that no longer names a pair at all (an emptied
+or deleted file) removes nothing. To switch a column off without touching the file, set <code>Enabled = 0</code> on its row;
+the import keeps that value.</li>
+<li><strong>In <code>-Loop</code> mode</strong> the CSV files are read only when the runner starts. A changed CSV needs a restart of the loop; the
+view regeneration itself happens after every pass.</li>
+<li><strong>A mistake in a setup file</strong>: a CSV with a missing column, a missing <code>PropertyKey</code> or an invalid <code>OutputName</code> stops the
+run at the start with exit code 2 and imports nothing from that file. Two setup rows with the same <code>OutputName</code> fail the
+view generation: the pivot logs an <code>ERROR</code>, the previous view stays in place and the exit code is 1.</li>
+</ul>
+<h2 id="how-to-run">How to run</h2>
+<p>All commands run from any folder; <code>-ConfigPath</code> defaults to <code>config\mgg.json</code> of the repository.</p>
+<p>Only these two feeds, now, due or not:</p>
+<pre><code class="language-powershell">pwsh -NoProfile -File src\Invoke-Mgg.ps1 -Feed spo-sites,spo-site-propertybag
+</code></pre>
+<p><code>-Feed</code> runs the named feeds even if they are not due and skips all others. Without <code>-Feed</code>, every enabled feed that is due
+runs. The <code>pivots</code> are regenerated in either case. The first run needs <code>spo-sites</code> before the property bag feed can find
+any site; listing both in one command is enough, because sweeps run first.</p>
+<p>A slice, for a first test on a few sites:</p>
+<pre><code class="language-powershell">pwsh -NoProfile -File src\Invoke-Mgg.ps1 -Feed spo-sites,spo-site-propertybag -MaxItems 20
+</code></pre>
+<p><code>-MaxItems</code> limits the visit items per feed per pass (default <code>runner.maxItemsPerPass</code>, 500). Items that were never visited
+are due first, so repeating the same command takes the next never-visited sites, until every site has been visited once.
+After that, <code>-Feed</code> makes every site due again and the same first sites come up again; a run without <code>-Feed</code> only takes
+the items whose week is over. <code>-MaxRuntimeMinutes &lt;n&gt;</code> stops starting new items after n minutes.</p>
+<p>Progress and freshness without running anything:</p>
+<pre><code class="language-powershell">pwsh -NoProfile -File src\Invoke-Mgg.ps1 -List
+</code></pre>
+<p>This prints <code>Feed_Freshness</code> and <code>Visit_Freshness</code>. The same views can be queried directly:</p>
+<pre><code class="language-sql">SELECT Feed, LastCompleteStartedUtc, AgeMinutes, IsStale, &quot;Rows&quot;, LastLoadStatus, LastLoadError FROM Feed_Freshness;
+SELECT * FROM Visit_Freshness;
+</code></pre>
+<ul>
+<li><code>Feed_Freshness.IsStale</code> is 1 when the newest <code>Complete</code> load is older than twice the cadence, or there is none. A visit
+load is <code>Partial</code> when at least one item ended with <code>Error</code>, and a <code>Partial</code> load does not count as <code>Complete</code>.</li>
+<li><code>Visit_Freshness</code> shows, for the property bag feed, how many sites are present, done, queued, failed, parked and never
+visited, and the oldest successful visit. A <code>Complete</code> load in <code>Feed_Freshness</code> only means that one pass finished without
+errors, not that every site has been visited; <code>ItemsNeverSucceeded</code> and <code>OldestSuccessUtc</code> tell that.</li>
+</ul>
+<p>Queries against the data (SQLite):</p>
+<pre><code class="language-sql">-- the keys of one site, everything that was collected
+SELECT PropertyKey, PropertyKeyRaw, PropertyValue
+FROM Spo_SitePropertyBag_Current
+WHERE SiteUrl = 'https://contoso.sharepoint.com/sites/example'
+ORDER BY PropertyKey;
+
+-- how many sites carry each key, most common first
+SELECT PropertyKey, COUNT(DISTINCT SiteId) AS Sites
+FROM Spo_SitePropertyBag_Current
+GROUP BY PropertyKey
+ORDER BY Sites DESC, PropertyKey;
+
+-- deleted and locked sites of the last visits
+SELECT SiteUrl, State FROM Spo_SitePropertyBagVisit_Current WHERE State &lt;&gt; 'Active';
+
+-- the report: sites with a classification, joined to the site list
+SELECT w.SiteUrl, s.DisplayName, w.Classification, w.CostCenter
+FROM Spo_SitePropertyBag_Wide AS w
+LEFT JOIN Spo_Site_Current AS s ON s.SiteId = w.SiteId
+WHERE w.Classification IS NOT NULL;
+</code></pre>
+<h3 id="finding-keys-that-exist-in-the-tenant-but-are-not-in-the-setup-yet">Finding keys that exist in the tenant but are not in the setup yet</h3>
+<pre><code class="language-sql">SELECT b.PropertyKey, COUNT(DISTINCT b.SiteId) AS Sites
+FROM Spo_SitePropertyBag_Current AS b
+WHERE NOT EXISTS (
+    SELECT 1 FROM PropertySetup AS s
+    WHERE s.Source = 'spo-propertybag' AND s.Enabled = 1
+      AND s.PropertyKey = b.PropertyKey COLLATE NOCASE)
+GROUP BY b.PropertyKey
+ORDER BY Sites DESC, b.PropertyKey;
+</code></pre>
+<p>Run it after a full pass of visits. Each result is a candidate for a row in your CSV file. The query was run against a small
+in-memory SQLite database with invented rows to check its logic; it was not run against a real store.</p>
+<h2 id="sensitivity">Sensitivity</h2>
+<p><code>Spo_SitePropertyBag</code> and its <code>_Current</code> view hold every value of every key, including values that other products and
+other administrators stored in the property bag. Some of those values can be sensitive (identifiers, URLs, settings of
+third-party tools). Treat the landing table and its <code>_Current</code> view like the database itself: restrict who may read the
+SQLite file or its exports, and point the report only at <code>Spo_SitePropertyBag_Wide</code>, which shows nothing but the keys you
+listed. Do not put a key in the setup unless you are willing to show its value in the report.</p>
+<h2 id="reusing-the-pattern-for-another-namevalue-source">Reusing the pattern for another name/value source</h2>
+<p>The pivot generator knows nothing about SharePoint. It needs a source table or view with rows of the form
+(key columns, a name column, a value column) and setup rows for a <code>Source</code> label. The <code>pivots</code> array in the config
+accepts any number of entries:</p>
+<pre><code class="language-json">&quot;pivots&quot;: [
+  {
+    &quot;view&quot;: &quot;Spo_SitePropertyBag_Wide&quot;,
+    &quot;sourceTable&quot;: &quot;Spo_SitePropertyBag_Current&quot;,
+    &quot;keyColumns&quot;: [&quot;SiteId&quot;, &quot;SiteUrl&quot;],
+    &quot;nameColumn&quot;: &quot;PropertyKey&quot;,
+    &quot;valueColumn&quot;: &quot;PropertyValue&quot;,
+    &quot;setupSource&quot;: &quot;spo-propertybag&quot;
+  },
+  {
+    &quot;view&quot;: &quot;Example_Settings_Wide&quot;,
+    &quot;sourceTable&quot;: &quot;Example_Setting_Current&quot;,
+    &quot;keyColumns&quot;: [&quot;ObjectId&quot;],
+    &quot;nameColumn&quot;: &quot;SettingName&quot;,
+    &quot;valueColumn&quot;: &quot;SettingValue&quot;,
+    &quot;setupSource&quot;: &quot;example-settings&quot;
+  }
+]
+</code></pre>
+<p>For a second source you need three things: a collector that writes name and value rows (see
+<code>docs\writing-a-collector.md</code>), a setup CSV whose <code>Source</code> column is <code>example-settings</code>, and the <code>pivots</code> entry above. All
+identifiers (<code>view</code>, <code>sourceTable</code>, the column names, <code>OutputName</code>) must match <code>^[A-Za-z][A-Za-z0-9_]{0,60}$</code>; the view name
+must differ from the source table; a key column cannot also be an <code>OutputName</code>. The source may be a view, so a name/value
+list stored as columns can first be unpivoted in a view of your own. If the source does not exist yet the pivot logs
+<code>result=waiting</code> and is skipped.</p>
+<h2 id="what-is-unverified">What is unverified</h2>
+<ul>
+<li>The collector contains the marker <code>VERIFY ON TENANT</code> at the call of <code>/_api/web/AllProperties</code>: that the answer is one flat
+JSON object, that member names are OData-encoded as described above, and which names get the <code>OData_</code> prefix. The tests use an invented answer of that shape. The same marker is in <code>spo-sites</code> (the
+<code>getAllSites</code> parameters, and that a multi-geo tenant is answered per geography).</li>
+<li>That <code>Sites.FullControl.All</code> is the narrowest application permission that works for <code>/_api/web/AllProperties</code> is the
+project's assumption, not checked here.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

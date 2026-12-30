@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>SECURITY.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../The-Book.html">Contents</a></li>
+<li><a href="../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="security">Security</h1>
+<h2 id="read-only-by-design">Read-only by design</h2>
+<p><strong>Collectors only read from Microsoft 365; by default nothing is sent.</strong> An optional notification sender, off until you configure it, can send notification mail from one mailbox you name, with its own app registration that holds only the application permission <code>Mail.Send</code>; it cannot read mail. The collector's app keeps read permissions only. Collectors call read endpoints (HTTP GET) and <code>Get-*</code> Exchange cmdlets; the HTTP layer refuses any other method before a token is requested. The one exception is a single read-only POST (Microsoft Graph <code>calendar: getSchedule</code>, which Graph offers only as a POST), pinned to one collector by a test. The one other non-GET call is the optional sender's <code>POST /users/{mailbox}/sendMail</code> on the separate <code>mail</code> connector, pinned to the sender module by a test (<code>-SendMail</code>; any other path, method or connector is refused). <code>Mail.Send</code> as an application permission can send as any mailbox unless the tenant restricts the app to the one sender mailbox; <code>docs\notifications.md</code> (Delivery) says how to restrict and check it. Nothing is installed on the host system-wide and nothing listens except the console, on loopback, when you start it. What is read, which permissions each collector needs, and the known limits are in <code>docs\security-assessment.md</code>; the claims are proved by <code>tests\Test-SecurityClaims.ps1</code>.</p>
+<h2 id="how-secrets-are-handled">How secrets are handled</h2>
+<ul>
+<li>The app signs in with a certificate (client credentials). The certificate and its private key stay in the Windows certificate store; no key is in the repository or the config.</li>
+<li>A PFX password is never in a config file: the config names an environment variable.</li>
+<li>Any other secret a connector may need is sealed with the sign-in certificate (<code>tools\Protect-MggSecret.ps1</code>, <code>src\lib\Mgg.Seal.psm1</code>): AES-256-GCM with a key derived from a signature made by the certificate's private key. A sealed value opens only on the machine that holds that key, and only under the setting name it was sealed for.</li>
+<li>Tokens, client assertions and certificate bytes are not logged. <code>*.pfx</code>, <code>*.p12</code>, <code>*.pem</code>, <code>*.key</code>, <code>*.cer</code> and <code>config\mgg.json</code> are git-ignored.</li>
+</ul>
+<h2 id="reporting-a-problem">Reporting a problem</h2>
+<p>Please report a suspected vulnerability privately through GitHub's private vulnerability reporting (the <strong>Report a vulnerability</strong> button on the repository's Security tab) and do not open a public issue for it. Include the version (<code>pwsh -NoProfile -File src\Invoke-Mgg.ps1 -List</code> prints it on the first line), what you saw and how to repeat it. Do not send tenant data. You will get an answer as soon as it can be given; there is no service-level promise.</p>
+<h2 id="supported-versions">Supported versions</h2>
+<p>Only the latest release is supported.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/field-guide/report-mailboxes.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="report-pack-mailbox-access">Report pack: mailbox access</h1>
+<p>The views are in <code>reports\mailboxes\views.sql</code>; the dashboards are described in <a href="../grafana-mailboxes.html">../grafana-mailboxes.md</a>. Install with
+<code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report mailboxes</code>. Field sources: <a href="data-mapping.html">data-mapping.md</a> (sections 2, 3, 7, 8); techniques: <a href="patterns.html">patterns.md</a> (section 1, resolving a trustee string).</p>
+<p>The report is built only on what the Exchange collectors land, plus the users feed for departments and for finding a person. It adds no collector and reads no group.</p>
+<h2 id="questions-the-report-answers">Questions the report answers</h2>
+<ol>
+<li>Who can open a mailbox (Full Access and the rights beside it), send as it, send on its behalf, or see its folders?</li>
+<li>Who can read the most mailboxes?</li>
+<li>Which shared mailboxes does nobody have access to, and are they used?</li>
+<li>Which mailboxes have not been used for a long time, and which are nearly full?</li>
+<li>Which entries point at a deleted account, a disabled account, a name nobody has, or somebody outside the organisation?</li>
+<li>Which folders are shared with everyone in the organisation, or with anyone?</li>
+<li>What access was gained or lost since the previous load?</li>
+</ol>
+<h2 id="feeds-and-what-each-adds">Feeds and what each adds</h2>
+<p>Of the feeds of this pack, <code>exo-mailboxes</code>, <code>exo-recipient-permissions</code>, <code>exo-mailbox-folder-permissions</code>, <code>graph-users</code> and <code>graph-report-mailbox-usage</code> have completed a read-only run on a tenant; <code>exo-mailbox-permissions</code> and <code>exo-mailbox-statistics</code> are preview (offline tests only; see <a href="../status.html">../status.md</a>). The report views have not been checked against a tenant by a person. The first two feeds give a first page; every other feed adds columns and rows, and a view that needs a feed that has not run says so (an empty table, a status such as <code>Not read yet</code>) instead of failing.</p>
+<table>
+<thead>
+<tr>
+<th>Feed</th>
+<th>Shape</th>
+<th>Call</th>
+<th>Gives the report</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exo-mailboxes</code></td>
+<td>sweep, daily</td>
+<td><code>Get-EXOMailbox</code></td>
+<td>The list of mailboxes, type, quota text, Send on Behalf list (<code>GrantSendOnBehalfTo</code>). Required.</td>
+</tr>
+<tr>
+<td><code>exo-recipient-permissions</code></td>
+<td>sweep, daily</td>
+<td><code>Get-EXORecipientPermission</code></td>
+<td>Send As, one call for the whole tenant. Required.</td>
+</tr>
+<tr>
+<td><code>exo-mailbox-permissions</code></td>
+<td>visit, weekly</td>
+<td><code>Get-EXOMailboxPermission</code></td>
+<td>Full Access and the rights beside it, <strong>for shared, room, equipment and scheduling mailboxes only</strong> (the keys query of the collector).</td>
+</tr>
+<tr>
+<td><code>exo-mailbox-folder-permissions</code></td>
+<td>visit, weekly</td>
+<td><code>Get-EXOMailboxFolderPermission</code> per folder</td>
+<td>Folder sharing, every mailbox. Optional; very large.</td>
+</tr>
+<tr>
+<td><code>exo-mailbox-statistics</code></td>
+<td>visit, weekly</td>
+<td><code>Get-EXOMailboxStatistics</code></td>
+<td>Exact size, item count, last user action. Optional.</td>
+</tr>
+<tr>
+<td><code>graph-report-mailbox-usage</code></td>
+<td>sweep, daily</td>
+<td><code>reports/getMailboxUsageDetail</code></td>
+<td>Size, quota in bytes, last activity date. Optional.</td>
+</tr>
+<tr>
+<td><code>graph-users</code></td>
+<td>sweep, daily</td>
+<td><code>/users</code></td>
+<td>Department, user type, account state, account names for resolving a trustee. Optional.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="setup-tables-data-mapping">Setup tables (data mapping)</h2>
+<p>Declared in <code>reports\mailboxes\setup-tables.txt</code>, created empty by the installer, loaded from <code>&lt;config dir&gt;\setup-tables\&lt;Name&gt;.csv</code> (<a href="../setup-tables.html">../setup-tables.md</a>). Examples: <code>reports\mailboxes\setup-tables\*.example.csv</code>.</p>
+<ul>
+<li><strong>MailboxSetting</strong> (Setting, Value): <code>UnusedDays</code> (90), <code>LargeDelegateCount</code> (25), <code>LargeTrusteeCount</code> (25), <code>QuotaWarnPercent</code> (90). Empty or not a number: the default applies.</li>
+<li><strong>MailboxTrusteeClass</strong> (Trustee, Class): a class of your own for a trustee, for example <code>Service account</code> or <code>Helpdesk</code>. Trustee is the text Exchange returns or the user principal name (case ignored). The class travels with the trustee through the report (<code>TrusteeClass</code>); page 3 has a variable to leave a class out. A trustee with no row is <code>Unclassified</code>. Nothing is hidden by default: a service account that can read every mailbox should appear until you decide otherwise.</li>
+</ul>
+<h2 id="views">Views</h2>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>What it gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Mailbox_Setting</code></td>
+<td>The thresholds in use.</td>
+</tr>
+<tr>
+<td><code>Mailbox_Inventory</code></td>
+<td>One row per mailbox: type, kind, size and its source, quota (bytes parsed from the Exchange text), percent of quota, last activity and its sources, activity status, department.</td>
+</tr>
+<tr>
+<td><code>Mailbox_FolderShare</code></td>
+<td>Helper: the folder permissions that grant something, with the level in plain words and a rank.</td>
+</tr>
+<tr>
+<td><code>Mailbox_Name</code></td>
+<td>Helper: one row per distinct trustee text (and per Send As identity), resolved once; says how, and what it turned out to be.</td>
+</tr>
+<tr>
+<td><code>Mailbox_Access</code></td>
+<td>One row per mailbox, trustee and right, from the four paths (<code>Mailbox</code>, <code>SendAs</code>, <code>SendOnBehalf</code>, <code>Folder</code>), with <code>IsSelf</code>, <code>IsSystem</code>, <code>IsInherited</code>, <code>IsRoutine</code>, <code>IsDeny</code>, <code>IsAccess</code> flags. Nothing is removed here.</td>
+</tr>
+<tr>
+<td><code>Mailbox_AccessSummary</code></td>
+<td>Per mailbox: people per path, delegates in all, whether the feeds have read it (<code>FullAccessRead</code>, <code>FolderRead</code>), <code>AccessStatus</code> (<code>Partly read</code> while fewer of the paths that can be read were read: <code>PathsRead</code> of <code>PathsPossible</code>, <code>PathsNotRead</code> names them), <code>ManyDelegates</code>.</td>
+</tr>
+<tr>
+<td><code>Mailbox_PathState</code></td>
+<td>The four paths (Full Access, Send As, Send on Behalf, folder permissions): the feed behind each and whether it has a complete load. <code>Mailbox_Trustee</code> and <code>Mailbox_AccessChange</code> carry <code>PathsRead</code> and <code>PathsNotRead</code>.</td>
+</tr>
+<tr>
+<td><code>Mailbox_Trustee</code></td>
+<td>Per trustee: mailboxes reached per path, mailboxes read (<code>CanReadMailboxes</code>), mailboxes in all, shared and user mailboxes.</td>
+</tr>
+<tr>
+<td><code>Mailbox_SharedNoDelegate</code></td>
+<td>Shared mailboxes whose Full Access was read and that nobody can use on any path.</td>
+</tr>
+<tr>
+<td><code>Mailbox_Unused</code>, <code>Mailbox_NearQuota</code></td>
+<td>Mailboxes with no activity for <code>UnusedDays</code> (reads the inventory only); mailboxes at <code>QuotaWarnPercent</code> of their quota.</td>
+</tr>
+<tr>
+<td><code>Mailbox_OrphanTrustee</code></td>
+<td>Entries for a deleted account (an SID), a disabled account, a name nobody has, an ambiguous name.</td>
+</tr>
+<tr>
+<td><code>Mailbox_ExternalTrustee</code></td>
+<td>Entries for a guest account, an external folder user, or an address from a domain no mailbox uses.</td>
+</tr>
+<tr>
+<td><code>Mailbox_FolderAnonymous</code></td>
+<td>Folders shared with everyone (Default) at Limited details or above, or with anyone (Anonymous) at Free/busy or above, with what they expose.</td>
+</tr>
+<tr>
+<td><code>Mailbox_AccessChange</code></td>
+<td>Access gained and lost between the two newest complete loads of each feed. No rows with one load.</td>
+</tr>
+<tr>
+<td><code>Mailbox_Counter</code>, <code>Mailbox_CounterHistory</code></td>
+<td>Headline numbers now, and per load for charts. The counter repeats the rules of the list views (a test checks it equals their counts).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="rules-worth-knowing">Rules worth knowing</h2>
+<ul>
+<li><strong>Routine entries.</strong> <code>NT AUTHORITY\SELF</code> (or a trustee that resolves to the mailbox itself), other <code>NT AUTHORITY</code>, <code>NT SERVICE</code> and <code>BUILTIN</code> accounts, well-known SIDs, and entries Exchange marks inherited are flagged, never dropped. The dashboards filter them out; a reviewer can show them with <code>IsRoutine = 1</code>.</li>
+<li><strong>Rights.</strong> A mailbox permission is a list of rights; each right is a row. FullAccess, ChangePermission and ChangeOwner count as access (the last two let the holder give himself Full Access). ReadPermission, DeleteItem and ExternalAccess are listed with <code>IsAccess = 0</code>.</li>
+<li><strong>Folders.</strong> A permission <code>None</code> grants nothing and is the default entry of nearly every folder, so it is the one thing <code>Mailbox_FolderShare</code> leaves out (it would multiply the rows by the number of folders). Level, highest first: Owner, Edit (Editor, Author, edit or delete rights), Read (Reviewer, read rights), Create only (Contributor), Limited details, Free/busy. A folder entry counts as access from Limited details up; &quot;can read&quot; means Read or above.</li>
+<li><strong>People, not strings.</strong> A trustee is written in many ways. <code>Mailbox_Name</code> resolves each distinct text once, in a fixed order: an object id; an address (user principal name, mail, primary address); an account name (<code>DOMAIN\name</code> through the on-premises account name, mailbox alias); a display name (mailboxes only). The first step that finds exactly one object wins; two objects give <code>Ambiguous</code>, never the first. A name nobody has is <code>Not matched</code> (a group, a contact, a person without a mailbox written as a display name, or a removed account; groups are not expanded here). An SID is <code>Deleted account</code>. Without the users feed only mailboxes are found.</li>
+<li><strong>Send As identity.</strong> The identity of a Send As entry is resolved like a trustee; when it matches no mailbox (or two), the entry stays with <code>MailboxFound = 0</code>.</li>
+<li><strong>Not read is not zero.</strong> For a user mailbox Full Access is not collected, so <code>Mailbox_AccessSummary.FullAccess</code> is 0 and <code>AccessStatus</code> says <code>Not read by the feed</code>. For a shared mailbox without a visit row it says <code>Not read yet</code>. <code>Mailbox_SharedNoDelegate</code> lists a shared mailbox only when its Full Access was read.</li>
+<li><strong>Without the folder feed</strong> a shared mailbox that is shared only through folders is listed as having no delegates; <code>FolderRead</code> says whether the folder feed has read the mailbox.</li>
+<li><strong>Activity.</strong> The latest of the usage report's last activity date and the statistics' last user action and last interaction. The statistics' last logon time is not used: delegates and background processes set it. A mailbox with no activity on record is Unused when it is older than <code>UnusedDays</code> or of unknown age, New when younger; one that no source knows is No data.</li>
+<li><strong>Size and quota.</strong> Size from the statistics when the feed has the mailbox, else from the usage report. Quota is the prohibit-send quota: the bytes in brackets of the Exchange text, else the usage report's quota; Unlimited is empty. The text is never cast.</li>
+<li><strong>Changes</strong> compare the two newest complete loads of each feed. A visit feed (Full Access, folders) is compared only for mailboxes read in both loads, so a load that ran out of time does not show every unread mailbox as lost.</li>
+</ul>
+<h2 id="cost">Cost</h2>
+<p>A report on a very large mailbox estate with a very large number of permission rows is a lot for views. What was done about it:</p>
+<ul>
+<li>Joins use a lower-cased copy made once inside a CTE, or an indexed column joined with <code>COLLATE NOCASE</code>; anti-joins are written <code>NOT IN (SELECT ...)</code>, because a left join to a computed key was found to take minutes at large size.</li>
+<li>Trustee texts are resolved once per distinct text, not once per permission row; the directory and mailbox lists are read once, filtered to the rows a text can match.</li>
+<li>The folder entries that grant nothing are filtered by an exact text test before anything else is looked at.</li>
+<li><code>Mailbox_Counter</code> reads <code>Mailbox_Access</code> once; <code>Mailbox_Unused</code> reads the inventory only.</li>
+</ul>
+<p>No timing of a real store is published. <code>Mailbox_Inventory</code>, <code>Mailbox_Unused</code>, <code>Mailbox_NearQuota</code> and <code>Mailbox_AccessChange</code> are the fast ones; <code>Mailbox_Name</code> is a little slower; the views that resolve trustees (<code>Mailbox_Access</code>, <code>Mailbox_Trustee</code>, <code>Mailbox_OrphanTrustee</code>, <code>Mailbox_SharedNoDelegate</code>, <code>Mailbox_AccessSummary</code>) and <code>Mailbox_Counter</code> are the slow ones at large size. The cost is resolving the distinct trustee texts against the directory and the mailbox list, and reading the Send on Behalf list of every mailbox row; folder permissions make <code>Mailbox_Access</code> slower still. Indexes that would help (proposals, not part of this pack): <code>Entra_User(Mail)</code>, <code>Entra_User(OnPremisesSamAccountName)</code>, <code>Exo_Mailbox(Alias)</code>, <code>Exo_Mailbox(Name)</code>, <code>Exo_Mailbox(DisplayName)</code>. A larger gain needs the resolved trustees kept as a table after each load, which views cannot do.</p>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li>Groups are not expanded: a trustee that is a distribution list or a security group is one <code>Not matched</code> trustee, not its members. Expanding needs <code>graph-groups</code> (see <a href="patterns.html">patterns.md</a>, section 2).</li>
+<li>A person without a mailbox is found by address or account name, not by display name (the display-name step reads mailboxes only; scanning all users for it is slow).</li>
+<li>Full Access is read for shared, room, equipment and scheduling mailboxes only. Reading it for user mailboxes is a collector change.</li>
+<li>Send As is one call for the whole tenant; its <code>Identity</code> is Exchange's identity form, which can be a name rather than an address. Names that more than one mailbox has stay unmatched.</li>
+<li>A landing table exists only after its feed has written a row, and SQLite cannot test for a missing table. The report therefore declares every landing table and column its views read in <code>reports\mailboxes\landing-tables.txt</code>, and the installer creates each one that does not exist yet as an empty table (with its <code>_Current</code> view). Keep the file in step with <code>views.sql</code>: <code>tests\Test-MailboxReport.ps1</code> installs on an empty store and reads every view.</li>
+<li>Not collected: calendar delegates and booking approvers (in <code>Exo_CalendarProcessing</code>, not read here), mail forwarding rules.</li>
+</ul>
+<h2 id="unverified">Unverified</h2>
+<p>Written from Microsoft Learn and the collector headers, not from a tenant. Marked <code>VERIFY ON TENANT</code> in <code>views.sql</code> and the collectors:</p>
+<ul>
+<li>the forms in which Exchange returns a trustee, a Send As identity and the entries of <code>GrantSendOnBehalfTo</code>;</li>
+<li>the names of folder roles and single rights, and what <code>Default</code> and <code>Anonymous</code> entries look like;</li>
+<li>the <code>UserType</code> values of a folder entry (<code>External</code>);</li>
+<li>whether the usage report fills <code>Last_Activity_Date</code> with the collector's period <code>D7</code>, and whether shared, room and equipment mailboxes are in it;</li>
+<li>whether the statistics' last logon time moves on delegate access (the report does not use it for activity for that reason).</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

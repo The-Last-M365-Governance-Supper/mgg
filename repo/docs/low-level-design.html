@@ -1,0 +1,1208 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/low-level-design.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="low-level-design-the-decisions-and-the-reasons">Low-level design: the decisions and the reasons</h1>
+<p>This page is for an experienced Microsoft 365 administrator or engineer who reads the code for the first time and asks &quot;why is it done this way and not the obvious way&quot;. It knows Graph, PnP PowerShell and the Exchange module by name and has not seen this code.</p>
+<p>The architecture is in <a href="architecture.html">architecture.md</a> and the contract in <a href="../DESIGN.html">../DESIGN.md</a>. They say what the parts are. This page says why they are shaped as they are, what that costs, and which file and test pin the behaviour. Per-feed pages are in <a href="collectors/README.html">collectors/README.md</a>.</p>
+<h2 id="how-to-read-this-page">How to read this page</h2>
+<p>Every decision has the same four parts.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What the code does</td>
+<td>the behaviour, with file and function names</td>
+</tr>
+<tr>
+<td>Why</td>
+<td>the reason, followed by its source in brackets</td>
+</tr>
+<tr>
+<td>What it costs</td>
+<td>the trade-off</td>
+</tr>
+<tr>
+<td>Where to look</td>
+<td>files, and tests that pin the behaviour</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule for the Why parts.</strong> A reason is written down only when it can be pointed to: a comment in the code, an existing document, a test name or assertion, or a property of the code that makes the reason evident. The source is in brackets. Where none of these exists the text says <code>Reason not recorded.</code> and the question is repeated in the last section, <a href="#open-reasons-to-be-supplied-by-the-author">Open: reasons to be supplied by the author</a>.</p>
+<p>Test names are quoted as the suites print them (<code>Test-Http.ps1</code> check <code>H8</code>, and so on). All suites are plain <code>pwsh</code> scripts without Pester; <code>PASS</code> or <code>FAIL &lt;check&gt;</code> per line, the exit code is the number of failures (tests\Test-Http.ps1 header).</p>
+<h2 id="contents">Contents</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="#1-direct-rest-calls-instead-of-sdk-and-pnp-modules">Direct REST calls instead of SDK and PnP modules</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="#2-the-request-budget-and-throttling">The request budget and throttling</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="#3-certificate-sign-in-no-client-secret-for-sharepoint-sealed-secrets">Certificate sign-in, no client secret for SharePoint, sealed secrets</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="#4-read-only-by-construction">Read-only by construction</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="#5-the-collector-shapes-sweep-visit-delta">The collector shapes: sweep, visit, delta</a></td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="#6-loads-raw-landing-_current-views-history">Loads, raw landing, <code>_Current</code> views, history</a></td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="#7-the-feed-header">The feed header</a></td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="#8-the-store-seam">The store seam</a></td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="#9-views-and-kept-results">Views and kept results</a></td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="#10-the-contracts-a-report-pack-fills">The contracts a report pack fills</a></td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="#11-setup-tables-as-csv-settings-are-data">Setup tables as CSV: settings are data</a></td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="#12-the-console">The console</a></td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="#13-powershell-7-sqlite-and-the-pinned-dependency-restore">PowerShell 7, SQLite and the pinned dependency restore</a></td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="#14-what-is-deliberately-not-collected">What is deliberately not collected</a></td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="#15-testing-approach">Testing approach</a></td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="#16-notifications-built-as-files-sent-only-by-an-optional-sender">Notifications: built as files, sent only by an optional sender</a></td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="#16-join-key-indexes-and-the-shape-of-_current">Join-key indexes and the shape of <code>_Current</code></a></td>
+</tr>
+<tr>
+<td>17</td>
+<td><a href="#17-one-runner-per-store-and-the-host-list">One runner per store, and the host list</a></td>
+</tr>
+<tr>
+<td>18</td>
+<td><a href="#18-header-only-collectors">Header-only collectors</a></td>
+</tr>
+<tr>
+<td>19</td>
+<td><a href="#19-what-the-http-record-keeps-and-does-not-keep">What the HTTP record keeps and does not keep</a></td>
+</tr>
+<tr>
+<td>20</td>
+<td><a href="#20-a-token-goes-only-to-its-own-host">A token goes only to its own host</a></td>
+</tr>
+<tr>
+<td>21</td>
+<td><a href="#21-empty-landing-tables-for-reports">Empty landing tables for reports</a></td>
+</tr>
+<tr>
+<td>22</td>
+<td><a href="#22-the-publish-hook">The publish hook</a></td>
+</tr>
+<tr>
+<td>23</td>
+<td><a href="#23-the-visit-decision-table">The visit decision table</a></td>
+</tr>
+<tr>
+<td>24</td>
+<td><a href="#24-delta-state-is-saved-with-the-data">Delta state is saved with the data</a></td>
+</tr>
+<tr>
+<td>25</td>
+<td><a href="#25-a-finding-has-a-memory-it-closes-only-on-fresh-data">A finding has a memory; it closes only on fresh data</a></td>
+</tr>
+<tr>
+<td>26</td>
+<td><a href="#26-a-conversation-can-ask-the-store-only-through-named-views">A conversation can ask the store, only through named views</a></td>
+</tr>
+<tr>
+<td>27</td>
+<td><a href="#27-use-is-what-the-services-record-never-the-last-sign-in">Use is what the services record, never the last sign-in</a></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="direct-rest-calls-instead-of-sdk-and-pnp-modules">1. Direct REST calls instead of SDK and PnP modules</h2>
+<h3 id="what-the-code-does">What the code does</h3>
+<p>All calls to Microsoft Graph, SharePoint Online and the Power BI admin API go through one function, <code>Invoke-MggApi</code> in <code>src\lib\Mgg.Http.psm1</code>. It builds an <code>Invoke-WebRequest</code> call with <code>-SkipHttpErrorCheck</code>, sets the bearer token, and decides itself what a status code means. Paging is <code>Get-MggAll</code> (follows <code>@odata.nextLink</code>, or <code>odata.nextLink</code> for SharePoint). The token is requested by the same module with <code>Invoke-RestMethod</code> (<code>Get-MggToken</code>).</p>
+<p>The connector table <code>$script:Connectors</code> in that file has three entries:</p>
+<table>
+<thead>
+<tr>
+<th>Connector</th>
+<th>Base address</th>
+<th>Token scope</th>
+<th>Next link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>graph</code></td>
+<td><code>https://graph.microsoft.com/v1.0</code></td>
+<td><code>https://graph.microsoft.com/.default</code></td>
+<td><code>@odata.nextLink</code></td>
+</tr>
+<tr>
+<td><code>spo</code></td>
+<td>none: the <code>-SiteUrl</code> of the call</td>
+<td><code>https://{host}/.default</code>, host of the called URL</td>
+<td><code>odata.nextLink</code></td>
+</tr>
+<tr>
+<td><code>powerbi</code></td>
+<td><code>https://api.powerbi.com/v1.0/myorg</code></td>
+<td><code>https://analysis.windows.net/powerbi/api/.default</code></td>
+<td><code>@odata.nextLink</code></td>
+</tr>
+</tbody>
+</table>
+<p>How the endpoints are used:</p>
+<ul>
+<li><strong>Graph.</strong> Plain GET on v1.0 paths (<code>/users</code>, <code>/groups/delta</code>, <code>/servicePrincipals/{id}/owners</code>, <code>/reports/getMailboxUsageDetail(period='D7')</code>). One collector uses the beta address (<code>graph-app-signin-activity</code>, an absolute URL on the same host). Two read-only POSTs exist (<code>graph-room-schedule</code>, <code>calendar/getSchedule</code>; <code>powerbi-scan</code>, <code>/admin/workspaces/getInfo</code>); see decision 4. No <code>$batch</code> request is made anywhere.</li>
+<li><strong>SharePoint.</strong> REST under <code>/_api/</code> of the site collection (<code>/_api/site</code>, <code>/_api/web/AllProperties</code>, <code>/_api/web/roleassignments</code>, <code>/_api/web/sitegroups/getbyid(&lt;id&gt;)/users</code>), and one GET per site against the admin host (<code>/_api/SPO.Tenant/sites('&lt;id&gt;')</code> in <code>collectors\spo-site-admin.ps1</code>). Only GET. No CSOM request is made; the word appears in comments only.</li>
+<li><strong>Exchange Online.</strong> The one exception. <code>src\lib\Mgg.Exo.psm1</code> calls <code>Connect-ExchangeOnline</code> of the <code>ExchangeOnlineManagement</code> module (app-only, once per process) and the collectors call <code>Get-EXOMailbox</code>, <code>Get-EXOMailboxStatistics</code>, <code>Get-EXOMailboxPermission</code>, <code>Get-EXOMailboxFolderStatistics</code>, <code>Get-EXOMailboxFolderPermission</code>, <code>Get-EXORecipientPermission</code>, <code>Get-CalendarProcessing</code> and a few <code>Get-*</code> cmdlets. The module is installed by the administrator; the engine never installs or imports it at load time, and a missing module makes the feed wait (<code>waiting feed=&lt;name&gt; reason=exchange-module-missing</code>). Exactly: the module is <code>ExchangeOnlineManagement</code>; the engine never imports it (there is no <code>Import-Module</code> of it in <code>src\</code>), it only checks that it is installed (<code>Test-MggExoAvailable</code>: the module list, or <code>Connect-ExchangeOnline</code> already being a command) and calls <code>Connect-ExchangeOnline</code> once per process with <code>-AppId</code>, <code>-Organization</code> (<code>exo.organization</code>, default <code>&lt;tenantName&gt;.onmicrosoft.com</code>) and the app-only certificate, by <code>-CertificateThumbprint</code> or by <code>-CertificateFilePath</code> with the password read from the environment variable named by <code>auth.pfxPasswordEnv</code>; a client secret is refused. The cmdlets the <code>exo-*</code> collectors call are <code>Get-EXOMailbox</code>, <code>Get-EXOMailboxStatistics</code>, <code>Get-EXOMailboxPermission</code>, <code>Get-EXOMailboxFolderStatistics</code>, <code>Get-EXOMailboxFolderPermission</code>, <code>Get-EXORecipientPermission</code>, <code>Get-CalendarProcessing</code>, <code>Get-DistributionGroup</code>, <code>Get-DynamicDistributionGroup</code>, <code>Get-DynamicDistributionGroupMember</code>, <code>Get-MailContact</code>, <code>Get-MailUser</code> and <code>Get-Recipient</code>. The tests define these as global fake functions, so the module is never imported and no Exchange is reached.</li>
+</ul>
+<p>No Graph SDK, PnP or Az module is imported anywhere. Because the tests shadow <code>Invoke-WebRequest</code>, <code>Invoke-RestMethod</code> and <code>Start-Sleep</code> by global functions, the HTTP layer calls them by those names.</p>
+<h3 id="why">Why</h3>
+<ul>
+<li><strong>No module dependency to install on a server.</strong> The code contains no <code>Import-Module</code> of any Microsoft or gallery module except for the Exchange exception, so there is nothing to install, version or update next to it. [evident from code; <code>docs\security-assessment.md</code> section 7: &quot;The engine uses no PowerShell module from the gallery&quot;; section 6 lists no <code>Install-Module</code> or <code>Save-Module</code> hit]</li>
+<li><strong>Exchange is the exception because the module is faster.</strong> [comment at the top of <code>src\lib\Mgg.Exo.psm1</code>: &quot;the module is much faster than a hand-made call to its REST endpoint&quot;]</li>
+<li><strong>One place decides read-only, host pinning, throttling and counting.</strong> All outbound HTTP is in one module, and a test enforces that. [evident from code; <code>tests\Test-SecurityClaims.ps1</code> check <code>C2</code>: &quot;outbound HTTP is made in Mgg.Http.psm1 only&quot;; <code>tests\Test-Collectors.ps1</code> check <code>G2</code>: &quot;collectors go through the connector functions only (no module, no direct HTTP)&quot;]</li>
+<li><strong>The HTTP functions can be replaced in tests by name, so no test can reach a tenant.</strong> [comment at the top of <code>src\lib\Mgg.Http.psm1</code>: &quot;all called by those names so tests can shadow them with global functions&quot;]</li>
+<li><strong>Why REST and not PnP, for SharePoint: speed.</strong> With a module such as PnP PowerShell every site needs its own connect and disconnect, which alone costs a little under a second per site. Across many sites that overhead dominates the run; a direct REST call with a token already held has no such per-site cost. Direct REST was several times faster in the author's experience. [author's statement]</li>
+<li><strong>Why REST for SharePoint: throttling.</strong> SharePoint REST has its own throttling allowance, separate from Microsoft Graph's and, in the author's experience, higher. The author believes that allowance is counted per site rather than per tenant, but has no proof; this is an unverified belief, not a finding. [author's statement] The repository's own documentation says something different about the unit of the limit: &quot;every app has its own limits in a tenant, but 'multiple applications running against the same tenant share the same resource bucket, and in rare occurrences can cause rate limiting when too many applications send requests at the time', and its resource-unit limit has a tenant-wide part&quot; (<a href="throttling.html">throttling.md</a> section 2, &quot;Who feels your calls&quot;). The two statements are left side by side and not resolved here. Whichever way SharePoint counts its allowance, per site or per tenant, the point stands that calls to SharePoint REST do not draw on the same allowance as Microsoft Graph, so the collector's SharePoint work does not compete with whatever other, unknown applications and other Graph endpoints are consuming in the tenant at the same time. This part of the reason does not depend on the per-site question. [author's statement]</li>
+<li><strong>Why REST and not the Graph SDK, for Graph: independence from the host's modules.</strong> A collector that calls the API directly does not depend on a module being present, on its version, or on conflicts between module versions on a shared server. [author's statement] This is the general reason for APIs over PowerShell modules and it answers the Graph half of this decision.</li>
+<li><strong>Why Exchange Online is the exception: the author's understanding.</strong> The one module the tool depends on is the Exchange Online PowerShell module, which in the author's experience is the most temperamental of them. The author's understanding is that Exchange Online's own REST interface is not publicly documented for direct use; the author is not certain of that point. [author's statement] The code comment quoted above gives a speed reason and speaks of &quot;a hand-made call to its REST endpoint&quot;; the two statements are left side by side and not resolved here.</li>
+<li><strong>Why the Exchange module and not Microsoft Graph for Exchange data.</strong> Coverage: Graph does not expose all Exchange properties, nor all kinds of mail-enabled objects; the Exchange cmdlets do. Speed: for this data Graph is significantly slower than the Exchange module, in the author's experience. Throttling: Graph calls draw on the common Graph allowance shared with everything else using Graph in the tenant; the Exchange module does not. [author's statement]</li>
+</ul>
+<h3 id="what-it-costs">What it costs</h3>
+<ul>
+<li>The engine carries its own client: certificate assertion signing, paging, retry, throttling, the mapping of status codes to outcomes. That is code that an SDK would provide.</li>
+<li>Nothing validates a request against a model. Endpoint details that were written from documentation and not seen in an answer are marked <code>VERIFY ON TENANT</code> in the collector files; the per-feed pages quote them.</li>
+<li>SharePoint property names come back in OData form (<code>_x005f_</code>, <code>OData_</code> prefix). <code>ConvertFrom-MggSpoName</code> decodes them by hand.</li>
+<li>The Exchange path breaks the single-HTTP-layer rule: its calls are not counted in the HTTP record and no pacing applies (<a href="throttling.html">throttling.md</a> section 2, row &quot;Exchange Online&quot;). The read-only guard for it (<code>Assert-MggExoReadOnly</code>) parses the collector and refuses anything but <code>Get-*</code>, <code>*-Mgg*</code>, a function defined in the file and a short utility list. Its own comment says it guards &quot;against MISTAKES&quot;, not malice: .NET method calls are not inspected, and the real guard is the view-only Exchange role of the app registration.</li>
+<li>The module must be installed and kept current by the administrator on every host that runs an Exchange feed.</li>
+</ul>
+<h3 id="where-to-look">Where to look</h3>
+<p><code>src\lib\Mgg.Http.psm1</code> (<code>Invoke-MggApi</code>, <code>Get-MggAll</code>, <code>Get-MggToken</code>, <code>ConvertFrom-MggSpoName</code>), <code>src\lib\Mgg.Exo.psm1</code> (<code>Connect-MggExo</code>, <code>Test-MggExoAvailable</code>, <code>Assert-MggExoReadOnly</code>). Tests: <code>tests\Test-Http.ps1</code> (fake HTTP; checks <code>H1</code> to <code>H9</code>), <code>tests\Test-Exo.ps1</code> (the Exchange cmdlets are global fake functions and the module is never imported; <code>Test-MggExoAvailable</code> is steered by <code>$global:MggExoModule</code>), <code>tests\Test-Collectors.ps1</code> (<code>G2</code>), <code>tests\Test-SecurityClaims.ps1</code> (<code>C2</code>, <code>W2</code>).</p>
+<hr />
+<h2 id="the-request-budget-and-throttling">2. The request budget and throttling</h2>
+<h3 id="what-budget-means-in-the-code">What &quot;budget&quot; means in the code</h3>
+<p>There is <strong>no request quota that is spent and refilled</strong>. The engine does not count requests against a limit it knows, because the services do not publish one it could read (<a href="throttling.html">throttling.md</a> section 2: Exchange limits &quot;cannot be discovered programmatically&quot;; SharePoint does not return the IETF <code>RateLimit</code> headers). The word &quot;budget&quot; is used for four different things, all of them limits on effort rather than a stock:</p>
+<table>
+<thead>
+<tr>
+<th>Budget</th>
+<th>Setting</th>
+<th>Spent by</th>
+<th>Ends when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Retries for errors</td>
+<td><code>retries</code>, <code>backoffSeconds</code> (per call)</td>
+<td>each retry of a transport error, 408, 500, 502, 503 without <code>Retry-After</code>, 504; access denied once</td>
+<td>the retries are used: the call throws a <code>Transient</code> or <code>Denied</code> error</td>
+</tr>
+<tr>
+<td>Repeats after a refusal</td>
+<td><code>maxThrottleRetries</code> (per call)</td>
+<td>each wait-and-repeat after a 429 or a 503 with <code>Retry-After</code></td>
+<td>used up, or the told wait exceeds <code>maxThrottleWaitSeconds</code>: the call throws <code>Throttled</code></td>
+</tr>
+<tr>
+<td>Longest wait</td>
+<td><code>maxThrottleWaitSeconds</code></td>
+<td>a cooldown</td>
+<td>a longer wait is refused, not served</td>
+</tr>
+<tr>
+<td>Time of a visit feed</td>
+<td><code>visitBudgetMinutes</code>, <code>collectors.&lt;name&gt;.budgetMinutes</code>, <code>-BudgetMinutes</code></td>
+<td>wall-clock time of one feed in one pass</td>
+<td>the feed ends between two items (<code>ended=budget</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>The budgets of a call are renewed at the next call: a test pins that (&quot;the retry budget is per call: the next call repeats once again&quot;, <code>tests\Test-Http.ps1</code> <code>H6</code>). The visit-feed time budget is renewed at the next pass.</p>
+<h3 id="what-the-code-does-1">What the code does</h3>
+<p><code>Invoke-MggApi</code> resolves its settings in this order: the active policy of the feed (header key <code>policy</code>), the connector's own keys, the connector's <code>profile</code>, the module default (<code>Get-MggSetting</code>). Then, per call:</p>
+<ol>
+<li>If the connector's cooldown bucket is cooling: wait the rest when it is at most <code>maxThrottleWaitSeconds</code>, otherwise throw <code>Throttled</code> without making the call. The bucket is <code>&lt;connector&gt;</code> or <code>&lt;connector&gt;|&lt;policy&gt;</code>, so a throttled feed on a policy does not stop other feeds of the same connector (<code>Get-MggBucket</code>).</li>
+<li>If a gap is set (<code>minIntervalMs</code>, or the learned gap under <code>pacing: adaptive</code>, <code>Step-MggPacing</code>), wait for what is missing since the start of the previous call in the bucket.</li>
+<li>Send. A 401 refreshes the token and repeats once.</li>
+<li>A <strong>refusal</strong> is a 429, or a 503 that carries <code>Retry-After</code>. The wait is the header (seconds or an HTTP date) or <code>defaultCooldownSeconds</code>, clamped to 1 to 3600 (<code>Get-MggRetryAfter</code>). The bucket is set cooling (<code>Set-MggCooldown</code>). If the wait is at most <code>maxThrottleWaitSeconds</code> and fewer than <code>maxThrottleRetries</code> repeats were made, the engine waits the <strong>full</strong> time and repeats. Otherwise it throws a <code>Throttled</code> error with <code>RetryAfterSec</code>.</li>
+<li>Other failures: 403 and a second 401 are <code>Denied</code> and are repeated once after the first backoff step; transport errors, 408, 500, 502, 504 and a 503 without <code>Retry-After</code> are <code>Transient</code> and retried with <code>backoffSeconds</code> up to <code>retries</code>; 404, 410, 423 and other 4xx are <code>Terminal</code> and thrown at once.</li>
+</ol>
+<p>Defaults and the three shipped profiles (<code>$script:Defaults</code>, <code>$script:Profiles</code>; the same numbers are in <code>config\mgg.example.json</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>gentle</th>
+<th>balanced (module default)</th>
+<th>aggressive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>minIntervalMs</code></td>
+<td>500</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>retries</code></td>
+<td>5</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>backoffSeconds</code></td>
+<td>5, 15, 30, 60, 120</td>
+<td>2, 5, 10</td>
+<td>1, 3</td>
+</tr>
+<tr>
+<td><code>defaultCooldownSeconds</code></td>
+<td>120</td>
+<td>60</td>
+<td>30</td>
+</tr>
+<tr>
+<td><code>maxThrottleWaitSeconds</code></td>
+<td>300</td>
+<td>120</td>
+<td>60</td>
+</tr>
+<tr>
+<td><code>maxThrottleRetries</code></td>
+<td>5</td>
+<td>3</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>When the budget runs out in the middle of a run</strong>, the outcome depends on the shape (<code>Get-MggOutcome</code> maps <code>Throttled</code> to the outcome <code>Retry</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>What happens</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sweep</td>
+<td>the load ends <code>Failed</code>; rows already flushed stay in the landing table but no <code>_Current</code> view shows them; the previous <code>Complete</code> load stays current; the next pass tries again; log <code>WARN throttle</code>, then <code>ERROR load</code></td>
+<td><code>Invoke-MggSweepFeed</code></td>
+</tr>
+<tr>
+<td>delta</td>
+<td>the load ends <code>Failed</code>; the saved state is unchanged, so the next run repeats from the old link</td>
+<td><code>Invoke-MggSweepFeed</code>, <code>Complete-MggLoad</code></td>
+</tr>
+<tr>
+<td>visit</td>
+<td>the item gets outcome <code>Retry</code>: no attempt is used, due again after the told seconds (1 to 3600, default 60); when that wait exceeds <code>maxThrottleWaitSeconds</code>, the feed ends for this pass (<code>ended=throttled</code>), the load is <code>Complete</code> or <code>Partial</code> by its items, exit code 0</td>
+<td><code>Invoke-MggVisitFeed</code>, <code>Set-MggVisitItem</code></td>
+</tr>
+<tr>
+<td>any, before the feed starts</td>
+<td>a feed whose connector is cooling for longer than <code>maxThrottleWaitSeconds</code> is skipped for this pass (<code>WARN throttle ... action=skipped</code>)</td>
+<td><code>Invoke-MggPass</code></td>
+</tr>
+<tr>
+<td>visit, access denied</td>
+<td>three items in a row that end <code>Denied</code> stop the feed for the pass (<code>ended=denied</code>, load <code>Partial</code>, exit code 1)</td>
+<td><code>Invoke-MggVisitFeed</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="why-1">Why</h3>
+<ul>
+<li><strong>A <code>Retry-After</code> is always waited in full.</strong> SharePoint documents that throttled requests count against the limits, so retrying early makes it worse, and requires the header to be obeyed. [<code>docs\throttling.md</code> section 2, row &quot;SharePoint Online <code>Retry-After</code>&quot;; section 4: &quot;The engine never takes a wait away&quot;; test <code>P2</code> &quot;after a refusal the Retry-After (30 s) is waited in full, before anything else&quot;]</li>
+<li><strong>Pacing only changes the gap after a wait, never the wait.</strong> [comment on <code>Step-MggPacing</code>: &quot;This function can only change the gap that follows that wait, never shorten the wait&quot;; <code>tests\Test-Throttle.ps1</code> <code>P1</code> &quot;the Retry-After of the observation is returned in full, whatever the pace does&quot;]</li>
+<li><strong>Access denied is repeated once only.</strong> [comment in <code>Invoke-MggApi</code>: &quot;a missing permission does not get better with the full backoff ladder, and on a visit feed that ladder would be paid for every item&quot;]</li>
+<li><strong>Cooldown is per connector and policy.</strong> [<code>DESIGN.md</code> section 5: &quot;So a throttled feed on a policy does not stop other feeds on the same connector&quot;; test <code>H8</code> &quot;cooldown set for graph ..., not for the others&quot;]</li>
+<li><strong>Three profiles, with <code>balanced</code> equal to the old behaviour.</strong> [comment above <code>$script:Profiles</code>: &quot;'balanced' is exactly the module default, so a tenant that names no profile behaves as it always did&quot;; test <code>R1</code> &quot;balanced by name gives the same numbers as no profile&quot;]</li>
+<li><strong>Three access-denied items stop a feed.</strong> [comment in <code>Invoke-MggVisitFeed</code>: &quot;the app lacks the permission, and the next item will not fare better ... a missing permission costs three calls and one clear log line, not one failure per item&quot;]</li>
+<li><strong>Why a feed gives up on a long refusal instead of sleeping.</strong> Evident from the code: the runner is one process making one call at a time (<a href="throttling.html">throttling.md</a> section 5: &quot;The engine stays one process with one call at a time&quot;), so a sleep of up to 3600 seconds would idle every other feed, whereas ending the feed lets the next feed run and the item is due again. The documents state the behaviour (<code>docs\throttling.md</code> section 4: &quot;it ends a feed for the pass when a refusal asks for more than 60 seconds (the feed is tried again at the next pass)&quot;) and not this reason; it is repeated in the open questions.</li>
+<li><strong>Why a time budget for visit feeds.</strong> [comments in <code>collectors\graph-service-principal-owners.ps1</code>: &quot;Use a time budget (visitBudgetMinutes) on a large tenant; each item's state is saved with its rows, so the next pass resumes where this one stopped&quot;; comment in <code>Invoke-MggPass</code>: visit feeds run &quot;the one whose last load started longest ago first ... so that feeds with a time budget take turns&quot;]</li>
+<li><strong>Why the numbers of the profiles, the pacing constants (x2, x1.25, 20 quiet calls) and the 3600 s clamp.</strong> Reason not recorded.</li>
+</ul>
+<h3 id="what-it-costs-1">What it costs</h3>
+<ul>
+<li><code>aggressive</code> has no gap between calls and gives up on a refusal of more than 60 seconds; it &quot;is the one that gets refused&quot; and uses a larger share of a limit that other applications of the tenant share (<a href="throttling.html">throttling.md</a> section 4).</li>
+<li><code>gentle</code> allows at most two calls a second plus long waits; a first full load of a large tenant &quot;may need days&quot;.</li>
+<li>SharePoint sends no early signal, so adaptive pacing learns from refusals only.</li>
+<li>Exchange calls are not counted and not paced.</li>
+<li>A throttled sweep fails as a whole; there is no partial sweep. A visit feed loses nothing, because each item's state is saved with its rows.</li>
+<li>Limits are shared with other applications of the tenant; pushing to the limit &quot;can be felt by other applications&quot; (<a href="throttling.html">throttling.md</a> section 2).</li>
+</ul>
+<h3 id="where-to-look-1">Where to look</h3>
+<p><code>src\lib\Mgg.Http.psm1</code>: <code>Invoke-MggApi</code>, <code>Get-MggRetryAfter</code>, <code>Get-MggSetting</code>, <code>Get-MggBucket</code>, <code>Set-MggCooldown</code>, <code>Get-MggCooldown</code>, <code>Wait-Mgg</code>, <code>Step-MggPacing</code>, <code>Get-MggPaceStart</code>, <code>Get-MggOutcome</code>. <code>src\Invoke-Mgg.ps1</code>: <code>Get-MggBudget</code>, <code>Get-MggMaxWait</code>, <code>Invoke-MggVisitFeed</code>, <code>Invoke-MggPass</code>. Documents: <a href="throttling.html">throttling.md</a>, <a href="examples/graph-throttling.html">examples/graph-throttling.md</a>. Tests: <code>tests\Test-Http.ps1</code> (<code>H5</code> to <code>H8</code>: 401 refresh, denied, transient, refusal, boundary at <code>maxThrottleWaitSeconds</code>), <code>tests\Test-Policy.ps1</code> (named policies and buckets), <code>tests\Test-Throttle.ps1</code> (<code>T1</code> counting, <code>P1</code> and <code>P2</code> pacing, <code>R1</code> profiles), <code>tests\Test-Runner.ps1</code> (<code>B1</code> and <code>B2</code>: time budget, <code>-BudgetMinutes</code>, resume).</p>
+<hr />
+<h2 id="certificate-sign-in-no-client-secret-for-sharepoint-sealed-secrets">3. Certificate sign-in, no client secret for SharePoint, sealed secrets</h2>
+<h3 id="what-the-code-does-2">What the code does</h3>
+<ul>
+<li><strong>Default sign-in is client credentials with a certificate assertion.</strong> <code>Get-MggToken</code> builds a JWT (<code>alg</code> RS256, <code>x5t</code> = certificate hash, <code>aud</code> = token endpoint, <code>iss</code> = <code>sub</code> = client id, <code>jti</code>, <code>exp</code> 10 minutes ahead), signs it with the RSA private key (<code>Get-MggCertificate</code> finds it by <code>auth.thumbprint</code> in <code>LocalMachine\My</code> or <code>CurrentUser\My</code>, or loads <code>auth.pfxPath</code> with the password named by <code>auth.pfxPasswordEnv</code>, <code>EphemeralKeySet</code> on Windows and Linux) and posts it to <code>https://login.microsoftonline.com/&lt;tenant&gt;/oauth2/v2.0/token</code>. The token is cached in memory per <code>clientId|scope</code> and reused while at least five minutes are left. Nothing is written to disk.</li>
+<li><strong>A client secret is an alternative for <code>graph</code>, <code>powerbi</code> and the default block.</strong> An <code>auth</code> block holds exactly one method (<code>Test-MggAuthBlock</code>). The secret is stored only as sealed text (<code>mggseal:v1:...</code>), opened for the token request and cleared (<code>Get-MggClientSecretText</code>).</li>
+<li><strong>SharePoint and Exchange refuse a client secret.</strong> <code>Get-MggToken</code> throws for connector <code>spo</code> (&quot;SharePoint app-only sign-in needs a certificate; a client secret cannot be used for it&quot;); <code>Connect-MggExo</code> throws the same for Exchange.</li>
+<li><strong>Per-connector apps.</strong> <code>connectors.&lt;name&gt;.auth</code> is laid over the default <code>auth</code> block (<code>Get-MggAuth</code>), so one app registration per service is possible.</li>
+<li><strong>Sealing.</strong> <code>src\lib\Mgg.Seal.psm1</code> seals a value with the sign-in certificate: an RSA PKCS#1 v1.5 SHA-256 signature over <code>mgg-seal-v1|&lt;thumbprint&gt;|&lt;salt&gt;</code> is the key material; HKDF-SHA256 turns it into a 256-bit key; AES-256-GCM encrypts with the setting name as associated data. The signature is made twice and compared; a provider that randomises padding, or an ECDSA key, is refused. Format: <code>mggseal:v1:&lt;thumbprint&gt;:&lt;salt&gt;:&lt;nonce&gt;:&lt;tag&gt;:&lt;ciphertext&gt;</code>. <code>Resolve-MggSecretSetting</code> opens it in memory and refuses plain text unless <code>allowPlainSecrets</code> is true (default false). <code>tools\Protect-MggSecret.ps1</code> seals; the console's Configuration page seals through the same code.</li>
+<li><strong>Where sealed text lives.</strong> In the config file (<code>config\mgg.json</code>, git-ignored) under the setting named at sealing time (<code>auth.clientSecret</code>, <code>connectors.&lt;name&gt;.auth.clientSecret</code>). The certificate stays in the host's certificate store.</li>
+</ul>
+<h3 id="why-2">Why</h3>
+<ul>
+<li><strong>Certificate, not secret, for the default sign-in.</strong> A non-exportable private key cannot be taken off the host; a secret is a string that &quot;can be copied and used from any machine&quot;. [<code>docs\security-assessment.md</code> section 4, &quot;A certificate is still preferred, and the risk is real&quot;]</li>
+<li><strong>SharePoint never uses a client secret.</strong> SharePoint REST app-only rejects an Entra client-secret token; it needs a certificate. The code refuses with a clear message instead of letting the sign-in fail at the service. [comment in <code>Get-MggToken</code>; <code>docs\architecture.md</code> section 7: &quot;SharePoint REST and the Exchange module both need a certificate&quot;; <code>docs\collectors\spo-site-admin.md</code> quotes the Microsoft page cited in the collector]</li>
+<li><strong>Exchange refuses a secret.</strong> [<code>Connect-MggExo</code> message and <code>docs\architecture.md</code> section 7]</li>
+<li><strong>Why sealing derives the key from a signature.</strong> The sign-in key is usually signing-only and not exportable, so a value cannot be encrypted to the certificate (RSA decryption answers &quot;Access denied&quot;); an RSA PKCS#1 v1.5 signature is deterministic, so a key can be derived from it. [comment at the top of <code>src\lib\Mgg.Seal.psm1</code>]</li>
+<li><strong>Sign twice, refuse ECDSA.</strong> [same comment: &quot;ECDSA signatures are not deterministic and cannot be used&quot;; <code>docs\security-assessment.md</code>, &quot;The determinism assumption, and the check&quot;]</li>
+<li><strong>The sealing tool has no parameter for the secret.</strong> &quot;A secret given on the command line lands in shell history and in process lists.&quot; [<code>.DESCRIPTION</code> of <code>tools\Protect-MggSecret.ps1</code>]</li>
+<li><strong>The setting name is bound into the text.</strong> A sealed value does not open under another name. [<code>tools\Protect-MggSecret.ps1</code> <code>.PARAMETER Name</code>; <code>tests\Test-Seal.ps1</code> &quot;wrong name&quot;]</li>
+<li><strong><code>allowPlainSecrets</code> exists, default false, &quot;for tests only&quot;.</strong> [<code>docs\security-assessment.md</code> section 4]</li>
+<li><strong>Why both sign-in methods exist for Graph and Power BI.</strong> Which method an organisation may use is a matter of its own policy; the tool does not decide that for it. Certificates are the recommended method. [author's statement] What the code enforces stays as described above: SharePoint and Exchange refuse a secret, and a secret is sealed before use.</li>
+</ul>
+<h3 id="what-it-costs-2">What it costs</h3>
+<ul>
+<li>Sealed text is tied to one thumbprint: a new sign-in certificate means sealing again (<a href="security-assessment.html">security-assessment.md</a>, &quot;Rotation&quot;).</li>
+<li>It protects a copied config, a backup or a repository leak. It does not protect against code running as the account that can use the key: such code can ask the key to sign and so open every sealed value, as the engine's own sign-in can.</li>
+<li>ECDSA certificates cannot be used for sealing.</li>
+<li>A secret sign-in is weaker than a certificate and exposed to anyone who ever saw it typed or shown.</li>
+<li>The certificate must be present on every host that runs the engine, in <code>LocalMachine\My</code> or <code>CurrentUser\My</code>, or as a PFX with its password in an environment variable.</li>
+</ul>
+<h3 id="where-to-look-2">Where to look</h3>
+<p><code>src\lib\Mgg.Http.psm1</code> (<code>Get-MggToken</code>, <code>Get-MggAuth</code>, <code>Get-MggCertificate</code>, <code>Test-MggAuthBlock</code>, <code>Get-MggClientSecretText</code>, <code>Hide-MggSecretText</code>), <code>src\lib\Mgg.Seal.psm1</code> (<code>Protect-MggSecret</code>, <code>Unprotect-MggSecret</code>, <code>Resolve-MggSecretSetting</code>), <code>tools\Protect-MggSecret.ps1</code>. Tests: <code>tests\Test-Http.ps1</code> (<code>H1</code> assertion verifies against the certificate and not another; <code>H2</code> PFX), <code>tests\Test-ClientSecret.ps1</code>, <code>tests\Test-Seal.ps1</code> (round trip, wrong name, wrong certificate, damaged text, ECDSA, no value in any error text), <code>tests\Test-SecurityClaims.ps1</code> (<code>S1</code> to <code>S3</code>, <code>Z1</code> to <code>Z4</code>).</p>
+<hr />
+<h2 id="read-only-by-construction">4. Read-only by construction</h2>
+<h3 id="what-the-code-does-3">What the code does</h3>
+<p>Four independent layers, from the engine to the tenant:</p>
+<ol>
+<li><strong>The HTTP layer refuses any method but GET</strong> before a token is requested and before anything leaves the process, unless the caller passes <code>-ReadPost</code>. The refusal is a <code>Terminal</code> <code>MggHttpError</code> with the text <code>read-only: &lt;method&gt; is refused</code>.</li>
+<li><strong>Exactly two collectors use <code>-ReadPost</code>:</strong> <code>collectors\graph-room-schedule.ps1</code>, <code>POST /users/{room}/calendar/getSchedule</code>, because Graph offers free/busy only as a POST, and <code>collectors\powerbi-scan.ps1</code>, <code>POST /admin/workspaces/getInfo</code>, because the Power BI scanner takes its list of workspaces only as a POST. Neither call changes anything in the tenant; <code>-ReadPost</code> opens POST and no other method.</li>
+<li><strong>Permission names are checked.</strong> A collector's header <code>permissions:</code> line is parsed (<code>Get-MggPermissionToken</code>, <code>Get-MggPermissionTable</code> in <code>src\lib\Mgg.Setup.psm1</code>). <code>tests\Test-SecurityClaims.ps1</code> check <code>P1</code> accepts only names containing <code>.Read.</code> or <code>.ReadBasic.</code>, refuses any name containing <code>write</code>, <code>send</code>, <code>manage</code>, <code>fullcontrol</code> or <code>readwrite</code>, and allows three named exceptions with a reason each: <code>Exchange.ManageAsApp</code> (only <code>exo-*</code>, header must say &quot;view-only Exchange role&quot;), <code>Sites.FullControl.All</code> (six named SharePoint collectors) and <code>Calendars.ReadBasic.All</code> (only <code>graph-room-schedule</code>).</li>
+<li><strong>Exchange collectors are parsed.</strong> <code>Assert-MggExoReadOnly</code> runs at load time; a refused collector is logged <code>feed action=invalid</code> and not run.</li>
+</ol>
+<p>The tests that pin it are static and run offline: no <code>-Method</code>, <code>-Body</code> or <code>-ReadPost</code> in any collector except the allow-listed line (<code>W1</code>, <code>Test-Collectors.ps1</code> <code>G2</code>); no Exchange, Graph, SharePoint or Entra write cmdlet in <code>src\</code> (<code>W2</code>); the only POST in <code>src\</code> is the token request (<code>W3</code>); every <code>exo</code> collector passes the guard (<code>W4</code>); a runtime check that a non-GET call is refused with zero HTTP calls (<code>Test-Http.ps1</code> <code>H9</code>).</p>
+<h3 id="why-3">Why</h3>
+<ul>
+<li><strong>The refusal sits in the one function that all calls pass.</strong> [comment in <code>Invoke-MggApi</code>: &quot;Rule 2: read-only. Checked before anything leaves the process, the token request included&quot;; <code>DESIGN.md</code> rule 2]</li>
+<li><strong><code>-ReadPost</code> is a statement by the caller, not a check of what the POST does,</strong> so the test pins who may pass it. [<code>docs\security-assessment.md</code> section 1, row &quot;Method guard&quot;]</li>
+<li><strong>The Exchange guard is for mistakes (a copied <code>Set-Mailbox</code> line); the real guard is the view-only role.</strong> [comment on <code>Assert-MggExoReadOnly</code>]</li>
+<li><strong>Named permission exceptions need a reason and appear in the document.</strong> [<code>tests\Test-SecurityClaims.ps1</code>, comment above <code>$PermissionExceptions</code>; check <code>P2</code>]</li>
+<li><strong><code>Sites.FullControl.All</code> for six SharePoint feeds.</strong> &quot;Reading owners, roles and permissions of a site through SharePoint REST as an app requires full control according to Microsoft's documentation, and the author's own test with <code>Sites.Manage.All</code> confirmed that the narrower permission is not enough.&quot; Whether <code>Sites.Selected</code> with read access serves these endpoints &quot;has not been verified on a tenant&quot;. [<code>docs\security-assessment.md</code> section 9, item 1; section 2]</li>
+</ul>
+<h3 id="what-it-costs-3">What it costs</h3>
+<ul>
+<li>A collector is PowerShell that the runner compiles and runs in its own process (<code>[scriptblock]::Create</code> in <code>Mgg.Collector.psm1</code>). The tests prove that the shipped collectors are read-only; they cannot prove it for a file someone adds later. Collector files, publisher modules and store provider modules are code run with the runner's rights; there is no signature check (<a href="security-assessment.html">security-assessment.md</a> sections 1 and 9).</li>
+<li><code>Sites.FullControl.All</code> is broader than the use: the code sends only GET, but the permission would allow writes if the certificate were misused. A tenant that does not accept this leaves the six feeds out.</li>
+<li>The Exchange guard does not inspect .NET method calls.</li>
+<li><code>P1</code> accepts any <code>.Read.</code> name, so on its own it would not catch a new read permission for content the product is meant not to read; check <code>P4</code> closes that gap (decision 14).</li>
+</ul>
+<h3 id="where-to-look-3">Where to look</h3>
+<p><code>src\lib\Mgg.Http.psm1</code> (<code>Invoke-MggApi</code>), <code>collectors\graph-room-schedule.ps1</code>, <code>src\lib\Mgg.Exo.psm1</code> (<code>Assert-MggExoReadOnly</code>), <code>src\lib\Mgg.Setup.psm1</code>. Tests: <code>tests\Test-SecurityClaims.ps1</code> (<code>P0</code> to <code>P3</code>, <code>W1</code> to <code>W4</code>; <code>-PrintTable</code> prints the permissions table), <code>tests\Test-Http.ps1</code> (<code>H9</code>), <code>tests\Test-Collectors.ps1</code> (<code>G2</code>), <code>tests\Test-Exo.ps1</code> (<code>G1</code> to <code>G4</code>: <code>Set-Mailbox</code>, <code>Remove-</code>, <code>New-</code>, <code>Add-</code>, <code>Enable-</code> refused; <code>&amp;</code> or <code>.</code> with a variable refused). Document: <a href="security-assessment.html">security-assessment.md</a>.</p>
+<hr />
+<h2 id="the-collector-shapes-sweep-visit-delta">5. The collector shapes: sweep, visit, delta</h2>
+<h3 id="what-the-code-does-4">What the code does</h3>
+<p>A collector declares one shape in its header (<code>shape: sweep | visit | delta</code>). The runner (<code>src\Invoke-Mgg.ps1</code>) schedules them differently.</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Runs</th>
+<th><code>$Item</code></th>
+<th>Unit of commit</th>
+<th>State kept between runs</th>
+<th><code>_Current</code> shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sweep</td>
+<td>once per load</td>
+<td><code>$null</code></td>
+<td>rows flushed every 500 (<code>-FlushAt 500</code>); the load becomes <code>Complete</code> only when the code returns without an exception</td>
+<td>none; the next load replaces the view's content</td>
+<td>rows of the newest <code>Complete</code> load</td>
+</tr>
+<tr>
+<td>visit</td>
+<td>once per item of the <code>keys:</code> list</td>
+<td><code>@{ key; attempt }</code></td>
+<td>one transaction per item: its rows and its new state (<code>Write-MggRows</code> and <code>Set-MggVisitItem</code>)</td>
+<td>table <code>VisitItem</code>: <code>Status</code>, <code>Attempts</code>, <code>DueUtc</code>, <code>Present</code>, <code>LastLoadId</code>, <code>LastSuccessUtc</code></td>
+<td>per item, rows of its last successful load, <code>Present = 1</code> only</td>
+</tr>
+<tr>
+<td>delta</td>
+<td>once per load</td>
+<td><code>$null</code></td>
+<td>last rows, <code>Complete</code> and the new state in one transaction</td>
+<td><code>Meta</code> key <code>State:&lt;feed&gt;</code> (JSON, at most 1 MB)</td>
+<td>latest row per identity since the newest <code>Complete</code> baseline, removals left out</td>
+</tr>
+</tbody>
+</table>
+<p>Order in a pass: sweeps and delta feeds first, by name, then visit feeds, the one whose last load started longest ago first (<code>Invoke-MggPass</code>).</p>
+<p><strong>Visit details.</strong> <code>Sync-MggVisitItems</code> adds new keys as <code>Queued</code>, due now, and sets <code>Present = 0</code> for keys no longer returned. <code>Get-MggDueVisitItems</code> returns present items due now, oldest first, at most <code>-MaxItems</code> (default <code>runner.maxItemsPerPass</code>, 500). A pass with no due item starts no load. An item is due again after the feed's cadence. Outcomes <code>Done</code>, <code>Fail</code>, <code>Error</code>, <code>Retry</code> follow the table in decision 23.</p>
+<p><strong>Resume after an interrupted run.</strong> There is no checkpoint file. The next <code>Start-MggLoad</code> marks every older <code>Running</code> load of the feed <code>Abandoned</code> (error text <code>abandoned: a newer load of the feed started</code>). Items finished before the interruption have their state and rows committed already; items not yet visited are still <code>Queued</code> or due; so the next pass takes &quot;the items that are left&quot; ([comment in <code>Invoke-MggVisitFeed</code>]). A sweep that was interrupted left a <code>Running</code> load and some flushed rows that no view shows; the next load starts from the beginning. A delta feed repeats from its old link.</p>
+<p><strong><code>maxItemsPerPass</code> and the time budget.</strong> Both end a visit feed between items. The load is <code>Complete</code> (or <code>Partial</code> when an item ended <code>Error</code>) and exit code 0; the ledger records nothing more except <code>ended=budget</code> in the log. At least one item is done per pass.</p>
+<h3 id="why-4">Why</h3>
+<ul>
+<li><strong>Sweep when one paged call gives everything; visit when it takes one call per object.</strong> [<code>docs\writing-a-collector.md</code>, &quot;The shapes, and how to choose&quot;: &quot;Ask one question: does the API give you everything in one paged call?&quot;]</li>
+<li><strong>A failed or half-finished sweep never replaces the last good data in a report.</strong> [<code>docs\writing-a-collector.md</code>; check <code>Test-Delta.ps1</code> <code>T3</code> &quot;a Running load is not shown&quot;]</li>
+<li><strong>A visit's rows and state commit together, so an item has either all its rows or none.</strong> [<code>docs\writing-a-collector.md</code>; comment &quot;the item's rows and its new state: both or neither&quot; in <code>Invoke-MggVisitFeed</code>]</li>
+<li><strong>A visit rather than <code>$expand</code>.</strong> The owners of an application or group are a short list, but &quot;an expand on a list is limited (the docs give no number; 20 is the usual limit) and silently cuts a longer list. One call per application is exact.&quot; [comment in <code>collectors\graph-application-owners.ps1</code>; the same reasoning in <code>graph-group-owners.ps1</code>]</li>
+<li><strong>A visit is built on a sweep.</strong> &quot;The sweep is the single place that knows what exists, and the visit collectors only ask 'for each thing in that list, look more closely'.&quot; [<code>docs\writing-a-collector.md</code>]</li>
+<li><strong>A header-only visit (<code>uri</code> with <code>{key}</code>) makes one call per item so that one bad item is parked alone.</strong> [<code>DESIGN.md</code> section 3, <code>uri</code>]</li>
+<li><strong>Delta exists for services that can tell what changed since the last call.</strong> [<code>docs\writing-a-collector.md</code>; <code>collectors\graph-groups.ps1</code>]</li>
+<li><strong>Abandoned loads are marked, not deleted,</strong> so the ledger shows every run. [evident from code: <code>Start-MggLoad</code> updates <code>Status</code> and <code>Error</code> of the old row]</li>
+<li><strong>Why visit feeds are capped per pass by item count (<code>maxItemsPerPass</code>, default 500).</strong> Reason not recorded. What the document says is how to use it: run a new collector &quot;with a small slice first&quot; (<code>-MaxItems 5</code>, <code>docs\writing-a-collector.md</code>), and Set up of the console runs the first collection with <code>-MaxItems &lt;n&gt;</code> (<code>Start-WizardRun</code> in <code>src\Start-MggConsole.ps1</code>).</li>
+</ul>
+<h3 id="what-it-costs-4">What it costs</h3>
+<ul>
+<li>A visit feed on a large directory takes many passes for one cycle. <code>graph-service-principal-owners</code> and <code>graph-app-role-assignments</code> make one call per service principal, &quot;as many as the tenant has&quot;, and say to use the time budget.</li>
+<li>Items of one feed are served one after another by one process; a slow item delays the rest.</li>
+<li>The <code>Retry</code> and <code>Error</code> ladders are per item, so a feed with many failing items costs time; three denied items in a row stop it.</li>
+<li>A sweep is all or nothing. A large sweep that is throttled late repeats from the start.</li>
+<li><code>Item</code> states in <code>VisitItem</code> stay after a key leaves the list (<code>Present = 0</code>); the <code>_Current</code> view hides them.</li>
+</ul>
+<h3 id="where-to-look-4">Where to look</h3>
+<p><code>src\Invoke-Mgg.ps1</code> (<code>Invoke-MggSweepFeed</code>, <code>Invoke-MggVisitFeed</code>, <code>Invoke-MggPass</code>), <code>src\lib\Mgg.Collector.psm1</code> (<code>Invoke-MggCollectorItem</code>, <code>ConvertFrom-MggKeysSpec</code>, <code>Get-MggKeyValue</code>), <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> (<code>Sync-MggVisitItems</code>, <code>Get-MggDueVisitItems</code>, <code>Set-MggVisitItem</code>, <code>Start-MggLoad</code>). Tests: <code>tests\Test-Store.ps1</code> (<code>load: a new Start marks the older Running load Abandoned</code>; <code>due: a Running item is left out</code>), <code>tests\Test-Runner.ps1</code> (<code>B1</code> &quot;the next pass resumes with the items that are left (and only those)&quot;; <code>P3</code> for <code>-MaxItems</code>), <code>tests\Test-Delta.ps1</code>, <code>tests\Test-Collector.ps1</code>. Document: <a href="writing-a-collector.html">writing-a-collector.md</a>.</p>
+<hr />
+<h2 id="loads-raw-landing_current-views-history">6. Loads, raw landing, <code>_Current</code> views, history</h2>
+<h3 id="what-the-code-does-5">What the code does</h3>
+<p>Every run of every collector is a row in the table <code>Load</code> (<code>src\sql\schema.sql</code>). A report reads only data of a complete load.</p>
+<table>
+<thead>
+<tr>
+<th><code>Load.Status</code></th>
+<th>Set by</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Running</code></td>
+<td><code>Start-MggLoad</code></td>
+<td>the feed is working</td>
+</tr>
+<tr>
+<td><code>Complete</code></td>
+<td><code>Complete-MggLoad</code></td>
+<td>a sweep or delta that returned without an exception; a visit load with no item ended <code>Error</code></td>
+</tr>
+<tr>
+<td><code>Partial</code></td>
+<td><code>Complete-MggLoad</code></td>
+<td>a visit load in which at least one item ended <code>Error</code>; the rows of finished items are final</td>
+</tr>
+<tr>
+<td><code>Failed</code></td>
+<td><code>Complete-MggLoad</code></td>
+<td>an exception, a refused store write, or an expired delta link</td>
+</tr>
+<tr>
+<td><code>Abandoned</code></td>
+<td>the next <code>Start-MggLoad</code> of the same feed</td>
+<td>a <code>Running</code> load that was never closed (the process died or was stopped)</td>
+</tr>
+</tbody>
+</table>
+<p>Other columns: <code>Rows</code>, <code>ItemsTotal</code>, <code>ItemsDone</code>, <code>ItemsFailed</code>, <code>Error</code>, <code>IsBaseline</code> (delta), <code>Host</code>.</p>
+<p><strong>Landing.</strong> <code>Write-MggRows</code> creates the landing table on the first write, adds a column whenever a row has a new field (<code>ALTER TABLE ... ADD COLUMN</code>), and stamps every row with <code>_RowId</code>, <code>_LoadId</code>, <code>_ItemKey</code>, <code>_CollectedUtc</code> (delta tables also <code>_Removed</code>). Values: string and number as they are; boolean 0 or 1; datetime as ISO 8601 UTC text with <code>Z</code>; hashtable or array as compact JSON text; <code>$null</code> as NULL. A table belongs to one feed (<code>FeedTable</code>).</p>
+<p><strong>Views.</strong> The sink creates <code>&lt;Table&gt;_Current</code> whenever it creates a table or adds a column (<code>Update-MggCurrentView</code>). A report never reads the landing table: it reads <code>&lt;Table&gt;_Current</code>. Shapes differ as in decision 5. The mapping from API field to column is done in views and in setup rows, not in the collector.</p>
+<p><strong>History.</strong> Landing tables keep older loads. <code>Remove-MggOldLoads</code> deletes rows of loads older than <code>runner.keepDays</code> (30) that no <code>_Current</code> view shows, once a day; ledger rows stay.</p>
+<h3 id="why-5">Why</h3>
+<ul>
+<li><strong>Dump data first.</strong> &quot;A collector writes what the API returned, every field it asked for, no customer filtering. What a deployment cares about is rows in a setup table, never code.&quot; [<code>DESIGN.md</code> rule 1; <code>docs\writing-a-collector.md</code>: &quot;the founding rule of the project: write what the API returned, every field, and leave the decision about what matters to setup rows&quot;; <code>README.md</code>: &quot;Collect first, decide later&quot;]</li>
+<li><strong>Views do the mapping, so two tenants with different needs differ in a CSV file, not in code.</strong> [<code>docs\examples\spo-propertybag.md</code>: &quot;two tenants with different keys differ only in that file&quot;]</li>
+<li><strong><code>_Current</code> shows only complete loads, so a failed load never reaches a report.</strong> [<code>docs\writing-a-collector.md</code>; <code>Test-Delta.ps1</code> <code>T3</code>]</li>
+<li><strong>No schema defined by the collector.</strong> &quot;The collector does not define a schema.&quot; [<code>docs\writing-a-collector.md</code>, &quot;Writing rows&quot;] A new property that an API starts to return is simply a new column.</li>
+<li><strong>Mixed-type values are converted by the collector.</strong> &quot;When a column could be anything (a property bag value), convert it to text yourself ... so that one column does not hold mixed types.&quot; [<code>docs\writing-a-collector.md</code>]</li>
+<li><strong>Why 30 days of history.</strong> Reason not recorded. (The HTTP record uses the same default, and the throttling page says to keep at least 28 days for the weekday heat map: <a href="throttling.html">throttling.md</a> section 1.)</li>
+<li><strong>Why ISO 8601 UTC text for time.</strong> Rule 7 of <code>DESIGN.md</code> states it (&quot;UTC everywhere (ISO 8601 with <code>Z</code>)&quot;). Evident from code: views compare times as text (<code>Mgg_KeptResult</code> in <code>schema.sql</code> compares <code>m.&quot;Value&quot; &gt; k.BuiltUtc</code>), which works only if every value has the same fixed form. The reason is not stated in a document.</li>
+</ul>
+<h3 id="what-it-costs-5">What it costs</h3>
+<ul>
+<li>Old loads multiply the landing tables: &quot;a multiple of the rows that are current&quot; (<a href="../DESIGN.html">DESIGN.md</a> section 4, join-key indexes). The disk needed grows with the rows landed, for each load that is kept.</li>
+<li>A report must always read <code>_Current</code>; reading a landing table directly would mix loads.</li>
+<li>A property bag collector &quot;writes every key and value&quot;; the landing table can therefore hold values other products stored there. Treat the table as sensitive and report from the wide view (<a href="../DESIGN.html">DESIGN.md</a> section 9).</li>
+<li>The SQLite file is not vacuumed on delete; old rows can remain in the file until it is reused (<a href="security-assessment.html">security-assessment.md</a> section 5).</li>
+</ul>
+<h3 id="where-to-look-5">Where to look</h3>
+<p><code>src\sql\schema.sql</code> (<code>Load</code>, <code>Feed_Freshness</code>), <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> (<code>Start-MggLoad</code>, <code>Complete-MggLoad</code>, <code>Write-MggRows</code>, <code>Get-MggCurrentViewSql</code>, <code>Remove-MggOldLoads</code>), <code>src\lib\Mgg.StoreCommon.psm1</code> (<code>ConvertTo-MggDbValue</code>). Tests: <code>tests\Test-Store.ps1</code>, <code>tests\Test-Delta.ps1</code> (<code>T3</code>), <code>tests\Test-Runner.ps1</code>. Documents: <a href="writing-a-collector.html">writing-a-collector.md</a>, <a href="field-guide/data-mapping.html">field-guide/data-mapping.md</a>.</p>
+<hr />
+<h2 id="the-feed-header">7. The feed header</h2>
+<h3 id="what-the-code-does-6">What the code does</h3>
+<p>A collector file starts with <code>&lt;#mgg</code>, one <code>key: value</code> per line, then <code>#&gt;</code>. <code>Read-MggCollectorFile</code> in <code>src\lib\Mgg.Collector.psm1</code> parses it. Keys are case-sensitive; an unknown key, a key twice, a missing required key or a malformed value throws, and the runner logs <code>feed action=invalid</code> and does not run that file.</p>
+<p>There are 13 keys (<code>$script:HeaderKeys</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Required</th>
+<th>What the code does with it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>yes</td>
+<td>must match <code>^[a-z][a-z0-9-]*$</code> and equal the file name; it is the feed name (<code>Feed.Name</code>, <code>-Feed</code>, <code>Feed_Freshness</code>)</td>
+</tr>
+<tr>
+<td><code>shape</code></td>
+<td>yes</td>
+<td><code>sweep</code>, <code>visit</code> or <code>delta</code>; picks the runner function and the <code>_Current</code> rule</td>
+</tr>
+<tr>
+<td><code>connector</code></td>
+<td>yes</td>
+<td>must be a connector the config knows (the keys of <code>connectors</code>) or a module connector (<code>exo</code>); picks token, base address, paging and throttling</td>
+</tr>
+<tr>
+<td><code>cadenceMinutes</code></td>
+<td>yes</td>
+<td>positive whole number; a sweep or delta is due when its newest <code>Complete</code> load started longer ago; a visit item is due again after it; the operator may override it (<code>Feed.CadenceOverride</code>)</td>
+</tr>
+<tr>
+<td><code>tables</code></td>
+<td>yes</td>
+<td>every landing table the collector may write; writing another is an error; a table belongs to one collector (the runner refuses a table declared twice)</td>
+</tr>
+<tr>
+<td><code>keys</code></td>
+<td>visit only</td>
+<td>which items to visit: the neutral form <code>from &lt;Table&gt; select &lt;Column&gt; [trim] [lower] [where ...] [batch N]</code> (parsed by <code>ConvertFrom-MggKeysSpec</code>, handed to the provider as data), or for SQLite only one <code>SELECT</code> returning <code>ItemKey</code>; if the source table does not exist yet, the feed logs <code>waiting</code></td>
+</tr>
+<tr>
+<td><code>uri</code></td>
+<td>no</td>
+<td>a header-only collector (decision 18); the file has no code</td>
+</tr>
+<tr>
+<td><code>maxAttempts</code></td>
+<td>no</td>
+<td>default 3; how many times a visit item may end <code>Error</code> before it is parked (<code>Feed.MaxAttempts</code>, <code>Set-MggVisitItem</code>)</td>
+</tr>
+<tr>
+<td><code>permissions</code></td>
+<td>no</td>
+<td>documentation for the administrator; read by <code>src\lib\Mgg.Setup.psm1</code> for the permission plan and by <code>tests\Test-SecurityClaims.ps1</code> (<code>P0</code>, <code>P1</code>, <code>D1</code>)</td>
+</tr>
+<tr>
+<td><code>purpose</code></td>
+<td>no (shipped collectors: yes, by <code>tests\Test-FeedCatalogue.ps1</code>)</td>
+<td>one plain sentence on what question the data answers; shown in <code>docs\feeds.md</code></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>no</td>
+<td>the endpoint or cmdlet in words; shown in <code>docs\feeds.md</code>; a <code>uri</code> collector needs none</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>no</td>
+<td>one line, stored in <code>Feed.Description</code></td>
+</tr>
+<tr>
+<td><code>policy</code></td>
+<td>no</td>
+<td>the name of a throttling policy for every call of this feed (<code>Set-MggHttpPolicy</code>); an undefined name skips this feed, logs it and makes the exit code 1</td>
+</tr>
+<tr>
+<td><code>identity</code></td>
+<td>delta only</td>
+<td>identity columns of every table: <code>Table(col, col), Table2(col)</code>; required for delta, an error elsewhere</td>
+</tr>
+<tr>
+<td><code>indexes</code></td>
+<td>no</td>
+<td>join-key indexes on the landing tables: <code>Table(col), Table(col, col)</code>; at most 3 columns per index and 4 indexes per table; the config key <code>collectors.&lt;name&gt;.indexes</code> adds to them</td>
+</tr>
+</tbody>
+</table>
+<p>Also at load: the code must start with <code>param($Item, $Context)</code>, except in a header-only collector; a <code>delta</code> has no <code>keys</code> and no <code>uri</code>; <code>uri</code> on a visit must contain <code>{key}</code>, on a sweep must not; a <code>uri</code> collector writes one table.</p>
+<h3 id="why-6">Why</h3>
+<ul>
+<li><strong>The header is parsed, not executed,</strong> so the runner can register, schedule and check a feed without running its code. [evident from code: <code>Read-MggCollectorFile</code> uses a regular expression and the PowerShell parser, not execution]</li>
+<li><strong>Unknown keys are an error.</strong> [comment in <code>DESIGN.md</code> section 3: &quot;unknown keys are an error&quot;; <code>Test-Collector.ps1</code>] A misspelt <code>cadenceMinute</code> therefore cannot silently change nothing.</li>
+<li><strong>At most 4 indexes per table, 3 columns per index.</strong> &quot;every index costs storage and slows every load&quot; [message in <code>Read-MggCollectorFile</code>; <code>docs\writing-a-collector.md</code>: &quot;an index is storage (about 30 bytes per row, old loads included) and a little time on every load&quot;]</li>
+<li><strong><code>permissions</code> is documentation but is enforced by a test,</strong> so a collector cannot change its permission, or a new one appear, without the table in <code>security-assessment.md</code> being regenerated. [<code>docs\security-assessment.md</code> section 2; check <code>D1</code>]</li>
+<li><strong><code>keys</code> in a neutral form.</strong> The older form is a SQL <code>SELECT</code>, which only SQLite understands; the neutral form &quot;goes to the provider as data: no collector holds SQL any more&quot;. [<code>DESIGN.md</code> section 4a, &quot;What stays neutral and what a provider translates&quot;]</li>
+<li><strong><code>name</code> equals the file name.</strong> Reason not recorded; it is checked (<code>Read-MggCollectorFile</code>: &quot;name ... is not the file name&quot;).</li>
+</ul>
+<h3 id="what-it-costs-6">What it costs</h3>
+<ul>
+<li>The header is a hand-written text format with its own parser; its limits (one value per line, no continuation) are the parser's limits.</li>
+<li>A collector file that does not parse is skipped with an error at every pass.</li>
+<li><code>keys</code> in the neutral form cannot say joins, expressions or computed keys; such a collector keeps the SQLite-only form or reads a view a pack made (<a href="../DESIGN.html">DESIGN.md</a> section 3).</li>
+</ul>
+<h3 id="where-to-look-6">Where to look</h3>
+<p><code>src\lib\Mgg.Collector.psm1</code> (<code>Read-MggCollectorFile</code>, <code>ConvertFrom-MggKeysSpec</code>), <code>src\Invoke-Mgg.ps1</code> (registration loop, near <code>Register-MggFeed</code>). Tests: <code>tests\Test-Collector.ps1</code> (<code>H1</code> to <code>H8</code>; <code>H8</code> &quot;every file in collectors\ has a valid header&quot;), <code>tests\Test-Indexes.ps1</code>, <code>tests\Test-Delta.ps1</code>, <code>tests\Test-UriSweep.ps1</code>, <code>tests\Test-StoreProvider.ps1</code> (<code>K5</code>: the neutral form gives the same keys as the SQL each visit collector had). Document: <a href="writing-a-collector.html">writing-a-collector.md</a>, section &quot;The header&quot;.</p>
+<hr />
+<h2 id="the-store-seam">8. The store seam</h2>
+<h3 id="what-the-code-does-7">What the code does</h3>
+<p>The engine imports <code>src\lib\Mgg.Store.psm1</code>, which holds no SQL and no driver. It forwards each store call to the <strong>active provider</strong>, a module that exports the names of the contract <code>src\lib\Mgg.StoreContract.psd1</code> (<code>Version = 1</code>: 99 required names in 13 groups, 22 optional, 10 neutral). The built-in provider is <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> and is used when the config names none. <code>src\lib\Mgg.Store.Forwarders.ps1</code> is generated by <code>tools\New-MggStoreForwarders.ps1</code> (<code>-Check</code> verifies) so that parameter binding is the same whichever provider runs. Config: <code>store: { provider, providerPath, settings }</code>; <code>providerPath</code> is required for any name but <code>sqlite</code> and refused for <code>sqlite</code>; a bad block stops the run before the first feed (exit 2). A provider module is imported with <code>-Scope Local</code> inside a function and called through its module object, so its functions cannot shadow the engine's. It may not take the name of an engine module.</p>
+<p><strong>What the SQLite provider does.</strong></p>
+<ul>
+<li>Opens with <code>PRAGMA journal_mode=WAL</code> and <code>PRAGMA busy_timeout=10000</code>; applies <code>schema.sql</code> when <code>Meta</code> is missing, otherwise <code>Update-MggSchema</code> adds the columns added since; pooling is off so <code>Close-MggStore</code> releases the file.</li>
+<li>Holds all SQL as text in <code>$script:Sql</code> or in <code>Get-Mgg*Sql</code> functions.</li>
+<li>Transactions: <code>Use-MggTransaction</code> commits or rolls back and rethrows; a nested call joins the outer one, and a failed inner one makes the outer unable to commit.</li>
+<li>Batching: the sink <code>Write-MggRows</code> runs in one transaction per call; the runner calls it every 500 rows for a sweep or delta, and once per item in the same transaction as the item's state for a visit.</li>
+<li><code>-ReadOnly</code> opens the file in SQLite read-only mode (export, publisher <code>GetRows</code>).</li>
+<li>Kept results are built in a scratch database via <code>ATTACH</code> and swapped by a short rename (decision 9).</li>
+</ul>
+<p><strong>The demo marker.</strong> A demo store (<code>tools\New-MggDemoStore.ps1</code>) carries the <code>Meta</code> key <code>DemoMarker</code> (JSON: <code>demo</code>, <code>builtUtc</code>, <code>generator</code>). <code>Mgg.Store.psm1</code> has <code>Get-MggDemoMarker</code> (reads it with the provider's <code>Get-MggMeta</code>), <code>Set-MggDemoMarker</code> (called only by the demo builder) and <code>Get-MggDemoSource</code> (<code>config</code>, <code>store</code>, <code>both</code> or none). The console (<code>Initialize-Store</code>) and the runner (<code>Invoke-Mgg.ps1</code>, before <code>-List</code> and the exit-6 check) open the store once and read the marker; demo mode is the config's <code>&quot;demo&quot;: true</code> OR the marker, and the marker wins over <code>&quot;demo&quot;: false</code>. No function removes it. A second dialect needs no new member: it stores <code>Meta</code> keys already.</p>
+<p><strong>What a second dialect must implement.</strong> The 99 required names (<code>docs\architecture.md</code> section 4 and <code>docs\throttling.md</code> section 6 list the groups), the <code>HttpMinute</code> table with its six <code>Http_*</code> views, the visible content of <code>&lt;Table&gt;_Current</code> and the purge rules, the lock (<code>Lock-MggStore</code>, exit code 3 when held), <code>Invoke-MggKeysQuery</code> and <code>Install-MggViewText</code> (the only two places that run SQL an operator wrote), and the kept-result build and swap. Report packs (<code>views.sql</code>) are dialect-specific; a new store needs its own copy of each pack.</p>
+<h3 id="why-7">Why</h3>
+<ul>
+<li><strong>So that a second back end has one provider to write.</strong> [<code>DESIGN.md</code> section 4: &quot;No SQL text crosses that boundary, so a second back end has one provider to write&quot;]</li>
+<li><strong>&quot;No SQL outside the provider&quot; is enforced.</strong> [<code>docs\architecture.md</code> section 2; <code>tests\Test-StoreProvider.ps1</code> <code>C5</code>; <code>tests\Test-SecurityClaims.ps1</code> <code>V2</code>: the engine's store module holds no statement text]</li>
+<li><strong>The contract is large because it is the SQLite module's API as the engine uses it, &quot;kept so that nothing in the engine changed&quot;.</strong> About 22 primitives would do; the remaining 66 or so are thin queries &quot;that cannot be expressed through the primitives without a generic query function, and a generic query means SQL text in the engine&quot;. [<code>DESIGN.md</code> section 4c]</li>
+<li><strong>WAL, so a reader can read while a runner writes.</strong> [comment in <code>Open-MggStore</code>: &quot;SQLite (WAL) lets a reader read the last committed state while a writer works&quot;]</li>
+<li><strong>A provider is code the operator chose to load.</strong> [<code>docs\security-assessment.md</code> section 6; check <code>V1</code>]</li>
+<li><strong>The engine goes through the contract, proved by running it on a provider that is not SQLite.</strong> [<code>tests\Test-StoreProvider.ps1</code> header: &quot;a run of the runner on an in-memory provider that proves the engine goes through the contract (no SQLite module or driver is loaded in that process, no SQLite file is made)&quot;]</li>
+<li><strong>The demo marker lives in the store, not only in the config, and has no remover.</strong> A hand-made config that points at a demo store would otherwise collect into it and show invented data as real; the marker travels with the file (also a copy). It is read through <code>Get-MggMeta</code>, so it is not SQLite-specific code in the console and adds no contract member. A demo store is never turned into a real one: you build a new store. [evident from code: <code>Get-MggDemoMarker</code>, <code>Set-MggDemoMarker</code>, <code>Initialize-Store</code>, <code>tests\Test-Demo.ps1</code>]</li>
+</ul>
+<h3 id="what-it-costs-7">What it costs</h3>
+<ul>
+<li>A new provider is &quot;one file of about 2,000 lines&quot;; each of the nine packs needs its <code>views.sql</code> and <code>kept.txt</code> ported (about 2 to 4 days per pack as estimated in <a href="../DESIGN.html">DESIGN.md</a> section 4c), and the dashboards need a new data source (&quot;the panels are rebuilt on the views, not translated&quot;).</li>
+<li>Two places still run operator-written SQL (<code>keys:</code> in the SQLite form, <code>views.sql</code>).</li>
+<li>The forwarders must be regenerated after any parameter change (<code>tools\New-MggStoreForwarders.ps1 -Check</code> fails otherwise).</li>
+<li>The planned reduction to a shared core over about 25 dialect functions &quot;is not built&quot;.</li>
+<li>A demo store cannot be made real: to collect from a tenant, a new store is built and the demo one is dropped. A marker that cannot be read (store cannot be opened at that moment) counts as no marker; the open that follows fails with its own message. [evident from code]</li>
+</ul>
+<h3 id="where-to-look-7">Where to look</h3>
+<p><code>src\lib\Mgg.Store.psm1</code> (<code>Use-MggStoreProvider</code>, <code>Test-MggStoreProviderModule</code>), <code>src\lib\Mgg.StoreContract.psd1</code>, <code>src\lib\Mgg.StoreCommon.psm1</code>, <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code>, <code>tools\New-MggStoreForwarders.ps1</code>. Tests: <code>tests\Test-StoreProvider.ps1</code> (contract complete, forwarders current, config errors, provider loaded from a path, in-memory provider run, dialect-neutrality scan <code>N1</code> to <code>N3</code>), <code>tests\Test-Store.ps1</code>. Documents: <a href="architecture.html">architecture.md</a> section 4, <a href="../DESIGN.html">../DESIGN.md</a> sections 4, 4a, 4c, <a href="throttling.html">throttling.md</a> section 6, <a href="console.html">console.md</a> (&quot;What a second store provider must add for the console&quot;).</p>
+<hr />
+<h2 id="views-and-kept-results">9. Views and kept results</h2>
+<h3 id="what-the-code-does-8">What the code does</h3>
+<p>A report pack is a folder <code>reports\&lt;pack&gt;\</code> with <code>views.sql</code> (only <code>DROP VIEW IF EXISTS</code> and <code>CREATE VIEW</code>), <code>landing-tables.txt</code>, <code>setup-tables.txt</code>, optional <code>kept.txt</code> and <code>grafana\*.json</code>. <code>src\Install-MggReport.ps1</code> checks every statement before it opens the store and applies the file in one transaction.</p>
+<p>A view named in <code>kept.txt</code> is a <strong>kept result</strong>: the installer installs the <code>SELECT</code> as <code>&lt;Name&gt;__src</code> and makes <code>&lt;Name&gt;</code> a table filled from it (a view over <code>&lt;Name&gt;__src</code> until the first build). The table <code>KeptResult</code> records <code>Landing</code>, <code>SetupKeys</code>, <code>BuiltUtc</code>, <code>AfterLoadId</code>. The view <code>Mgg_KeptResult</code> has <code>Stale = 1</code> when the table was never built, when a feed that writes one of its landing tables finished a load after the build (a delta or partial load only when it carried rows), or when a setup table it reads was imported after it.</p>
+<p><strong>Refresh.</strong> After the feeds of a pass the runner calls <code>Update-MggKeptResults</code> for every stale table, in <code>kept.txt</code> order (<code>runner.keptResults</code>, default true; <code>runner.keptMinMinutes</code>). <code>Install-MggReport.ps1 -Report &lt;pack&gt; -RefreshKept</code> does it by hand. A failed build keeps the old rows, logs and keeps the error, and is not retried for 15 minutes. <code>Invoke-MggKeptBuild</code> runs the long <code>SELECT</code> into a scratch file <code>&lt;database&gt;.kept-&lt;Name&gt;</code> (<code>ATTACH</code>), copies the rows into <code>&lt;Name&gt;__new</code> with the indexes of <code>kept.txt</code>, then <code>Invoke-MggKeptSwap</code> renames in one short transaction.</p>
+<h3 id="why-8">Why</h3>
+<ul>
+<li><strong>Why materialise.</strong> &quot;A view that adds up a whole directory (every group, every room, every held item) takes seconds to minutes on a large store, and a dashboard page asks for it ten times.&quot; The SQL of the pack and the dashboards do not change. [<code>docs\reports.md</code>, &quot;Kept results&quot;]</li>
+<li><strong>The build is made aside and swapped, so a reader sees the old table or the new one, never neither.</strong> And so that &quot;a long SELECT never holds the write lock&quot;. [<code>docs\reports.md</code>; comment above &quot;kept results&quot; in <code>Mgg.Store.Sqlite.psm1</code>: &quot;nothing long holds the write lock of the store&quot;]</li>
+<li><strong>The rename runs with <code>legacy_alter_table=ON</code>.</strong> &quot;Without it SQLite refuses to rename while another view reads the name (measured: 'error in view ...: no such table').&quot; [comment in <code>Mgg.Store.Sqlite.psm1</code>]</li>
+<li><strong>Staleness is derived from landing tables and setup tables the pack declares, so no list of feeds is written by hand.</strong> [<code>docs\reports.md</code>, on <code>Mgg_PackFreshness</code>]</li>
+<li><strong>A view file may hold only views.</strong> &quot;A report file cannot change or remove landed data&quot;; &quot;A report cannot remove another report's view&quot;. [<code>docs\reports.md</code>, &quot;What the file may contain&quot;]</li>
+<li><strong>A failing build is not retried for 15 minutes.</strong> The number is stated, not explained: Reason not recorded.</li>
+</ul>
+<h3 id="what-it-costs-8">What it costs</h3>
+<ul>
+<li>A kept table is as old as its last build. A panel that must show the minute (count of running feeds) must not read a kept view.</li>
+<li>A build needs disk space for the table twice and a scratch file.</li>
+<li>Changes that do not come with a load (an edited <code>Setup_*</code> row inside the store, dimension rules) do not make a table stale; use <code>-RefreshKept</code> (<a href="reports.html">reports.md</a>).</li>
+<li>A collation written inside the <code>SELECT</code> list is not kept by the table; put <code>NOCASE</code> on the index.</li>
+<li>Ports to another dialect need the kept build and swap re-implemented (<code>Invoke-MggKeptBuild</code>, <code>Invoke-MggKeptSwap</code>).</li>
+</ul>
+<h3 id="where-to-look-8">Where to look</h3>
+<p><code>src\Install-MggReport.ps1</code>, <code>src\lib\Mgg.Materialize.psm1</code> (<code>Read-MggKeptFile</code>, <code>Update-MggKeptResults</code>), <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> (<code>Invoke-MggKeptBuild</code>, <code>Invoke-MggKeptSwap</code>, <code>Initialize-MggKeptView</code>), <code>src\sql\schema.sql</code> (<code>KeptResult</code>, <code>Mgg_KeptResult</code>). Tests: <code>tests\Test-Kept.ps1</code>, <code>tests\Test-Report.ps1</code>. Document: <a href="reports.html">reports.md</a>.</p>
+<hr />
+<h2 id="the-contracts-a-report-pack-fills">10. The contracts a report pack fills</h2>
+<h3 id="what-the-code-does-9">What the code does</h3>
+<p>A pack joins the home page by offering views with fixed names and fixed columns. The engine finds them after every <code>Install-MggReport.ps1</code> and unions them (<code>Update-MggContractViews</code> in <code>src\lib\Mgg.Materialize.psm1</code>, SQL from <code>Get-MggContractViewSql</code> of the provider; column lists from <code>Get-MggContract</code> in <code>src\lib\Mgg.StoreCommon.psm1</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Pack view</th>
+<th>Union view</th>
+<th>Columns (fixed)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;Prefix&gt;_Action</code></td>
+<td><code>Mgg_Action</code></td>
+<td><code>Pack</code>, <code>Rule</code>, <code>Priority</code>, <code>ObjectType</code>, <code>ObjectKey</code>, <code>ObjectName</code>, <code>Detail</code>, <code>WhatToDo</code></td>
+</tr>
+<tr>
+<td><code>&lt;Prefix&gt;_Ownership</code></td>
+<td><code>Mgg_Ownership</code></td>
+<td><code>Pack</code>, <code>ObjectType</code>, <code>ObjectKey</code>, <code>ObjectName</code>, <code>PersonKey</code>, <code>PersonName</code>, <code>PersonState</code>, <code>OwnerCount</code>, <code>IsSoleOwner</code></td>
+</tr>
+<tr>
+<td><code>&lt;Prefix&gt;_ObjectEntity</code></td>
+<td><code>Mgg_ObjectEntity</code></td>
+<td><code>Pack</code>, <code>ObjectType</code>, <code>ObjectKey</code>, <code>ObjectName</code>, <code>Entity</code>, <code>EntityGroup</code>, <code>Confidence</code>, <code>Source</code>, <code>Detail</code></td>
+</tr>
+</tbody>
+</table>
+<p>A pack view that lacks a column, or cannot be read, is left out and reported: a <code>WARN contract</code> log line, a row in <code>Mgg_Contract</code> with <code>Included = 0</code> and the reason, and the home pack's Collection page. The union views exist empty on a store with no pack.</p>
+<p><code>Mgg_PackFreshness</code> is a different kind of object: it is not filled by a pack. It is defined in <code>schema.sql</code> and derived by the engine from <code>KeptResult.Landing</code>, <code>FeedTable</code>, <code>Feed</code> and <code>Feed_Freshness</code>, one row per pack and feed (<code>Pack</code>, <code>Feed</code>, <code>Tables</code>, <code>State</code>, <code>LastCompleteUtc</code>, <code>AgeMinutes</code>, <code>CadenceMinutes</code>, <code>LastLoadStatus</code>). A pack takes part by having a <code>kept.txt</code> and a <code>landing-tables.txt</code>.</p>
+<h3 id="why-9">Why</h3>
+<ul>
+<li><strong>Fixed names and columns so that the home page &quot;works with no pack installed, with one, or with all of them, and ... knows nothing about any pack&quot;.</strong> [<code>docs\reports.md</code>, &quot;Joining the home page&quot;]</li>
+<li><strong>A column check, so that one broken pack cannot break the page of the others.</strong> &quot;A view ... that does not have every column of its contract is left out and reported, never joined: one broken pack must not break the page of the others.&quot; [<code>docs\reports.md</code>, &quot;What the engine checks&quot;]</li>
+<li><strong>One person key across packs.</strong> <code>PersonKey</code> is &quot;the lower case object id of the directory user ... The home pages put the same person from different packs together on this key.&quot; [<code>docs\reports.md</code>]</li>
+<li><strong>Only people in the ownership contract.</strong> &quot;a group, an app or a mailbox that owns something is not a person.&quot; [<code>docs\reports.md</code>]</li>
+<li><strong>The column lists live in one place</strong> so that &quot;the union text, the empty text in schema.sql and the check of a pack's view all come from one place&quot;. [comment above the contract views in <code>Mgg.Store.Sqlite.psm1</code>; <code>tests\Test-HomeReport.ps1</code> check <code>B2</code> compares the empty text with <code>Get-MggContractViewSql</code>]</li>
+<li><strong>A rule table <code>&lt;Prefix&gt;Rule (Rule, Enabled, Priority)</code></strong> so an operator can switch a rule off or change its priority without touching SQL. [<code>docs\reports.md</code>]</li>
+</ul>
+<h3 id="what-it-costs-9">What it costs</h3>
+<ul>
+<li>A change to a contract column list is a change to every pack that fills it.</li>
+<li>A pack that wants to show something the contract has no column for has to put it in <code>Detail</code>.</li>
+<li>Extra columns are ignored by the union.</li>
+<li>A kept table counts as a view (its <code>__src</code> work names are never looked at); the union therefore reads a kept result and is as old as its last build.</li>
+</ul>
+<h3 id="where-to-look-9">Where to look</h3>
+<p><code>src\lib\Mgg.StoreCommon.psm1</code> (<code>Get-MggContract</code>), <code>src\lib\Mgg.Materialize.psm1</code> (<code>Update-MggContractViews</code>), <code>src\sql\schema.sql</code> (<code>Mgg_Action</code>, <code>Mgg_Ownership</code>, <code>Mgg_ObjectEntity</code>, <code>Mgg_Contract</code>, <code>Mgg_PackFreshness</code>), <code>reports\home\views.sql</code>, <code>reports\groups\views.sql</code> (<code>Group_Action</code>, <code>Group_Ownership</code>, <code>Group_ObjectEntity</code>). Tests: <code>tests\Test-HomeReport.ps1</code> (<code>B1</code> to <code>B3</code>), <code>tests\Test-LicenceReclaim.ps1</code> (<code>L7</code> <code>Mgg_PackFreshness</code>), <code>tests\Test-Entity.ps1</code>. Documents: <a href="reports.html">reports.md</a>, <a href="entity-dimension.html">entity-dimension.md</a>, <a href="grafana-home.html">grafana-home.md</a>.</p>
+<hr />
+<h2 id="setup-tables-as-csv-settings-are-data">11. Setup tables as CSV: settings are data</h2>
+<h3 id="what-the-code-does-10">What the code does</h3>
+<p>A CSV in <code>&lt;config dir&gt;\setup-tables\</code> becomes the table <code>Setup_&lt;Name&gt;</code> before the first feed of a run (<code>Import-MggSetupTable</code>). All columns are text; an empty cell is NULL. The table is replaced in one transaction when the file's SHA-256 differs from the value in <code>Meta</code> <code>SetupTable:&lt;Name&gt;</code>. A wrong file stops the run with exit 2 and leaves the last good table. A pack declares the setup tables its views read in <code>setup-tables.txt</code>; the installer creates each empty, once. Rules and thresholds are views over those tables with defaults in SQL: in <code>reports\groups\views.sql</code>, <code>Group_Setting</code> is <code>COALESCE((SELECT ... FROM Setup_GroupSetting ...), 14)</code> and <code>Group_Rule</code> lists the eleven rules with their default priority, switched off or re-prioritised by <code>Setup_GroupRule (Rule, Enabled, Priority)</code>. Shipped property-bag keys are <code>setups\propertybag.standard.csv</code>; a deployment's own go in <code>config\setups\*.csv</code>. Dimension rules are <code>config\dimension-rules.json</code>; &quot;a missing file means the feature is off&quot;.</p>
+<h3 id="why-10">Why</h3>
+<ul>
+<li><strong>What a customer chooses is data, not code.</strong> &quot;Rules a customer chooses (which groups, which departments) are setup tables and <code>config\dimension-rules.json</code>, not code.&quot; [<code>docs\architecture.md</code> section 2, &quot;Data mapping, not entity logic&quot;]</li>
+<li><strong>No rules as code in a setup table; the comparison is written in a view.</strong> [<code>docs\setup-tables.md</code>, &quot;What this is not&quot;: &quot;Not a place for rules as code. The table holds your values; the comparison is written in a view.&quot;]</li>
+<li><strong>Defaults live in the view, so an empty or missing row means the default.</strong> [comment in <code>reports\groups\views.sql</code>: &quot;An empty or missing row means the default.&quot;]</li>
+<li><strong>The file is the whole truth,</strong> so a row taken out of the file is a row gone from the table, and an unchanged file is not loaded again. [<code>docs\setup-tables.md</code>]</li>
+<li><strong>A row without a match in the customer's file is &quot;usually the finding, not noise&quot;,</strong> hence <code>LEFT JOIN</code> and a named missing case. [<code>docs\setup-tables.md</code>, &quot;Using it in a view&quot;]</li>
+<li><strong>A pack that adds an optional column to its setup table breaks old files until the header has it,</strong> which the installer names. [<code>docs\setup-tables.md</code>] This is a stated consequence, not a reason.</li>
+</ul>
+<h3 id="what-it-costs-10">What it costs</h3>
+<ul>
+<li>Every column is text; arithmetic needs <code>CAST</code> in the view.</li>
+<li>There is no history of a setup table: &quot;the table holds what the file says now&quot;.</li>
+<li>Deleting the file does not delete the table.</li>
+<li>A customer has to learn one file per rule set. Settings in SQL defaults mean that changing a default is a change to a pack's <code>views.sql</code>.</li>
+<li>Dimension rules and setup rows changed inside the store do not make kept tables stale (decision 9).</li>
+</ul>
+<h3 id="where-to-look-10">Where to look</h3>
+<p><code>src\lib\Mgg.Materialize.psm1</code> (<code>Import-MggSetupTable</code>, <code>Import-MggSetup</code>, <code>Read-MggDimensionRules</code>, <code>Update-MggDimensionViews</code>), <code>reports\&lt;pack&gt;\setup-tables.txt</code>, <code>reports\&lt;pack&gt;\setup-tables\*.example.csv</code>, <code>config\dimension-rules.example.json</code>. Tests: <code>tests\Test-SetupTables.ps1</code>, <code>tests\Test-Dimensions.ps1</code>, <code>tests\Test-Materialize.ps1</code>, <code>tests\Test-GroupReport.ps1</code>. Documents: <a href="setup-tables.html">setup-tables.md</a>, <a href="dimension-rules.html">dimension-rules.md</a>, <a href="entity-dimension.html">entity-dimension.md</a>.</p>
+<hr />
+<h2 id="the-console">12. The console</h2>
+<h3 id="what-the-code-does-11">What the code does</h3>
+<p><code>src\Start-MggConsole.ps1</code> serves <code>src\console\index.html</code> and a JSON API on <code>http://127.0.0.1:&lt;port&gt;/</code> and <code>http://localhost:&lt;port&gt;/</code> (default port 8787). There is no parameter that changes the address. A request is refused (403) unless the peer address is loopback, the <code>Host</code> header is exactly <code>127.0.0.1:&lt;port&gt;</code> or <code>localhost:&lt;port&gt;</code>, and any <code>Origin</code> is one of the same two. Only GET and POST are used. Every POST needs the header <code>X-Mgg-Token</code>, a random 256-bit value made at start, written into the page, compared in constant time (<code>FixedTimeEquals</code>). The page is served with a content security policy that allows only itself.</p>
+<p><strong>What it can start.</strong> It never collects and calls nothing on its own (two exceptions are started by buttons of Set up: the sign-in test calls the tenant, and the SQLite driver restore fetches from nuget.org). It writes its own log, the Set-up state file and, only when the operator confirms (Configuration, or the end of Set up), the config file with a backup. It writes to the store: enable or disable a feed, set a cadence, store feed settings, set up rows, ask for a run (<code>Meta</code> <code>RunRequest:&lt;feed&gt;</code>), requeue items, clear delta state, include or exclude a host, ask a runner to stop (<code>StopRequest</code>). It starts two kinds of child process: <code>Invoke-Mgg.ps1</code> (<code>Start-Runner</code>, once or loop; 409 while the lock is held; the only argument a request can influence is the mode) and <code>Install-MggReport.ps1 -Report &lt;pack&gt; -RefreshKept</code> (<code>Start-KeptRefresh</code>, one at a time, for a pack that exists). It changes a fixed list of config keys (<code>Resolve-ConfigEdit</code>), with a timestamped backup, and seals a secret. It cannot edit a collector, delete data, drop tables, create tasks or services, or change <code>database</code>, <code>paths</code> or the tenant name.</p>
+<h3 id="why-11">Why</h3>
+<ul>
+<li><strong>Loopback only, Host check.</strong> The Host check &quot;defeats DNS rebinding&quot;. [<code>docs\security-assessment.md</code> section 8]</li>
+<li><strong>A per-start token on every POST.</strong> A web page in the user's browser cannot POST without the token because it cannot read it (Origin and Host checks, no CORS headers, <code>connect-src 'self'</code>, <code>frame-ancestors 'none'</code>). [<code>docs\security-assessment.md</code> section 8, &quot;Cross-site request forgery&quot;]</li>
+<li><strong>Run requests instead of running.</strong> &quot;'Run now' does not run anything by itself, because the console never collects. It writes <code>RunRequest:&lt;feed&gt;</code>.&quot; [<code>docs\console.md</code>, &quot;Run requests&quot;]</li>
+<li><strong>No users or roles.</strong> &quot;The console is a convenience for a single operator on a host only that operator uses.&quot; [<code>docs\security-assessment.md</code> section 9, item 2: &quot;By design in this version&quot;]</li>
+<li><strong>GET needs no token.</strong> [same item] The page itself contains the POST token, so any process or user on the same host can use every action. Loopback keeps other computers out; it does not separate users on one computer.</li>
+<li><strong>No SQL in the console.</strong> [<code>tests\Test-StoreProvider.ps1</code> <code>C5</code>; <code>docs\architecture.md</code> section 9]</li>
+<li><strong>The console does not write the config file beyond a fixed list of keys, and test hooks refuse to start without an explicit switch.</strong> [<code>docs\security-assessment.md</code> section 8; <code>tests\Test-SecurityClaims.ps1</code> <code>M3</code>, <code>T4</code>]</li>
+</ul>
+<h3 id="what-it-costs-11">What it costs</h3>
+<ul>
+<li>On a shared host, anyone logged on can read the page and the token and can start and stop the runner, repoint the engine to another app registration, certificate or store provider module, and seal a value (<a href="security-assessment.html">security-assessment.md</a> section 8: &quot;The remaining risk is the one above: the token is not a user&quot;).</li>
+<li>The token travels over plain HTTP on the loopback interface; if another local process holds the port, the console fails to start (exit 2).</li>
+<li>A runner started from the console is a detached process: it ends with the host and is not a service.</li>
+</ul>
+<h3 id="where-to-look-11">Where to look</h3>
+<p><code>src\Start-MggConsole.ps1</code> (<code>Start-Runner</code>, <code>Start-KeptRefresh</code>, <code>Resolve-ConfigEdit</code>, <code>Hide-Secrets</code>, <code>Get-Masked</code>), <code>src\console\index.html</code>. Tests: <code>tests\Test-Console.ps1</code> (a console in a child process on a free loopback port against a temporary deployment), <code>tests\Test-Setup.ps1</code> (first-start Set up with a fake HTTP layer), <code>tests\Test-SecurityClaims.ps1</code> (<code>L1</code>, <code>L2</code>, <code>M1</code> to <code>M6</code>, <code>N1</code> to <code>N6</code>, <code>T1</code> to <code>T4</code>). Documents: <a href="console.html">console.md</a>, <a href="security-assessment.html">security-assessment.md</a> section 8.</p>
+<hr />
+<h2 id="powershell-7-sqlite-and-the-pinned-dependency-restore">13. PowerShell 7, SQLite and the pinned dependency restore</h2>
+<h3 id="what-the-code-does-12">What the code does</h3>
+<ul>
+<li>The engine is PowerShell 7 (the docs say 7.4 or later) in one process. <code>Set-StrictMode -Off</code>, <code>$ErrorActionPreference = 'Stop'</code>, UTF-8 without BOM, times in UTC. The engine runs one call at a time in one process; it uses no parallel execution (no <code>ForEach-Object -Parallel</code>, thread job, background job or runspace in <code>src\</code>, <code>collectors\</code> or <code>tools\</code>).</li>
+<li>The store is one SQLite file read through <code>Microsoft.Data.Sqlite</code>. The driver is <strong>not</strong> in the repository. <code>tools\Restore-Dependencies.ps1</code> downloads five NuGet packages with fixed versions (<code>microsoft.data.sqlite.core</code> 8.0.11 and four <code>sqlitepclraw.*</code> packages at 2.1.10), computes the SHA-512 of every package and compares it with <code>tools\dependency-hashes.json</code> <strong>before extracting anything</strong>; a package with a different hash, or no stored hash, stops the restore and nothing is written to <code>lib\sqlite</code> (fail closed). <code>-RecordHashes</code> records new values when a version changes. <code>-Source</code> accepts a folder as an offline mirror; the hash check applies just the same.</li>
+</ul>
+<h3 id="why-12">Why</h3>
+<ul>
+<li><strong>One host, one process, one file; no database server, no service.</strong> [<code>README.md</code>: &quot;One host, one process, one file. No database server, no service, no scheduled task installed for you.&quot;; <code>docs\architecture.md</code> section 1: &quot;Cost: nothing but the SQLite driver download&quot;]</li>
+<li><strong>Why SQLite.</strong> SQLite is free, needs no server and no licence, and it is enough for a small to medium-sized tenant. [author's statement] For larger tenants the store sits behind a provider interface, so another database can take its place (<a href="#8-the-store-seam">decision 8</a>). The limit of SQLite for a large tenant is not the amount of data but the single writer: the engine runs one runner per store, so collectors run one after another, while a large tenant needs several collectors working at the same time (for example several SharePoint collectors in parallel) to finish in useful time, and that needs a server database behind the store seam. [author's statement] This is the same one-runner rule as in <a href="#17-one-runner-per-store-and-the-host-list">decision 17</a>. What the code does about concurrent writers: the provider opens with WAL and a 10 s busy timeout, so readers (the console, the export, a publisher) read the last committed state while the runner writes, and short writers such as <code>Install-MggReport.ps1</code> (no store lock, &quot;the write waits for a busy runner&quot;) or the console wait their turn; collection itself is guarded by the lock file, and a second runner exits with code 3.</li>
+<li><strong>The engine is a normal PowerShell process, not a service, and creates no scheduled task.</strong> Evident from code and tested: <code>tests\Test-SecurityClaims.ps1</code> <code>C1</code> bans the commands that would create one; <code>docs\console.md</code>: &quot;The console does not create scheduled tasks or services.&quot;</li>
+<li><strong>A pinned, checked download rather than a shipped binary or an install.</strong> &quot;Nothing is installed system-wide.&quot; [<code>README.md</code>; header of <code>tools\Restore-Dependencies.ps1</code>] The check is there because an earlier version &quot;did not verify what it downloads: fixed&quot; [<code>docs\security-assessment.md</code> section 9, item 5]. No package signature is checked; the protection is HTTPS, the exact version in the URL and the hash.</li>
+<li><strong>Why a driver is restored rather than committed.</strong> <code>lib\</code> is git-ignored. [<code>.gitignore</code>; <code>README.md</code> &quot;SQLite driver&quot;] The reason (licence, size, platform-specific native libraries) is Reason not recorded; the restore picks the native library by platform (<code>runtimes/&lt;rid&gt;/native/*</code>).</li>
+<li><strong>Why PowerShell.</strong> PowerShell is the standard administration language for Microsoft 365 and for corporate Windows environments, supported by the same vendor as the service; the people who will run and read this tool already work in it. [author's statement]</li>
+<li><strong>Why PowerShell and not another language.</strong> Microsoft's own documentation and examples cover PowerShell far more completely than other languages; Graph publishes Python examples too, but the PowerShell coverage is significantly better. [author's statement]</li>
+<li><strong>Why version 7 and not Windows PowerShell 5.1.</strong> It is the current, maintained version; it offers parallel execution; and it handles Unicode properly, so site and object names in non-Latin scripts (for example Chinese) are stored and shown as their real names instead of being mangled. [author's statement] Parallel execution is a reason for the choice of version only: a search of <code>src\</code>, <code>collectors\</code> and <code>tools\</code> finds no <code>ForEach-Object -Parallel</code>, thread job, background job or runspace, so the engine does not use it at present.</li>
+<li><strong>Why those package versions.</strong> Reason not recorded.</li>
+</ul>
+<h3 id="what-it-costs-12">What it costs</h3>
+<ul>
+<li>Windows is the documented host (<code>README.md</code>: &quot;Windows with PowerShell 7.4 or later&quot;), certificate access uses the Windows certificate store, and a first install needs outbound HTTPS to <code>api.nuget.org</code> once.</li>
+<li>A fresh clone, or a <code>git worktree add</code>, has no <code>lib\sqlite</code>; every suite that needs the store prints <code>SKIPPED</code> and exits 0 until the driver is restored (<a href="../README.html">README.md</a>).</li>
+<li>SQLite is a single-writer store: one runner per file, enforced by a lock (decision 17), so collectors run one after another. For a large tenant the limit is this, not the amount of data: several collectors working at once would need a server database behind the store seam (decision 8). [author's statement]</li>
+<li>No encryption at rest by the product; the driver is the plain build, not SQLCipher (<a href="security-assessment.html">security-assessment.md</a> section 5).</li>
+</ul>
+<h3 id="where-to-look-12">Where to look</h3>
+<p><code>tools\Restore-Dependencies.ps1</code>, <code>tools\dependency-hashes.json</code>, <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> (<code>Initialize-MggDriver</code>, <code>Open-MggStore</code>), <code>src\lib\Mgg.Version.psd1</code>. Tests: <code>tests\Test-Restore.ps1</code> (fake packages in a temporary folder through <code>-Source</code>: a hash mismatch and a missing hash stop the restore before extraction), <code>tests\Test-SecurityClaims.ps1</code> (<code>C4</code>, <code>Y3</code>).</p>
+<hr />
+<h2 id="what-is-deliberately-not-collected">14. What is deliberately not collected</h2>
+<h3 id="what-the-code-does-13">What the code does</h3>
+<p>No collector reads the content of mail, files or chats, or the subject, body or attendees of a calendar event. What is collected is directory, licence, application, mailbox-property, permission, room-availability and SharePoint-configuration metadata. Examples of how the line is drawn:</p>
+<ul>
+<li><code>graph-room-schedule</code> asks only about room mailboxes and keeps the availability string and working hours; it does not select subject, organiser or attendees (<code>Calendars.ReadBasic.All</code>: &quot;no subject, no body, no attendees&quot;).</li>
+<li><code>exo-mailbox-statistics</code> lands sizes and counts, not items; <code>exo-mailbox-folder-permissions</code> lands who may access which folder, not what the folder holds.</li>
+<li><code>spo-site-preservation-hold</code> lands, per held item, the file extension, sizes, version, dates and retention label, &quot;never a file name, a path or a person&quot;.</li>
+<li>No collector reads OneDrive file events or any audit log of file activity. OneDrive appears only as the personal sites in <code>Spo_Site</code> (<code>IsPersonalSite</code>), which the SharePoint visit feeds skip (<code>where IsPersonalSite = 0</code>).</li>
+<li><code>graph-applications</code> and <code>graph-service-principals</code> read credential metadata (key id, dates, hint) and never a secret value or a certificate body.</li>
+</ul>
+<h3 id="why-13">Why</h3>
+<ul>
+<li><strong>The list of what is read is documented as a claim.</strong> &quot;No collector reads the content of mail, files or chats, or the subject, body or attendees of a calendar event: the endpoints are those in the table of section 2.&quot; [<code>docs\security-assessment.md</code> section 5]</li>
+<li><strong>Secrets are not read because the API does not return them, and the collectors do not select them.</strong> [comment in <code>collectors\graph-applications.ps1</code>: &quot;A secret cannot be read back (secretText is only returned when it is created) and the public key of a certificate is not returned by a list; this collector does not select or store any of it&quot;]</li>
+<li><strong>Why mail items and OneDrive file events are out of scope: privacy and scope.</strong> A mailbox and a personal drive are meant to be private and shared only when the owner chooses; a governance collector has no business reading their content. [author's statement]</li>
+<li><strong>Why: no benefit even if it were done.</strong> The volume is beyond what people can process or act on. Item-level governance of old mail (for example asking users to put retention labels on archived mail that is many years old, in a population where a large share of the accounts belong to people who have left) fails in practice. Governance acts on containers and their owners, access and lifecycle, not on single messages or files. [author's statement]</li>
+</ul>
+<h3 id="what-it-costs-13">What it costs</h3>
+<ul>
+<li>Reports cannot say anything about what is in a mailbox or a library; they say who can reach it and how big it is.</li>
+<li><strong>The line is enforced for permission names, not for endpoints.</strong> Check <code>P4</code> of <code>tests\Test-SecurityClaims.ps1</code> refuses a header that names a permission whose area (the part before the first dot) is <code>Mail</code>, <code>MailboxItem</code>, <code>MailboxFolder</code>, <code>Files</code>, <code>Chat</code>, <code>ChatMessage</code>, <code>ChannelMessage</code>, <code>Notes</code>, <code>Contacts</code>, <code>Calendars</code> or <code>OnlineMeetings</code>; the one exception is <code>Calendars.ReadBasic.All</code> (free/busy, no subject, body or attendees). <code>Sites.Selected</code> and the other <code>Sites.*</code> names are not in the list. Six negative controls prove the check fires and that <code>Channel.ReadBasic.All</code> and <code>ChannelMember.Read.All</code> pass. It reads the <code>permissions:</code> line only: an endpoint that needs no new permission, or a call made through an Exchange cmdlet, is held by review and by the permissions table (<code>D1</code>).</li>
+</ul>
+<h3 id="where-to-look-13">Where to look</h3>
+<p><code>docs\security-assessment.md</code> sections 2 and 5, the <code>permissions:</code> line of each collector, <code>collectors\graph-room-schedule.ps1</code>, <code>collectors\spo-site-preservation-hold.ps1</code>. Tests: <code>tests\Test-SecurityClaims.ps1</code> (<code>P1</code>, <code>P2</code>, <code>P4</code>, <code>D1</code>).</p>
+<hr />
+<h2 id="testing-approach">15. Testing approach</h2>
+<h3 id="what-the-code-does-14">What the code does</h3>
+<ul>
+<li><strong>Plain scripts, no Pester.</strong> Each <code>tests\Test-*.ps1</code> prints <code>PASS &lt;check&gt;</code> or <code>FAIL &lt;check&gt; &lt;detail&gt;</code>, a summary line, and exits with the number of failures. &quot;NC&quot; in a check name marks a <strong>negative control</strong>: the opposite case, or the detector run over a small bad sample that must be caught.</li>
+<li><strong>Offline fakes of HTTP.</strong> <code>Invoke-WebRequest</code>, <code>Invoke-RestMethod</code> and <code>Start-Sleep</code> are replaced by global functions that answer from a table of scripted responses and record what would have been waited. The Exchange cmdlets are global fake functions (a function wins over a module cmdlet) and <code>ExchangeOnlineManagement</code> is never imported. No test can reach a tenant or the network except a loopback port.</li>
+<li><strong>Fixture stores.</strong> <code>tests\*Fixture.ps1</code> build stores of invented data (contoso, fabrikam) with planted faults, so that every report view, rule and dashboard query has an expected answer; each report suite checks the empty-store case too. <code>tools\New-MggDemoStore.ps1</code> makes the same kind of store for people.</li>
+<li><strong>Static claims.</strong> <code>tests\Test-SecurityClaims.ps1</code> reads <code>src\</code>, <code>collectors\</code>, <code>tools\</code> and the security document with the PowerShell parser and fails when the document and the code disagree (permissions table, hosts, banned commands, console bind address, document wording). Its hygiene part (<code>Y1</code>, <code>Y2</code>) scans every tracked file for old prefixes, real-looking host names, a drive-E path, an organisation domain and a few other patterns; the patterns are built from pieces so the test does not contain them. <code>Y3</code> checks that <code>LICENSE</code>, <code>CHANGELOG.md</code>, <code>SECURITY.md</code>, <code>CONTRIBUTING.md</code> and one product version exist.</li>
+<li><strong>Without the driver.</strong> Suites that need SQLite print <code>SKIPPED: SQLite driver not found</code> and exit 0.</li>
+<li><strong>What &quot;preview&quot; means.</strong> In <a href="status.html">status.md</a>: a feed that &quot;has been tested offline against recorded or faked responses and has not completed a run on any tenant; its <code>VERIFY ON TENANT</code> marks in the collector header are still open&quot;. &quot;Ran on a tenant&quot; means &quot;at least one read-only run on a Microsoft 365 tenant&quot;. Report views and dashboards were tested offline; &quot;No person has checked the report views against a tenant&quot;, with one exception stated there.</li>
+</ul>
+<h3 id="why-14">Why</h3>
+<ul>
+<li><strong>No tenant call is possible.</strong> [header of <code>tests\Test-Http.ps1</code>, <code>Test-Throttle.ps1</code>, <code>Test-Runner.ps1</code>, <code>Test-Console.ps1</code>: &quot;No network call is possible&quot;]</li>
+<li><strong>Negative controls, so a detector that finds nothing is not mistaken for a clean tree.</strong> [<code>tests\Test-SecurityClaims.ps1</code> header; check <code>Y2</code> &quot;the hygiene scan can see: planted words are found (negative control)&quot;]</li>
+<li><strong>The security document is proved by tests, so it cannot drift.</strong> [<code>tests\Test-SecurityClaims.ps1</code> header: &quot;proves the claims of docs\security-assessment.md against the code, so the document cannot drift&quot;]</li>
+<li><strong>Invented data only.</strong> [headers of most suites: &quot;Invented data only (contoso)&quot;]</li>
+<li><strong>Why plain scripts and not Pester.</strong> Reason not recorded.</li>
+</ul>
+<h3 id="what-it-costs-14">What it costs</h3>
+<ul>
+<li>A fake answer is what the author believed the service would say. Offline tests cannot find a wrong belief; that is what <code>VERIFY ON TENANT</code> marks list, and only a tenant run closes them.</li>
+<li>Hand-written check frameworks repeat in each file (each suite defines its own <code>Check</code>).</li>
+<li>Suites that start child processes (console, Set up) are slower and need a free loopback port.</li>
+</ul>
+<h3 id="where-to-look-14">Where to look</h3>
+<p><code>tests\</code> (61 suites), <code>tests\Test-InvokeMggTests.ps1</code>, <code>tools\Invoke-MggTests.ps1</code>, <code>tests\fixtures\</code>. Documents: <a href="status.html">status.md</a>, <a href="writing-a-collector.html">writing-a-collector.md</a> section &quot;Testing a collector offline&quot;, <a href="../CONTRIBUTING.html">../CONTRIBUTING.md</a>.</p>
+<hr />
+<h2 id="join-key-indexes-and-the-shape-of_current">16. Join-key indexes and the shape of <code>_Current</code></h2>
+<h3 id="what-the-code-does-15">What the code does</h3>
+<p>A <code>&lt;Table&gt;_Current</code> view is a filter over a landing table that keeps older loads. A collector may declare join keys (<code>indexes:</code> header, or <code>collectors.&lt;name&gt;.indexes</code> in the config). <code>Sync-MggIndexes</code> builds <code>IX_&lt;Table&gt;_Key_&lt;cols&gt;</code> on <code>(&lt;key&gt; COLLATE NOCASE, [&lt;key2&gt; COLLATE NOCASE,] _LoadId [, _ItemKey for a visit table])</code>, drops engine-named indexes that are no longer declared, and runs <code>ANALYZE</code> on the table, on <code>Load</code> and, for a visit feed, on <code>VisitItem</code>. The runner builds missing indexes before the first feed and again after each feed's load. An index that cannot be built is a <code>WARN index</code> line, never a failed feed.</p>
+<h3 id="why-15">Why</h3>
+<ul>
+<li><strong>Measured.</strong> Joining two <code>_Current</code> views on a text key made SQLite scan the whole current load of the inner table for every outer row, because without statistics it believes <code>_LoadId = x</code> returns about 10 rows; &quot;minutes once the inner table is large, for sweep, visit and delta views alike&quot;. [<code>DESIGN.md</code> section 4, &quot;Join-key indexes&quot;; benchmark <code>tests\Bench-CurrentJoin.ps1</code>]</li>
+<li><strong>Key first, then <code>_LoadId</code>.</strong> &quot;The lookup by key is what the join needs and the load is then checked from the index.&quot; [<code>DESIGN.md</code> section 4]</li>
+<li><strong><code>ANALYZE</code> of <code>VisitItem</code>.</strong> &quot;The planner chose a plan that did not finish for a LEFT JOIN of two visit views while <code>VisitItem</code> had no statistics.&quot; [<code>DESIGN.md</code> section 4]</li>
+<li><strong>A failure is a warning.</strong> &quot;The views are correct without it, only slow.&quot; [comment in <code>Invoke-MggIndexSync</code>]</li>
+<li><strong>The semantics of the views are not touched.</strong> [<code>DESIGN.md</code> section 4] and <code>tests\Test-Indexes.ps1</code> checks that a join of two views &quot;uses them ... without changing a single answer&quot;.</li>
+</ul>
+<h3 id="what-it-costs-15">What it costs</h3>
+<p>About 30 bytes per row per index, old loads included, and a little time on every load (<a href="writing-a-collector.html">writing-a-collector.md</a>). On a large existing store the first pass builds the indexes and says so in the log.</p>
+<h3 id="where-to-look-15">Where to look</h3>
+<p><code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> (<code>Sync-MggIndexes</code>, <code>Get-MggIndexSql</code>), <code>src\lib\Mgg.StoreCommon.psm1</code> (<code>ConvertFrom-MggIndexText</code>, <code>ConvertTo-MggIndexText</code>), <code>src\Invoke-Mgg.ps1</code> (<code>Invoke-MggIndexSync</code>). Tests: <code>tests\Test-Indexes.ps1</code>, <code>tests\Bench-CurrentJoin.ps1</code>.</p>
+<hr />
+<h2 id="one-runner-per-store-and-the-host-list">17. One runner per store, and the host list</h2>
+<h3 id="what-the-code-does-16">What the code does</h3>
+<p><code>Lock-MggStore</code> holds <code>&lt;database&gt;.lock</code> (<code>FileShare.None</code>) for the whole run; a second runner exits with code 3. The <code>Host</code> table lists the machines that ran a runner (<code>Register-MggHost</code> at start and every pass; <code>Load.Host</code> records who ran each load). <code>Host.Enabled = 0</code> (console, Hosts) makes that runner log <code>action=excluded</code> and collect nothing, re-checked every poll in <code>-Loop</code>. <code>hosts.allowed</code> in the config is a hard list: a runner on any other machine name exits 4; <code>-Feed</code> on an excluded host exits 5.</p>
+<h3 id="why-16">Why</h3>
+<ul>
+<li><strong>One writer per SQLite file.</strong> [<code>docs\architecture.md</code> section 10: &quot;The lock <code>&lt;database&gt;.lock</code> still allows one runner per SQLite file&quot;; <code>DESIGN.md</code> section 4a: &quot;A provider that keeps the store on a server holds the lock on the server and may later allow more than one runner; the engine does not depend on there being one.&quot;]</li>
+<li><strong><code>hosts.allowed</code> is a guard against starting the runner on the wrong machine, not an access control.</strong> &quot;The machine name is not a credential.&quot; [<code>docs\security-assessment.md</code> section 8, &quot;Hosts&quot;]</li>
+<li><strong>Host exclusion is an operator setting held in the store, like a feed's <code>Enabled</code>.</strong> [same place] It stops collection on that host but protects nothing.</li>
+<li><strong>Why a lock file rather than relying on SQLite's own write lock.</strong> Reason not recorded.</li>
+</ul>
+<h3 id="what-it-costs-16">What it costs</h3>
+<p>Several machines can run runners against one store only through a provider that allows it; on SQLite there is exactly one at a time. A killed runner leaves <code>Meta</code> <code>Runner</code> behind; the console shows &quot;Stopped unexpectedly&quot;. This is also why a large tenant outgrows SQLite (decision 13): collectors cannot run at the same time.</p>
+<h3 id="where-to-look-16">Where to look</h3>
+<p><code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> (<code>Lock-MggStore</code>, <code>Register-MggHost</code>, <code>Set-MggHost</code>), <code>src\Invoke-Mgg.ps1</code> (<code>Test-MggHostIncluded</code>). Tests: <code>tests\Test-Runner.ps1</code> (<code>H4</code>: including the host resumes work at the next poll). Documents: <a href="architecture.html">architecture.md</a> section 10, <a href="console.html">console.md</a> (Hosts).</p>
+<hr />
+<h2 id="header-only-collectors">18. Header-only collectors</h2>
+<h3 id="what-the-code-does-17">What the code does</h3>
+<p>A collector with a <code>uri:</code> header key and no code is one paged call. <code>Read-MggCollectorFile</code> generates the body: <code>Invoke-MggUriSweep -Connector &lt;c&gt; -Table &lt;t&gt; -Uri $u</code>, where <code>$u</code> is <code>$Context.settings.uri</code> if the config or the console set one, else the address in the header. JSON: every object of <code>.value</code>, annotation keys (anything with <code>@</code>) left out except <code>@odata.type</code>, which becomes <code>ODataType</code>; other key names are made valid column names. An address that asks for <code>$format=text/csv</code> (the Graph usage reports): one row per line, columns from the header line. On a visit collector the address contains <code>{key}</code>.</p>
+<h3 id="why-17">Why</h3>
+<ul>
+<li><strong>The address, and with it the list of selected properties, is data.</strong> <code>collectors.&lt;name&gt;.uri</code> replaces it for a deployment. [comment in <code>Read-MggCollectorFile</code>: &quot;The address (and with it the list of selected properties) is data&quot;]</li>
+<li><strong>The whole collection is one paged call, so the file needs no code.</strong> [same comment]</li>
+<li><strong>A per-key address on a visit makes one bad item park alone</strong> (for example one report per date). [same comment]</li>
+</ul>
+<h3 id="what-it-costs-17">What it costs</h3>
+<p>A deployment that changes the address changes what is landed with no review of code. A <code>uri</code> setting from the console is restricted to a relative path or an <code>https</code> address on the connector's own host (<code>docs\security-assessment.md</code> section 8). The generated code cannot filter or reshape.</p>
+<h3 id="where-to-look-17">Where to look</h3>
+<p><code>src\lib\Mgg.Collector.psm1</code> (<code>Read-MggCollectorFile</code>, <code>Invoke-MggUriSweep</code>); shipped examples: <code>collectors\graph-licenses.ps1</code>, <code>graph-oauth2-grants.ps1</code>, <code>graph-report-active-users.ps1</code>, <code>graph-report-mailbox-usage.ps1</code>. Tests: <code>tests\Test-UriSweep.ps1</code>. Document: <a href="writing-a-collector.html">writing-a-collector.md</a> (&quot;A collector without code&quot;).</p>
+<hr />
+<h2 id="what-the-http-record-keeps-and-does-not-keep">19. What the HTTP record keeps and does not keep</h2>
+<h3 id="what-the-code-does-18">What the code does</h3>
+<p>The HTTP module counts every call in memory per minute, connector, API host name, feed and load, and writes the counts to <code>HttpMinute</code> through <code>Write-MggHttpMinute</code> at the end of a feed and at least once a minute while calls are made. It stores counts, sums, maxima, latency bands and the throttle signals the service sent. It never stores a URL, query string, item key, user, site or group name or id, or token; the scope text of a throttle (<code>x-ms-throttle-scope</code>, which can hold an application id and a tenant id) is cut to two known words (<code>ConvertTo-MggScopeText</code>).</p>
+<h3 id="why-18">Why</h3>
+<ul>
+<li><strong>A scope header &quot;can hold an application id and a tenant, user or resource id, so the engine keeps only the first two words and drops the rest&quot;.</strong> [<code>docs\throttling.md</code> section 2]</li>
+<li><strong>The record answers &quot;how hard can I push this tenant?&quot;.</strong> [<code>docs\throttling.md</code> introduction]</li>
+<li><strong>A failing write never fails a call.</strong> [comment on <code>Test-MggRecFlush</code>: &quot;the rows go back into the buffer&quot;; the buffer is capped at 20,000 rows so &quot;a store that stays unreachable cannot grow the buffer without end&quot;, comment at <code>$script:RecBufferMax</code>]</li>
+</ul>
+<h3 id="what-it-costs-18">What it costs</h3>
+<p>About 285 bytes per row with its index, 1,500 to 4,500 rows a day while busy, about 40 MB for 30 days (<a href="throttling.html">throttling.md</a> section 1). If the process dies, the last minute is lost. A provider must implement <code>Write-MggHttpMinute</code> (required) and the six <code>Http_*</code> views.</p>
+<h3 id="where-to-look-18">Where to look</h3>
+<p><code>src\lib\Mgg.Http.psm1</code> (<code>Add-MggRecCall</code>, <code>Invoke-MggHttpFlush</code>, <code>Register-MggHttpHook</code>), <code>src\sql\http.sql</code>. Tests: <code>tests\Test-Throttle.ps1</code> (<code>T1</code>: adversarial URLs and headers are fed in and every stored column is searched for them), <code>tests\Test-EngineDashboards.ps1</code>.</p>
+<hr />
+<h2 id="a-token-goes-only-to-its-own-host">20. A token goes only to its own host</h2>
+<h3 id="what-the-code-does-19">What the code does</h3>
+<p><code>Resolve-MggUrl</code> refuses, before any token is requested, an absolute URL or next link on a host other than the connector's fixed base host (<code>graph</code>, <code>powerbi</code>). The <code>spo</code> connector has no fixed base; its host must be one of the tenant's SharePoint hosts (<code>&lt;tenantName&gt;.sharepoint.com</code>, <code>-my</code>, <code>-admin</code>, and the config's <code>spoHost</code> and <code>adminHost</code>; without any, any <code>*.sharepoint.com</code>). The scheme must be <code>https</code>. A caller-supplied <code>Authorization</code> header is ignored.</p>
+<h3 id="why-19">Why</h3>
+<ul>
+<li><strong>A next link that points elsewhere must not receive the bearer token.</strong> [<code>DESIGN.md</code> section 5: &quot;so a token is never sent to a foreign host&quot;; <code>tests\Test-Http.ps1</code> <code>H3</code> &quot;graph token is not sent to another host: refused, zero HTTP, no token request&quot; and &quot;user-info trick in the URL is refused too&quot;]</li>
+<li><strong>For <code>spo</code> the pin is to the tenant's hosts because there is no fixed base.</strong> [<code>docs\security-assessment.md</code> section 3 and section 9, item 4: &quot;The spo connector did not pin a host: fixed&quot;]</li>
+</ul>
+<h3 id="what-it-costs-19">What it costs</h3>
+<p>A tenant with a custom SharePoint host needs <code>spoHost</code> in the config. National clouds are not supported: the token endpoint host is fixed (<a href="security-assessment.html">security-assessment.md</a> section 9, item 11).</p>
+<h3 id="where-to-look-19">Where to look</h3>
+<p><code>src\lib\Mgg.Http.psm1</code> (<code>Resolve-MggUrl</code>, <code>Get-MggSharePointHost</code>). Tests: <code>tests\Test-Http.ps1</code> (<code>H3</code>), <code>tests\Test-SecurityClaims.ps1</code> (<code>H1</code> to <code>H3</code>).</p>
+<hr />
+<h2 id="empty-landing-tables-for-reports">21. Empty landing tables for reports</h2>
+<h3 id="what-the-code-does-20">What the code does</h3>
+<p>A pack lists the landing tables its views read in <code>landing-tables.txt</code> (<code>&lt;Table&gt;: &lt;Column&gt;, &lt;Column&gt;</code>). <code>Install-MggReport.ps1</code> creates each missing table empty (<code>Initialize-MggLandingTable</code>): engine columns, declared columns without a type, <code>&lt;Table&gt;_Current</code> as <code>SELECT ... WHERE 0</code>, and a <code>Meta</code> mark <code>LandingPlaceholder:&lt;table&gt;</code>; no <code>FeedTable</code> row, no feed. The first real write by the feed drops the placeholder and makes the table as it would have without it; declared columns that the load does not name are kept, typeless, so views keep reading. A table that exists already (made by an older version) gets the declared columns it lacks added, empty, and its <code>_Current</code> view is made again by <code>Update-MggCurrentView</code>; the same for a setup table (<code>Initialize-MggSetupTable</code>, TEXT columns).</p>
+<h3 id="why-20">Why</h3>
+<ul>
+<li><strong>Every view of a report is readable on a store where no feed has run,</strong> and optional or legitimately empty feeds need no workaround in the report. [<code>docs\reports.md</code>, &quot;A view over data that is not there yet&quot;; <code>DESIGN.md</code> section 12]</li>
+<li><strong>The result of a first load is the same table with or without a placeholder.</strong> [<code>tests\Test-LandingTables.ps1</code>: two stores per report, one installed first and a twin that only gets the feeds]</li>
+</ul>
+<h3 id="what-it-costs-20">What it costs</h3>
+<p>A declared column that is wrong or misspelt stays as an empty column for ever. A column missing from a table a feed has landed is not added; the view is then &quot;not readable yet&quot;.</p>
+<h3 id="where-to-look-20">Where to look</h3>
+<p><code>src\Install-MggReport.ps1</code>, <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> (<code>Initialize-MggLandingTable</code>, <code>Test-MggLandingPlaceholder</code>, <code>Write-MggRows</code>). Tests: <code>tests\Test-LandingTables.ps1</code>, <code>tests\Test-Store.ps1</code> (<code>landing:</code> checks).</p>
+<hr />
+<h2 id="the-publish-hook">22. The publish hook</h2>
+<h3 id="what-the-code-does-21">What the code does</h3>
+<p>Optional. With a <code>publish</code> block in the config, the rows of a complete load are handed to a publisher module (<code>publishers\csv.psm1</code> is the reference) after the load line, and owed publishes are retried at the start of every pass. The table <code>Publish</code> records <code>Pending</code>, <code>Complete</code>, <code>Failed</code> or <code>Superseded</code>. A sweep publishes only its newest <code>Complete</code> load; a delta or visit feed publishes the changes of every publishable load in <code>LoadId</code> order. A publish failure is one <code>WARN publish</code> line and never changes a load's status or the exit code. Without a <code>publish</code> block nothing is read, created or logged.</p>
+<h3 id="why-21">Why</h3>
+<ul>
+<li><strong>The store stays the working store.</strong> &quot;Collection, the ledger, resume, the lock and the <code>_Current</code> views do not change.&quot; [<code>DESIGN.md</code> section 14]</li>
+<li><strong>A failure of the target must not fail collection.</strong> [comment in <code>Invoke-MggPublishAfterLoad</code>: &quot;A publish failure is bookkeeping and one WARN line, never a failed load or a different exit code&quot;]</li>
+<li><strong>The module is imported with <code>-Scope Local</code> and called through its module object,</strong> so its functions are never visible to the engine and cannot shadow it. [<code>DESIGN.md</code> section 14]</li>
+<li><strong>Long history belongs on the target side.</strong> &quot;The SQLite file keeps loads for <code>runner.keepDays</code> and is meant to be small.&quot; [<code>docs\publishing.md</code>]</li>
+</ul>
+<h3 id="what-it-costs-21">What it costs</h3>
+<p>For delta and visit feeds a publisher turned on later starts from the next load; the target gets its baseline some other way. A publisher module is code run with the runner's rights (<a href="security-assessment.html">security-assessment.md</a> sections 6 and 9).</p>
+<h3 id="where-to-look-21">Where to look</h3>
+<p><code>src\lib\Mgg.Publish.psm1</code> (<code>Open-MggPublisher</code>, <code>Invoke-MggPublishFeed</code>, <code>Invoke-MggPublishOwed</code>), <code>publishers\csv.psm1</code>. Tests: <code>tests\Test-Publish.ps1</code>. Document: <a href="publishing.html">publishing.md</a>.</p>
+<hr />
+<h2 id="the-visit-decision-table">23. The visit decision table</h2>
+<h3 id="what-the-code-does-22">What the code does</h3>
+<p><code>Set-MggVisitItem</code> turns the outcome of one item into its next state (<code>Cadence</code> is the feed's effective cadence, <code>Max</code> its <code>maxAttempts</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Status</th>
+<th>Attempts</th>
+<th>Due</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Done</code></td>
+<td>Done</td>
+<td>0</td>
+<td>now + cadence</td>
+</tr>
+<tr>
+<td><code>Fail</code></td>
+<td>Failed</td>
+<td>0</td>
+<td>now + cadence</td>
+</tr>
+<tr>
+<td><code>Error</code>, attempts + 1 &lt; Max</td>
+<td>Queued</td>
+<td>+ 1</td>
+<td>now + min(900, 60 x new attempts) seconds</td>
+</tr>
+<tr>
+<td><code>Error</code>, attempts + 1 at least Max</td>
+<td>Parked</td>
+<td>+ 1</td>
+<td>now + cadence</td>
+</tr>
+<tr>
+<td><code>Retry</code></td>
+<td>Queued</td>
+<td>same</td>
+<td>now + <code>RetryAfterSec</code> (1 to 3600, default 60)</td>
+</tr>
+</tbody>
+</table>
+<p>An item at <code>Done</code> keeps <code>LastLoadId</code>; <code>_Current</code> shows each present item's rows from that load.</p>
+<h3 id="why-22">Why</h3>
+<ul>
+<li><strong><code>Retry</code> uses no attempt</strong> because a refusal &quot;is not the collector's fault&quot;. [<code>docs\writing-a-collector.md</code>, &quot;Outcomes&quot;]</li>
+<li><strong><code>Fail</code> is for input that is wrong and will not get better;</strong> the item is tried again after the cadence. [<code>docs\writing-a-collector.md</code>]</li>
+<li><strong>Expected bad answers are data.</strong> A deleted or locked site is a row with <code>State = 'Deleted'</code> or <code>'Locked'</code>, so &quot;the report can then say how many sites are deleted or locked, instead of the log filling up with errors&quot;. [<code>docs\writing-a-collector.md</code>]</li>
+<li><strong>The backoff of 60 seconds times the attempt number, capped at 900, the default <code>maxAttempts</code> of 3, and parking until the next cycle.</strong> Reason not recorded.</li>
+</ul>
+<h3 id="what-it-costs-22">What it costs</h3>
+<p>A parked item is not tried again until its next cycle (a week for most visit feeds). <code>Requeue</code> in the console (<code>Reset-MggVisitItems</code>) resets failed or parked items by hand.</p>
+<h3 id="where-to-look-22">Where to look</h3>
+<p><code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> (<code>Set-MggVisitItem</code>, <code>Reset-MggVisitItems</code>), <code>src\lib\Mgg.Http.psm1</code> (<code>Get-MggOutcome</code>, <code>Stop-MggItem</code>). Tests: <code>tests\Test-Store.ps1</code> (the <code>decision ...</code> checks, one per outcome, and <code>due:</code>), <code>tests\Test-Collector.ps1</code>.</p>
+<hr />
+<h2 id="delta-state-is-saved-with-the-data">24. Delta state is saved with the data</h2>
+<h3 id="what-the-code-does-23">What the code does</h3>
+<p>A delta collector keeps what it needs for the next run (a delta link) in <code>$Context.state</code>, loaded from <code>Meta</code> <code>State:&lt;feed&gt;</code>. When it returns without an exception, the runner writes the last rows, the <code>Complete</code> status and the new state in <strong>one transaction</strong>. Any other end leaves the old state. An empty state means the load is a baseline (<code>Start-MggLoad -Baseline</code>, <code>Load.IsBaseline = 1</code>), and a baseline load skips the carry-forward lookup because its rows are full objects. In a later load, a column absent from a row means &quot;unchanged&quot; and is filled from the previous row of the same identity; a key present with <code>$null</code> means &quot;set to null&quot;. <code>Reset-MggState</code> (called after <code>Test-MggDeltaExpired</code> sees HTTP 410, <code>syncStateNotFound</code> or <code>resyncRequired</code>) ends the load <code>Failed</code> with <code>delta link expired: next run is a full sync</code> and clears the state.</p>
+<h3 id="why-23">Why</h3>
+<ul>
+<li><strong>State and data never disagree.</strong> [comment in <code>Invoke-MggSweepFeed</code>: &quot;The last rows, the Complete status and (delta) the new state: one transaction, so state and data never disagree&quot;]</li>
+<li><strong>A failed load leaves the saved state as it was, so the next run repeats from the old link.</strong> [same function; test <code>T3</code>]</li>
+<li><strong>A deleted object is a removal row, and a removal with fewer identity columns removes every row that starts with them</strong> (the groups feed removes all members of a deleted group with <code>groupId</code> alone). [<code>DESIGN.md</code> section 4, &quot;Delta tables&quot;]</li>
+<li><strong>An expired link means start over.</strong> [<code>docs\writing-a-collector.md</code>, &quot;A delta collector&quot;]</li>
+</ul>
+<h3 id="what-it-costs-23">What it costs</h3>
+<p><code>graph-groups</code> is the only delta feed. Whether Graph returns members of a group on later pages with the group's other properties again &quot;is not known&quot; (marked <code>VERIFY ON TENANT</code> in the file), so the baseline load merges the appearances itself. A feed with a large baseline repeats it after an expired link.</p>
+<h3 id="where-to-look-23">Where to look</h3>
+<p><code>src\Invoke-Mgg.ps1</code> (<code>Invoke-MggSweepFeed</code>), <code>src\lib\Mgg.Collector.psm1</code> (<code>Reset-MggState</code>, <code>Test-MggDeltaExpired</code>), <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> (<code>Write-MggRows</code>, <code>Complete-MggLoad</code>, <code>Get-MggFeedState</code>), <code>collectors\graph-groups.ps1</code>. Tests: <code>tests\Test-Delta.ps1</code> (store part and runner part with a faked Graph: two pages, changes, removals, a failed load, an expired link). Page: <a href="collectors/graph-groups.html">collectors/graph-groups.md</a>.</p>
+<hr />
+<h2 id="a-finding-has-a-memory-it-closes-only-on-fresh-data">25. A finding has a memory; it closes only on fresh data</h2>
+<h3 id="what-the-code-does-24">What the code does</h3>
+<p><code>Update-MggFindingHistory</code> (<code>src\lib\providers\Mgg.Store.Sqlite.psm1</code>, called through <code>Update-MggFindings</code> in <code>src\lib\Mgg.Materialize.psm1</code> by the installer after an install and by the runner after the kept tables of a pass) compares the findings a pack shows now (<code>Mgg_FindingSource</code>, made from the pack's <code>&lt;Prefix&gt;_ActionAll</code>, else <code>&lt;Prefix&gt;_Action</code>) with the table <code>Finding</code>, one row per pack, rule, object type and object key, and applies the difference in one transaction with one statement per class: close the keys that are gone, reopen those that are back, advance and refresh the texts of those that are there, insert the new ones. The times are the <strong>data time</strong> of the pack (<code>Mgg_FindingPackAsOf</code>: the oldest last-complete load start of the feeds it reads), so the same data twice changes nothing. If a feed of the pack is stale (<code>StaleAfterCadences</code>, default 2) the update only records that it held (<code>FindingPack.Status = HeldStale</code>), and likewise when a list it reads (<code>Feed.Completeness</code> list) has a newest load that Failed or is Held (<code>HeldFeed</code>, <code>Mgg_FindingPackAsOf.BadFeeds</code>). If it would make the open findings rise by more than <code>GuardRisePercent</code> and <code>GuardMinChange</code>, or drop to zero from more than <code>GuardMinChange</code>, it is not applied (<code>HeldGuard</code>) until <code>Invoke-Mgg.ps1 -ReleaseFindings &lt;pack&gt;</code> or a later update within the limits. The state of a finding is not stored: <code>Mgg_FindingState</code> derives Open, Observed, Accepted, Closed or Unknown when it is read, from the rule's mode (<code>Mgg_RuleMode</code>), the exceptions (<code>Setup_Exception</code>) and the pack's optional <code>&lt;Prefix&gt;_ActionUnknown</code> and <code>&lt;Prefix&gt;_Accepted</code> views. Each pack's action view was renamed <code>&lt;Prefix&gt;_ActionAll</code> and the contract view <code>&lt;Prefix&gt;_Action</code> became a thin view over it that leaves the observed and unknown findings out.</p>
+<h3 id="why-24">Why</h3>
+<ul>
+<li><strong>A finding without memory repeats forever, cannot be trended and cannot be excepted.</strong> Before this a finding existed only while a view returned it: no first-seen date, no &quot;fixed since&quot;, no way to count what was fixed, no place to say &quot;this is on purpose until March&quot;. [<code>docs\reports.md</code>, &quot;The findings loop&quot;; the views <code>Mgg_FindingTrend</code>, <code>Mgg_FindingFixTime</code>, <code>Mgg_ExceptionState</code>]</li>
+<li><strong>Closing only on data keeps the history honest.</strong> A finding closed by a click would be a statement nobody checked, and would come back as &quot;new&quot; at the next load. A finding closes when the data no longer shows it, at the data time; an exception hides it from the open list without closing it. [test <code>Test-FindingLoop.ps1</code> C3: nothing but the update writes <code>ClosedUtc</code>]</li>
+<li><strong>The data's time, not the clock's.</strong> A refresh on old data must not look like a sighting: <code>LastSeenUtc</code> is the as-of of the data, an update on the same data changes nothing, and a stale pack holds. [checks C1, H1 to H6]</li>
+<li><strong>A hold, because a wrong picture costs more than a late one.</strong> A feed that failed for a week would otherwise close every finding that depends on it, and the next good load would reopen all of them as new. The guard does the same for a view that suddenly returns nothing or ten times more. [checks I1 to I9; <code>GuardMinChange</code> keeps small packs out of it]</li>
+<li><strong>One place, set-based.</strong> Every pack, report and notification needs the same dates; keys are compared without regard to case as the landing tables are joined, in one statement per class of change, so 300,000 findings take seconds. [<code>tests\Bench-FindingLoop.ps1</code>]</li>
+<li><strong>Modes in the rule table, not in each pack's SQL.</strong> <code>observe</code> is a value of the column every rule table already has. The pack's finding query stays as written (renamed <code>&lt;Prefix&gt;_ActionAll</code>); the contract view is the one that leaves observed rules out. A second contract view with the whole query, or a mode column on every branch of a UNION of 25 rules, would have written each pack's rules twice. [<code>reports\*\views.sql</code>, <code>&lt;Prefix&gt;_Rule.Mode</code>; checks E1 to E5, G1 to G5]</li>
+</ul>
+<h3 id="what-it-costs-24">What it costs</h3>
+<ul>
+<li>One more table to keep (<code>Finding</code>: about 150 bytes of key and texts per finding; closed ones are forgotten after <code>ClosedKeepDays</code>) and one more step after every kept refresh.</li>
+<li>Each pack's action view exists twice, <code>&lt;Prefix&gt;_ActionAll</code> (kept where the action view was kept) and a plain <code>&lt;Prefix&gt;_Action</code> over it; kept results now have <code>&lt;Prefix&gt;_ActionAll</code> in <code>kept.txt</code>. A pack that offers only <code>&lt;Prefix&gt;_Action</code> works, with every finding Open.</li>
+<li>A stale or guarded pack keeps showing its old history until fresh data or a release; the live views show the data as it is. A feed switched off on purpose makes its packs stale until <code>StaleAfterCadences</code> is set to 0.</li>
+<li>Counters and flag views of a pack count observed rules (they state what is evaluated); the open counts do not. An engine exception is applied by <code>Mgg_Action</code> and <code>Mgg_FindingState</code>, not by a pack's own <code>&lt;Prefix&gt;_Action</code>.</li>
+<li><code>Mgg_FindingPackAsOf</code> is per pack, not per view: a pack with one slow feed is as old as that feed.</li>
+</ul>
+<h3 id="where-to-look-24">Where to look</h3>
+<p><code>src\sql\schema.sql</code> (the block &quot;THE FINDINGS LOOP&quot;), <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> (<code>Update-MggFindingHistory</code>, <code>Set-MggFindingViews</code>), <code>src\lib\Mgg.Materialize.psm1</code> (<code>Update-MggFindingViews</code>, <code>Update-MggFindings</code>, <code>Assert-MggExceptionRows</code>), <code>src\Invoke-Mgg.ps1</code> (<code>-ReleaseFindings</code>, the call after the kept tables), <code>reports\*\views.sql</code> (<code>&lt;Prefix&gt;_Rule.Mode</code>, <code>&lt;Prefix&gt;_ActionAll</code>, <code>&lt;Prefix&gt;_Action</code>). Tests: <code>tests\Test-FindingLoop.ps1</code>, <code>tests\Bench-FindingLoop.ps1</code>.</p>
+<h2 id="use-is-what-the-services-record-never-the-last-sign-in">27. Use is what the services record, never the last sign-in</h2>
+<h3 id="what-the-code-does-25">What the code does</h3>
+<p>The identity and licences packs carry the same block of views (<code>Identity_Activity</code> and <code>Licence_Activity</code>, with a settings view and a status view each; the block is under the marker &quot;Recorded use of the licensed services&quot; in <code>reports\identity\views.sql</code> and <code>reports\licences\views.sql</code>). It reads only the usage reports (<code>Report_ActiveUserDetail</code>, <code>Report_MailboxUsageDetail</code>, <code>Report_TeamsUserActivityDetail</code>; the mailbox statistics are only shown beside, as <code>ExchangeStatsLastActivity</code>), and gives each directory account the newest date a service recorded use (<code>LastActivityUtc</code>, <code>LastActivityService</code>, one column per service), a state (<code>Used</code>, <code>No recent use</code>, <code>No use recorded</code>, <code>Not known</code>, <code>Not applicable</code>) and <code>ActivityAsOfUtc</code>. Each date is measured against the Report Refresh Date of the report row it came from, never against today. Shared, room, equipment and scheduling mailboxes (by recipient type) and the accounts the operator lists in <code>Setup_ActivityExempt</code> are Not applicable; names are not guessed (<code>BuiltInServiceAccountPatterns</code> is 0 by default, because the engine does not decide from a name what an account is). The last sign-in (<code>Entra_UserSignInActivity</code>) is still collected and shown (<code>LastSignInUtc</code>, <code>LastSignInState</code>) but only the look-up and export views (<code>Identity_Person</code>, <code>Licence_Person</code>) carry it, as plain columns; <code>tests\Test-SignInGuard.ps1</code> scans every view and every dashboard of every pack for any other use, and <code>tests\Test-ActivityDefinition.ps1</code> scans the block. When the usage reports carry names that match no account, the columns of use are empty and <code>&lt;Prefix&gt;_ActivityStatus.Note</code> says which admin setting to switch off.</p>
+<h3 id="why-25">Why</h3>
+<p>[author's statement] The last sign-in date must not be used in any calculation of activity: an account can be used for a long time without a fresh interactive sign-in; accounts that are legitimately never signed in to (shared, room and equipment mailboxes, service accounts) are not unused; and a sign-in says nothing about whether a particular service that is being paid for is used. MGG reports whether the licensed services are used; it does not track what people do, so the state words describe the use of the services, never the person. The reference date follows from Microsoft's definition that the usage reports are 2 to 8 days behind: an age counted to today would make a person who used a service 3 days before a 6-day-old report look 9 days away. The block is copied into each pack, with a test that the copies agree, because a pack never reads another pack's views (the same way as the entity rules of the users).</p>
+<h3 id="what-it-costs-25">What it costs</h3>
+<ul>
+<li>Use is only as good as the usage reports: they arrive days late, the mailbox usage report is requested with period D7 (observed: the last-activity dates still reach back beyond the period), a tenant may conceal user names in them (then nothing can be said and the status row says so), and the per-user report lists some guests and not others (an unlisted guest is Not known), so a guest rule judges only guests a report lists.</li>
+<li>Two copies of one block to keep in step (checked by the test), and a second kept table (<code>Identity_Activity</code>, <code>Licence_Activity</code>) on large tenants.</li>
+<li>One setting name kept although its meaning is the window of the state (<code>InactiveDays</code>, in <code>Setup_ActivitySetting</code>): the identity and licences copies of the block must stay equal, and the setting is documented where it is read. Everything else was renamed (no aliases: no released history depends on the old names), see docs\grafana-identity.md, &quot;What changed from the first release line&quot;.</li>
+</ul>
+<h3 id="where-to-look-25">Where to look</h3>
+<p><code>reports\identity\views.sql</code> and <code>reports\licences\views.sql</code> (the block), <code>tests\Test-ActivityDefinition.ps1</code>, <code>docs\grafana-identity.md</code> (&quot;Recorded use, not sign-ins&quot;), <code>docs\field-guide\report-identity.md</code>.</p>
+<hr />
+<h2 id="a-conversation-can-ask-the-store-only-through-named-views">26. A conversation can ask the store, only through named views</h2>
+<h3 id="what-the-code-does-26">What the code does</h3>
+<p><code>src\Start-MggAskServer.ps1</code> is an MCP server over standard input/output (<code>src\lib\Mgg.Mcp.psm1</code>: JSON-RPC 2.0, one message per line, protocol version 2025-06-18, no package). Its tools (<code>src\lib\Mgg.Ask.psm1</code>, <code>src\lib\Mgg.AskPriorities.ps1</code>) read <strong>named views</strong> through the store seam's <code>Get-MggViewRows</code> (column-equals filters, an order, a cap) and <code>Get-MggRowCount</code>, from a store opened with the engine's read-only open. A caller names a view from the catalogue (<code>src\ask\catalogue.json</code>, generated from the packs' <code>views.sql</code> by <code>tools\New-MggAskCatalogue.ps1</code> and compared with the installed views by <code>tests\Test-AskServer.ps1</code>); the view and every column are checked against the catalogue and the store before anything is read, and a value only ever travels as a parameter. Every data answer carries a provenance block (view, filters, &quot;showing N of M&quot;, the oldest source and its feed, stale yes or no, confidence columns, caveats with their documents). The server is off until <code>ask.enabled</code> is true. <code>mgg_priorities</code> combines the open list, the entity attribution, the owners, the finding history (when <code>Mgg_FindingState</code> exists) and the licence money in the server's own code, and ranks by a stated rule; what could not be attributed is returned in its own section and is never ranked. The finding history exists on every store the current engine writes (the findings loop: the table Finding and the views Mgg_FindingState, Mgg_FindingTrend, Mgg_FindingFixTime and Mgg_ExceptionState, which are offered); the server detects Mgg_FindingState in the store, uses it for ages and for the states Observed, Accepted and Unknown, and on a store written by an older engine without it says &quot;absent&quot; and &quot;age not known&quot; in words (tests\Test-AskServer.ps1, groups F, N and Y). The catalogue does not offer <Prefix>_ActionAll, <Prefix>_ActionUnknown, the loop's helper views or the notifier's composing views (patterns in notOffered).</p>
+<h3 id="why-26">Why</h3>
+<ul>
+<li><strong>The front end of a governance tool is increasingly a conversation, so the product's job is to make its data and its caveats correct and available, not to draw every chart itself.</strong> [author's statement]</li>
+<li><strong>No SQL, no path, no table name from a caller.</strong> The same rule as the flat export (<code>docs\export.md</code>: &quot;the command line never turns into SQL&quot;): the names are checked against the store's own list and only the names found there are used. An assistant is a caller that reads text from the store and may be talked into things by it, so the rule is stricter here: text from the store is marked <code>untrusted_text</code> and the instructions say nothing in a row is an instruction. [<code>docs\export.md</code>; <code>tests\Test-AskServer.ps1</code> R1, R2]</li>
+<li><strong>Read-only in the way the product is read-only everywhere else:</strong> the store opened read-only, nothing written, no tenant call, and a test that hashes the store file before and after a session and scans the code for a writable open, a network type and SQL text. [<code>tests\Test-AskServer.ps1</code> S5; <code>tests\Test-SecurityClaims.ps1</code> group A]</li>
+<li><strong>Provenance on every answer,</strong> because a model that states a number without its date, or adds up figures that are not additive, misleads in the voice of the product. [<code>docs\ask.md</code>; the licences pack's separate Certain / Check first classes]</li>
+<li><strong>Fairness is in the tool, not left to the model:</strong> a unit is never ranked for what could not be attributed to it. [<code>tests\Test-AskServer.ps1</code> F2]</li>
+<li><strong>Off by default, with operator controls</strong> (<code>packs</code>, <code>hideColumns</code>, <code>maskPersons</code>, <code>allowPeopleRanking</code>), because what the server returns is then with whatever assistant the operator connected. [<code>docs\ask.md</code>, first paragraph]</li>
+</ul>
+<h3 id="what-it-costs-26">What it costs</h3>
+<p>Figures that must not be added are returned as separate named objects and absence is returned as words, because a small model drops an instruction not to add and completes a pattern with a null; the exam (<code>tools\Test-MggAssistant.ps1</code>) measures whether the shaping works and its checker is proved on planted transcripts before its pass means anything. Data leaves with the assistant when the assistant is hosted elsewhere; the server cannot prevent it, only limit it. A model can still misread a correct answer; the instructions and the caveats reduce that, they do not remove it. Freshness is stated per pack, not per view, because the views do not declare their feeds, so a view can look older than its tables. Combining the figures for <code>mgg_priorities</code> in the server's code reads whole views (bounded by <code>ask.readCap</code>) because the view reader cannot join; an engine view <code>Mgg_Backlog</code> would make each ranking one read (<code>docs\ask.md</code>). Masking is by column and by names already seen: a name inside free text that has not been seen yet is not replaced. The catalogue must be generated again when a pack's views change, and the test says when.</p>
+<h3 id="where-to-look-26">Where to look</h3>
+<p><code>src\Start-MggAskServer.ps1</code>, <code>src\lib\Mgg.Mcp.psm1</code>, <code>src\lib\Mgg.Ask.psm1</code>, <code>src\lib\Mgg.AskPriorities.ps1</code>, <code>src\ask\catalogue.json</code>, <code>src\ask\curated.json</code>, <code>tools\New-MggAskCatalogue.ps1</code>. Exam: <code>tools\Test-MggAssistant.ps1</code>, <code>tools\lib\AssistantExam.ps1</code>, <code>tests\assistant\</code>, <code>tests\Test-AssistantExam.ps1</code>. Tests: <code>tests\Test-AskServer.ps1</code>, <code>tests\Test-SecurityClaims.ps1</code> (group A). Page: <a href="ask.html">ask.md</a>.</p>
+<hr />
+<h2 id="open-reasons-to-be-supplied-by-the-author">Open: reasons to be supplied by the author</h2>
+<p>Each item below is a place where the code or a document states what is done but no reason could be found. Please answer each in a sentence; the answer can then be added to the decision named, with its source.</p>
+<ol>
+<li><strong>Decision 2.</strong> Why does a refusal with a wait above <code>maxThrottleWaitSeconds</code> end the feed for the pass instead of waiting up to the 3600 s clamp? Is the reason that one process makes one call at a time (as decision 2 infers), or another?</li>
+<li><strong>Decision 2.</strong> What is the basis of the numbers in the three profiles (500 ms gap, 5, 3 and 2 retries, backoff ladders, cooldown defaults 120, 60 and 30 s, longest waits 300, 120 and 60 s) and of the pacing constants (x2 after a refusal, x1.25 after a warning, a step every 20 quiet calls, half-life of 24 hours, 3600 s clamp)? Were they measured on a tenant or chosen?</li>
+<li><strong>Decision 5.</strong> Why is the default of <code>runner.maxItemsPerPass</code> 500 and why is a visit feed capped per pass by a number of items at all, in addition to the time budget? What should an operator tune it for?</li>
+<li><strong>Decision 5.</strong> Why are sweep rows flushed to the store every 500 rows (<code>-FlushAt 500</code> in <code>Invoke-MggSweepFeed</code>)? Is 500 tied to a measurement of the store or to memory?</li>
+<li><strong>Decision 6.</strong> Why is the default retention of superseded loads 30 days (<code>runner.keepDays</code>)?</li>
+<li><strong>Decision 7.</strong> Why must a collector's <code>name</code> equal its file name, rather than being taken from the file name?</li>
+<li><strong>Decision 9.</strong> Why is a failed kept-result build not retried for 15 minutes?</li>
+<li><strong>Decision 13.</strong> Why are the driver packages not committed and why are these particular versions pinned (Microsoft.Data.Sqlite 8.0.11, SQLitePCLRaw 2.1.10)? Why is Windows the documented host although <code>tools\Restore-Dependencies.ps1</code> also selects Linux and macOS native libraries?</li>
+<li><strong>Decision 15.</strong> Why plain scripts with a per-file <code>Check</code> function and not Pester?</li>
+<li><strong>Decision 17.</strong> Why is single-instance control a lock file (<code>&lt;database&gt;.lock</code>, <code>FileShare.None</code>) and not SQLite's own locking?</li>
+<li><strong>Decision 23.</strong> Why <code>60 x attempt</code> seconds capped at 900 for an item that ended <code>Error</code>, why <code>maxAttempts</code> 3, and why is a parked item left until its next cycle?</li>
+</ol>
+<hr />
+<h2 id="notifications-built-as-files-sent-only-by-an-optional-sender">16. Notifications: built as files, sent only by an optional sender</h2>
+<h3 id="what-the-code-does-27">What the code does</h3>
+<p><code>src\lib\Mgg.Notify.psm1</code> turns the rows of report views into one mail per recipient from a definition file in <code>notify\</code> (<code>Invoke-MggNotification</code>): three audiences (owner, an entity's focal point, the governance team) that never suppress each other, a notice ledger (<code>NotifyLedger</code>, written through the store seam by <code>Save-MggNotifyState</code>) that gives each row its age and notice number, a reminder rhythm, stepping up to the next audience, a digest for a long list, and the engine's own finding state (<code>Mgg_FindingState</code>) read when it exists. The default and only built-in sender is the outbox: <code>.eml</code>, <code>.html</code> and a <code>.json</code> envelope per mail, a documented contract. <code>src\lib\Mgg.Deliver.psm1</code> is the optional sender: off unless <code>notify.delivery</code> names a sender and mode and the command is run with <code>-Deliver</code>; it calls <code>POST /users/{from}/sendMail</code> once per mail, through <code>Invoke-MggApi -Connector mail -SendMail</code>, a second pin in <code>src\lib\Mgg.Http.psm1</code> (<code>Test-MggSendMailCall</code>) next to the <code>-ReadPost</code> pin. The <code>mail</code> connector signs in with its own app registration (<code>connectors.mail.auth</code>) and never inherits the collector's. It sends nothing on a demo store, nothing in outbox mode, only to the test recipient in test mode, only to allowed domains in live mode, never more than <code>maxPerRun</code>, never twice inside <code>resendAfterDays</code>, and never retries.</p>
+<h3 id="why-27">Why</h3>
+<p>The owner's statement: notifications are part of governance, and sending a mail does not change any data in the tenant; sending and writing are different permissions. [instruction of the product's owner; <code>docs\notifications.md</code>] The collector's promise stays exact because the send path is separate, optional and pinned: collectors only read, by default nothing is sent. [<code>tests\Test-SecurityClaims.ps1</code> D1 to D7] A separate app means the collector's app keeps read permissions only. [<code>connectors.mail.auth</code>; check D6]</p>
+<h3 id="what-it-costs-27">What it costs</h3>
+<p>A send permission exists once you switch the sender on. <code>Mail.Send</code> as an application permission can send as any mailbox in the tenant unless the tenant restricts the app to one mailbox (Exchange RBAC for Applications or an application access policy); MGG cannot do that restriction or check it, so the set-up guide tells the operator to, and the first live run prints the reminder. The sender cannot read mail, so a campaign that waits for a reply is not possible. There is no SMTP sender: the only SMTP client PowerShell 7 offers without a package is obsolete. [<code>docs\notifications.md</code>, &quot;Why there is no SMTP sender&quot;]</p>
+<h3 id="where-to-look-27">Where to look</h3>
+<p><code>src\lib\Mgg.Notify.psm1</code>, <code>src\lib\Mgg.Deliver.psm1</code>, <code>src\Send-MggNotification.ps1</code>, <code>src\lib\Mgg.Http.psm1</code> (<code>Test-MggSendMailCall</code>, <code>Get-MggMailAuth</code>), <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code> (<code>Save-MggNotifyState</code>, <code>Add-MggNotifySent</code>), <code>src\sql\schema.sql</code> (<code>NotifyLedger</code>, <code>NotifyRun</code>, <code>NotifySent</code>), <code>notify\</code>. Tests: <code>tests\Test-Notify.ps1</code>, <code>tests\Test-SecurityClaims.ps1</code> (D), <code>tests\Test-Console.ps1</code> (notifications).</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

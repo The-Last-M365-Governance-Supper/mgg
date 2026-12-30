@@ -1,0 +1,1025 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/field-guide/data-mapping.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="data-mapping-report-field-to-landing-table-to-microsoft-property">Data mapping: report field to landing table to Microsoft property</h1>
+<p>This page lists, per core object, where a report field comes from: the landing table and column in this project, the Microsoft property behind it, and what you must know before you use the value. Table and column names are the ones the collectors in <code>collectors\</code> write. &quot;Not collected yet&quot; means no collector in the project writes it; you can add one (see <code>docs\writing-a-collector.md</code>).</p>
+<p>Conventions that apply to every table below:</p>
+<ul>
+<li>Read the <code>_Current</code> view of a table, not the table. A sweep's <code>_Current</code> view shows the newest complete load; a visit's shows the last good visit per item.</li>
+<li>Every landing table has <code>_RowId</code>, <code>_LoadId</code>, <code>_ItemKey</code> and <code>_CollectedUtc</code>. <code>_CollectedUtc</code> is the &quot;as of&quot; time of the row.</li>
+<li>The sink stores a boolean as <code>0</code>/<code>1</code>, a date-time as an ISO text ending in <code>Z</code>, and a list or nested object as compact JSON text. Read lists with <code>json_each(...)</code> and nested values with <code>json_extract(...)</code>.</li>
+<li>Names that are not valid column names are cleaned: every character outside letters, digits and <code>_</code> becomes <code>_</code>. <code>Storage Used (Byte)</code> becomes <code>Storage_Used__Byte_</code>.</li>
+<li>CSV reports (Microsoft usage reports) arrive as text only: <code>True</code>/<code>False</code> are the words, numbers are text, dates are <code>YYYY-MM-DD</code>. Cast them in your view.</li>
+<li>Text comparison in SQLite is case-sensitive by default. Compare object ids, UPNs and SMTP addresses with <code>lower()</code> on both sides.</li>
+</ul>
+<h2 id="join-keys-and-their-traps">Join keys and their traps</h2>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+<th>Join</th>
+<th>Trap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Exo_Mailbox.ExternalDirectoryObjectId</code></td>
+<td><code>Entra_User.Id</code></td>
+<td>equal, both lower-cased</td>
+<td>The mailbox's object id is the user's object id. Prefer this over UPN. Shared and resource mailboxes have an Entra user object too, but a mailbox without one (for example a mailbox of a deleted account) finds no row.</td>
+</tr>
+<tr>
+<td><code>Exo_Mailbox.UserPrincipalName</code></td>
+<td><code>Exo_MailboxPermission.Mailbox</code>, <code>Exo_MailboxStatistics.Mailbox</code>, <code>Exo_CalendarProcessing.Mailbox</code>, <code>Exo_FolderPermission.Mailbox</code></td>
+<td>equal, lower-cased</td>
+<td>These visit tables use the UPN as item key. A UPN can differ from the primary SMTP address, and it changes when a mailbox is renamed. A row in a visit table whose UPN is no longer in <code>Exo_Mailbox_Current</code> is not shown in the visit's <code>_Current</code> view.</td>
+</tr>
+<tr>
+<td><code>Exo_Mailbox.UserPrincipalName</code></td>
+<td><code>Report_MailboxUsageDetail.User_Principal_Name</code></td>
+<td>equal, lower-cased</td>
+<td>If the tenant hides user names in reports (the Microsoft 365 admin center setting for concealed names), the report holds hashes and nothing joins. Check one row before building on it.</td>
+</tr>
+<tr>
+<td><code>Entra_User.Id</code></td>
+<td><code>Entra_UserLicense.UserId</code></td>
+<td>equal, lower-cased</td>
+<td><code>Entra_UserLicense.UserPrincipalName</code> is the UPN at collection time; use the id to join.</td>
+</tr>
+<tr>
+<td><code>Entra_UserLicense.SkuId</code></td>
+<td><code>Entra_License.SkuId</code></td>
+<td>equal, lower-cased</td>
+<td>Join on <code>SkuId</code>, the licence GUID. The column <code>Entra_License.Id</code> is a different value (account id and SKU id combined) and matches nothing.</td>
+</tr>
+<tr>
+<td><code>Entra_UserLicense.AssignedByGroup</code></td>
+<td><code>Entra_Group.Id</code></td>
+<td>equal, lower-cased</td>
+<td>NULL means a direct assignment. Some sources write the all-zero GUID instead; treat NULL, empty and the all-zero GUID as &quot;direct&quot;.</td>
+</tr>
+<tr>
+<td><code>Entra_GroupMember.GroupId</code>, <code>MemberId</code></td>
+<td><code>Entra_Group.Id</code>, <code>Entra_User.Id</code></td>
+<td>equal</td>
+<td><code>ODataType</code> says what <code>MemberId</code> is: <code>#microsoft.graph.user</code>, <code>#microsoft.graph.group</code>, and others (devices, service principals, contacts).</td>
+</tr>
+<tr>
+<td>trustee text in a permission</td>
+<td>directory object</td>
+<td>see <a href="patterns.html">patterns.md</a>, &quot;Resolving a trustee&quot;</td>
+<td>The text has no fixed form.</td>
+</tr>
+<tr>
+<td><code>Entra_Group.Mail</code></td>
+<td><code>Exo_Mailbox.PrimarySmtpAddress</code>, trustee e-mail</td>
+<td>equal, lower-cased</td>
+<td>Two objects can hold the same address in an alias list; the primary address is unique.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="users">1. Users</h2>
+<p>Collector <code>graph-users</code>, table <code>Entra_User</code>. Source: Microsoft Graph <code>/users</code> with <code>$select</code> and <code>$expand=manager</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Report field</th>
+<th>Landing</th>
+<th>Microsoft property</th>
+<th>Worth knowing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Object id</td>
+<td><code>Entra_User.Id</code></td>
+<td><code>id</code></td>
+<td>GUID text. Lower-case it before joins.</td>
+</tr>
+<tr>
+<td>User principal name</td>
+<td><code>UserPrincipalName</code></td>
+<td><code>userPrincipalName</code></td>
+<td>Guests carry <code>#EXT#</code> in the UPN (<code>name_domain.com#EXT#@contoso.onmicrosoft.com</code>).</td>
+</tr>
+<tr>
+<td>Display name, given name, surname</td>
+<td><code>DisplayName</code>, <code>GivenName</code>, <code>Surname</code></td>
+<td>same</td>
+<td>Free text; not unique.</td>
+</tr>
+<tr>
+<td>Mail</td>
+<td><code>Mail</code></td>
+<td><code>mail</code></td>
+<td>Can be empty or different from the UPN. It is not the Exchange primary address in every case.</td>
+</tr>
+<tr>
+<td>Mail nickname</td>
+<td><code>MailNickname</code></td>
+<td><code>mailNickname</code></td>
+<td>The alias part; for synced users often the on-premises account name.</td>
+</tr>
+<tr>
+<td>Member or guest</td>
+<td><code>UserType</code></td>
+<td><code>userType</code></td>
+<td><code>Member</code> or <code>Guest</code>; can be empty for old objects. A guest is also visible through <code>CreationType</code> and <code>ExternalUserState</code>.</td>
+</tr>
+<tr>
+<td>Enabled</td>
+<td><code>AccountEnabled</code></td>
+<td><code>accountEnabled</code></td>
+<td>Stored <code>0</code>/<code>1</code>. NULL when the property was not returned.</td>
+</tr>
+<tr>
+<td>Created</td>
+<td><code>CreatedDateTime</code></td>
+<td><code>createdDateTime</code></td>
+<td>ISO text with <code>Z</code>.</td>
+</tr>
+<tr>
+<td>Synced from on-premises</td>
+<td><code>OnPremisesSyncEnabled</code>, <code>OnPremisesLastSyncDateTime</code>, <code>OnPremisesSamAccountName</code>, <code>OnPremisesImmutableId</code></td>
+<td>same</td>
+<td><code>OnPremisesSyncEnabled</code> is NULL (not 0) for cloud-only users. The on-premises account name is the usual key for <code>DOMAIN\name</code> trustees.</td>
+</tr>
+<tr>
+<td>Department, job title, company, office, city, country</td>
+<td><code>Department</code>, <code>JobTitle</code>, <code>CompanyName</code>, <code>OfficeLocation</code>, <code>City</code>, <code>Country</code></td>
+<td>same</td>
+<td>Not trimmed, not normalised. Trim before grouping. For grouping by organisational unit see <a href="../dimension-rules.html">docs\dimension-rules.md</a>.</td>
+</tr>
+<tr>
+<td>Usage location</td>
+<td><code>UsageLocation</code></td>
+<td><code>usageLocation</code></td>
+<td>Two-letter code; required before a licence can be assigned.</td>
+</tr>
+<tr>
+<td>Extension attributes 1 to 15</td>
+<td><code>ExtensionAttribute1</code> ... <code>ExtensionAttribute15</code></td>
+<td><code>onPremisesExtensionAttributes.extensionAttribute1</code> ...</td>
+<td>The Exchange <code>CustomAttribute1</code> to <code>15</code> on the mailbox are the same data seen from the Exchange side but are stored separately; they can differ.</td>
+</tr>
+<tr>
+<td>Manager</td>
+<td><code>ManagerId</code>, <code>ManagerUserPrincipalName</code>, <code>ManagerDisplayName</code>, <code>ManagerMail</code></td>
+<td><code>manager</code> (expanded)</td>
+<td>NULL when no manager is set.</td>
+</tr>
+<tr>
+<td>Proxy addresses</td>
+<td>not collected yet</td>
+<td><code>proxyAddresses</code></td>
+<td>A list; the primary address has an upper-case <code>SMTP:</code> prefix, the others lower-case <code>smtp:</code>. For mailboxes, <code>Exo_Mailbox.EmailAddresses</code> carries the same idea.</td>
+</tr>
+<tr>
+<td>On-premises distinguished name</td>
+<td>not collected yet</td>
+<td><code>onPremisesDistinguishedName</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Last sign-in</td>
+<td><code>Entra_UserSignInActivity</code> (collector <code>graph-user-signin-activity</code>)</td>
+<td><code>signInActivity</code></td>
+<td>Needs a separate permission and licence level; the values lag. Landed and shown as a fact; deliberately not used for activity (whether a licence or a service is used comes from the usage reports: &quot;Last recorded use&quot;).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mailboxes-and-other-recipients">2. Mailboxes and other recipients</h2>
+<p>Collector <code>exo-mailboxes</code>, table <code>Exo_Mailbox</code>, one row per mailbox (user, shared, room, equipment, scheduling). Source: <code>Get-EXOMailbox</code> with an explicit property list. Other recipient kinds (mail contacts, mail users, dynamic distribution groups, room lists) are not collected yet; <code>Entra_Group</code> covers the groups that exist as directory objects.</p>
+<table>
+<thead>
+<tr>
+<th>Report field</th>
+<th>Landing</th>
+<th>Microsoft property</th>
+<th>Worth knowing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Object id</td>
+<td><code>ExternalDirectoryObjectId</code></td>
+<td><code>ExternalDirectoryObjectId</code></td>
+<td>Same value as the Entra user id.</td>
+</tr>
+<tr>
+<td>UPN, primary address, display name</td>
+<td><code>UserPrincipalName</code>, <code>PrimarySmtpAddress</code>, <code>DisplayName</code></td>
+<td>same</td>
+<td>UPN and primary address can differ.</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>RecipientTypeDetails</code></td>
+<td><code>RecipientTypeDetails</code></td>
+<td>Text such as <code>UserMailbox</code>, <code>SharedMailbox</code>, <code>RoomMailbox</code>, <code>EquipmentMailbox</code>, <code>SchedulingMailbox</code>. Filter with equality, not LIKE.</td>
+</tr>
+<tr>
+<td>Is shared, is resource</td>
+<td><code>IsShared</code>, <code>IsResource</code></td>
+<td>same</td>
+<td><code>0</code>/<code>1</code>.</td>
+</tr>
+<tr>
+<td>Created, changed</td>
+<td><code>WhenCreated</code>, <code>WhenChanged</code></td>
+<td>same</td>
+<td>ISO text. <code>WhenChanged</code> jitters between servers; do not use it as a precise change marker.</td>
+</tr>
+<tr>
+<td>Account disabled</td>
+<td><code>AccountDisabled</code></td>
+<td><code>AccountDisabled</code></td>
+<td><code>0</code>/<code>1</code>.</td>
+</tr>
+<tr>
+<td>Hidden from address lists</td>
+<td><code>HiddenFromAddressListsEnabled</code></td>
+<td>same</td>
+<td><code>0</code>/<code>1</code>.</td>
+</tr>
+<tr>
+<td>All addresses</td>
+<td><code>EmailAddresses</code></td>
+<td><code>EmailAddresses</code></td>
+<td>JSON list, entries with prefix <code>SMTP:</code> (primary) or <code>smtp:</code>. Split with <code>json_each</code>.</td>
+</tr>
+<tr>
+<td>Alias, name</td>
+<td><code>Alias</code>, <code>Name</code></td>
+<td>same</td>
+<td><code>Name</code> is not unique across the organisation in every case.</td>
+</tr>
+<tr>
+<td>Office</td>
+<td><code>Office</code></td>
+<td><code>Office</code></td>
+<td>Free text.</td>
+</tr>
+<tr>
+<td>Custom attributes</td>
+<td><code>CustomAttribute1</code> ... <code>CustomAttribute15</code></td>
+<td>same</td>
+<td>Free text; where an organisation puts its own codes.</td>
+</tr>
+<tr>
+<td>Archive status</td>
+<td><code>ArchiveStatus</code></td>
+<td><code>ArchiveStatus</code></td>
+<td><code>None</code> or <code>Active</code>.</td>
+</tr>
+<tr>
+<td>Archive id</td>
+<td><code>ArchiveGuid</code></td>
+<td><code>ArchiveGuid</code></td>
+<td>The all-zero GUID <code>00000000-0000-0000-0000-000000000000</code> means &quot;no archive&quot;. Treat it as NULL.</td>
+</tr>
+<tr>
+<td>Auto-expanding archive</td>
+<td><code>AutoExpandingArchiveEnabled</code></td>
+<td>same</td>
+<td><code>0</code>/<code>1</code>.</td>
+</tr>
+<tr>
+<td>Archive name</td>
+<td><code>ArchiveName</code></td>
+<td>same</td>
+<td></td>
+</tr>
+<tr>
+<td>Quotas</td>
+<td><code>ProhibitSendQuota</code>, <code>ProhibitSendReceiveQuota</code>, <code>IssueWarningQuota</code>, <code>ArchiveQuota</code>, <code>ArchiveWarningQuota</code></td>
+<td>same</td>
+<td>Text such as <code>99 GB (106,300,440,576 bytes)</code>, or <code>Unlimited</code>. See &quot;Size strings&quot; below.</td>
+</tr>
+<tr>
+<td>Litigation hold, retention hold, audit</td>
+<td><code>LitigationHoldEnabled</code>, <code>RetentionHoldEnabled</code>, <code>AuditEnabled</code></td>
+<td>same</td>
+<td><code>0</code>/<code>1</code>.</td>
+</tr>
+<tr>
+<td>Retention policy</td>
+<td><code>RetentionPolicy</code></td>
+<td>same</td>
+<td>Policy name text.</td>
+</tr>
+<tr>
+<td>Forwarding</td>
+<td><code>ForwardingAddress</code>, <code>ForwardingSmtpAddress</code>, <code>DeliverToMailboxAndForward</code></td>
+<td>same</td>
+<td><code>ForwardingAddress</code> is a directory identity string, <code>ForwardingSmtpAddress</code> an address.</td>
+</tr>
+<tr>
+<td>Send on Behalf</td>
+<td><code>GrantSendOnBehalfTo</code></td>
+<td><code>GrantSendOnBehalfTo</code></td>
+<td>JSON list of trustee strings in mixed forms (name, distinguished name, GUID). See below.</td>
+</tr>
+<tr>
+<td>Capacity, custom resource properties</td>
+<td><code>ResourceCapacity</code>, <code>ResourceCustom</code></td>
+<td>same</td>
+<td>For rooms and equipment. <code>ResourceCapacity</code> can be empty or <code>0</code>; cast to integer in your view.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="size-strings">Size strings</h3>
+<p>Exchange returns sizes as <code>1.5 GB (1,610,612,736 bytes)</code>. Only the number in brackets is exact. The collector <code>exo-mailbox-statistics</code> writes both the text (<code>TotalItemSize</code>) and the bytes parsed from the brackets (<code>TotalItemSizeBytes</code>). <code>Exo_Mailbox</code> quotas are stored as the text only, so parse the bracketed bytes yourself: take the digits between <code>(</code> and <code> bytes)</code> and drop the commas. <code>Unlimited</code> has no number; map it to NULL. SQLite's <code>CAST('1.5 GB (...)' AS REAL)</code> silently returns <code>1.5</code>, which is wrong; never cast the text.</p>
+<h2 id="mailbox-permissions">3. Mailbox permissions</h2>
+<table>
+<thead>
+<tr>
+<th>Report field</th>
+<th>Landing</th>
+<th>Microsoft source</th>
+<th>Worth knowing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full Access: mailbox</td>
+<td><code>Exo_MailboxPermission.Mailbox</code></td>
+<td>item key of the visit (UPN)</td>
+<td>Collector covers shared, room, equipment and scheduling mailboxes only.</td>
+</tr>
+<tr>
+<td>Full Access: trustee</td>
+<td><code>Exo_MailboxPermission.User</code></td>
+<td><code>Get-EXOMailboxPermission</code> property <code>User</code></td>
+<td>A string with no fixed form: <code>DOMAIN\name</code>, a UPN, a display name, an SID (<code>S-1-5-21-...</code>) for a deleted account, or the built-in <code>NT AUTHORITY\SELF</code>.</td>
+</tr>
+<tr>
+<td>Full Access: rights</td>
+<td><code>AccessRights</code></td>
+<td><code>AccessRights</code></td>
+<td>JSON list, for example <code>[&quot;FullAccess&quot;]</code> or <code>[&quot;ReadPermission&quot;]</code>. The visit returns more than Full Access; filter on the list.</td>
+</tr>
+<tr>
+<td>Inherited, deny</td>
+<td><code>IsInherited</code>, <code>Deny</code></td>
+<td>same</td>
+<td><code>0</code>/<code>1</code>. Inherited entries come from the organisation or database level (administrators, the mailbox's own account). Usually exclude them from a review and say so on the report.</td>
+</tr>
+<tr>
+<td>Inheritance type</td>
+<td><code>InheritanceType</code></td>
+<td>same</td>
+<td>Text.</td>
+</tr>
+<tr>
+<td>Visit outcome</td>
+<td><code>Exo_MailboxPermissionVisit.State</code>, <code>PermissionCount</code></td>
+<td></td>
+<td><code>Active</code> or <code>NotFound</code>. A mailbox with no rows in <code>Exo_MailboxPermission_Current</code> and <code>State = 'Active'</code> really has none. With another state or no visit row it has not been read.</td>
+</tr>
+<tr>
+<td>Send As: mailbox</td>
+<td><code>Exo_RecipientPermission.Identity</code></td>
+<td><code>Get-EXORecipientPermission</code> property <code>Identity</code></td>
+<td>The identity form of the recipient, not guaranteed to be the UPN. Check on your tenant how it maps to <code>Exo_Mailbox</code> (name, alias, display name, address) and test for duplicates.</td>
+</tr>
+<tr>
+<td>Send As: trustee</td>
+<td><code>Trustee</code></td>
+<td><code>Trustee</code></td>
+<td>Same trustee-string problem as above. <code>NT AUTHORITY\SELF</code> is the mailbox's own account.</td>
+</tr>
+<tr>
+<td>Send As: kind, rights</td>
+<td><code>AccessControlType</code>, <code>AccessRights</code></td>
+<td>same</td>
+<td><code>Allow</code> or <code>Deny</code>; rights is a list or text containing <code>SendAs</code>.</td>
+</tr>
+<tr>
+<td>Send on Behalf</td>
+<td><code>Exo_Mailbox.GrantSendOnBehalfTo</code></td>
+<td><code>GrantSendOnBehalfTo</code></td>
+<td>A property of the mailbox, not a permission object. Expand with <code>json_each</code>. Entries can be names, distinguished names or GUIDs. An empty list means none.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="groups-and-members">4. Groups and members</h2>
+<p>Collector <code>graph-groups</code> (delta, daily). Tables <code>Entra_Group</code> and <code>Entra_GroupMember</code>. Source: Graph <code>/groups/delta</code> with members.</p>
+<table>
+<thead>
+<tr>
+<th>Report field</th>
+<th>Landing</th>
+<th>Microsoft property</th>
+<th>Worth knowing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Group id</td>
+<td><code>Entra_Group.Id</code></td>
+<td><code>id</code></td>
+<td>Lower-case it. For a Microsoft 365 group this is also the Exchange object id.</td>
+</tr>
+<tr>
+<td>Name, mail, alias</td>
+<td><code>DisplayName</code>, <code>Mail</code>, <code>MailNickname</code></td>
+<td>same</td>
+<td></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td><code>MailEnabled</code>, <code>SecurityEnabled</code>, <code>GroupTypes</code></td>
+<td>same</td>
+<td><code>GroupTypes</code> is a JSON list; it contains <code>Unified</code> for a Microsoft 365 group and <code>DynamicMembership</code> for a dynamic one. Mail-enabled and not security-enabled with no <code>Unified</code> is a distribution list. Mail-enabled and security-enabled is a mail-enabled security group.</td>
+</tr>
+<tr>
+<td>Dynamic rule</td>
+<td><code>MembershipRule</code></td>
+<td><code>membershipRule</code></td>
+<td>Empty for assigned groups.</td>
+</tr>
+<tr>
+<td>Visibility</td>
+<td><code>Visibility</code></td>
+<td><code>visibility</code></td>
+<td><code>Public</code>, <code>Private</code>, empty for non-Microsoft-365 groups.</td>
+</tr>
+<tr>
+<td>Synced</td>
+<td><code>OnPremisesSyncEnabled</code>, <code>OnPremisesSamAccountName</code></td>
+<td>same</td>
+<td>NULL for cloud-only groups.</td>
+</tr>
+<tr>
+<td>Member</td>
+<td><code>Entra_GroupMember.GroupId</code>, <code>MemberId</code></td>
+<td><code>members</code></td>
+<td><strong>Direct</strong> members only. One row per group and member.</td>
+</tr>
+<tr>
+<td>Member kind</td>
+<td><code>ODataType</code></td>
+<td><code>@odata.type</code></td>
+<td><code>#microsoft.graph.user</code>, <code>#microsoft.graph.group</code> (a nested group), and others.</td>
+</tr>
+<tr>
+<td>Owners</td>
+<td>not collected yet</td>
+<td><code>owners</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Assigned licences of the group</td>
+<td>not collected yet</td>
+<td><code>assignedLicenses</code></td>
+<td>Add it to the <code>$select</code> of the groups feed (collector setting <code>uri</code>) to report group-based licensing.</td>
+</tr>
+</tbody>
+</table>
+<p>The delta feed removes every member row of a deleted group, so <code>Entra_GroupMember_Current</code> never holds members of a deleted group.</p>
+<p>Dynamic distribution groups are evaluated by Exchange from a filter and are not directory groups; they have no member rows here. A report that expands trustees must show them as &quot;not expandable&quot;, not as empty.</p>
+<h2 id="distribution-list-nesting">5. Distribution list nesting</h2>
+<p>There is no nesting table. Nesting is the rows of <code>Entra_GroupMember_Current</code> where <code>ODataType</code> is <code>#microsoft.graph.group</code>: the member is itself a group, and its own members are found with <code>GroupId = MemberId</code>. You expand it in SQL; the method, the depth convention and the cycle guard are in <a href="patterns.html">patterns.md</a>, &quot;Expanding nested groups&quot;. Check on your tenant that your distribution lists appear in <code>Entra_Group</code> (cloud distribution lists and synced lists normally do) before you rely on this.</p>
+<h2 id="licences-and-per-user-assignments">6. Licences and per-user assignments</h2>
+<table>
+<thead>
+<tr>
+<th>Report field</th>
+<th>Landing</th>
+<th>Microsoft property</th>
+<th>Worth knowing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Licence id</td>
+<td><code>Entra_License.SkuId</code></td>
+<td><code>subscribedSkus.skuId</code></td>
+<td>GUID.</td>
+</tr>
+<tr>
+<td>Licence code</td>
+<td><code>SkuPartNumber</code></td>
+<td><code>skuPartNumber</code></td>
+<td>The part number, for example <code>SPE_E3</code>. The friendly name is not in the API; keep your own name list (setup data).</td>
+</tr>
+<tr>
+<td>Status, applies to</td>
+<td><code>CapabilityStatus</code>, <code>AppliesTo</code></td>
+<td>same</td>
+<td><code>Enabled</code>, <code>Warning</code>, <code>Suspended</code>, <code>Deleted</code>, <code>LockedOut</code>; <code>User</code> or <code>Company</code>.</td>
+</tr>
+<tr>
+<td>Units bought</td>
+<td><code>PrepaidUnits</code></td>
+<td><code>prepaidUnits</code></td>
+<td>JSON text, for example <code>{&quot;enabled&quot;:100,&quot;suspended&quot;:0,&quot;warning&quot;:0,&quot;lockedOut&quot;:0}</code>. Read with <code>json_extract(PrepaidUnits, '$.enabled')</code>.</td>
+</tr>
+<tr>
+<td>Units used</td>
+<td><code>ConsumedUnits</code></td>
+<td><code>consumedUnits</code></td>
+<td>Integer.</td>
+</tr>
+<tr>
+<td>Service plans</td>
+<td><code>ServicePlans</code></td>
+<td><code>servicePlans</code></td>
+<td>JSON text list of the plans inside the licence.</td>
+</tr>
+<tr>
+<td>Assignment: user</td>
+<td><code>Entra_UserLicense.UserId</code>, <code>UserPrincipalName</code></td>
+<td><code>id</code>, <code>userPrincipalName</code></td>
+<td>One row per user, licence and assignment path. Users without a licence have no row.</td>
+</tr>
+<tr>
+<td>Assignment: licence</td>
+<td><code>SkuId</code></td>
+<td><code>licenseAssignmentStates.skuId</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Assignment: path</td>
+<td><code>AssignedByGroup</code></td>
+<td><code>licenseAssignmentStates.assignedByGroup</code></td>
+<td>NULL for a direct assignment, otherwise the group id. The same licence can appear several times for one user (direct and through groups, or through two groups).</td>
+</tr>
+<tr>
+<td>Assignment: state</td>
+<td><code>State</code></td>
+<td><code>licenseAssignmentStates.state</code></td>
+<td><code>Active</code>, <code>ActiveWithError</code>, <code>Disabled</code>, <code>Error</code>. NULL when the row was built from <code>assignedLicenses</code> because the user had no assignment states.</td>
+</tr>
+<tr>
+<td>Assignment: error</td>
+<td><code>Error</code></td>
+<td><code>licenseAssignmentStates.error</code></td>
+<td><code>None</code> means no error; also treat empty as none. Other values name the failure, for example a count, dependency, conflict or usage-location violation.</td>
+</tr>
+<tr>
+<td>Last change</td>
+<td><code>LastUpdatedDateTime</code></td>
+<td><code>lastUpdatedDateTime</code></td>
+<td>ISO text.</td>
+</tr>
+<tr>
+<td>Disabled plans</td>
+<td><code>DisabledPlans</code></td>
+<td><code>disabledPlans</code></td>
+<td>The plan GUIDs joined with <code>;</code> (a text, not JSON).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mailbox-usage-report">7. Mailbox usage report</h2>
+<p>Collector <code>graph-report-mailbox-usage</code>, table <code>Report_MailboxUsageDetail</code>. Source: Graph <code>reports/getMailboxUsageDetail(period='D7')</code> as CSV. One row per mailbox. The figures are about two days old and the report date is a column.</p>
+<p>The columns are the report's headers with the cleaning rule above. Check the real names in your table.</p>
+<table>
+<thead>
+<tr>
+<th>Report field</th>
+<th>Landing column</th>
+<th>Worth knowing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Report date</td>
+<td><code>Report_Refresh_Date</code></td>
+<td>Text <code>YYYY-MM-DD</code>. The &quot;as of&quot; date of the usage figures.</td>
+</tr>
+<tr>
+<td>UPN, display name</td>
+<td><code>User_Principal_Name</code>, <code>Display_Name</code></td>
+<td>May be concealed (see join traps).</td>
+</tr>
+<tr>
+<td>Deleted</td>
+<td><code>Is_Deleted</code>, <code>Deleted_Date</code></td>
+<td>The words <code>True</code>/<code>False</code>.</td>
+</tr>
+<tr>
+<td>Created</td>
+<td><code>Created_Date</code></td>
+<td>Text date.</td>
+</tr>
+<tr>
+<td>Last activity</td>
+<td><code>Last_Activity_Date</code></td>
+<td>Text date; empty when the mailbox had no activity in the report's window.</td>
+</tr>
+<tr>
+<td>Items</td>
+<td><code>Item_Count</code></td>
+<td>Text; cast to integer.</td>
+</tr>
+<tr>
+<td>Storage used</td>
+<td><code>Storage_Used__Byte_</code></td>
+<td>Bytes as text; cast to integer.</td>
+</tr>
+<tr>
+<td>Quotas</td>
+<td><code>Issue_Warning_Quota__Byte_</code>, <code>Prohibit_Send_Quota__Byte_</code>, <code>Prohibit_Send_Receive_Quota__Byte_</code></td>
+<td>Bytes as text.</td>
+</tr>
+<tr>
+<td>Deleted items</td>
+<td><code>Deleted_Item_Count</code>, <code>Deleted_Item_Size__Byte_</code>, <code>Deleted_Item_Quota__Byte_</code></td>
+<td>Bytes as text.</td>
+</tr>
+<tr>
+<td>Archive</td>
+<td><code>Has_Archive</code></td>
+<td>The words <code>True</code>/<code>False</code>.</td>
+</tr>
+<tr>
+<td>Period</td>
+<td><code>Report_Period</code></td>
+<td>Number of days.</td>
+</tr>
+</tbody>
+</table>
+<p>Whether shared, room and equipment mailboxes appear in this report at all, and what <code>Last_Activity_Date</code> means for them, is something to check on your tenant before you build a status on it. Count them against <code>Exo_Mailbox_Current</code> first.</p>
+<h2 id="mailbox-statistics-size-items-last-logon">8. Mailbox statistics (size, items, last logon)</h2>
+<p>Collector <code>exo-mailbox-statistics</code>, table <code>Exo_MailboxStatistics</code>. One row for the primary mailbox (<code>Archive = 0</code>) and one for the archive (<code>Archive = 1</code>) when it exists. Source: <code>Get-EXOMailboxStatistics</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Report field</th>
+<th>Landing</th>
+<th>Worth knowing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Size</td>
+<td><code>TotalItemSizeBytes</code> (and the text <code>TotalItemSize</code>)</td>
+<td>Bytes parsed from the brackets; NULL when the text had no bracket.</td>
+</tr>
+<tr>
+<td>Deleted items size</td>
+<td><code>TotalDeletedItemSizeBytes</code></td>
+<td>Same.</td>
+</tr>
+<tr>
+<td>Item counts</td>
+<td><code>ItemCount</code>, <code>DeletedItemCount</code></td>
+<td>Integer.</td>
+</tr>
+<tr>
+<td>Last logon</td>
+<td><code>LastLogonTime</code>, <code>LastUserActionTime</code>, <code>LastInteractionTime</code></td>
+<td>ISO text; NULL when never. Logons by delegates and by background processes can set them; check on your tenant what they mean for shared mailboxes.</td>
+</tr>
+<tr>
+<td>Has archive</td>
+<td><code>Exo_MailboxStatisticsVisit.HasArchive</code></td>
+<td><code>0</code>/<code>1</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>The visit runs weekly, so these figures are older than <code>Exo_Mailbox</code>. Show <code>_CollectedUtc</code> next to them.</p>
+<h2 id="room-and-equipment-settings">9. Room and equipment settings</h2>
+<p>Collector <code>exo-calendar-processing</code>, table <code>Exo_CalendarProcessing</code>, one row per room or equipment mailbox. Source: <code>Get-CalendarProcessing</code>. Capacity comes from <code>Exo_Mailbox.ResourceCapacity</code>. Location data of a room (building, floor, city, label, tags, devices present) comes from the Exchange place object and is not collected yet.</p>
+<table>
+<thead>
+<tr>
+<th>Report field</th>
+<th>Landing</th>
+<th>Worth knowing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Processing mode</td>
+<td><code>AutomateProcessing</code></td>
+<td><code>None</code>, <code>AutoUpdate</code>, <code>AutoAccept</code>. Empty means not read.</td>
+</tr>
+<tr>
+<td>Everyone can book</td>
+<td><code>AllBookInPolicy</code></td>
+<td><code>0</code>/<code>1</code>.</td>
+</tr>
+<tr>
+<td>Everyone can request</td>
+<td><code>AllRequestInPolicy</code>, <code>AllRequestOutOfPolicy</code></td>
+<td><code>0</code>/<code>1</code>.</td>
+</tr>
+<tr>
+<td>Who can book, request</td>
+<td><code>BookInPolicy</code>, <code>RequestInPolicy</code>, <code>RequestOutOfPolicy</code></td>
+<td>JSON lists of identity strings. An empty list is <code>[]</code>, not NULL.</td>
+</tr>
+<tr>
+<td>Approvers</td>
+<td><code>ResourceDelegates</code></td>
+<td>JSON list of identity strings. Resolve each entry like a trustee (<a href="patterns.html">patterns.md</a>). Count the list; do not count text.</td>
+</tr>
+<tr>
+<td>Forward requests</td>
+<td><code>ForwardRequestsToDelegates</code></td>
+<td><code>0</code>/<code>1</code>.</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td><code>BookingWindowInDays</code>, <code>MaximumDurationInMinutes</code>, <code>ConflictPercentageAllowed</code>, <code>MaximumConflictInstances</code>, <code>AllowConflicts</code>, <code>AllowRecurringMeetings</code>, <code>EnforceSchedulingHorizon</code>, <code>ScheduleOnlyDuringWorkHours</code></td>
+<td>Numbers and <code>0</code>/<code>1</code>.</td>
+</tr>
+<tr>
+<td>Subject handling</td>
+<td><code>DeleteSubject</code>, <code>AddOrganizerToSubject</code>, <code>RemovePrivateProperty</code>, <code>DeleteComments</code>, <code>DeleteNonCalendarItems</code>, <code>AddAdditionalResponse</code>, <code>AdditionalResponse</code>, <code>ProcessExternalMeetingMessages</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Visit outcome</td>
+<td><code>Exo_CalendarProcessingVisit.State</code></td>
+<td><code>Active</code> or <code>NotFound</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Equipment mailboxes return the same properties, but not every property is meaningful for them. Check on your tenant before you report on a property for equipment.</p>
+<h2 id="sharepoint-site-usage-report">10. SharePoint site usage report</h2>
+<p>Collector <code>graph-report-sharepoint-site-usage</code>, table <code>Report_SharePointSiteUsageDetail</code>. One row per site. Header-only collector (no code), like section 7.</p>
+<p>Confirmed in Microsoft's documentation (read 2026-12):</p>
+<ul>
+<li>Endpoint: <code>GET /reports/getSharePointSiteUsageDetail(period='{period_value}')</code> or <code>(date={YYYY-MM-DD})</code>, Graph v1.0 and beta. Page: <a href="https://learn.microsoft.com/en-us/graph/api/reportroot-getsharepointsiteusagedetail?view=graph-rest-1.0">https://learn.microsoft.com/en-us/graph/api/reportroot-getsharepointsiteusagedetail?view=graph-rest-1.0</a></li>
+<li>Period: <code>D7</code>, <code>D30</code>, <code>D90</code> or <code>D180</code>; either <code>period</code> or <code>date</code> is required (<code>date</code> only for the past 30 days). The collector asks for <code>D180</code>.</li>
+<li>Output: the call answers <code>302 Found</code> to a short-lived pre-authenticated download URL, which gives a CSV (<code>Content-Type: application/octet-stream</code>). The collector adds <code>$format=text/csv</code> and the HTTP module reads the CSV; the header line gives the columns, cleaned as in section 7 (spaces and brackets become <code>_</code>).</li>
+<li>Permission: <code>Reports.Read.All</code>, application and delegated, least privileged, no higher one. For delegated use the user also needs a limited administrator role (<a href="https://learn.microsoft.com/en-us/graph/reportroot-authorization">https://learn.microsoft.com/en-us/graph/reportroot-authorization</a>). Not available in US Government and China clouds.</li>
+<li>Columns, in the order of the documentation: Report Refresh Date, Site Id, Site URL, Owner Display Name, Is Deleted, Last Activity Date, File Count, Active File Count, Page View Count, Visited Page Count, Storage Used (Byte), Storage Allocated (Byte), Root Web Template, Owner Principal Name, Report Period. All are landed raw as text.</li>
+<li>Concealed names: the tenant setting &quot;Conceal user, group, and site names in all reports&quot; (Graph <code>adminReportSettings.displayConcealedNames</code>, <a href="https://learn.microsoft.com/en-us/graph/api/resources/adminreportsettings?view=graph-rest-1.0">https://learn.microsoft.com/en-us/graph/api/resources/adminreportsettings?view=graph-rest-1.0</a>) is on by default. The admin center page <a href="https://learn.microsoft.com/en-us/microsoft-365/admin/activity-reports/activity-reports">https://learn.microsoft.com/en-us/microsoft-365/admin/activity-reports/activity-reports</a> lists, for the OneDrive and SharePoint site usage reports, the attributes <strong>Site IDs and Site URLs</strong> (and user names and user principal names for the owner columns). So the site id does NOT remain readable on such a tenant: Microsoft says it is concealed too. Then <code>Site_Id</code> and <code>Site_URL</code> cannot be joined to <code>Spo_Site</code>, and the site report cannot show storage per site. Whether the concealed value is a stable hash (Microsoft's text does not say) is not verified. To use the report for per-site figures a Global Administrator must show the names (a privacy decision, and an audit-logged event).</li>
+</ul>
+<p>Landing columns: <code>Report_Refresh_Date, Site_Id, Site_URL, Owner_Display_Name, Is_Deleted, Last_Activity_Date, File_Count, Active_File_Count, Page_View_Count, Visited_Page_Count, Storage_Used__Byte_, Storage_Allocated__Byte_, Root_Web_Template, Owner_Principal_Name, Report_Period</code>. The 14 columns the sites views read (<code>reports\sites\landing-tables.txt</code>) are all among them.</p>
+<h2 id="teams-team-activity-report">11. Teams team activity report</h2>
+<p>Collector <code>graph-report-teams-team-activity</code>, table <code>Report_TeamsTeamActivityDetail</code>. One row per team. Landed raw; no view reads it yet.</p>
+<p>Confirmed in Microsoft's documentation (read 2026-12):</p>
+<ul>
+<li>Endpoint: <code>GET /reports/getTeamsTeamActivityDetail(period='{period_value}')</code>, available in Graph v1.0 (and beta). Page: <a href="https://learn.microsoft.com/en-us/graph/api/reportroot-getteamsteamactivitydetail?view=graph-rest-1.0">https://learn.microsoft.com/en-us/graph/api/reportroot-getteamsteamactivitydetail?view=graph-rest-1.0</a></li>
+<li>Period: <code>D7</code>, <code>D30</code>, <code>D90</code> or <code>D180</code> (required in the URL, or <code>date</code> for a day in the past 30 days). The collector asks for <code>D180</code>.</li>
+<li>Output: <code>302 Found</code> to a pre-authenticated download URL, then a CSV. Same handling as above.</li>
+<li>Permission: <code>Reports.Read.All</code>, application and delegated, least privileged, no higher one. Not available in US Government L4/L5 and China clouds. Per the admin center page the report is not available for Microsoft 365 operated by 21Vianet.</li>
+<li>Columns, in the order of the documentation: Report Refresh Date, Team Name, Team Id, Team Type, Last Activity Date, Report Period, Active Users, Active Channels, Guests, Reactions, Meetings Organized, Post Messages, Reply Messages, Channel Messages, Urgent Messages, Mentions, Active Shared Channels, Active External Users. (The bullet list on the page writes &quot;Team type&quot;, the sample header &quot;Team Type&quot;; the landing column is the header text, and SQLite column names are case-insensitive.)</li>
+<li>Concealed names: the admin center page lists, for the Teams team usage report, the attribute <strong>Team names</strong> only. So with the setting on, <code>Team_Name</code> is concealed and <code>Team_Id</code> is not listed as concealed. Not verified on a tenant.</li>
+</ul>
+<p>Landing columns: <code>Report_Refresh_Date, Team_Name, Team_Id, Team_Type, Last_Activity_Date, Report_Period, Active_Users, Active_Channels, Guests, Reactions, Meetings_Organized, Post_Messages, Reply_Messages, Channel_Messages, Urgent_Messages, Mentions, Active_Shared_Channels, Active_External_Users</code>.</p>
+<h2 id="teams-user-activity-report">12. Teams user activity report</h2>
+<p>Collector <code>graph-report-teams-user-activity</code>, table <code>Report_TeamsUserActivityDetail</code>. One row per user. Header-only collector (no code), like section 7.</p>
+<p>Confirmed in Microsoft's documentation (read 2026-12):</p>
+<ul>
+<li>Endpoint: <code>GET /reports/getTeamsUserActivityUserDetail(period='{period_value}')</code> or <code>(date={YYYY-MM-DD})</code>, Graph v1.0 (and beta). Page: <a href="https://learn.microsoft.com/en-us/graph/api/reportroot-getteamsuseractivityuserdetail?view=graph-rest-1.0">https://learn.microsoft.com/en-us/graph/api/reportroot-getteamsuseractivityuserdetail?view=graph-rest-1.0</a></li>
+<li>Period: <code>D7</code>, <code>D30</code>, <code>D90</code> or <code>D180</code>; either <code>period</code> or <code>date</code> is required (<code>date</code> only for the past 30 days). The collector asks for <code>D180</code>.</li>
+<li>Output: <code>302 Found</code> to a short-lived pre-authenticated download URL, then a CSV; same handling as section 10.</li>
+<li>Permission: <code>Reports.Read.All</code>, application and delegated, least privileged, no higher one. Available in the global service only: the page marks US Government L4, L5 and China operated by 21Vianet as not available.</li>
+<li>Limit: reports allow 14 requests per 10 minutes per app and tenant for each report API (<a href="https://learn.microsoft.com/en-us/graph/throttling-limits">https://learn.microsoft.com/en-us/graph/throttling-limits</a>, &quot;Microsoft 365 reports service limits&quot;). One call per day is far below it.</li>
+<li>Columns, in the order of the documentation (33): Report Refresh Date, Tenant Display Name, Shared Channel Tenant Display Names, User Id, User Principal Name, Last Activity Date, Is Deleted, Deleted Date, Assigned Products, Team Chat Message Count, Private Chat Message Count, Call Count, Meeting Count, Post Messages, Reply Messages, Urgent Messages, Meetings Organized Count, Meetings Attended Count, Ad Hoc Meetings Organized Count, Ad Hoc Meetings Attended Count, Scheduled One-time Meetings Organized Count, Scheduled One-time Meetings Attended Count, Scheduled Recurring Meetings Organized Count, Scheduled Recurring Meetings Attended Count, Audio Duration, Video Duration, Screen Share Duration, Audio Duration In Seconds, Video Duration In Seconds, Screen Share Duration In Seconds, Has Other Action, Is Licensed, Report Period. All are landed raw as text. Microsoft notes that &quot;Meetings Organized Count&quot; need not equal the sum of the three organized-by-kind counts, because unclassified meetings are not in the CSV.</li>
+<li>Concealed names: the tenant setting &quot;Conceal user, group, and site names in all reports&quot; (on by default) applies to &quot;User IDs, Usernames, and User principal names&quot; of the user-level reports (<a href="https://learn.microsoft.com/en-us/microsoft-365/admin/activity-reports/activity-reports">https://learn.microsoft.com/en-us/microsoft-365/admin/activity-reports/activity-reports</a>). With it on, <code>User_Id</code> and <code>User_Principal_Name</code> are concealed values, so a row cannot be joined to <code>Entra_User</code> and the report cannot name the user. Whether the concealed value is a stable hash is not stated by Microsoft and not verified. A Global Administrator can show the names (a privacy decision; an audit-logged event).</li>
+</ul>
+<p>Landing columns: the header texts with every character that is not a letter, digit or underscore replaced by <code>_</code> (<code>Team_Chat_Message_Count, Private_Chat_Message_Count, Call_Count, Meeting_Count, Last_Activity_Date, User_Principal_Name, ...</code>).</p>
+<h2 id="teams-the-list-of-teams">13. Teams: the list of teams</h2>
+<p>Collector <code>graph-teams</code>, table <code>Teams_Team</code>. One row per team. Header-only collector (<code>uri: /teams?$select=id,displayName,description,visibility</code>).</p>
+<p>Confirmed in Microsoft's documentation (read 2026-12):</p>
+<ul>
+<li>Endpoint: <code>GET /teams</code>, Graph v1.0 (&quot;List teams&quot;: &quot;List all teams in an organization&quot;). Page: <a href="https://learn.microsoft.com/en-us/graph/api/teams-list?view=graph-rest-1.0">https://learn.microsoft.com/en-us/graph/api/teams-list?view=graph-rest-1.0</a></li>
+<li>Permission: <code>Team.ReadBasic.All</code>, application and delegated, least privileged; higher: <code>TeamSettings.Read.All</code>, <code>TeamSettings.ReadWrite.All</code>. Available in the global service and all national clouds.</li>
+<li>Query parameters: <code>$filter</code>, <code>$select</code>, <code>$top</code>, <code>$skiptoken</code>, <code>$count</code>.</li>
+<li>Properties: the call returns every property of a team but fills in only <code>id</code>, <code>displayName</code>, <code>description</code> and <code>visibility</code>; &quot;all other properties are returned as null&quot; (the page says to use Get team for them). So the collector asks for those four.</li>
+<li>Paging: the page names <code>$top</code> and <code>$skiptoken</code> but does not say in words that the answer carries <code>@odata.nextLink</code>, and no page size is given. Not verified; the engine follows a next link when there is one.</li>
+<li>Why <code>GET /teams</code> and not groups filtered by <code>resourceProvisioningOptions</code>: <code>GET /teams</code> is the call Microsoft documents for &quot;all teams in an organization&quot;, needs one small application permission (<code>Team.ReadBasic.All</code>), needs no advanced-query headers and is the same object the next calls (<code>/teams/{id}</code>) take. The groups route (<a href="https://learn.microsoft.com/en-us/graph/teams-list-all-teams">https://learn.microsoft.com/en-us/graph/teams-list-all-teams</a>: <code>GET /groups?$filter=resourceProvisioningOptions/Any(x:x eq 'Team')</code>) is the older documented way, needs <code>Group.Read.All</code> (which reads every group, not only teams), and Microsoft notes that &quot;certain unused old teams will not have resourceProvisioningOptions set&quot; (known issue), so it can miss teams. A deployment that prefers it sets <code>collectors.graph-teams.uri</code> in the config; the team id is the group id in both.</li>
+<li>Team id = id of the Microsoft 365 group (<a href="https://learn.microsoft.com/en-us/graph/api/resources/team?view=graph-rest-1.0">https://learn.microsoft.com/en-us/graph/api/resources/team?view=graph-rest-1.0</a>).</li>
+</ul>
+<h2 id="teams-settings-of-a-team">14. Teams: settings of a team</h2>
+<p>Collector <code>graph-team-settings</code>, tables <code>Teams_TeamSettings</code> (one row per team) and <code>Teams_TeamSettingsVisit</code> (<code>TeamId, State</code> = Active or NotFound). Visit per team over <code>Teams_Team_Current</code>.</p>
+<p>Confirmed in Microsoft's documentation (read 2026-12):</p>
+<ul>
+<li>Endpoint: <code>GET /teams/{team-id}</code>, Graph v1.0, supports <code>$select</code> and <code>$expand</code>. Page: <a href="https://learn.microsoft.com/en-us/graph/api/team-get?view=graph-rest-1.0">https://learn.microsoft.com/en-us/graph/api/team-get?view=graph-rest-1.0</a></li>
+<li>Permission, application: <code>TeamSettings.Read.Group</code> is listed as least privileged, but it is a resource-specific consent permission (granted team by team), so it cannot be used for a tenant sweep. Tenant-wide ones: <code>TeamSettings.Read.All</code> (used here), <code>Team.ReadBasic.All</code> (listed as higher privileged; whether it returns the settings is not stated), and the older <code>Group.Read.All</code> and <code>Directory.Read.All</code>, kept &quot;for backward compatibility&quot;.</li>
+<li>Properties of the team resource (<a href="https://learn.microsoft.com/en-us/graph/api/resources/team?view=graph-rest-1.0">https://learn.microsoft.com/en-us/graph/api/resources/team?view=graph-rest-1.0</a>): id, classification, classSettings, createdDateTime, description, displayName, funSettings, guestSettings, internalId, isArchived, memberSettings, messagingSettings, specialization, summary, tenantId, visibility, webUrl. The sample answer of Get team also shows <code>discoverySettings</code> and <code>summary</code> (ownersCount, membersCount, guestsCount); the sample of List teams adds <code>isMembershipLimitedToOwners</code> and <code>tagSettings</code>, which the resource page does not list (not requested).</li>
+<li>The settings objects as shown in the sample: memberSettings (allowCreateUpdateChannels, allowDeleteChannels, allowAddRemoveApps, allowCreateUpdateRemoveTabs, allowCreateUpdateRemoveConnectors), guestSettings (allowCreateUpdateChannels, allowDeleteChannels), messagingSettings (allowUserEditMessages, allowUserDeleteMessages, allowOwnerDeleteMessages, allowTeamMentions, allowChannelMentions), funSettings (allowGiphy, giphyContentRating, allowStickersAndMemes, allowCustomMemes), discoverySettings (showInTeamsSearchAndSuggestions).</li>
+<li>Limits: <a href="https://learn.microsoft.com/en-us/graph/throttling-limits">https://learn.microsoft.com/en-us/graph/throttling-limits</a> (&quot;Microsoft Teams service limits&quot;): <code>GET /teams/{team-id}</code> 30 requests per second per app per tenant, 4 per second per team (1500 per second per app over all tenants). The engine's own pacing is far slower, so this is not reached.</li>
+</ul>
+<p>Landing: one row per team, <code>TeamId</code> plus every top-level property as a column and every nested object flattened with the object name minus <code>Settings</code> as prefix: <code>member_allowDeleteChannels</code>, <code>guest_allowDeleteChannels</code>, <code>messaging_allowUserEditMessages</code>, <code>fun_allowGiphy</code>, <code>fun_giphyContentRating</code>, <code>discovery_showInTeamsSearchAndSuggestions</code>, <code>summary_ownersCount</code>. <code>$select</code> lists all documented properties; if Graph refuses it, the config key <code>collectors.graph-team-settings.select</code> replaces it.</p>
+<p>Cost: one request per team, per cadence (weekly); for example, N teams are N requests. JSON batching (<code>POST /$batch</code>, up to 20 requests per call, <a href="https://learn.microsoft.com/en-us/graph/json-batching;">https://learn.microsoft.com/en-us/graph/json-batching;</a> each request in a batch counts against its own throttling limit and may answer 429) is NOT supported by the engine today: <code>Invoke-MggApi</code> refuses POST unless marked <code>-ReadPost</code>, and no collector or module builds a batch body or splits a batch answer. It was not added. It would cut the number of HTTP round trips by up to 20 times, but not the number of Teams requests that the throttling limits count, so the gain is in time per call, not in quota.</p>
+<h2 id="teams-channels">15. Teams: channels</h2>
+<p>Collector <code>graph-team-channels</code>, tables <code>Teams_Channel</code> (one row per team and channel) and <code>Teams_ChannelVisit</code> (<code>TeamId, State, ChannelCount</code>). Visit per team over <code>Teams_Team_Current</code>.</p>
+<p>Confirmed in Microsoft's documentation (read 2026-12):</p>
+<ul>
+<li>Endpoint chosen: <code>GET /teams/{team-id}/allChannels</code>, Graph v1.0, <code>$filter</code> and <code>$select</code>, paged with <code>@odata.nextLink</code>. Page: <a href="https://learn.microsoft.com/en-us/graph/api/team-list-allchannels?view=graph-rest-1.0">https://learn.microsoft.com/en-us/graph/api/team-list-allchannels?view=graph-rest-1.0</a> . Permission, application: <code>Channel.ReadBasic.All</code> (least privileged, tenant wide); higher: <code>ChannelSettings.Read.All</code>, <code>ChannelSettings.ReadWrite.All</code>. Not available in China operated by 21Vianet.</li>
+<li>Alternative: <code>GET /teams/{team-id}/channels</code> (<a href="https://learn.microsoft.com/en-us/graph/api/channel-list?view=graph-rest-1.0">https://learn.microsoft.com/en-us/graph/api/channel-list?view=graph-rest-1.0</a>): application least privileged is <code>ChannelSettings.Read.Group</code> (resource-specific consent), <code>Channel.ReadBasic.All</code> is listed as higher; <code>$filter</code> and <code>$select</code>; limit 60 per second per app per tenant, 4 per second per team.</li>
+<li>Why <code>allChannels</code>: it returns the channels hosted in the team and also the incoming channels (shared into the team from another team or tenant). Each has <code>@odata.id</code> with the host's team (<code>/tenants/{tenant}/teams/{host team}/channels/{id}</code>) and <code>tenantId</code>. <code>channels</code> shows only what the team hosts and so hides where a shared channel lives. Same permission for both. The collector lands <code>OdataId</code>, <code>HostTeamId</code> (from the path) and <code>IsIncoming</code> (1 when the host team is not the visited team). A channel shared with several teams appears once for each team, so the identity is <code>TeamId</code> + <code>ChannelId</code>. Note from the page: calling the <code>@odata.id</code> URL fails for cross-tenant shared channels unless the <code>/tenants/{id}</code> part is removed (known issue).</li>
+<li>Properties (<a href="https://learn.microsoft.com/en-us/graph/api/resources/channel?view=graph-rest-1.0">https://learn.microsoft.com/en-us/graph/api/resources/channel?view=graph-rest-1.0</a>): id, createdDateTime, description, displayName, email, isArchived, isFavoriteByDefault, layoutType, membershipType (<code>standard</code>, <code>private</code>, <code>shared</code>, <code>unknownFutureValue</code>), migrationMode, originalCreatedDateTime, tenantId, webUrl, summary (only when selected on Get channel, so not requested). <code>email</code> and <code>moderationSettings</code> are documented as expensive and slow on the list calls, and are left out of <code>$select</code>. <code>layoutType</code> is null in list answers (documented known issue); <code>createdDateTime</code> was null for the shared channel in the sample.</li>
+<li><code>shared</code> is an evolvable enum member: Microsoft says to send <code>Prefer: include-unknown-enum-members</code> to get it; the collector sends it on every page.</li>
+<li><code>MembersKey</code> = <code>&lt;team id&gt;/&lt;channel id&gt;</code> for the private and shared channels the team itself hosts, empty otherwise; <code>graph-team-channel-members</code> reads it.</li>
+<li>Limits: <a href="https://learn.microsoft.com/en-us/graph/throttling-limits">https://learn.microsoft.com/en-us/graph/throttling-limits</a>: list channels 60 per second per app per tenant, 4 per second per team. The page for allChannels gives no figure of its own. Not verified: a page size, how many channels a team can hold (not stated on the pages read).</li>
+</ul>
+<h2 id="teams-members-of-private-and-shared-channels">16. Teams: members of private and shared channels</h2>
+<p>Collector <code>graph-team-channel-members</code>, tables <code>Teams_ChannelMember</code> (one row per member) and <code>Teams_ChannelMemberVisit</code> (<code>MembersKey, TeamId, ChannelId, State, MemberCount</code>). Visit per <code>MembersKey</code> of <code>Teams_Channel_Current</code>, so only private and shared channels hosted by the team. Standard channels have the members of the team, which <code>graph-groups</code> lands.</p>
+<p>Confirmed in Microsoft's documentation (read 2026-12):</p>
+<ul>
+<li>Endpoint: <code>GET /teams/{team-id}/channels/{channel-id}/members</code>, Graph v1.0. Page: <a href="https://learn.microsoft.com/en-us/graph/api/channel-list-members?view=graph-rest-1.0">https://learn.microsoft.com/en-us/graph/api/channel-list-members?view=graph-rest-1.0</a> . It lists &quot;direct members of standard, private, and shared channels&quot;. The channel id contains <code>:</code> and <code>@</code> and is escaped in the address (<code>19%3A...%40thread.tacv2</code>, as in the page's example). The call <code>.../allMembers</code> (direct and indirect members of a shared channel) exists and is not used.</li>
+<li>Permission, application: <code>ChannelMember.Read.Group</code> (resource-specific consent) least privileged; <code>ChannelMember.Read.All</code> (tenant wide, used here), <code>ChannelMember.ReadWrite.All</code>, <code>ChannelMember.ReadWrite.Group</code>. So it is application-capable. No beta or delegated-only dependency.</li>
+<li>Paging: <code>$filter</code>, <code>$select</code>, <code>$top</code>; default page 100, maximum 999 (the collector asks for 999) and <code>@odata.nextLink</code> is followed.</li>
+<li>Properties (conversationMember, sample): <code>@odata.type</code> (<code>aadUserConversationMember</code>), id (the membership id, an opaque string that must not be parsed), roles (<code>[]</code> for a member, <code>owner</code>, <code>guest</code>), displayName, userId, email; the resource also has tenantId and visibleHistoryStartDateTime. The page warns that members may come from other tenants. Landed: <code>MemberType</code>, <code>MembershipId</code>, <code>Roles</code> (the raw list as JSON), <code>Role</code> (owner, guest or member, derived), <code>DisplayName</code>, <code>UserId</code>, <code>Email</code>, <code>TenantId</code>, and any other property as returned.</li>
+<li>Limit: 60 per second per app per tenant and 1 per second per channel (<a href="https://learn.microsoft.com/en-us/graph/throttling-limits">https://learn.microsoft.com/en-us/graph/throttling-limits</a>).</li>
+<li>Not verified: the page says &quot;Only a user who is a member of the shared channel can retrieve the channel member list&quot; for shared channels while it also lists an application permission; whether an app-only call works for a shared channel on a tenant is only known by running it. A 403 is an Error and is not hidden.</li>
+</ul>
+<h2 id="mail-contacts-distribution-groups-and-dynamic-groups">17. Mail contacts, distribution groups and dynamic groups</h2>
+<p>Collectors <code>exo-mail-contacts</code>, <code>exo-distribution-groups</code>, <code>exo-dynamic-distribution-groups</code>, <code>exo-dynamic-distribution-group-members</code>. Landed raw, one row per object; no report or view reads them yet. All four need <code>Exchange.ManageAsApp</code> and the <strong>View-Only Recipients</strong> Exchange role (Microsoft's role list: <a href="https://learn.microsoft.com/en-us/exchange/permissions-exo/permissions-exo">https://learn.microsoft.com/en-us/exchange/permissions-exo/permissions-exo</a>, which assigns it to View-Only Organization Management, Help Desk, Compliance Management, Hygiene Management and Organization Management). Nothing here has run against a tenant.</p>
+<p>Confirmed in Microsoft's documentation (read 2026-12):</p>
+<ul>
+<li><code>Get-MailContact</code> (<a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-mailcontact">https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-mailcontact</a>) and <code>Get-MailUser</code> (<a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-mailuser">https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-mailuser</a>): no mandatory parameter, <code>-ResultSize</code> (default 1000, so the feed passes <code>Unlimited</code>). <code>Get-MailUser</code> also returns the guest users of Microsoft 365 Groups. <code>RecipientTypeDetails</code> filter values of Get-MailContact: <code>MailContact</code>, <code>MailForestContact</code>. The pages do not list output properties; the property names in the collector (<code>ExternalEmailAddress, PrimarySmtpAddress, Alias, HiddenFromAddressListsEnabled, WhenCreated, WhenChanged, ExternalDirectoryObjectId</code>) come from the Exchange recipient object and are marked VERIFY ON TENANT. A missing property lands as NULL.</li>
+<li><code>Get-DistributionGroup</code> (<a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-distributiongroup">https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-distributiongroup</a>): returns distribution groups and mail-enabled security groups; <code>-RecipientTypeDetails</code> values <code>MailNonUniversalGroup</code>, <code>MailUniversalDistributionGroup</code>, <code>MailUniversalSecurityGroup</code>, <code>RoomList</code>; <code>-ResultSize</code> default 1000. Exchange Online only: the switches <code>-IncludeManagedByWithDisplayNames</code>, <code>-IncludeAcceptMessagesOnlyFromWithDisplayNames</code>, <code>-IncludeAcceptMessagesOnlyFromDLMembersWithDisplayNames</code>, <code>-IncludeAcceptMessagesOnlyFromSendersOrMembersWithDisplayNames</code>, <code>-IncludeBypassModerationFromSendersOrMembersWithDisplayNames</code>, <code>-IncludeGrantSendOnBehalfToWithDisplayNames</code>, <code>-IncludeModeratedByWithDisplayNames</code>. The page says that without them the AcceptMessagesOnlyFrom... recipients &quot;are shown as GUIDs&quot; and the matching <code>...WithDisplayNames</code> property is empty (and that <code>ManagedByWithDisplayNames</code> is empty). There is no such switch for the <code>RejectMessagesFrom...</code> lists. The feed uses all seven switches and lands both the raw and the resolved list.</li>
+<li><code>Get-DynamicDistributionGroup</code> (<a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-dynamicdistributiongroup">https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-dynamicdistributiongroup</a>): same switches and <code>-ResultSize</code>; the page's own example reads <code>RecipientFilter</code> and <code>RecipientContainer</code> and passes them to <code>Get-Recipient -RecipientPreviewFilter</code>. &quot;The group membership is recalculated whenever an email message is sent to the group.&quot;</li>
+<li><code>Get-DynamicDistributionGroupMember</code> (<a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-dynamicdistributiongroupmember">https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-dynamicdistributiongroupmember</a>): Exchange Online only. It returns &quot;the calculated membership list that's stored on dynamic distribution group objects. The results from this cmdlet are updated every 24 hours.&quot; Parameters: <code>-Identity</code> (mandatory; name, alias, DN, canonical DN, e-mail address or GUID), <code>-ResultSize</code> (default 1000), <code>-IncludeSoftDeletedObjects</code>. There is <strong>no count option</strong>.</li>
+</ul>
+<h3 id="mail-contacts-and-mail-users-exo_mailcontact">Mail contacts and mail users (<code>Exo_MailContact</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Report field</th>
+<th>Landing</th>
+<th>Worth knowing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kind</td>
+<td><code>RecipientTypeDetails</code></td>
+<td><code>MailContact</code> or <code>MailUser</code> (a guest of a Microsoft 365 Group is a <code>GuestMailUser</code>).</td>
+</tr>
+<tr>
+<td>External address</td>
+<td><code>ExternalEmailAddress</code></td>
+<td>Text as Exchange returns it, normally with the type prefix (<code>SMTP:name@example.com</code>). Strip the prefix in the view.</td>
+</tr>
+<tr>
+<td>Address in this tenant</td>
+<td><code>PrimarySmtpAddress</code>, <code>EmailAddresses</code> (JSON list)</td>
+<td>The contact's own address inside the tenant (often a tenant domain), not the external one.</td>
+</tr>
+<tr>
+<td>Name</td>
+<td><code>DisplayName</code>, <code>Name</code>, <code>Alias</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Hidden</td>
+<td><code>HiddenFromAddressListsEnabled</code></td>
+<td><code>0</code>/<code>1</code>.</td>
+</tr>
+<tr>
+<td>Dates</td>
+<td><code>WhenCreated</code>, <code>WhenChanged</code></td>
+<td>ISO text, UTC.</td>
+</tr>
+<tr>
+<td>Directory id</td>
+<td><code>ExternalDirectoryObjectId</code></td>
+<td>The Entra object id where the object has one (a mail user normally does; a mail contact has one when it is synced to Entra as a contact). Join to <code>Entra_User.Id</code> lower-cased; NULL or empty means no Entra object.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="distribution-groups-exo_distributiongroup-and-dynamic-groups-exo_dynamicdistributiongroup">Distribution groups (<code>Exo_DistributionGroup</code>) and dynamic groups (<code>Exo_DynamicDistributionGroup</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Report field</th>
+<th>Landing</th>
+<th>Worth knowing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity</td>
+<td><code>Identity</code>, <code>Guid</code>, <code>ExternalDirectoryObjectId</code>, <code>PrimarySmtpAddress</code>, <code>Alias</code>, <code>DisplayName</code></td>
+<td>Join to <code>Entra_Group.Id</code> on <code>ExternalDirectoryObjectId</code> where present (cloud and synced groups); for a dynamic group the Entra object may not exist, join on <code>PrimarySmtpAddress</code>.</td>
+</tr>
+<tr>
+<td>Kind</td>
+<td><code>RecipientTypeDetails</code>, <code>GroupType</code></td>
+<td><code>MailUniversalDistributionGroup</code>, <code>MailUniversalSecurityGroup</code>, <code>MailNonUniversalGroup</code>, <code>RoomList</code>, <code>DynamicDistributionGroup</code>. <code>GroupType</code> is Exchange's flags text, for example <code>Universal, SecurityEnabled</code>.</td>
+</tr>
+<tr>
+<td>Owners</td>
+<td><code>ManagedBy</code> (JSON list, raw), <code>ManagedByWithDisplayNames</code> (JSON list)</td>
+<td>See &quot;The form of ManagedBy&quot; below. An empty list means Exchange returned no owner.</td>
+</tr>
+<tr>
+<td>Hidden</td>
+<td><code>HiddenFromAddressListsEnabled</code></td>
+<td><code>0</code>/<code>1</code>.</td>
+</tr>
+<tr>
+<td>Accepts external senders</td>
+<td><code>RequireSenderAuthenticationEnabled</code></td>
+<td><code>1</code> = only authenticated (internal) senders may send to the group; <code>0</code> = the group also accepts mail from external senders.</td>
+</tr>
+<tr>
+<td>Sender allow lists</td>
+<td><code>AcceptMessagesOnlyFrom</code>, <code>AcceptMessagesOnlyFromDLMembers</code>, <code>AcceptMessagesOnlyFromSendersOrMembers</code> and their <code>...WithDisplayNames</code> twins</td>
+<td>JSON lists. All empty = anyone allowed by the rule above. <code>...SendersOrMembers</code> is the union form the admin center writes. Without the display-name switch the entries are GUIDs; the twins hold the resolved form.</td>
+</tr>
+<tr>
+<td>Sender block lists</td>
+<td><code>RejectMessagesFrom</code>, <code>RejectMessagesFromDLMembers</code>, <code>RejectMessagesFromSendersOrMembers</code></td>
+<td>JSON lists, raw: no display-name twin exists.</td>
+</tr>
+<tr>
+<td>Moderation</td>
+<td><code>ModerationEnabled</code>, <code>ModeratedBy</code>, <code>BypassModerationFromSendersOrMembers</code>, <code>SendModerationNotifications</code> (+ twins)</td>
+<td><code>SendModerationNotifications</code> is <code>Never</code>, <code>Internal</code> or <code>Always</code>.</td>
+</tr>
+<tr>
+<td>Join, depart</td>
+<td><code>MemberJoinRestriction</code>, <code>MemberDepartRestriction</code></td>
+<td><code>Open</code>, <code>Closed</code> or <code>ApprovalRequired</code> (join only). Not on dynamic groups.</td>
+</tr>
+<tr>
+<td>Created</td>
+<td><code>WhenCreated</code>, <code>WhenChanged</code></td>
+<td>ISO text, UTC.</td>
+</tr>
+<tr>
+<td>Synced</td>
+<td><code>IsDirSynced</code></td>
+<td><code>1</code> = mastered on premises. Not on dynamic groups.</td>
+</tr>
+<tr>
+<td>Filter</td>
+<td><code>Exo_DynamicDistributionGroup.RecipientFilter</code>, <code>LdapRecipientFilter</code>, <code>RecipientContainer</code>, <code>IncludedRecipients</code></td>
+<td>OPATH filter text as stored. <code>RecipientContainer</code> is the scope the filter is evaluated in.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-form-of-managedby">The form of ManagedBy</h3>
+<p>Microsoft's pages do not state the form of the <code>ManagedBy</code> output (they state the accepted input forms: name, alias, DN, canonical DN, e-mail address, GUID). From the object type (a list of Exchange directory object ids, <code>ADObjectId</code>) Exchange Online is expected to return each owner as the owner's <strong>name</strong> (the object's <code>Name</code>/common name, not the display name and not the SMTP address), and a GUID only where the name cannot be formed. That has not been seen on a tenant. For that reason the feed keeps <code>ManagedBy</code> exactly as returned <strong>and</strong> <code>ManagedByWithDisplayNames</code>, which the documentation says holds &quot;the SMTP addresses and display names of group owners&quot;. The intended reading for reports, to be confirmed on a tenant before it is relied on: an owner entry present in <code>ManagedBy</code> and with a matching entry in <code>ManagedByWithDisplayNames</code> is a resolved owner; an owner in <code>ManagedBy</code> without one is &quot;not resolved&quot;, which is not the same as deleted. Telling a deleted owner from an unresolved one needs a second source: match <code>ManagedBy</code> entries against <code>Exo_Mailbox</code> (<code>Name</code>, <code>Alias</code>) and <code>Entra_User</code>, and treat only an owner who is absent from every one of them <strong>and</strong> from <code>ManagedByWithDisplayNames</code> as probably deleted. Entra-side group owners are in <code>Entra_GroupOwner</code> (feed <code>graph-group-owners</code>) and are the better source for an Entra-backed group.</p>
+<h3 id="dynamic-group-members-exo_dynamicdistributiongroupmember.visit">Dynamic group members (<code>Exo_DynamicDistributionGroupMember</code>, <code>...Visit</code>)</h3>
+<p>Choice: the feed lands the <strong>member list</strong>, plus a visit row per group with the count, because the documentation shows no way to ask for a count. <code>Get-DynamicDistributionGroupMember</code> always returns the stored list; <code>-ResultSize</code> limits it, but a count needs all of it. The visit row (<code>DynamicGroup, State, MemberCount</code>) gives the count without a query over the member table; <code>State</code> is <code>Active</code> or <code>NotFound</code>.</p>
+<p>What it costs: one call per dynamic group, and each call transfers and holds every member of that group. The list is Exchange's stored, daily refreshed result, so it is not a live evaluation of the filter (the alternative, <code>Get-Recipient -RecipientPreviewFilter</code>, is live but is not cheaper). <code>-ResultSize Unlimited</code> is mandatory: the default 1000 would cut a larger group without an error and the count would be wrong. For a group with a very large member list the call is a long paged read, the collector holds all members in memory, and the visit writes that many rows in one transaction (about 100 bytes of text per row plus the index): expect a long run per such group and memory and store growth per run, repeated weekly. Because the feed is weekly and per group, run it first with <code>-MaxItems 5</code>, check <code>MemberCount</code> against the admin center, and raise the cadence in the config if the load is too heavy. Not measured on a tenant.</p>
+<h2 id="dates-and-times">Dates and times</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Form</th>
+<th>In SQLite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Graph and Exchange date-times</td>
+<td>ISO text ending in <code>Z</code>, in UTC</td>
+<td><code>date(x)</code>, <code>datetime(x)</code>, <code>julianday(x)</code> work. Compare as text or with <code>julianday</code>.</td>
+</tr>
+<tr>
+<td>CSV usage reports</td>
+<td><code>YYYY-MM-DD</code>, no time</td>
+<td>Text. Compare with the report date, not with today.</td>
+</tr>
+<tr>
+<td><code>_CollectedUtc</code></td>
+<td>ISO text, UTC</td>
+<td>The time the engine stored the row.</td>
+</tr>
+</tbody>
+</table>
+<p>&quot;Days since&quot; is always measured against the data date of the source (the report date), not against the moment you open the report. Otherwise the same row changes class every day without any change in the data.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

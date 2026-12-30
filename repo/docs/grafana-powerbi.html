@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/grafana-powerbi.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="grafana-dashboards-power-bi-exposure-workspaces-capacities">Grafana dashboards: Power BI (exposure, workspaces, capacities)</h1>
+<p><code>reports\powerbi\grafana-generated\</code> holds the 11 Grafana dashboards of the powerbi pack, one per page, over the views of the powerbi report (<code>reports\powerbi\views.sql</code>). They are written by <code>tools\New-MggGrafanaDashboards.ps1</code> from the page definition <code>reports\powerbi\powerbi.pages.psd1</code> (<code>docs\page-definition.md</code>); the hand-made pages that were here before are gone. The engine only collects; the dashboards only read views. The pack covers what is published to the web or shared with the whole organisation, who stands behind each link, which workspaces exist and have nobody to answer for them, and which capacities they run on.</p>
+<p><strong>What was checked.</strong> The generated JSON is byte-identical to what the generator writes from the definition. Every panel query runs on a demo store in every state of its variables, no query names a view twice, the figures that must agree do agree (<code>tests\pages\powerbi.checks.psd1</code>), and what each page says when one feed is missing is checked against <code>tests\pages\powerbi.expected.psd1</code> (<code>tests\Test-PowerBiDashboards.ps1</code>, <code>tests\Test-PlainFiguresHold.ps1</code>). <strong>Not rendered by this test:</strong> it does not open Grafana; the look of the pages was seen by the page author in a real Grafana on invented data only.</p>
+<h2 id="requirements">Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Version</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grafana</td>
+<td>Tested: OSS 13.4 with frser-sqlite-datasource 4.1.3; older versions not tried</td>
+<td>Dashboard schema version 39, core panels only.</td>
+</tr>
+<tr>
+<td>SQLite data source plugin <code>frser-sqlite-datasource</code></td>
+<td>4.1 or later</td>
+<td>The only plugin needed. Data source options as in <code>docs\grafana-licences.md</code> (read-only, <code>temp_store(2)</code>).</td>
+</tr>
+<tr>
+<td>The Power BI report in the store</td>
+<td><code>reports\powerbi\views.sql</code></td>
+<td><code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report powerbi</code></td>
+</tr>
+<tr>
+<td>Feeds</td>
+<td><code>powerbi-scan</code>, <code>powerbi-published-to-web</code>, <code>powerbi-shared-to-org</code>, <code>powerbi-capacities</code>, <code>graph-users</code></td>
+<td>Each with at least one complete load. A page whose feed is missing says so (it never shows a bare figure).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="import">Import</h2>
+<ol>
+<li><strong>Dashboards</strong> &gt; <strong>New</strong> &gt; <strong>Import</strong>, upload each file of <code>reports\powerbi\grafana-generated\</code> (or all 11 through a provisioning folder: <code>tools\Export-MggDashboardsForProvisioning.ps1</code>, <code>grafana\README.md</code>). The folder is the pack's whole set: the pack is <em>switched</em>, there is no <code>reports\powerbi\grafana</code> any more, and <code>src\lib\Mgg.PackDashboards.ps1</code> reads the generated folder.</li>
+<li>Pick the SQLite data source in <strong>Data source</strong> on any page; the side menu on the left (the rail of the pack) carries the choice and the filters to the other pages.</li>
+<li>The uid of a page is <code>mggp_powerbi_&lt;topic&gt;</code>; the Overview is <code>mggp_powerbi_overview</code> and the Action list is <code>mggp_powerbi_actions</code>. The pages are rewritten by <code>tools\New-MggGrafanaDashboards.ps1</code> from <code>reports\powerbi\powerbi.pages.psd1</code>; do not edit the JSON by hand (<code>docs\page-definition.md</code>).</li>
+</ol>
+<h2 id="filters">Filters</h2>
+<p><code>ds</code> (Data source) is on every page. A filter is a variable that a page lists in the table below; &quot;All&quot; is a marker value, not a list of every id. A file page (the page of one room, one issue, one workspace) shows nothing until one thing is chosen.</p>
+<ul>
+<li><code>Workspace</code>: Title = Workspace; View = PowerBi_WorkspaceDetail; Key = WorkspaceKey; Label = WorkspaceName; Search = True</li>
+</ul>
+<h2 id="the-pages">The pages</h2>
+<p>Each page has its question as its description, a <strong>Data as of</strong> panel in its head (the oldest last complete load of the feeds the page reads), and the side menu. <strong>Pages with a time axis open on the last 90 days when they are opened directly</strong>; the link in the side menu opens them on the dates the data covers. 11 pages:</p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Uid</th>
+<th>Question</th>
+<th>Filters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Overview</td>
+<td><code>mggp_powerbi_overview</code></td>
+<td>What is exposed beyond its workspace, and what has nobody behind it</td>
+<td>none</td>
+</tr>
+<tr>
+<td>2 Action list</td>
+<td><code>mggp_powerbi_actions</code></td>
+<td>What needs doing now, most urgent first</td>
+<td>none</td>
+</tr>
+<tr>
+<td>3 Published to the web</td>
+<td><code>mggp_powerbi_published-to-web</code></td>
+<td>Which items can anyone on the internet open, and who stands behind each link</td>
+<td>none</td>
+</tr>
+<tr>
+<td>4 Shared to the whole organisation</td>
+<td><code>mggp_powerbi_shared-to-org</code></td>
+<td>Which items are shared by a link with the whole organisation, and who stands behind each link</td>
+<td>none</td>
+</tr>
+<tr>
+<td>5 Workspaces</td>
+<td><code>mggp_powerbi_workspaces</code></td>
+<td>Which workspaces exist, whose they are, and which have nobody to answer for them</td>
+<td>none</td>
+</tr>
+<tr>
+<td>6 Not placed</td>
+<td><code>mggp_powerbi_not-placed</code></td>
+<td>Which shared items has the scan not placed in a workspace</td>
+<td>none</td>
+</tr>
+<tr>
+<td>7 Capacities</td>
+<td><code>mggp_powerbi_capacities</code></td>
+<td>Which capacities exist and which workspaces run on them</td>
+<td>none</td>
+</tr>
+<tr>
+<td>8 Indicators</td>
+<td><code>mggp_powerbi_indicators</code></td>
+<td>Which rules stand behind the action list</td>
+<td>none</td>
+</tr>
+<tr>
+<td>9 About</td>
+<td><code>mggp_powerbi_data-age</code></td>
+<td>How old the data is, and what the report cannot see</td>
+<td>none</td>
+</tr>
+<tr>
+<td>10 Export</td>
+<td><code>mggp_powerbi_export</code></td>
+<td>The lists of the pack to take away</td>
+<td>none</td>
+</tr>
+<tr>
+<td>11 Workspace file (hidden: reached by a link)</td>
+<td><code>mggp_powerbi_workspace-file</code></td>
+<td>Everything about one workspace</td>
+<td>Workspace</td>
+</tr>
+</tbody>
+</table>
+<p>What each page shows (the titles are those of the page; the long lists are cut):</p>
+<ul>
+<li><strong>1 Overview.</strong> a verdict strip (the engine's sentence). 12 tiles: Workspaces scanned; Personal workspaces; Other workspaces; Reports scanned; Published to the web; Shared with the whole organisation; Open findings; .... 3 charts: Workspaces by kind; Open findings by kind of object and priority; Shared items by state of the link owner. 1 tables: Published to the web.</li>
+<li><strong>2 Action list.</strong> a verdict strip (the engine's sentence). 12 tiles: Open findings; Priority 1; Priority 2; Priority 3; Items published to the web; Public links with an owner who is not active; Items shared with the whole organisation; .... 2 charts: Findings by kind of object and priority; Findings by rule. 1 tables: Open findings, most urgent first.</li>
+<li><strong>3 Published to the web.</strong> a verdict strip (the engine's sentence). 12 tiles: Items published to the web; Public: link owners listed; Public: link owner is an active member; Public: link owner is disabled; Public: link owner is gone from the directory; Public: link owner is a guest; Public: link owner is an application or a group; .... 3 charts: Items by state of the link owner; Items by kind; Items by workspace. 2 tables: Items published to the web, one row each; Findings on these items.</li>
+<li><strong>4 Shared to the whole organisation.</strong> a verdict strip (the engine's sentence). 12 tiles: Items shared with the whole organisation; Organisation: link owners listed; Organisation: link owner is an active member; Organisation: link owner is disabled; Organisation: link owner is gone from the directory; Organisation: link owner is a guest; Organisation: link owner is an application or a group; .... 3 charts: Items by state of the link owner; Items by kind; Items by workspace. 2 tables: Items shared with the whole organisation, one row each; Findings on these items.</li>
+<li><strong>5 Workspaces.</strong> a verdict strip (the engine's sentence). 8 tiles: Workspaces scanned; Shared workspaces; Personal workspaces; Other kinds; With no active owner; Without an Admin; Reports in them; .... 3 charts: Workspaces by kind; Workspaces by state; Workspaces by capacity. 2 tables: Workspaces with no active owner; Workspaces, one row each.</li>
+<li><strong>6 Not placed.</strong> a verdict strip (the engine's sentence). 4 tiles: Shared items with no known workspace; Public items with no known workspace; Organisation items with no known workspace; Shared items placed. 2 charts: Items with no known workspace, by kind; Items with no known workspace, by exposure. 1 tables: Shared items with no known workspace.</li>
+<li><strong>7 Capacities.</strong> a verdict strip (the engine's sentence). 8 tiles: Capacities; Workspaces on a dedicated capacity; Workspaces not on a dedicated capacity; Workspaces on a capacity that is not active; Workspaces scanned; Shared items on a dedicated capacity; Public items on a dedicated capacity; .... 3 charts: Workspaces by capacity; Workspaces by capacity size; Workspaces by state of the capacity. 2 tables: Workspaces on a dedicated capacity; Workspaces not on a dedicated capacity.</li>
+<li><strong>8 Indicators.</strong> 9 tiles: Rules; Rules that are on; Rules only observed; Rules that are off; Rules with a setup row; Rules at their default; Rules evaluated; .... 1 charts: Rules by what the engine could say. 1 tables: The rules behind the action list.</li>
+<li><strong>9 About.</strong> a verdict strip (the engine's sentence). 4 tiles: Sources not fresh; Sources of this pack; Oldest complete load (UTC); Setup tables filled. 2 tables: Data as of, per source; Setup of this pack.</li>
+<li><strong>10 Export.</strong> 4 tables: Shared items, one row each; Workspaces, one row each; Reports, one row each; Open findings, one row each.</li>
+<li><strong>11 Workspace file.</strong> 4 tiles: Findings for this workspace; Reports in it; Shared items placed in it; People with a right. 5 tables: The workspace; People with a right on it; Reports in it; Shared items placed in it; Findings for this workspace.</li>
+</ul>
+<p>A figure rests on the feeds of the view it reads (<code>Mgg_ViewBasis</code>, <code>Mgg_ViewFeedState</code>). When a feed is missing the page says short words (&quot;Not collected&quot;) for a figure that rests wholly on it, carries the mark &quot;partial&quot; on a figure that rests on it in part, and a table or chart says &quot;not collected&quot; or &quot;partly collected&quot; in its title (<code>docs\reports.md</code>, &quot;What a figure rests on&quot;). <code>tests\Test-PlainFiguresHold.ps1</code> checks that a figure shown plain never changes when a feed is made missing.</p>
+<h2 id="colours">Colours</h2>
+<p>The generated pages take every colour from <code>tools\lib\PageDefTheme.ps1</code>; the page definition names states, never colours. Good <code>#0aac23</code>, needs a look <code>#fbb315</code>, failing <code>#dc3c3d</code>, neutral <code>#2370cd</code>, no data <code>#a3a3a3</code>. A bar chart has one neutral colour; a chart whose series are states takes the colour of each state. Empty panels say why, in words and not in a number: a tile says short words (&quot;Not collected&quot;, &quot;nothing matches&quot;), a table or chart with no rows says &quot;nothing to show&quot; and its title or the line under it says whether the source was not collected. The house rules are in <code>tools\lib\DashboardRules.ps1</code>.</p>
+<h2 id="what-a-reader-of-the-hand-made-pages-loses">What a reader of the hand-made pages loses</h2>
+<ul>
+<li>Power BI had no hand-made pages, so a reader loses nothing by the switch: the generated pages are the first dashboards of this pack, and there is no older set to compare with.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

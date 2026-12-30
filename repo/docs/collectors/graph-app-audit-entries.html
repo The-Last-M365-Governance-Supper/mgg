@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/collectors/graph-app-audit-entries.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="graph-app-audit-entries"><code>graph-app-audit-entries</code></h1>
+<p>What was done to which application, and by what kind of actor (never which person): the directory audit entries that concern applications and service principals, one row per entry and target, with the modified properties (old and new value) as child rows. Optional; built and tested offline, <strong>not yet run against a tenant</strong>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shape</td>
+<td>delta, daily (<code>cadenceMinutes: 1440</code>); the cursor is the feed state</td>
+</tr>
+<tr>
+<td>Connector</td>
+<td><code>graph</code>, <strong>v1.0</strong> (absolute URL on the connector's host)</td>
+</tr>
+<tr>
+<td>File</td>
+<td>collectors\graph-app-audit-entries.ps1</td>
+</tr>
+<tr>
+<td>Tables</td>
+<td><code>Entra_AppAuditEntry</code>, <code>Entra_AppAuditProperty</code>, <code>Entra_AppAuditRead</code></td>
+</tr>
+<tr>
+<td>Declared indexes</td>
+<td><code>Entra_AppAuditEntry(TargetId)</code>, <code>(ActorAppId)</code>, <code>(EntryId)</code>; <code>Entra_AppAuditProperty(EntryId, TargetIndex)</code>; <code>Entra_AppAuditRead(Day)</code></td>
+</tr>
+<tr>
+<td>Permission</td>
+<td>Microsoft Graph <code>AuditLog.Read.All</code> (application, read-only)</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Preview: offline tests only (optional) (<a href="../status.html">status.md</a>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-person-who-acted-is-not-landed">The person who acted is not landed</h2>
+<p>MGG reports what was changed and the kind of actor, never the person who did it. The tables hold no id, display name, sign-in name, IP address, browser or location of an initiator: <code>ActorKind = person</code> is all that is kept of a person, and the initiator's user part is looked at only to tell a person from an application. <code>additionalDetails</code> (user agents and the like) is not requested. The test <code>A5b</code> fails when a value of the initiator appears in any row, and <code>A5c</code> fails when any column could hold an actor identity (it also fails when the actor columns are anything other than the four above). Names that remain are the names of the <strong>targets</strong> (the application, the service principal, an owner who was added), which are objects of the tenant and not actors.</p>
+<h2 id="endpoint-checked-against-the-documentation-on-2026-12-24">Endpoint (checked against the documentation on 2026-12-24)</h2>
+<p><code>GET https://graph.microsoft.com/v1.0/auditLogs/directoryAudits?$filter=category eq 'ApplicationManagement' and activityDateTime ge &lt;midnight&gt; and activityDateTime le &lt;next midnight&gt;&amp;$top=1000&amp;$select=id,activityDateTime,activityDisplayName,category,result,resultReason,operationType,loggedByService,correlationId,initiatedBy,targetResources</code>, once per category.</p>
+<ul>
+<li><strong>Version.</strong> v1.0 (the &quot;List directoryAudits&quot; page, v1.0 view). Confirmed as the brief says.</li>
+<li><strong>Permission.</strong> <code>AuditLog.Read.All</code> (application) is the least privileged; <code>Directory.Read.All</code> also works and is broader; not asked for. Reports Reader, Security Administrator or Security Reader are the delegated roles.</li>
+<li><strong>Filter.</strong> <code>eq</code>, <code>ge</code>, <code>le</code> and <code>startswith</code> are documented (no <code>lt</code>, no stated <code>or</code> between categories): one call series per category, and an entry at exactly the next midnight is dropped (it belongs to the next day). <code>$top</code>, <code>$orderby</code> and <code>$skiptoken</code> are supported.</li>
+<li><strong>Page size.</strong> The page does not state a maximum for this endpoint; the collector asks for 1,000 (setting <code>pageSize</code>) and follows <code>@odata.nextLink</code>. <code>VERIFY ON TENANT</code>.</li>
+<li><strong>Retention.</strong> Audit logs: 7 days with Entra ID Free, 30 days with P1 and P2 (Microsoft Entra data retention page). The window never reaches back further than <code>retentionDays</code> (30).</li>
+<li><strong>Categories and activities</strong> (Microsoft Entra audit log activity reference): category <code>ApplicationManagement</code> holds &quot;Add owner to application&quot;, &quot;Remove owner from application&quot;, &quot;Add owner to service principal&quot;, &quot;Remove owner from service principal&quot;, &quot;Update application - Certificates and secrets management&quot;, &quot;Add service principal credentials&quot;, &quot;Remove service principal credentials&quot;, &quot;Consent to application&quot;, &quot;Restore consent&quot;, &quot;Add delegated permission grant&quot;, &quot;Remove delegated permission grant&quot;, &quot;Add app role assignment to service principal&quot;, &quot;Remove app role assignment from service principal&quot;, &quot;Add application&quot;, &quot;Update application&quot;, &quot;Delete application&quot;, &quot;Add service principal&quot;, &quot;Update service principal&quot;, and more. Directory role assignments are in category <code>RoleManagement</code> (&quot;Add member to role&quot;, &quot;Remove member from role&quot;, the PIM variants): that category also holds user and PIM entries, so <strong>an entry of <code>RoleManagement</code> is kept only when one of its targets is an application or a service principal</strong> (setting <code>roleTargetKinds</code>, default <code>ServicePrincipal,Application</code>). Consent and app role grants are <code>ApplicationManagement</code> activities as the reference lists them.</li>
+</ul>
+<p>Addresses: <a href="https://learn.microsoft.com/en-us/graph/api/directoryaudit-list?view=graph-rest-1.0">https://learn.microsoft.com/en-us/graph/api/directoryaudit-list?view=graph-rest-1.0</a>, <a href="https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities">https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities</a>, <a href="https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention">https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention</a>.</p>
+<h2 id="window-and-state">Window and state</h2>
+<p>The same rules as <a href="graph-app-token-issues.html">graph-app-token-issues</a>: complete past UTC days; first run <code>firstRunDays</code> (7); cursor <code>state.lastDay</code> saved with the <code>Complete</code> load only; <code>retentionDays</code> 30, <code>maxDaysPerRun</code> 31, <code>settleHours</code> 3, <code>fromDay</code>, <code>asOfUtc</code>; a day is written only when read to the end; the cursor never moves back; a day read again (<code>fromDay</code>, one-shot per value: the feed state records it as consumed and the same value is ignored afterwards) is replaced; a run without cursor (first install, or after a resync) is <strong>refused</strong> unless <code>acceptBaseline</code> is <code>true</code>, for the reason given in <a href="graph-app-token-issues.html">graph-app-token-issues</a> (&quot;A baseline is refused unless accepted&quot;): a baseline hides every day landed before it. To re-read days keep the state and use <code>fromDay</code> (removal rows for the day in the entry and the property table, then the new rows).</p>
+<h2 id="what-it-writes">What it writes</h2>
+<p><code>Entra_AppAuditEntry</code>, one row per entry and target (identity <code>Day</code>, <code>EntryId</code>, <code>TargetIndex</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Day</code>, <code>ActivityUtc</code></td>
+<td>UTC day and the time of the entry (second precision)</td>
+</tr>
+<tr>
+<td><code>EntryId</code>, <code>TargetIndex</code></td>
+<td>the id of the audit entry; the position of the target within the entry (0, 1, ...)</td>
+</tr>
+<tr>
+<td><code>Activity</code>, <code>Category</code>, <code>OperationType</code>, <code>LoggedByService</code></td>
+<td>as Graph reports them</td>
+</tr>
+<tr>
+<td><code>Result</code>, <code>ResultReason</code></td>
+<td><code>success</code> or <code>failure</code> and the reason (cut at <code>maxValueLength</code>)</td>
+</tr>
+<tr>
+<td><code>CorrelationId</code></td>
+<td>the correlation id of the audit entry</td>
+</tr>
+<tr>
+<td><code>ActorKind</code>, <code>ActorAppId</code>, <code>ActorServicePrincipalId</code>, <code>ActorAppName</code></td>
+<td>the kind of the actor: <code>person</code>, <code>application</code> or <code>none</code> (no initiator). For an application only: its application id, service principal id and display name. For a person nothing else: MGG is governance, not security, and never lands who did an action</td>
+</tr>
+<tr>
+<td><code>TargetKind</code>, <code>TargetId</code>, <code>TargetName</code></td>
+<td>the target's <code>type</code> (<code>Application</code>, <code>ServicePrincipal</code>, <code>User</code>, <code>Role</code>, ...), object id and display name. <code>TargetKind = 'Application'</code>: <code>TargetId</code> is the object id of the application (join to <code>Entra_Application.Id</code>); <code>ServicePrincipal</code>: join to <code>Entra_ServicePrincipal.Id</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>Entra_AppAuditProperty</code>, one row per modified property of a target (identity <code>Day</code>, <code>EntryId</code>, <code>TargetIndex</code>, <code>PropertyIndex</code>): <code>PropertyName</code>, <code>OldValue</code>, <code>NewValue</code> (text as Graph gives it, usually JSON; <code>null</code> stays <code>null</code>), <code>Truncated</code> (1 when either value was cut at <code>maxValueLength</code>, default 400 characters), <code>Redacted</code> (1 when the values were replaced). Join to the entry on <code>EntryId</code> and <code>TargetIndex</code>.</p>
+<p><code>Entra_AppAuditRead</code>, one row per day: <code>Day</code>, <code>Categories</code>, <code>EntriesRead</code>, <code>EntryRows</code>, <code>PropertyRows</code>. A day without entries has a row here.</p>
+<p><strong>Secret guard.</strong> A credential value does not appear in this log, but a property whose name matches the pattern <code>secret|passw|pwd|token|private|key.?value|keytext|credential.?value|certificate.?value|bearer|client.?assertion</code> (setting <code>secretPropertyPattern</code>; replacing it replaces the default) has its old and new value replaced by <code>[not stored]</code> (a null stays null) and is flagged <code>Redacted = 1</code>. <code>KeyDescription</code> (the key's id, type, usage and display name, which an entry for added credentials carries) is not matched on purpose: it is metadata, and it is what tells which credential was added.</p>
+<h2 id="settings-collectors.graph-app-audit-entries">Settings (<code>collectors.graph-app-audit-entries</code>)</h2>
+<p><code>acceptBaseline</code> (default <code>false</code>), <code>firstRunDays</code> 7, <code>retentionDays</code> 30, <code>maxDaysPerRun</code> 31, <code>settleHours</code> 3, <code>pageSize</code> 1000, <code>fromDay</code>, <code>asOfUtc</code> (as in the token feed); <code>categories</code> (default <code>ApplicationManagement,RoleManagement</code>), <code>roleTargetKinds</code> (default <code>ServicePrincipal,Application</code>), <code>maxValueLength</code> (default 400), <code>secretPropertyPattern</code> (see above).</p>
+<h2 id="failure-and-permission">Failure and permission</h2>
+<p>A <code>403</code> ends the run with one line that names the permission: <code>graph-app-audit-entries: access denied (HTTP 403): the directory audit log needs the Microsoft Graph application permission AuditLog.Read.All (read-only, admin consent). Nothing was written; nothing is worked around.</code></p>
+<h2 id="volume">Volume</h2>
+<p>One day of <code>ApplicationManagement</code> entries is small on any tenant (the entries are changes made by people and deployments); the rows of a day are held until the day is read to the end and then written. Calls: at least one per category and day, one more per 1,000 entries.</p>
+<h2 id="known-limits-and-open-verify-on-tenant-marks">Known limits and open <code>VERIFY ON TENANT</code> marks</h2>
+<ul>
+<li>The largest page the endpoint takes.</li>
+<li>That <code>$select</code> with <code>initiatedBy</code> and <code>targetResources</code> is accepted.</li>
+<li>The type names of targets as they really come (<code>Application</code>, <code>ServicePrincipal</code>, <code>User</code>, <code>Role</code>).</li>
+<li>Whether consent grants to an application by a user (not an administrator) appear in <code>ApplicationManagement</code> with the same activity names.</li>
+</ul>
+<h2 id="tests">Tests</h2>
+<p><code>tests\Test-AppFeedCollectors.ps1</code> (actors, targets, child rows, secret guard, truncation, role filter, <code>403</code>, pinned address, replace of a day through the engine).</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

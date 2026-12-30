@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>tests/pages/CHECKS.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="checks-of-the-generated-pages-identity-powerbi-service-mailboxes-rooms">Checks of the generated pages: identity, powerbi, service, mailboxes, rooms</h1>
+<p>For each pack there are two data files: <code>&lt;pack&gt;.checks.psd1</code> (figures that must agree, and two rules) and <code>&lt;pack&gt;.expected.psd1</code> (what a visual must say when one feed is missing). The generator does not read them. They are written for a test: for each entry, run the query of the named panel on a demo store (every filter on All, the default state) and compare as described below. A failing entry names the page and the tile.</p>
+<p>Pages are named by their page name (<code>identity-overview</code> is the page &quot;Overview&quot; of the pack <code>identity</code>; the pack file lists its pages in the order of the side rail). <code>Id</code> is the Id of a visual on that page in the pack definition file (<code>IOV.8</code>). Where a page name and an Id cannot be found, the entry is stale and the test should fail.</p>
+<h2 id="sums">Sums</h2>
+<p>Entry: <code>File</code> (page), <code>Parent</code> (Id of a tile), <code>Parts</code> (Ids of tiles) or <code>PartsOfChart</code> (Id of a bar chart), <code>Says</code> (the sentence a reader would say).</p>
+<p>Must equal: the figure of the parent tile equals the sum of the figures of the part tiles, or the sum of the bars of the named chart (the last column of the chart query). A breakdown next to its total has to add up on screen; a reader adds the parts and compares. A part that is &quot;not known&quot; or &quot;no recent use&quot; is a part like any other, so nothing is left out of the total. A difference of 0.5 or more fails (money and counts are whole numbers; a small tolerance covers rounding of a percent). A tile that shows words (its source is not collected, or &quot;No device data&quot;) has no number: leave it out of the sum, name it, and report the entry as partly compared, not as a failure.</p>
+<h2 id="equal">Equal</h2>
+<p>Entry: <code>Name</code>, <code>A</code>, <code>B</code>. Each side is one of three forms.</p>
+<ul>
+<li><code>@{ File = ...; Id = ... }</code>: the figure of that tile.</li>
+<li><code>@{ StatusView = ...; Topic = ... }</code>: the figure the pack status view holds for that topic (column <code>Figure</code>, the one number in the engine's sentence).</li>
+<li><code>@{ Sum = @( ... ) }</code>: the figures of several tiles added together (used on the first side only).</li>
+</ul>
+<p>Must equal: A and B give the same number (two dates are compared as text). The same fact appears on two pages, or on a page and in the engine's own sentence, and a reader who sees two numbers stops trusting both. A side that names a page of another pack (the Home page, <code>home-overview</code>) is compared only when that pack's pages are generated too; otherwise report the entry as not compared.</p>
+<h2 id="rules">Rules</h2>
+<p>Entry: <code>Check</code> (a name) and <code>Says</code>.</p>
+<ul>
+<li><code>NoViewTwice</code>: no generated query names one view twice. SQLite expands a view once per mention and then fails where other versions run (no such table, or nested too deep); the rule holds for every view, so the test needs no list of views known to fail.</li>
+<li><code>NeedNotOnOwnView</code>: a Needs entry never looks at the view its own tile, table, strip or chart reads, because the generated query would then name that view twice. A need reads the setup table, the basis row or the status view instead.</li>
+</ul>
+<h2 id="expected-files-pack.expected.psd1">Expected (files <code>&lt;pack&gt;.expected.psd1</code>)</h2>
+<p>One entry per visual, per feed the visual rests on and per feed state: <code>Pack</code>, <code>Page</code> (the topic of the page, as in the dashboard uid), <code>VisualId</code>, <code>Feed</code>, <code>FeedState</code> (<code>never</code>: the feed was never attempted; <code>failed</code>: it only has failed loads) and <code>Expected</code>. Every other feed of the pack is read in full. <code>Expected</code> is what the visual says when that one feed is not read: <code>figure</code> (the figure, no mark, because the figure does not rest on that feed), <code>words</code> (short words such as &quot;Not collected&quot; for a tile, no rows and a title ending &quot;not collected&quot; for a table or chart, because the figure rests wholly on that feed) or <code>figure-partial</code> (the figure stays and its title starts with &quot;partial&quot;, or ends with &quot;partly collected&quot; for a table or chart, because the feed is one of several the figure rests on, so the figure is a lower bound).</p>
+<p>An entry may carry <code>Ideal</code>: what the visual should say if the engine could name the feeds of a figure column by column. The generator judges on the feeds of the whole view a figure reads, so the state shown is <code>Expected</code> and <code>Ideal</code> is given only where the two differ. Every such difference is an over-marking: the page says more (words, or the partial mark) than the figure needs, never less.</p>
+<p>A test makes the feed never attempted, then failed, on a copy of a demo store, rebuilds the kept results, generates or reads the pages, runs the panel and compares. A page that needs something chosen is judged after the first key its variable offers.</p>
+<h2 id="how-a-test-could-run-them">How a test could run them</h2>
+<ol>
+<li>Generate the pages of the pack from its definition file on a demo store.</li>
+<li>For each Sums and Equal entry, run the panel queries of the named Ids with all filters on All and compare.</li>
+<li>For the two Rules, scan every generated query and every Needs entry.</li>
+<li>For each Expected entry, make the feed missing on a copy of the store, rebuild the kept results, run the panel and compare the class of what it says (figure, words, figure-partial) with <code>Expected</code>.</li>
+</ol>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

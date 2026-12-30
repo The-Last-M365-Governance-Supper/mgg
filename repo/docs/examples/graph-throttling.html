@@ -1,0 +1,362 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/examples/graph-throttling.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="example-a-huge-per-user-graph-collection-with-its-own-throttling">Example: a huge per-user Graph collection with its own throttling</h1>
+<p>This page is for an administrator who knows Microsoft Graph and has not seen this project before. It uses one collector,
+<code>collectors\graph-user-auth-methods.ps1</code>, to show how a feed that makes very many calls gets its own throttling settings
+and its own cooldown, so that it can be slow and patient without holding back the other feeds.</p>
+<p>All names and values here are examples (<code>contoso</code>). Every statement about behaviour was checked against the code in
+<code>src\lib\Mgg.Http.psm1</code>, <code>src\lib\Mgg.Store.psm1</code> and <code>src\Invoke-Mgg.ps1</code>. What could not be checked without a tenant is
+listed in the last section.</p>
+<h2 id="what-the-example-shows">1. What the example shows</h2>
+<p>The collector reads the authentication methods (MFA methods: password, authenticator app, phone, FIDO2 key, e-mail, and so
+on) of every enabled member user. Graph has no call that returns the methods of all users at once, so the collector makes one
+call per user:</p>
+<pre><code>GET https://graph.microsoft.com/v1.0/users/{id}/authentication/methods
+</code></pre>
+<p>The example shows four things:</p>
+<ol>
+<li>A named throttling policy (<code>patient</code>) in the configuration, with its own retry and wait settings.</li>
+<li>A collector that names the policy in its header (<code>policy: patient</code>).</li>
+<li>A cooldown that belongs to the policy, not to the whole connector.</li>
+<li>A feed that is run in slices and resumes where it stopped.</li>
+</ol>
+<h2 id="why-this-collection-is-huge-and-how-graph-answers-when-pushed">2. Why this collection is huge, and how Graph answers when pushed</h2>
+<p>A tenant with 20,000 enabled member users means 20,000 calls for one complete collection. The user list itself
+(<code>/users?$top=999</code>) takes about 20 calls. The directory sweeps are therefore cheap, and this feed is expensive.</p>
+<p>When an application sends calls faster than Graph is willing to serve them, Graph answers HTTP 429 (too many requests), and
+sometimes 503, with a <code>Retry-After</code> header. The header holds a number of seconds, or an HTTP date. The caller is expected to
+stop calling for that long. If it does not, Graph keeps answering 429 and the waits can grow. Graph applies limits per
+service, so the limit that a per-user authentication-methods call runs into is not necessarily the one the directory calls
+run into.</p>
+<p>The engine reads <code>Retry-After</code> as seconds or as an HTTP date. A missing or unreadable header means <code>defaultCooldownSeconds</code>.
+The result is always clamped to 1 to 3600 seconds.</p>
+<h2 id="status-to-behaviour">3. Status to behaviour</h2>
+<p>This is what the HTTP layer does with each answer. It applies to every connector; the numbers come from the settings in
+section 4.</p>
+<table>
+<thead>
+<tr>
+<th>Answer</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2xx</td>
+<td>The answer is returned.</td>
+</tr>
+<tr>
+<td>401, the first time in a call</td>
+<td>The token is refreshed and the call is repeated once.</td>
+</tr>
+<tr>
+<td>429, or 503 with a <code>Retry-After</code> header</td>
+<td>The wait is <code>Retry-After</code>. A cooldown for the bucket is started (section 5). If the wait is not more than <code>maxThrottleWaitSeconds</code>, the process sleeps that long and repeats the call; this happens at most <code>maxThrottleRetries</code> times for one call. If the wait is longer, or the rounds are used up, the call fails as &quot;throttled&quot; and the item is tried again later.</td>
+</tr>
+<tr>
+<td>401 the second time, 403</td>
+<td>Treated as &quot;denied&quot;. The call is repeated after a pause from <code>backoffSeconds</code>, at most <code>retries</code> times, then it fails as an error.</td>
+</tr>
+<tr>
+<td>Network error, 408, 500, 502, 503 without <code>Retry-After</code>, 504</td>
+<td>Treated as &quot;transient&quot;. Same pause-and-repeat as above, then it fails as an error.</td>
+</tr>
+<tr>
+<td>404, 410, 423, any other 4xx</td>
+<td>Final. No repeat. The call fails.</td>
+</tr>
+</tbody>
+</table>
+<p>What the failure means for one user (one &quot;item&quot;) of a visit feed:</p>
+<table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>The item</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Throttled</td>
+<td>Stays queued, due again after the <code>Retry-After</code> seconds (1 to 3600). No attempt is used up.</td>
+</tr>
+<tr>
+<td>Error (denied, transient, or any other exception)</td>
+<td>Stays queued with one more attempt, due after 60 seconds times the attempt number (at most 900). After <code>maxAttempts</code> (3) attempts it is parked until its next weekly turn.</td>
+</tr>
+<tr>
+<td>Final (for example 404 where the collector does not allow it)</td>
+<td>Marked failed until its next weekly turn.</td>
+</tr>
+</tbody>
+</table>
+<p>In this collector a 404 on the first page is not a failure. A user who was deleted after the last user sweep is written as a
+row with <code>State = NotFound</code>, and the item is done.</p>
+<h2 id="the-settings-and-a-worked-example">4. The settings, and a worked example</h2>
+<p>Settings live in <code>config\mgg.json</code>. A setting is looked up in this order, and the first one found is used:</p>
+<ol>
+<li>the active policy, <code>policies.&lt;name&gt;</code>;</li>
+<li>the connector, <code>connectors.&lt;connector&gt;</code>;</li>
+<li>the built-in default.</li>
+</ol>
+<p>Every key is optional in both places.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+<th>Built-in default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>retries</code></td>
+<td>How many times one call is repeated after &quot;denied&quot; or &quot;transient&quot; answers.</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>backoffSeconds</code></td>
+<td>The pauses between those repeats, one entry per repeat. If there are more repeats than entries, the last entry is used again.</td>
+<td>2, 5, 10</td>
+</tr>
+<tr>
+<td><code>defaultCooldownSeconds</code></td>
+<td>The wait used when a 429 has no usable <code>Retry-After</code>.</td>
+<td>60</td>
+</tr>
+<tr>
+<td><code>maxThrottleWaitSeconds</code></td>
+<td>The longest <code>Retry-After</code> the process will sleep through inside the call. Anything longer is handed back to the runner.</td>
+<td>120</td>
+</tr>
+<tr>
+<td><code>maxThrottleRetries</code></td>
+<td>How many sleep-and-repeat rounds one call may make on 429.</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>minIntervalMs</code></td>
+<td>The least time between the starts of two calls made under the same policy and connector. The engine sleeps the missing part before a call. 0 means no pacing.</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The template <code>config\mgg.example.json</code> ships this policy:</p>
+<pre><code>&quot;policies&quot;: {
+  &quot;patient&quot;: { &quot;retries&quot;: 5, &quot;backoffSeconds&quot;: [5, 15, 30, 60, 120], &quot;defaultCooldownSeconds&quot;: 120,
+               &quot;maxThrottleWaitSeconds&quot;: 300, &quot;maxThrottleRetries&quot;: 5, &quot;minIntervalMs&quot;: 200 }
+}
+</code></pre>
+<p>The numbers are a starting point, not a measured recommendation.</p>
+<p><strong>Worked example: Graph answers 429 with <code>Retry-After: 300</code>.</strong></p>
+<p>Under the plain <code>graph</code> connector (<code>maxThrottleWaitSeconds</code> 120): 300 is more than 120, so the call does not sleep. It fails
+as throttled. The item is queued again, due in 300 seconds. The runner sees a wait above the limit and ends this feed for the
+current pass. In the following passes the feed is skipped while more than 120 seconds of its cooldown are left. Once 120 or
+less are left, the feed runs again, and its first call waits out the rest inside the process.</p>
+<p>Under <code>patient</code> (<code>maxThrottleWaitSeconds</code> 300, <code>maxThrottleRetries</code> 5): 300 is within the limit, so the call sleeps 300 seconds
+and repeats. If Graph answers 429 again, it sleeps again, up to five sleeps for that one call (25 minutes at 300 seconds
+each) and then fails as throttled. A <code>Retry-After: 301</code> would fail at once, as under the default, because 301 is above 300.</p>
+<p><strong>Worked example: pacing.</strong> With <code>minIntervalMs: 200</code> the engine never starts two calls closer than 200 ms. The calls of this
+feed run one after the other, so the time a call takes counts toward the gap. 20,000 users take at least 20,000 x 0.2 s,
+which is about 67 minutes, plus whatever the calls themselves cost beyond 200 ms. Pacing is there to stay under the limit
+instead of running into it. It does not make the feed faster.</p>
+<p>One consequence of sleeping inside the call: the runner is one process that works through the feeds one after the other. While
+this feed sleeps 300 seconds, no other feed runs. The sweeps are run first in each pass, so they are not waiting behind the
+sleep within that pass, but keep <code>maxThrottleWaitSeconds</code> of a patient policy at a value you can accept as a pause of the whole
+runner.</p>
+<h2 id="the-cooldown-bucket">5. The cooldown bucket</h2>
+<p>A cooldown is the engine's memory that Graph asked it to stop. Without policies a cooldown belongs to the connector
+(<code>graph</code>), and every feed on that connector is held back by it.</p>
+<p>With policies, a cooldown raised while a policy is active belongs to the bucket <code>&lt;connector&gt;|&lt;policy&gt;</code>, for example
+<code>graph|patient</code>. Without a policy it belongs to <code>graph</code>. A call looks only at its own bucket.</p>
+<p>The effect: when this feed is throttled, <code>graph|patient</code> is cooling, and the feed is skipped until it is over. The directory
+sweeps (<code>graph-users</code>, <code>spo-sites</code>) run without a policy, so they use the bucket <code>graph</code>, which is not cooling, and they keep
+running on schedule. The reverse also holds: a throttled sweep does not stop this feed.</p>
+<p>This is an assumption about Graph, and the buckets do not enforce it: if Graph throttles the whole application and not just
+this endpoint, the sweeps will get their own 429 answers and cool their own bucket. Nothing is lost; each feed just waits
+for its own bucket.</p>
+<p><code>Get-MggCooldown -Connector graph</code> returns the seconds left in the bucket of the active policy. <code>-Policy patient</code> asks for
+a named bucket, and <code>-Policy ''</code> for the plain connector bucket.</p>
+<h2 id="the-collector">6. The collector</h2>
+<p>The file <code>collectors\graph-user-auth-methods.ps1</code> starts with this header:</p>
+<pre><code>&lt;#mgg
+name: graph-user-auth-methods
+shape: visit
+connector: graph
+policy: patient
+cadenceMinutes: 10080
+tables: Entra_UserAuthMethod, Entra_UserAuthMethodVisit
+keys: SELECT Id AS ItemKey FROM Entra_User_Current WHERE UserType = 'Member' AND AccountEnabled = 1
+permissions: Microsoft Graph UserAuthenticationMethod.Read.All (application)
+description: ...
+#&gt;
+</code></pre>
+<ul>
+<li><code>shape: visit</code> means the code runs once per item. <code>keys</code> is the query that lists the items: here the object ids of the
+users from the last complete run of <code>graph-users</code>. The feed waits (and logs <code>waiting</code>) until that table exists.</li>
+<li><code>policy: patient</code> selects the policy for every call this feed makes. The name must be lower case letters, digits and
+hyphens, starting with a letter. If the configuration does not define the policy, the runner logs an error for this feed,
+skips it, runs the other feeds, and exits with code 1.</li>
+<li><code>cadenceMinutes: 10080</code> is one week: each user is visited again a week after the last successful visit.</li>
+<li>The key query is limited to enabled members. Each user is one call, so the user count is the cost. Disabled accounts cannot
+sign in. A guest normally signs in with the methods of its home tenant. To include guests, remove the <code>UserType</code>
+condition from the header.</li>
+</ul>
+<p>For each user the code does this:</p>
+<ol>
+<li>Checks that the item key is a GUID; otherwise the item fails without a call.</li>
+<li>Calls <code>/users/{id}/authentication/methods</code>, allowing a 404 on the first page, and follows <code>@odata.nextLink</code> if there is
+one.</li>
+<li>On a 404 it writes one row to <code>Entra_UserAuthMethodVisit</code> with <code>State = NotFound</code> and stops.</li>
+<li>Otherwise it writes one row per method to <code>Entra_UserAuthMethod</code> and one row to <code>Entra_UserAuthMethodVisit</code> with
+<code>State = Active</code> and <code>MethodCount</code>.</li>
+</ol>
+<p>The collector stores what Graph returned and decides nothing about it. A method row has <code>UserId</code>, <code>MethodType</code>
+(the <code>@odata.type</code> without <code>#microsoft.graph.</code>, for example <code>phoneAuthenticationMethod</code>) and <code>CreatedDateTime</code>, nothing else: the phone number,
+the mail address, the display name, the method id and the whole method object are not landed (no view reads them and they identify a person's contact or device).
+What a report counts as &quot;MFA registered&quot; is a question for the report, not for the collector. A store filled by an older build still holds those columns until the operator removes them: see <code>docs\upgrade-and-uninstall.md</code>.</p>
+<h2 id="running-it-in-slices">7. Running it in slices</h2>
+<p>A first full collection of a large tenant takes many hours at a gentle pace. The runner can be started and stopped freely, because each user is
+saved on its own.</p>
+<p>Before the first run, the <code>graph-users</code> sweep must have run, because it fills the key list.</p>
+<p>Useful switches of <code>src\Invoke-Mgg.ps1</code>:</p>
+<ul>
+<li><code>-MaxItems &lt;n&gt;</code> caps the users visited per feed in one pass (default <code>runner.maxItemsPerPass</code>, 500).</li>
+<li><code>-MaxRuntimeMinutes &lt;n&gt;</code> makes the runner stop starting new items after that time. The item in progress finishes first, and
+so does a throttle sleep in progress, so the run can end later than asked.</li>
+<li><code>-Feed graph-user-auth-methods</code> runs only this feed, whether it is due or not. <strong>Do not use it to continue a stopped
+run.</strong> A forced run makes every present user due again, including those done last time, so it starts over from the whole
+list. Use it deliberately, to refresh now.</li>
+<li>A run without <code>-Feed</code> visits only users that are due: those never visited, those queued after a throttle or an error, and
+those whose week is over. This is how to continue a run. Every other feed that is due runs too, which is normal.</li>
+</ul>
+<p>Example of one slice:</p>
+<pre><code>pwsh -NoProfile -File src\Invoke-Mgg.ps1 -MaxItems 2000 -MaxRuntimeMinutes 60
+</code></pre>
+<p>Under <code>-Loop</code>, <code>-MaxItems</code> applies to each pass, and <code>-MaxRuntimeMinutes</code> to the whole run.</p>
+<h2 id="seeing-progress-and-how-resume-works">8. Seeing progress, and how resume works</h2>
+<p><code>pwsh -NoProfile -File src\Invoke-Mgg.ps1 -List</code> prints <code>Visit_Freshness</code>, which can also be read with any SQLite tool. For
+this feed:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ItemsPresent</code></td>
+<td>Users in the current key list.</td>
+</tr>
+<tr>
+<td><code>ItemsDone</code></td>
+<td>Users whose last visit worked.</td>
+</tr>
+<tr>
+<td><code>ItemsQueued</code></td>
+<td>Users waiting: not yet visited, throttled, or failed with an error and not yet parked.</td>
+</tr>
+<tr>
+<td><code>ItemsFailed</code></td>
+<td>Users that failed with a final answer.</td>
+</tr>
+<tr>
+<td><code>ItemsParked</code></td>
+<td>Users that used up their attempts.</td>
+</tr>
+<tr>
+<td><code>ItemsNeverSucceeded</code></td>
+<td>Users never visited successfully. During the first collection this counts down to zero.</td>
+</tr>
+<tr>
+<td><code>OldestSuccessUtc</code></td>
+<td>The oldest successful visit. After the first collection it shows how stale the data is.</td>
+</tr>
+</tbody>
+</table>
+<p>The log (<code>logs\mgg-&lt;yyyyMMdd&gt;.log</code>) has a <code>throttle</code> line each time an item is throttled, with the wait, and an <code>item-error</code> line
+for each error. A <code>load</code> line at the end of a slice shows <code>ended=throttled</code> or <code>ended=max-runtime</code> when the slice did not run
+out of users.</p>
+<p>Resume works because the state is stored per user, not per run. The rows of one user and the new state of that user are written
+in one transaction. If the process is stopped or killed, the user in progress is as it was before and is still due; every
+user already finished keeps its state and is not due for another week. The next run takes the due users, oldest due first.</p>
+<p>Data from a half-finished collection is already usable. The <code>Entra_UserAuthMethod_Current</code> view shows, for each user that is
+present, the rows of that user's last successful visit. A user not yet visited has no rows.</p>
+<h2 id="tuning">9. Tuning</h2>
+<ul>
+<li>Throttled often (many <code>throttle</code> lines): raise <code>minIntervalMs</code> first, so the feed stays under the limit. Waiting after the
+fact costs more than pacing.</li>
+<li>Throttled seldom but with long waits: raise <code>maxThrottleWaitSeconds</code> so that the call sleeps and repeats instead of ending
+the pass, and keep in mind that the whole runner sleeps with it.</li>
+<li>Errors rather than throttles: look at the <code>item-error</code> text. A permanent 403 means the permission or the admin consent is
+missing, and no setting will help.</li>
+<li>Calls are slow but not throttled: lower <code>minIntervalMs</code> towards 0 and watch for 429.</li>
+<li>Make one change at a time and look at the <code>throttle</code> lines of one slice. The right values depend on the tenant and the time
+of day; the shipped numbers are guesses.</li>
+</ul>
+<h2 id="the-cheaper-alternative-and-when-it-is-not-enough">10. The cheaper alternative, and when it is not enough</h2>
+<p>For the common question &quot;which users have MFA registered, and with what kind of method&quot;, Graph has a report that answers
+for all users in a few paged calls instead of one call per user:</p>
+<pre><code>GET /reports/authenticationMethods/userRegistrationDetails
+</code></pre>
+<p>It returns one row per user with summary fields such as whether the user is registered for MFA and which methods are
+registered. A sweep collector for it would be a small copy of <code>graph-users</code> (one sweep, paged with <code>$top</code>, no policy needed).
+This build does not contain such a collector.</p>
+<p>The per-user call is still needed when the report is not enough: the individual method objects with their ids, creation
+dates, phone numbers and e-mail addresses, device details of an authenticator app, the registered FIDO2 keys, or any need
+for current data rather than the report's data, which may be behind.</p>
+<h2 id="what-is-not-verified">11. What is not verified</h2>
+<p>Nothing in this example was run against a tenant. The collector, policy and tests were run only against faked answers. Open
+points, also marked <code>VERIFY ON TENANT:</code> in the collector where they concern the collector:</p>
+<ul>
+<li>That <code>UserAuthenticationMethod.Read.All</code> (application) is the permission needed, and that the admin consent for it is
+given.</li>
+<li>What a deleted user answers: the collector assumes 404 on the first page.</li>
+<li>What a guest user answers, and whether the methods call is useful for guests at all.</li>
+<li>The field names of each method type. Only <code>id</code> and <code>@odata.type</code> are assumed to be present; the other columns stay empty
+when the field is absent, and <code>Detail</code> always holds everything.</li>
+<li>The limits Graph applies to this endpoint, and whether it answers 429 with a usable <code>Retry-After</code>. The numbers of the
+<code>patient</code> policy are guesses.</li>
+<li>Whether throttling of this endpoint is independent of the directory calls (section 5).</li>
+<li>The name, fields, permission and licence needed for the report in section 10. They are from memory, not from this project.</li>
+<li>That the feed completes in a time you can accept for your user count. Measure one slice first.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

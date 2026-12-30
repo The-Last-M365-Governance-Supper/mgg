@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/collectors/exo-mailbox-folder-permissions.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="exo-mailbox-folder-permissions"><code>exo-mailbox-folder-permissions</code></h1>
+<p>Lists who holds which permission on every folder of every mailbox, one row per folder and user.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shape</td>
+<td>visit, weekly (<code>cadenceMinutes: 10080</code>), <code>maxAttempts: 3</code></td>
+</tr>
+<tr>
+<td>Connector</td>
+<td><code>exo</code> (Exchange Online cmdlets, not HTTP)</td>
+</tr>
+<tr>
+<td>File</td>
+<td>collectors\exo-mailbox-folder-permissions.ps1</td>
+</tr>
+<tr>
+<td>Item key</td>
+<td>user principal name, from <code>keys: from Exo_Mailbox_Current select UserPrincipalName</code> (so <code>exo-mailboxes</code> must have landed first)</td>
+</tr>
+<tr>
+<td>Tables</td>
+<td><code>Exo_FolderPermission</code>, <code>Exo_FolderPermissionVisit</code></td>
+</tr>
+<tr>
+<td>Declared indexes</td>
+<td><code>Exo_FolderPermission(Mailbox)</code>, <code>Exo_FolderPermissionVisit(Mailbox)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="endpoints">Endpoints</h2>
+<p>Cmdlets of <code>ExchangeOnlineManagement</code>, no HTTP path:</p>
+<ol>
+<li><code>Get-EXOMailboxFolderStatistics -Identity &lt;upn&gt;</code>: the folders of the mailbox.</li>
+<li><code>Get-EXOMailboxFolderPermission -Identity &quot;&lt;upn&gt;:&lt;FolderId&gt;&quot;</code>: once per folder.</li>
+</ol>
+<p>The optional setting <code>collectors.exo-mailbox-folder-permissions.folderTypes</code> (a list such as <code>[&quot;Calendar&quot;, &quot;Inbox&quot;]</code>) keeps only folders whose <code>FolderType</code> is in the list; empty or absent means all folders.</p>
+<h2 id="permission">Permission</h2>
+<p><code>Exchange.ManageAsApp (application) and a view-only Exchange role for the app</code>. The guard <code>Assert-MggExoReadOnly</code> accepts the file: it calls <code>Get-*</code> cmdlets, <code>*-Mgg*</code> commands, its own function <code>Test-NotFound</code> and listed utilities only.</p>
+<h2 id="paging-and-batching">Paging and batching</h2>
+<p>No paging in the HTTP sense: each cmdlet returns its list. One call for the folders, then one call per folder, so the cost of one item grows with the number of folders. There is no batching.</p>
+<h2 id="what-it-writes">What it writes</h2>
+<p><code>Exo_FolderPermission</code>: <code>Mailbox</code>, <code>FolderId</code>, <code>FolderPath</code>, <code>FolderType</code>, <code>User</code> (display name, else the user's text), <code>UserType</code>, <code>UserSmtpAddress</code>, <code>AccessRights</code> (a list, stored as JSON text), <code>SharingPermissionFlags</code>.</p>
+<p><code>Exo_FolderPermissionVisit</code>: <code>Mailbox</code>, <code>State</code> (<code>Active</code> or <code>NotFound</code>), <code>FolderCount</code>, <code>PermissionCount</code>, <code>FoldersSkipped</code>.</p>
+<h2 id="state-and-resume">State and resume</h2>
+<p>Visit feed: see <a href="README.html">README.md</a>. A mailbox for which the statistics call fails with a not-found error is an answer, not a failure: it lands as <code>State = NotFound</code> with zero counts. A folder whose permission call reports not found is counted in <code>FoldersSkipped</code>. Any other error is thrown and the item gets outcome <code>Error</code> (retry ladder, then parked until its next cycle).</p>
+<h2 id="throttling">Throttling</h2>
+<p>Exchange calls are not counted in <code>HttpMinute</code> and not paced (<a href="../throttling.html">throttling.md</a> section 2). The file makes no retry of its own. For a large mailbox the number of calls per item is the number of folders; <code>folderTypes</code> is the lever.</p>
+<h2 id="known-limits-and-open-verify-on-tenant-marks">Known limits and open <code>VERIFY ON TENANT</code> marks</h2>
+<p>Quoted from the file:</p>
+<ul>
+<li>&quot;VERIFY ON TENANT: the exact exception type and text of a mailbox (or folder) that does not exist.&quot; The pattern in <code>Test-NotFound</code> is described there as &quot;a guess that covers that text and its relatives&quot;.</li>
+<li>&quot;VERIFY ON TENANT: that this call is the one that fails first for a missing mailbox.&quot;</li>
+<li>&quot;VERIFY ON TENANT: the identity &quot;<upn>:<folder id>&quot; (the FolderId of the statistics). The alternative is &quot;<upn>:<folder path>&quot;, which fails for folder names that contain a slash.&quot;</li>
+<li>&quot;VERIFY ON TENANT: property of the user object (Default, Anonymous, Internal, External)&quot; (<code>UserType</code>).</li>
+<li>&quot;VERIFY ON TENANT: empty for Default and Anonymous&quot; (<code>UserSmtpAddress</code>).</li>
+<li>&quot;VERIFY ON TENANT: empty unless the folder is a shared calendar&quot; (<code>SharingPermissionFlags</code>).</li>
+</ul>
+<h2 id="tests">Tests</h2>
+<p><code>tests\Test-Exo.ps1</code> (the cmdlets are global fake functions; module never imported), <code>tests\MailboxFixture.ps1</code> (landed rows for the mailboxes report), <code>tests\Test-StoreProvider.ps1</code> (<code>K5</code>: the <code>keys:</code> neutral form gives the keys the SQL gave), <code>tests\Test-SecurityClaims.ps1</code> (<code>W4</code>: the file passes the Exchange read-only guard).</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

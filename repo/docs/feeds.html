@@ -1,0 +1,1279 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/feeds.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="what-every-feed-collects-and-why">What every feed collects, and why</h1>
+<p>This page is written by <code>tools\New-MggFeedCatalogue.ps1</code> from the header of each collector, the packs' <code>landing-tables.txt</code> and <a href="status.html">status.md</a>. Do not edit it by hand: change the header and run the tool again. <code>tests\Test-FeedCatalogue.ps1</code> fails when the page is out of date.</p>
+<p>There are 75 feeds. Every feed only reads: Microsoft Graph and SharePoint calls are GET (one named read-only POST for room free/busy), Exchange calls are <code>Get-*</code> cmdlets. The collector page of a feed, where there is one, is linked from its name; the shared behaviour is in <a href="collectors/README.html">collectors/README.md</a>.</p>
+<h2 id="what-to-grant-every-permission-in-one-table">What to grant: every permission in one table</h2>
+<p>The permission text is the one in the collector header, word for word. Several feeds can share one text. Grant only what the feeds you switch on need: the set-up of the console switches off a feed that no chosen report pack reads.</p>
+<table>
+<thead>
+<tr>
+<th>Permission (as declared)</th>
+<th>Feeds that need it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app</td>
+<td><code>exo-calendar-processing</code>, <code>exo-mailbox-folder-permissions</code>, <code>exo-mailbox-permissions</code>, <code>exo-mailbox-statistics</code>, <code>exo-mailboxes</code>, <code>exo-recipient-permissions</code></td>
+</tr>
+<tr>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app (VERIFY ON TENANT which role lets Get-ApplicationAccessPolicy run: View-Only Configuration is the first to try)</td>
+<td><code>exo-application-access-policies</code></td>
+</tr>
+<tr>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app (VERIFY ON TENANT which role lets Get-ManagementRoleAssignment and Get-ManagementScope run: View-Only Configuration is the first to try)</td>
+<td><code>exo-app-role-assignments</code></td>
+</tr>
+<tr>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app (VERIFY ON TENANT which role lets Get-ServicePrincipal run: View-Only Configuration is the first to try)</td>
+<td><code>exo-service-principals</code></td>
+</tr>
+<tr>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app (View-Only Recipients)</td>
+<td><code>exo-distribution-groups</code>, <code>exo-dynamic-distribution-group-members</code>, <code>exo-dynamic-distribution-groups</code>, <code>exo-mail-contacts</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Application.Read.All (application)</td>
+<td><code>graph-app-federated-credentials</code>, <code>graph-app-role-assigned-to</code>, <code>graph-app-role-assignments</code>, <code>graph-applications</code>, <code>graph-service-principals</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Application.Read.All (application) for the owners' ids and types; add User.Read.All or Directory.Read.All to also get the name and state of user owners</td>
+<td><code>graph-application-owners</code>, <code>graph-service-principal-owners</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph AuditLog.Read.All (application)</td>
+<td><code>graph-app-audit-entries</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph AuditLog.Read.All (application); needs Microsoft Entra ID P1 or P2</td>
+<td><code>graph-app-credential-signin-activity</code>, <code>graph-app-signin-activity</code>, <code>graph-app-token-issues</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph AuditLog.Read.All and Group.Read.All (application)</td>
+<td><code>graph-directory-audit-licences</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Calendars.ReadBasic.All (application)</td>
+<td><code>graph-room-schedule</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Channel.ReadBasic.All (application)</td>
+<td><code>graph-team-channels</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph ChannelMember.Read.All (application)</td>
+<td><code>graph-team-channel-members</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph ConsentRequest.Read.All (application)</td>
+<td><code>graph-app-consent-requests</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph CrossTenantInformation.ReadBasic.All (application)</td>
+<td><code>graph-publisher-tenants</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Directory.Read.All (application); Microsoft lists no narrower read-only permission for this list (DelegatedPermissionGrant.ReadWrite.All is a write permission and is not needed)</td>
+<td><code>graph-oauth2-grants</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Group.Read.All (application)</td>
+<td><code>graph-assigned-group-sizes</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Group.Read.All (application) for the owners' ids and types; add User.Read.All or Directory.Read.All to also get the name and state of user owners</td>
+<td><code>graph-group-owners</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Group.Read.All and GroupMember.Read.All, or Directory.Read.All (application)</td>
+<td><code>graph-groups</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Group.Read.All and User.Read.All (application)</td>
+<td><code>graph-licensing-groups</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph LicenseAssignment.Read.All or Directory.Read.All (application)</td>
+<td><code>graph-licenses</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Organization.Read.All or Directory.Read.All (application)</td>
+<td><code>graph-subscriptions</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Place.Read.All (application)</td>
+<td><code>graph-places</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Policy.Read.All (application)</td>
+<td><code>graph-app-governance-settings</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Policy.Read.All and Application.Read.All (application)</td>
+<td><code>graph-app-management-policies</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Reports.Read.All (application)</td>
+<td><code>graph-report-active-users</code>, <code>graph-report-copilot-usage-user-detail</code>, <code>graph-report-copilot-user-count-summary</code>, <code>graph-report-copilot-user-count-trend</code>, <code>graph-report-m365-app-user-detail</code>, <code>graph-report-mailbox-usage</code>, <code>graph-report-onedrive-usage-account</code>, <code>graph-report-sharepoint-activity-user</code>, <code>graph-report-sharepoint-site-usage</code>, <code>graph-report-teams-team-activity</code>, <code>graph-report-teams-user-activity</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph RoleManagement.Read.Directory (application)</td>
+<td><code>graph-directory-role-assignments</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph ServiceHealth.Read.All (application)</td>
+<td><code>graph-service-health</code>, <code>graph-service-issues</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph ServiceMessage.Read.All (application)</td>
+<td><code>graph-service-messages</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Sites.FullControl.All (application): a NEW grant on the Microsoft Graph resource (the spo-site-* collectors hold Sites.FullControl.All on the SharePoint resource, a different grant); the only permission Learn lists for reading site permissions; it is full control of ALL sites, even though this feed only reads</td>
+<td><code>graph-site-app-grants</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Sites.Read.All (application)</td>
+<td><code>spo-sites</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph Team.ReadBasic.All (application)</td>
+<td><code>graph-teams</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph TeamSettings.Read.All (application)</td>
+<td><code>graph-team-settings</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph User.Read.All (application)</td>
+<td><code>graph-user-licenses</code>, <code>graph-users</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph User.Read.All and AuditLog.Read.All (application); the tenant needs Microsoft Entra ID P1 or P2</td>
+<td><code>graph-user-signin-activity</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph User.Read.All and User-LifeCycleInfo.Read.All (application)</td>
+<td><code>graph-user-employment-dates</code></td>
+</tr>
+<tr>
+<td>Microsoft Graph UserAuthenticationMethod.Read.All (application)</td>
+<td><code>graph-user-auth-methods</code></td>
+</tr>
+<tr>
+<td>Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs (tenant setting, through a security group)</td>
+<td><code>powerbi-capacities</code>, <code>powerbi-published-to-web</code>, <code>powerbi-shared-to-org</code></td>
+</tr>
+<tr>
+<td>Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs (tenant setting)</td>
+<td><code>powerbi-workspaces</code></td>
+</tr>
+<tr>
+<td>Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs and the detailed metadata (tenant settings, through a security group)</td>
+<td><code>powerbi-scan</code></td>
+</tr>
+<tr>
+<td>SharePoint Sites.FullControl.All (application)</td>
+<td><code>spo-site-access</code>, <code>spo-site-admin</code>, <code>spo-site-owners</code>, <code>spo-site-preservation-hold</code>, <code>spo-site-propertybag</code>, <code>spo-site-web</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-to-read-an-entry">How to read an entry</h2>
+<ul>
+<li><strong>Why</strong> says what question the data answers.</li>
+<li><strong>Shape</strong>: a sweep reads a whole list and replaces the table at the next complete load; a visit makes one call per item of a list another feed landed; a delta reads everything once and then only what changed.</li>
+<li><strong>Completeness</strong> is the kind the header declares: a list is what exists and is read whole or not at all, a loop is one more read per item, rolling is a delta that grows. <strong>Shrink limit</strong> is what the runner does with a list that comes back much shorter than the last complete load: it holds the load (see <a href="completeness.html">completeness.md</a>).</li>
+<li><strong>Default</strong>: every feed is on when it is registered, except a feed whose description starts &quot;OPTIONAL, OFF BY DEFAULT&quot;: that one does nothing until <code>enabled</code> is set in the config. The set-up of the console leaves on only the feeds that a chosen pack reads.</li>
+<li><strong>Read by</strong> lists the report packs whose <code>landing-tables.txt</code> names a table of the feed and whose queries (<code>*.sql</code> of the pack) read it. &quot;No shipped report reads it yet&quot; means the data is collected and can be exported, but no pack uses it.</li>
+<li><strong>Status</strong> is the one of <a href="status.html">status.md</a>: &quot;Ran on a tenant&quot; means at least one read-only run on a Microsoft 365 tenant; &quot;Tested offline only&quot; means recorded or faked answers only.</li>
+</ul>
+<h2 id="the-feeds">The feeds</h2>
+<h3 id="exo-app-role-assignments"><code>exo-app-role-assignments</code></h3>
+<ul>
+<li><strong>Why:</strong> Which applications hold which Exchange role and over which management scope, so an application's reach into mailboxes can be explained; no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> Exchange role assignments whose assignee is a service principal (application RBAC): role, assignee, the custom resource scope name or the fact that there is none; and the management scopes with their filters. Two lists as delivered, nothing computed.</li>
+<li><strong>From:</strong> Exchange Online Get-ManagementRoleAssignment (assignee a service principal) and Get-ManagementScope</li>
+<li><strong>Permission:</strong> Exchange.ManageAsApp (application) and a view-only Exchange role for the app (VERIFY ON TENANT which role lets Get-ManagementRoleAssignment and Get-ManagementScope run: View-Only Configuration is the first to try)</li>
+<li><strong>Saves:</strong> <code>Exo_AppRoleAssignment</code>, <code>Exo_ManagementScope</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="exo-application-access-policies"><code>exo-application-access-policies</code></h3>
+<ul>
+<li><strong>Why:</strong> Which applications are limited to which mailbox group by an Exchange application access policy, the older way of scoping an application; no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> Exchange application access policies as delivered: application id, the scope group, access right (RestrictAccess or DenyAccess), description. One row per policy. Raw: nothing is computed. Learn says RBAC for Applications replaces these policies.</li>
+<li><strong>From:</strong> Exchange Online Get-ApplicationAccessPolicy</li>
+<li><strong>Permission:</strong> Exchange.ManageAsApp (application) and a view-only Exchange role for the app (VERIFY ON TENANT which role lets Get-ApplicationAccessPolicy run: View-Only Configuration is the first to try)</li>
+<li><strong>Saves:</strong> <code>Exo_ApplicationAccessPolicy</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="exo-calendar-processing"><code>exo-calendar-processing</code></h3>
+<ul>
+<li><strong>Why:</strong> How each room and equipment mailbox handles booking requests (automatic or by delegate), so a room report can say who decides on bookings.</li>
+<li><strong>Collects:</strong> Booking settings of a room or equipment mailbox, one row per mailbox. Item key = user principal name.</li>
+<li><strong>From:</strong> Exchange Online cmdlet Get-CalendarProcessing, one call per room or equipment mailbox</li>
+<li><strong>Permission:</strong> Exchange.ManageAsApp (application) and a view-only Exchange role for the app</li>
+<li><strong>Saves:</strong> <code>Exo_CalendarProcessing</code>, <code>Exo_CalendarProcessingVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the UserPrincipalName values of <code>Exo_Mailbox_Current</code> (feed <code>exo-mailboxes</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>rooms</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="exo-distribution-groups"><code>exo-distribution-groups</code></h3>
+<ul>
+<li><strong>Why:</strong> Which distribution and mail-enabled security groups exist, who manages them and who may send to them.</li>
+<li><strong>Collects:</strong> Distribution groups and mail-enabled security groups, one row per group, raw: owners (ManagedBy), who may send to the group, moderation, join and depart rules. One call for the whole tenant.</li>
+<li><strong>From:</strong> Exchange Online cmdlet Get-DistributionGroup, one call for the whole tenant</li>
+<li><strong>Permission:</strong> Exchange.ManageAsApp (application) and a view-only Exchange role for the app (View-Only Recipients)</li>
+<li><strong>Saves:</strong> <code>Exo_DistributionGroup</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="exo-dynamic-distribution-group-members"><code>exo-dynamic-distribution-group-members</code></h3>
+<ul>
+<li><strong>Why:</strong> Who falls inside the filter of each dynamic distribution group today.</li>
+<li><strong>Collects:</strong> Current members of each dynamic distribution group (the calculated list Exchange stores on the group), one row per member, and one visit row per group with the member count. Item key = group Guid.</li>
+<li><strong>From:</strong> Exchange Online cmdlet Get-DynamicDistributionGroupMember, one call per group</li>
+<li><strong>Permission:</strong> Exchange.ManageAsApp (application) and a view-only Exchange role for the app (View-Only Recipients)</li>
+<li><strong>Saves:</strong> <code>Exo_DynamicDistributionGroupMember</code>, <code>Exo_DynamicDistributionGroupMemberVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the Guid values of <code>Exo_DynamicDistributionGroup_Current</code> (feed <code>exo-dynamic-distribution-groups</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="exo-dynamic-distribution-groups"><code>exo-dynamic-distribution-groups</code></h3>
+<ul>
+<li><strong>Why:</strong> Which dynamic distribution groups exist and the filter that decides who is in each.</li>
+<li><strong>Collects:</strong> Dynamic distribution groups, one row per group, raw: the recipient filter and container that define the membership, owners, who may send to the group. One call for the whole tenant.</li>
+<li><strong>From:</strong> Exchange Online cmdlet Get-DynamicDistributionGroup, one call for the whole tenant</li>
+<li><strong>Permission:</strong> Exchange.ManageAsApp (application) and a view-only Exchange role for the app (View-Only Recipients)</li>
+<li><strong>Saves:</strong> <code>Exo_DynamicDistributionGroup</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="exo-mail-contacts"><code>exo-mail-contacts</code></h3>
+<ul>
+<li><strong>Why:</strong> Which contacts and mail users with an external address exist in the directory.</li>
+<li><strong>Collects:</strong> Mail contacts and mail users of the tenant (objects with an external e-mail address), one row per object, raw. RecipientTypeDetails tells MailContact from MailUser.</li>
+<li><strong>From:</strong> Exchange Online cmdlets Get-MailContact and Get-MailUser, one call each for the whole tenant</li>
+<li><strong>Permission:</strong> Exchange.ManageAsApp (application) and a view-only Exchange role for the app (View-Only Recipients)</li>
+<li><strong>Saves:</strong> <code>Exo_MailContact</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="exo-mailbox-folder-permissions"><a href="collectors/exo-mailbox-folder-permissions.html"><code>exo-mailbox-folder-permissions</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Who has access to which folder of a mailbox, so shared access to mail folders can be reviewed.</li>
+<li><strong>Collects:</strong> Folder permissions of every folder of a mailbox, one row per folder and user. Item key = user principal name. Setting folderTypes (list, for example Calendar, Inbox) limits the folders.</li>
+<li><strong>From:</strong> Exchange Online cmdlets Get-EXOMailboxFolderStatistics and Get-EXOMailboxFolderPermission, per mailbox and folder</li>
+<li><strong>Permission:</strong> Exchange.ManageAsApp (application) and a view-only Exchange role for the app</li>
+<li><strong>Saves:</strong> <code>Exo_FolderPermission</code>, <code>Exo_FolderPermissionVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the UserPrincipalName values of <code>Exo_Mailbox_Current</code> (feed <code>exo-mailboxes</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>mailboxes</code>, <code>rooms</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="exo-mailbox-permissions"><code>exo-mailbox-permissions</code></h3>
+<ul>
+<li><strong>Why:</strong> Who has Full Access and other rights on shared, room and equipment mailboxes, so each one can be checked for a responsible person.</li>
+<li><strong>Collects:</strong> Full Access and other mailbox permissions of shared, room, equipment and scheduling mailboxes, one row per entry, inherited and SELF entries included. Item key = user principal name.</li>
+<li><strong>From:</strong> Exchange Online cmdlet Get-EXOMailboxPermission, one call per mailbox</li>
+<li><strong>Permission:</strong> Exchange.ManageAsApp (application) and a view-only Exchange role for the app</li>
+<li><strong>Saves:</strong> <code>Exo_MailboxPermission</code>, <code>Exo_MailboxPermissionVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the UserPrincipalName values of <code>Exo_Mailbox_Current</code> (feed <code>exo-mailboxes</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>mailboxes</code>, <code>rooms</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="exo-mailbox-statistics"><code>exo-mailbox-statistics</code></h3>
+<ul>
+<li><strong>Why:</strong> How large each mailbox and its archive is and when it was last used, so storage and unused mailboxes can be judged.</li>
+<li><strong>Collects:</strong> Size, item counts and last logon of a mailbox and of its archive, one row per statistics object. Item key = user principal name. Setting archive = false skips the archive call.</li>
+<li><strong>From:</strong> Exchange Online cmdlet Get-EXOMailboxStatistics, one call per mailbox and one for its archive</li>
+<li><strong>Permission:</strong> Exchange.ManageAsApp (application) and a view-only Exchange role for the app</li>
+<li><strong>Saves:</strong> <code>Exo_MailboxStatistics</code>, <code>Exo_MailboxStatisticsVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the UserPrincipalName values of <code>Exo_Mailbox_Current</code> (feed <code>exo-mailboxes</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>identity</code>, <code>licences</code>, <code>mailboxes</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="exo-mailboxes"><a href="collectors/exo-mailboxes.html"><code>exo-mailboxes</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Which mailboxes exist, of which type and with which basic settings; it is also the list the other Exchange feeds visit.</li>
+<li><strong>Collects:</strong> Every mailbox of the tenant (user, shared, room, equipment), one row per mailbox, with the properties a governance report starts from. Setting properties (list) replaces the property list. GrantSendOnBehalfTo is Send on Behalf.</li>
+<li><strong>From:</strong> Exchange Online cmdlet Get-EXOMailbox, one call for the whole tenant</li>
+<li><strong>Permission:</strong> Exchange.ManageAsApp (application) and a view-only Exchange role for the app</li>
+<li><strong>Saves:</strong> <code>Exo_Mailbox</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 90 percent of the previous rows, if that had at least 30 (set in the header)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>identity</code>, <code>licences</code>, <code>mailboxes</code>, <code>rooms</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="exo-recipient-permissions"><a href="collectors/exo-recipient-permissions.html"><code>exo-recipient-permissions</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Who may send as another recipient (Send As), so delegated sending can be reviewed.</li>
+<li><strong>Collects:</strong> Send As permission on every recipient of the tenant, one row per entry. One call for the whole tenant.</li>
+<li><strong>From:</strong> Exchange Online cmdlet Get-EXORecipientPermission, one call for the whole tenant</li>
+<li><strong>Permission:</strong> Exchange.ManageAsApp (application) and a view-only Exchange role for the app</li>
+<li><strong>Saves:</strong> <code>Exo_RecipientPermission</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>mailboxes</code>, <code>rooms</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="exo-service-principals"><code>exo-service-principals</code></h3>
+<ul>
+<li><strong>Why:</strong> Which service principals Exchange itself knows, so an Exchange role assignment can be matched to its Entra application; no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> The service principal references of Exchange Online (the pointers that role assignments use), as delivered: identity, display name, application id and the object id they point to. One row per reference. Raw.</li>
+<li><strong>From:</strong> Exchange Online Get-ServicePrincipal</li>
+<li><strong>Permission:</strong> Exchange.ManageAsApp (application) and a view-only Exchange role for the app (VERIFY ON TENANT which role lets Get-ServicePrincipal run: View-Only Configuration is the first to try)</li>
+<li><strong>Saves:</strong> <code>Exo_ServicePrincipal</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-app-audit-entries"><a href="collectors/graph-app-audit-entries.html"><code>graph-app-audit-entries</code></a></h3>
+<ul>
+<li><strong>Why:</strong> What was changed on which application (credentials, owners, consent, role members) and by what kind of actor, never which person; read by the apps report (App_AuditChange, the kind of actor only).</li>
+<li><strong>Collects:</strong> OPTIONAL. What was done to which application, and by what kind of actor (person, application or none; for an application, which one; never which person): the directory audit entries of the categories ApplicationManagement and RoleManagement (the latter only when a target is an application or service principal), one row per entry and target, with the modified properties (old and new value, truncated, secret-looking properties not stored) in a child table. Complete UTC days only, kept in the feed state; a day read again is replaced. It never lands the identity of a person who acted (no id, name, sign-in name, IP address, browser or location); a person is only the kind person.</li>
+<li><strong>From:</strong> Microsoft Graph GET /auditLogs/directoryAudits, categories ApplicationManagement and RoleManagement, one complete UTC day at a time</li>
+<li><strong>Permission:</strong> Microsoft Graph AuditLog.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_AppAuditEntry</code>, <code>Entra_AppAuditProperty</code>, <code>Entra_AppAuditRead</code></li>
+<li><strong>Shape and cadence:</strong> delta, daily</li>
+<li><strong>Completeness:</strong> rolling (a delta that grows)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>apps</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-app-consent-requests"><code>graph-app-consent-requests</code></h3>
+<ul>
+<li><strong>Why:</strong> Which applications people have asked an administrator to approve and how long the request has been waiting, without who asked or who reviewed; no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> Admin consent requests of the tenant (identity governance, admin consent workflow): which applications people are waiting for and for how long. One row per app consent request (application, pending scopes, count of user requests) and one row per user request under it (id, status, created and completed times, approval stage count, stage status, review result and time). WHO asked and WHO reviewed is not collected, nor is any free text people wrote.</li>
+<li><strong>From:</strong> Microsoft Graph GET /identityGovernance/appConsent/appConsentRequests and, per request, its userConsentRequests</li>
+<li><strong>Permission:</strong> Microsoft Graph ConsentRequest.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_AppConsentRequest</code>, <code>Entra_AppConsentUserRequest</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-app-credential-signin-activity"><code>graph-app-credential-signin-activity</code></h3>
+<ul>
+<li><strong>Why:</strong> When each secret or certificate of an application was last used to sign in, to tell a credential in use from one left behind; no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> BETA ENDPOINT (graph.microsoft.com/beta/reports/appCredentialSignInActivities; Microsoft says beta APIs are subject to change and not supported in production). The last sign-in of each application credential (secret or certificate): one row per credential as the report delivers it, with key id, key type and usage, origin (application or service principal), expiry and the application and service principal ids. Optional.</li>
+<li><strong>From:</strong> Microsoft Graph beta GET /reports/appCredentialSignInActivities</li>
+<li><strong>Permission:</strong> Microsoft Graph AuditLog.Read.All (application); needs Microsoft Entra ID P1 or P2</li>
+<li><strong>Saves:</strong> <code>Entra_AppCredentialSignInActivity</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-app-federated-credentials"><a href="collectors/graph-app-federated-credentials.html"><code>graph-app-federated-credentials</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Whom the tenant trusts to sign in as an application without a secret (issuer and subject of each federated credential); no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> OPTIONAL. The federated identity credentials of the applications: whom the tenant trusts to sign in as the application without a secret (issuer, subject, audiences, name, description). One row per credential, issuer and subject as given. Read with one paged list of the applications that have any, with the credentials expanded: about one request per 999 applications that have a credential, not one per application.</li>
+<li><strong>From:</strong> Microsoft Graph GET /applications filtered to those with federated identity credentials, credentials expanded</li>
+<li><strong>Permission:</strong> Microsoft Graph Application.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_AppFederatedCredential</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-app-governance-settings"><a href="collectors/graph-app-governance-settings.html"><code>graph-app-governance-settings</code></a></h3>
+<ul>
+<li><strong>Why:</strong> What the tenant allows around applications: who may register or consent, the consent workflow and the default credential lifetime limits; no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> OPTIONAL. The tenant settings that govern applications, from three single calls: the authorization policy (may users register applications, may users consent and under which permission grant policies), the admin consent request policy (is the workflow on, who reviews: kinds and ids only) and the default (tenant) application management policy (limits on secret and certificate lifetime, blocking of password credentials, enforcement dates). One row per setting in Entra_AppGovSetting and the raw object as JSON text in Entra_AppGovObject, so nothing Microsoft adds is lost.</li>
+<li><strong>From:</strong> Microsoft Graph GET /policies/authorizationPolicy, /policies/adminConsentRequestPolicy and /policies/defaultAppManagementPolicy</li>
+<li><strong>Permission:</strong> Microsoft Graph Policy.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_AppGovSetting</code>, <code>Entra_AppGovObject</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-app-management-policies"><a href="collectors/graph-app-management-policies.html"><code>graph-app-management-policies</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Which custom application management policies (credential lifetime limits) exist and which applications and service principals they are assigned to; no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> OPTIONAL. The custom application management policies (limits on secret and certificate lifetime, blocking of password credentials, enforcement dates) and the applications and service principals each one is assigned to, which are the objects the tenant default policy does not govern the same way. One row per setting, the raw policy as JSON text, one row per assignment. Separate from graph-app-governance-settings because listing the assignments needs Application.Read.All in addition to Policy.Read.All.</li>
+<li><strong>From:</strong> Microsoft Graph GET /policies/appManagementPolicies and, per policy, its appliesTo list</li>
+<li><strong>Permission:</strong> Microsoft Graph Policy.Read.All and Application.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_AppMgmtPolicySetting</code>, <code>Entra_AppMgmtPolicyObject</code>, <code>Entra_AppMgmtPolicyAssignment</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-app-role-assigned-to"><code>graph-app-role-assigned-to</code></h3>
+<ul>
+<li><strong>Why:</strong> Which users, groups and applications are assigned to each enterprise application, the other direction of the app role assignments feed; no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> Who is assigned to each enterprise application (service principal as the RESOURCE): users, groups and, when asked for, client service principals, one row per assignment, one call per service principal. The other direction of graph-app-role-assignments. Item key = service principal object id.</li>
+<li><strong>From:</strong> Microsoft Graph GET /servicePrincipals//appRoleAssignedTo, one call per service principal</li>
+<li><strong>Permission:</strong> Microsoft Graph Application.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_AppRoleAssignedTo</code>, <code>Entra_AppRoleAssignedToVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the Id values of <code>Entra_ServicePrincipal_Current</code> (feed <code>graph-service-principals</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-app-role-assignments"><a href="collectors/graph-app-role-assignments.html"><code>graph-app-role-assignments</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Which application permissions each service principal has been granted on other services, so broad application access can be found.</li>
+<li><strong>Collects:</strong> Application permissions granted to each service principal (app roles it holds on resource APIs such as Microsoft Graph): one row per grant, one call per service principal. Item key = service principal object id.</li>
+<li><strong>From:</strong> Microsoft Graph GET /servicePrincipals//appRoleAssignments, one call per service principal</li>
+<li><strong>Permission:</strong> Microsoft Graph Application.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_AppRoleAssignment</code>, <code>Entra_AppRoleAssignmentVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the Id values of <code>Entra_ServicePrincipal_Current</code> (feed <code>graph-service-principals</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>apps</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="graph-app-signin-activity"><a href="collectors/graph-app-signin-activity.html"><code>graph-app-signin-activity</code></a></h3>
+<ul>
+<li><strong>Why:</strong> When each application last signed in, shown beside the application as a fact.</li>
+<li><strong>Collects:</strong> BETA ENDPOINT (graph.microsoft.com/beta/reports/servicePrincipalSignInActivities, not supported by Microsoft for production). The last sign-in of each application, per kind of sign-in. One row per application (appId). Optional: the apps report works without it.</li>
+<li><strong>From:</strong> Microsoft Graph beta GET /reports/servicePrincipalSignInActivities</li>
+<li><strong>Permission:</strong> Microsoft Graph AuditLog.Read.All (application); needs Microsoft Entra ID P1 or P2</li>
+<li><strong>Saves:</strong> <code>Entra_AppSignInActivity</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>apps</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="graph-app-token-issues"><a href="collectors/graph-app-token-issues.html"><code>graph-app-token-issues</code></a></h3>
+<ul>
+<li><strong>Why:</strong> How many tokens each application got per day, from which credential type and with what Conditional Access result, without any user, address or place; no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> OPTIONAL, BETA ENDPOINT (graph.microsoft.com/beta/auditLogs/signIns, service principal and managed identity sign-ins). Token issues of applications per complete UTC day, aggregated while reading (one row per day, application, service principal, resource, credential type, Conditional Access status and result, with a count and the first and last time); single events are not kept. No user, no IP address, no location. Window kept in the feed state; days are replaced when read again.</li>
+<li><strong>From:</strong> Microsoft Graph beta GET /auditLogs/signIns, service principal and managed identity sign-ins, aggregated per complete UTC day</li>
+<li><strong>Permission:</strong> Microsoft Graph AuditLog.Read.All (application); needs Microsoft Entra ID P1 or P2</li>
+<li><strong>Saves:</strong> <code>Entra_AppTokenIssueDay</code>, <code>Entra_AppTokenIssueRead</code></li>
+<li><strong>Shape and cadence:</strong> delta, daily</li>
+<li><strong>Completeness:</strong> rolling (a delta that grows)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-application-owners"><a href="collectors/graph-application-owners.html"><code>graph-application-owners</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Who owns each app registration, so a finding about an app can be sent to someone.</li>
+<li><strong>Collects:</strong> Owners of every application, one row per owner, one call per application. Item key = application object id. A user owner comes back as an id only unless the app may read users.</li>
+<li><strong>From:</strong> Microsoft Graph GET /applications//owners, one call per application</li>
+<li><strong>Permission:</strong> Microsoft Graph Application.Read.All (application) for the owners' ids and types; add User.Read.All or Directory.Read.All to also get the name and state of user owners</li>
+<li><strong>Saves:</strong> <code>Entra_ApplicationOwner</code>, <code>Entra_ApplicationOwnerVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the Id values of <code>Entra_Application_Current</code> (feed <code>graph-applications</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>apps</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="graph-applications"><a href="collectors/graph-applications.html"><code>graph-applications</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Which app registrations exist, when their secrets and certificates end, and which permissions they ask for, so expiring credentials and broad permissions can be found.</li>
+<li><strong>Collects:</strong> Every app registration of the tenant: one row per application, and one row per password credential, key credential (certificate), requested permission and redirect URI. No secret value is ever read or stored.</li>
+<li><strong>From:</strong> Microsoft Graph GET /applications</li>
+<li><strong>Permission:</strong> Microsoft Graph Application.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_Application</code>, <code>Entra_ApplicationPassword</code>, <code>Entra_ApplicationKey</code>, <code>Entra_ApplicationPermission</code>, <code>Entra_ApplicationRedirectUri</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>apps</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="graph-assigned-group-sizes"><code>graph-assigned-group-sizes</code></h3>
+<ul>
+<li><strong>Why:</strong> How many members each group has, and whether it is dynamic, for the groups an enterprise application is assigned to; no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> Size and kind of every group that an enterprise application is assigned to (from graph-app-role-assigned-to): transitive member count and whether the group is dynamic. One row per distinct group, two calls per group. Item key = group object id.</li>
+<li><strong>From:</strong> Microsoft Graph GET /groups/ and /groups//transitiveMembers/$count, one group at a time</li>
+<li><strong>Permission:</strong> Microsoft Graph Group.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_AssignedGroup</code>, <code>Entra_AssignedGroupVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the PrincipalId values of <code>Entra_AppRoleAssignedTo_Current</code> (feed <code>graph-app-role-assigned-to</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-directory-audit-licences"><code>graph-directory-audit-licences</code></h3>
+<ul>
+<li><strong>Why:</strong> How many licences moved when and by what kind of initiator (person, application, licensing service or none, never which person), over the 30 days the service keeps; no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> Directory audit entries that move licences: a licence changed on a user (Change user license), a licence changed on a group (Set group license), and a member added to or removed from a group that assigns licences. Kept by a list, everything else is dropped and counted. Movement and trend figures only: it never lands which person made a change. The service keeps 30 days; the first run, or a gap longer than that, is said in the run log and in the landing.</li>
+<li><strong>From:</strong> Microsoft Graph GET /auditLogs/directoryAudits, filtered to licence changes and licensing-group membership changes (first run reads the groups that assign licences)</li>
+<li><strong>Permission:</strong> Microsoft Graph AuditLog.Read.All and Group.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_LicenceAudit</code>, <code>Entra_LicenceAuditTarget</code>, <code>Entra_LicenceAuditProperty</code>, <code>Entra_LicenceAuditRun</code>, <code>Entra_LicenceAuditDropped</code></li>
+<li><strong>Shape and cadence:</strong> delta, daily</li>
+<li><strong>Completeness:</strong> rolling (a delta that grows)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-directory-role-assignments"><a href="collectors/graph-directory-role-assignments.html"><code>graph-directory-role-assignments</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Who holds which Entra administrator role, so privileged access can be reviewed.</li>
+<li><strong>Collects:</strong> Active Entra directory role assignments of every principal (users, groups, service principals; the column PrincipalType says which) and the role definitions. Eligible (PIM) assignments are not read.</li>
+<li><strong>From:</strong> Microsoft Graph GET /roleManagement/directory/roleDefinitions and /roleManagement/directory/roleAssignments</li>
+<li><strong>Permission:</strong> Microsoft Graph RoleManagement.Read.Directory (application)</li>
+<li><strong>Saves:</strong> <code>Entra_DirectoryRoleAssignment</code>, <code>Entra_DirectoryRoleDefinition</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>apps</code>, <code>groups</code>, <code>identity</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="graph-group-owners"><a href="collectors/graph-group-owners.html"><code>graph-group-owners</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Who owns each group, so a finding about a group can be sent to someone.</li>
+<li><strong>Collects:</strong> Owners of every group, one row per owner, one call per group. Item key = group object id. The members (and nested groups) of a group are already landed by graph-groups; the owners are not part of its delta query.</li>
+<li><strong>From:</strong> Microsoft Graph GET /groups//owners, one call per group</li>
+<li><strong>Permission:</strong> Microsoft Graph Group.Read.All (application) for the owners' ids and types; add User.Read.All or Directory.Read.All to also get the name and state of user owners</li>
+<li><strong>Saves:</strong> <code>Entra_GroupOwner</code>, <code>Entra_GroupOwnerVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the id values of <code>Entra_Group_Current</code> (feed <code>graph-groups</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>groups</code>, <code>sites</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="graph-groups"><a href="collectors/graph-groups.html"><code>graph-groups</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Which groups exist and who is in them; the base of the group, site and identity reports.</li>
+<li><strong>Collects:</strong> Every group of the tenant and its direct members, kept up to date with a delta query. Entra_Group has one row per group; Entra_GroupMember one row per group and member (ODataType tells a user from a nested group). The first run reads everything; later runs read only what changed.</li>
+<li><strong>From:</strong> Microsoft Graph GET /groups/delta (first run all, later runs only changes)</li>
+<li><strong>Permission:</strong> Microsoft Graph Group.Read.All and GroupMember.Read.All, or Directory.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_Group</code>, <code>Entra_GroupMember</code></li>
+<li><strong>Shape and cadence:</strong> delta, daily</li>
+<li><strong>Completeness:</strong> rolling (a delta that grows)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>apps</code>, <code>groups</code>, <code>identity</code>, <code>sites</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="graph-licenses"><a href="collectors/graph-licenses.html"><code>graph-licenses</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Which licences the tenant has bought and how many units are used.</li>
+<li><strong>Collects:</strong> Every licence the tenant has bought, with units bought and used. A header-only collector: the uri line is the whole collection.</li>
+<li><strong>From:</strong> Microsoft Graph, GET /subscribedSkus?$select=id,skuId,skuPartNumber,appliesTo,capabilityStatus,consumedUnits,prepaidUnits,servicePlans</li>
+<li><strong>Permission:</strong> Microsoft Graph LicenseAssignment.Read.All or Directory.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_License</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily, header-only</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 80 percent of the previous rows, if that had at least 10 (set in the header)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>copilot</code>, <code>identity</code>, <code>licences</code>, <code>rooms</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="graph-licensing-groups"><code>graph-licensing-groups</code></h3>
+<ul>
+<li><strong>Why:</strong> Which groups assign licences, which licences each assigns and who is in them, so group-based licensing can be checked.</li>
+<li><strong>Collects:</strong> The groups you name as licensing groups, with the licences each assigns and its direct members. Which groups: the criteria in the setting <code>groups</code> (Graph filters and/or ids). Without criteria: every group that has a licence assigned.</li>
+<li><strong>From:</strong> Microsoft Graph GET /groups (filtered, or the groups named in the setting) and GET /groups//members</li>
+<li><strong>Permission:</strong> Microsoft Graph Group.Read.All and User.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_LicensingGroup</code>, <code>Entra_LicensingGroupLicense</code>, <code>Entra_LicensingGroupMember</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 90 percent of the previous rows, if that had at least 30 (set in the header)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>groups</code>, <code>licences</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-oauth2-grants"><a href="collectors/graph-oauth2-grants.html"><code>graph-oauth2-grants</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Which delegated permissions have been consented to for each application, by an administrator or by a user.</li>
+<li><strong>Collects:</strong> Every delegated permission grant of the tenant (admin consent for all users, or consent by one user): client, resource, consent type, user and the space-separated scopes. A header-only collector.</li>
+<li><strong>From:</strong> Microsoft Graph, GET /oauth2PermissionGrants?$select=id,clientId,consentType,principalId,resourceId,scope</li>
+<li><strong>Permission:</strong> Microsoft Graph Directory.Read.All (application); Microsoft lists no narrower read-only permission for this list (DelegatedPermissionGrant.ReadWrite.All is a write permission and is not needed)</li>
+<li><strong>Saves:</strong> <code>Entra_OAuth2Grant</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily, header-only</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>apps</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="graph-places"><code>graph-places</code></h3>
+<ul>
+<li><strong>Why:</strong> Which rooms and room lists exist and which room is in which list, with capacity and booking type.</li>
+<li><strong>Collects:</strong> Every room of the Places directory (capacity, building, floor, address, booking type, device names), every room list, and which room is in which list (one row per list and room, one call per list). Rooms only: equipment mailboxes are not places.</li>
+<li><strong>From:</strong> Microsoft Graph GET /places/microsoft.graph.room, GET /places/microsoft.graph.roomlist and GET /places//microsoft.graph.roomlist/rooms</li>
+<li><strong>Permission:</strong> Microsoft Graph Place.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Place_Room</code>, <code>Place_RoomList</code>, <code>Place_RoomListMember</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>rooms</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-publisher-tenants"><code>graph-publisher-tenants</code></h3>
+<ul>
+<li><strong>Why:</strong> Which organisation (name and default domain) publishes each application that comes from another tenant; no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> Name and default domain of the tenant that publishes (owns) each application that lives in another tenant: one call per distinct home tenant id of the service principals. Item key = tenant id. A tenant's name changes rarely: re-read monthly. Graph only, no internet lookup.</li>
+<li><strong>From:</strong> Microsoft Graph GET /tenantRelationships/findTenantInformationByTenantId, one call per publisher tenant</li>
+<li><strong>Permission:</strong> Microsoft Graph CrossTenantInformation.ReadBasic.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_PublisherTenant</code>, <code>Entra_PublisherTenantVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, every 30 days; the items are the AppOwnerOrganizationId values of <code>Entra_ServicePrincipal_Current</code> (feed <code>graph-service-principals</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-report-active-users"><a href="collectors/graph-report-active-users.html"><code>graph-report-active-users</code></a></h3>
+<ul>
+<li><strong>Why:</strong> In which Microsoft 365 services each user was active over the last 180 days, from Microsoft's own usage report.</li>
+<li><strong>Collects:</strong> The Microsoft 365 active user detail report of the last 180 days, one row per user. A header-only collector on a CSV report.</li>
+<li><strong>From:</strong> Microsoft Graph, GET /reports/getOffice365ActiveUserDetail(period='D180')?$format=text/csv</li>
+<li><strong>Permission:</strong> Microsoft Graph Reports.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Report_ActiveUserDetail</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily, header-only</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>identity</code>, <code>licences</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="graph-report-copilot-usage-user-detail"><a href="collectors/graph-report-copilot-usage-user-detail.html"><code>graph-report-copilot-usage-user-detail</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Which users hold a Microsoft 365 Copilot licence and when each last used each Copilot app, from Microsoft's own usage report.</li>
+<li><strong>Collects:</strong> The Microsoft 365 Copilot usage report, one row per user who holds a Copilot licence: prompts, active days and the last activity date of each app. One call for the whole tenant; the figures are days behind (the report's own refresh date says how many). Every column Microsoft gives is landed.</li>
+<li><strong>From:</strong> Microsoft Graph Copilot usage report getMicrosoft365CopilotUsageUserDetail(period='D180') (CSV; the period is set in the config)</li>
+<li><strong>Permission:</strong> Microsoft Graph Reports.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Report_CopilotUsageUserDetail</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>copilot</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-report-copilot-user-count-summary"><a href="collectors/graph-report-copilot-user-count-summary.html"><code>graph-report-copilot-user-count-summary</code></a></h3>
+<ul>
+<li><strong>Why:</strong> How many users Microsoft counts as enabled and active for Copilot per app over the report period, Microsoft's own summary.</li>
+<li><strong>Collects:</strong> Microsoft's own summary of the Copilot usage report: enabled and active users per app, total and average prompts, for the report period. One row. Every column Microsoft gives is landed.</li>
+<li><strong>From:</strong> Microsoft Graph Copilot usage report getMicrosoft365CopilotUserCountSummary(period='D180') (CSV; the period is set in the config)</li>
+<li><strong>Permission:</strong> Microsoft Graph Reports.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Report_CopilotUserCountSummary</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>copilot</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-report-copilot-user-count-trend"><a href="collectors/graph-report-copilot-user-count-trend.html"><code>graph-report-copilot-user-count-trend</code></a></h3>
+<ul>
+<li><strong>Why:</strong> How many users Microsoft counts as enabled and active for Copilot per app on each day of the report period, Microsoft's own trend.</li>
+<li><strong>Collects:</strong> Microsoft's own trend of the Copilot usage report: enabled and active users per app for each day of the report period, and prompts submitted. One row per day. Every column Microsoft gives is landed.</li>
+<li><strong>From:</strong> Microsoft Graph Copilot usage report getMicrosoft365CopilotUserCountTrend(period='D180') (CSV; the period is set in the config)</li>
+<li><strong>Permission:</strong> Microsoft Graph Reports.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Report_CopilotUserCountTrend</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>copilot</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-report-m365-app-user-detail"><code>graph-report-m365-app-user-detail</code></h3>
+<ul>
+<li><strong>Why:</strong> Which Microsoft 365 apps (Outlook, Word, Excel, PowerPoint, OneNote, Teams) each user used on which platform over the last 180 days, from Microsoft's own usage report; no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> The Microsoft 365 Apps usage report per user (last 180 days): last activation and last activity date, and for each of Outlook, Word, Excel, PowerPoint, OneNote and Teams whether it was used, on Windows, Mac, mobile and web. One call for the whole tenant. Landed as delivered with the report refresh date and report period; nothing is computed. A header-only collector on a CSV report.</li>
+<li><strong>From:</strong> Microsoft Graph GET /reports/getM365AppUserDetail(period='D180') (CSV)</li>
+<li><strong>Permission:</strong> Microsoft Graph Reports.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Report_M365AppUserDetail</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily, header-only</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-report-mailbox-usage"><a href="collectors/graph-report-mailbox-usage.html"><code>graph-report-mailbox-usage</code></a></h3>
+<ul>
+<li><strong>Why:</strong> How much of its quota each mailbox uses and when it was last active, from Microsoft's own usage report.</li>
+<li><strong>Collects:</strong> The mailbox usage detail report, one row per mailbox: storage used, item count, quotas, archive flag, last activity. One call for the whole tenant; the figures are about two days old.</li>
+<li><strong>From:</strong> Microsoft Graph, GET /reports/getMailboxUsageDetail(period='D7')?$format=text/csv</li>
+<li><strong>Permission:</strong> Microsoft Graph Reports.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Report_MailboxUsageDetail</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily, header-only</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>identity</code>, <code>licences</code>, <code>mailboxes</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="graph-report-onedrive-usage-account"><code>graph-report-onedrive-usage-account</code></h3>
+<ul>
+<li><strong>Why:</strong> How much OneDrive storage and how many files each account holds and when it was last active, from Microsoft's own usage report; no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> The OneDrive usage report per account (last 180 days): owner, deleted flag, last activity date, file counts, storage used and allocated. One call for the whole tenant. Landed as delivered. A header-only collector on a CSV report; the site URL and owner are hidden when the tenant conceals names in reports.</li>
+<li><strong>From:</strong> Microsoft Graph GET /reports/getOneDriveUsageAccountDetail(period='D180') (CSV)</li>
+<li><strong>Permission:</strong> Microsoft Graph Reports.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Report_OneDriveUsageAccountDetail</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily, header-only</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-report-sharepoint-activity-user"><code>graph-report-sharepoint-activity-user</code></h3>
+<ul>
+<li><strong>Why:</strong> What each user did in SharePoint over the last 180 days (files viewed, edited, synced, shared inside and outside), from Microsoft's own usage report; no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> The SharePoint activity report per user (last 180 days): last activity date, files viewed or edited, synced, shared inside and outside the organisation, pages visited, assigned products. One call for the whole tenant. Landed as delivered. A header-only collector on a CSV report; user names are hidden when the tenant conceals names in reports.</li>
+<li><strong>From:</strong> Microsoft Graph GET /reports/getSharePointActivityUserDetail(period='D180') (CSV)</li>
+<li><strong>Permission:</strong> Microsoft Graph Reports.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Report_SharePointActivityUserDetail</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily, header-only</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-report-sharepoint-site-usage"><code>graph-report-sharepoint-site-usage</code></h3>
+<ul>
+<li><strong>Why:</strong> How much storage each SharePoint site uses and when it was last active, from Microsoft's own usage report.</li>
+<li><strong>Collects:</strong> The SharePoint site usage detail report of the last 180 days, one row per site: storage used and allocated, file counts, page views, last activity, owner. One call for the whole tenant. A header-only collector on a CSV report; the site id and URL are hidden when the tenant conceals names in reports.</li>
+<li><strong>From:</strong> Microsoft Graph, GET /reports/getSharePointSiteUsageDetail(period='D180')?$format=text/csv</li>
+<li><strong>Permission:</strong> Microsoft Graph Reports.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Report_SharePointSiteUsageDetail</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily, header-only</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>retention</code>, <code>sites</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-report-teams-team-activity"><code>graph-report-teams-team-activity</code></h3>
+<ul>
+<li><strong>Why:</strong> How active each Teams team was over the last 180 days, from Microsoft's own usage report.</li>
+<li><strong>Collects:</strong> The Microsoft Teams team activity detail report of the last 180 days, one row per team: active users, channels, guests, reactions, meetings, messages. One call for the whole tenant. A header-only collector on a CSV report; the team name is hidden when the tenant conceals names in reports.</li>
+<li><strong>From:</strong> Microsoft Graph, GET /reports/getTeamsTeamActivityDetail(period='D180')?$format=text/csv</li>
+<li><strong>Permission:</strong> Microsoft Graph Reports.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Report_TeamsTeamActivityDetail</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily, header-only</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-report-teams-user-activity"><code>graph-report-teams-user-activity</code></h3>
+<ul>
+<li><strong>Why:</strong> How active each user was in Teams over the last 180 days, from Microsoft's own usage report.</li>
+<li><strong>Collects:</strong> The Microsoft Teams user activity detail report of the last 180 days, one row per user: team chat, private chat, calls, meetings, last activity date. One call for the whole tenant. A header-only collector on a CSV report; user ids and names are hidden when the tenant conceals names in reports.</li>
+<li><strong>From:</strong> Microsoft Graph, GET /reports/getTeamsUserActivityUserDetail(period='D180')?$format=text/csv</li>
+<li><strong>Permission:</strong> Microsoft Graph Reports.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Report_TeamsUserActivityDetail</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily, header-only</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>identity</code>, <code>licences</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-room-schedule"><code>graph-room-schedule</code></h3>
+<ul>
+<li><strong>Why:</strong> When each room is free or booked, without subjects or organisers, so room use can be measured.</li>
+<li><strong>Collects:</strong> Free/busy of every room mailbox, one row per room and window of up to 28 days (the availability string as Graph returns it: one character per half hour, in UTC, from midnight of FirstDay) and the working hours the room's calendar states. One call per 20 rooms and 28 days; no subjects, no organisers. Item key = up to 20 room addresses, comma separated.</li>
+<li><strong>From:</strong> Microsoft Graph POST /users//calendar/getSchedule (a read-only call), one call per 20 rooms and 28 days</li>
+<li><strong>Permission:</strong> Microsoft Graph Calendars.ReadBasic.All (application)</li>
+<li><strong>Saves:</strong> <code>Place_RoomSchedule</code>, <code>Place_RoomScheduleVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, daily; the items are the PrimarySmtpAddress values of <code>Exo_Mailbox_Current</code> (feed <code>exo-mailboxes</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>rooms</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-service-health"><a href="collectors/graph-service-health.html"><code>graph-service-health</code></a></h3>
+<ul>
+<li><strong>Why:</strong> The current health of each Microsoft 365 service, so an outage can be told from a local fault.</li>
+<li><strong>Collects:</strong> The current health of every Microsoft 365 service of the tenant, one row per service (service name, status now). The service health dashboard as data.</li>
+<li><strong>From:</strong> Microsoft Graph GET /admin/serviceAnnouncement/healthOverviews</li>
+<li><strong>Permission:</strong> Microsoft Graph ServiceHealth.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Svc_HealthOverview</code></li>
+<li><strong>Shape and cadence:</strong> sweep, every 30 minutes</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>service</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="graph-service-issues"><a href="collectors/graph-service-issues.html"><code>graph-service-issues</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Which service incidents and advisories Microsoft has posted for the tenant and how they developed.</li>
+<li><strong>Collects:</strong> Every service incident and advisory the Microsoft 365 service health holds for the tenant, with its status and dates, and every post of its timeline (one row per post). Open and recently resolved issues.</li>
+<li><strong>From:</strong> Microsoft Graph GET /admin/serviceAnnouncement/issues</li>
+<li><strong>Permission:</strong> Microsoft Graph ServiceHealth.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Svc_Issue</code>, <code>Svc_IssuePost</code></li>
+<li><strong>Shape and cadence:</strong> sweep, every 30 minutes</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> off (0 percent)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>service</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="graph-service-messages"><code>graph-service-messages</code></h3>
+<ul>
+<li><strong>Why:</strong> Which Message Center announcements Microsoft has posted, with the dates by which action is required.</li>
+<li><strong>Collects:</strong> Every Message Center post of the tenant, raw: title, category, severity, services, tags, major change, action-required date, start and end, last change, the name/value details and the body. The base of a later Message Center watch.</li>
+<li><strong>From:</strong> Microsoft Graph GET /admin/serviceAnnouncement/messages</li>
+<li><strong>Permission:</strong> Microsoft Graph ServiceMessage.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Svc_Message</code></li>
+<li><strong>Shape and cadence:</strong> sweep, every 6 hours</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>service</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-service-principal-owners"><a href="collectors/graph-service-principal-owners.html"><code>graph-service-principal-owners</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Who owns each service principal (enterprise application), so a finding about it can be sent to someone.</li>
+<li><strong>Collects:</strong> Owners of every service principal, one row per owner, one call per service principal (as many calls as the tenant has service principals: use the visit budget). Item key = service principal object id.</li>
+<li><strong>From:</strong> Microsoft Graph GET /servicePrincipals//owners, one call per service principal</li>
+<li><strong>Permission:</strong> Microsoft Graph Application.Read.All (application) for the owners' ids and types; add User.Read.All or Directory.Read.All to also get the name and state of user owners</li>
+<li><strong>Saves:</strong> <code>Entra_ServicePrincipalOwner</code>, <code>Entra_ServicePrincipalOwnerVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the Id values of <code>Entra_ServicePrincipal_Current</code> (feed <code>graph-service-principals</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>apps</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="graph-service-principals"><a href="collectors/graph-service-principals.html"><code>graph-service-principals</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Which enterprise applications and service principals exist, with their credentials and the roles and scopes they expose, so permission ids can be shown as names.</li>
+<li><strong>Collects:</strong> Every service principal of the tenant (enterprise apps, managed identities, Microsoft and third-party apps): one row each, plus one row per credential, per application permission (app role) it exposes and per delegated permission (scope) it exposes. The exposed roles and scopes turn permission ids into names.</li>
+<li><strong>From:</strong> Microsoft Graph GET /servicePrincipals</li>
+<li><strong>Permission:</strong> Microsoft Graph Application.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_ServicePrincipal</code>, <code>Entra_ServicePrincipalPassword</code>, <code>Entra_ServicePrincipalKey</code>, <code>Entra_ServicePrincipalAppRole</code>, <code>Entra_ServicePrincipalScope</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>apps</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="graph-site-app-grants"><code>graph-site-app-grants</code></h3>
+<ul>
+<li><strong>Why:</strong> Which applications were granted access to which site through the selected-sites model (off by default); no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> OPTIONAL, OFF BY DEFAULT (setting enabled: true). The applications that were granted access to a site through the selected-sites model: one row per grant (site id, grant id, roles, application id and display name as returned), one item per site of spo-sites. Needs full control of all sites to read. Grants made on a list, folder or item are NOT shown by this read.</li>
+<li><strong>From:</strong> Microsoft Graph GET /sites//permissions, one call per site</li>
+<li><strong>Permission:</strong> Microsoft Graph Sites.FullControl.All (application): a NEW grant on the Microsoft Graph resource (the spo-site-* collectors hold Sites.FullControl.All on the SharePoint resource, a different grant); the only permission Learn lists for reading site permissions; it is full control of ALL sites, even though this feed only reads</li>
+<li><strong>Saves:</strong> <code>Spo_SiteAppGrant</code>, <code>Spo_SiteAppGrantVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the SiteId values of <code>Spo_Site_Current</code> (feed <code>spo-sites</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> off: nothing is collected until <code>enabled</code> is true under collectors.graph-site-app-grants in the config</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-subscriptions"><code>graph-subscriptions</code></h3>
+<ul>
+<li><strong>Why:</strong> Which commercial subscriptions the tenant holds, their status, trial flag and next lifecycle date.</li>
+<li><strong>Collects:</strong> The commercial subscriptions of the tenant with created date, next lifecycle date, status, trial flag and licences. A header-only collector: the uri line is the whole collection. Built, not yet run against a tenant.</li>
+<li><strong>From:</strong> Microsoft Graph, GET /directory/subscriptions</li>
+<li><strong>Permission:</strong> Microsoft Graph Organization.Read.All or Directory.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_Subscription</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily, header-only</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>licences</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-team-channel-members"><code>graph-team-channel-members</code></h3>
+<ul>
+<li><strong>Why:</strong> Who is a member of each private and shared Teams channel.</li>
+<li><strong>Collects:</strong> The direct members of every private and shared channel, one row per member with its roles and user id, one call per channel (GET /teams//channels//members). Standard channels inherit the members of the team, which the groups feeds land. Item key = team id/channel id, from graph-team-channels.</li>
+<li><strong>From:</strong> Microsoft Graph GET /teams//channels//members, one call per channel</li>
+<li><strong>Permission:</strong> Microsoft Graph ChannelMember.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Teams_ChannelMember</code>, <code>Teams_ChannelMemberVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the MembersKey values of <code>Teams_Channel_Current</code> (feed <code>graph-team-channels</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-team-channels"><code>graph-team-channels</code></h3>
+<ul>
+<li><strong>Why:</strong> Which channels each team has, including private and shared ones.</li>
+<li><strong>Collects:</strong> Every channel of every team, one row per team and channel, one call per team (GET /teams//allChannels): standard, private and shared channels, including channels shared into the team from another team or tenant. MembersKey is set for the private and shared channels hosted by the team itself, the list graph-team-channel-members visits. Item key = team id.</li>
+<li><strong>From:</strong> Microsoft Graph GET /teams//allChannels, one call per team</li>
+<li><strong>Permission:</strong> Microsoft Graph Channel.ReadBasic.All (application)</li>
+<li><strong>Saves:</strong> <code>Teams_Channel</code>, <code>Teams_ChannelVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the id values of <code>Teams_Team_Current</code> (feed <code>graph-teams</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-team-settings"><code>graph-team-settings</code></h3>
+<ul>
+<li><strong>Why:</strong> How each team is set up: archived or not, visibility and the member, guest and messaging settings.</li>
+<li><strong>Collects:</strong> The settings of every team, one row per team, one call per team (GET /teams/). isArchived, visibility, createdDateTime and the settings groups flattened to columns (member_<em>, guest_</em>, messaging_<em>, fun_</em>, discovery_<em>, summary_</em>). Item key = team id.</li>
+<li><strong>From:</strong> Microsoft Graph GET /teams/, one call per team</li>
+<li><strong>Permission:</strong> Microsoft Graph TeamSettings.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Teams_TeamSettings</code>, <code>Teams_TeamSettingsVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the id values of <code>Teams_Team_Current</code> (feed <code>graph-teams</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-teams"><code>graph-teams</code></h3>
+<ul>
+<li><strong>Why:</strong> Which Teams teams exist; the list the other Teams feeds visit.</li>
+<li><strong>Collects:</strong> Every Microsoft Teams team of the tenant, one row per team (id, displayName, description, visibility: the four properties the list call fills in). The team id is the id of its Microsoft 365 group. The settings of a team come from graph-team-settings, one call per team. A header-only collector.</li>
+<li><strong>From:</strong> Microsoft Graph, GET /teams?$select=id,displayName,description,visibility</li>
+<li><strong>Permission:</strong> Microsoft Graph Team.ReadBasic.All (application)</li>
+<li><strong>Saves:</strong> <code>Teams_Team</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily, header-only</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>groups</code>, <code>sites</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-user-auth-methods"><code>graph-user-auth-methods</code></h3>
+<ul>
+<li><strong>Why:</strong> Which sign-in and multi-factor methods each enabled member user has registered, so users without strong methods can be found.</li>
+<li><strong>Collects:</strong> Authentication (MFA) methods of every enabled member user, one row per method (user id, method type, created date only: no phone number, mail address, display name, method id or method object), one call per user. Item key = user object id. Runs under the throttling policy 'patient'.</li>
+<li><strong>From:</strong> Microsoft Graph GET /users//authentication/methods, one call per user</li>
+<li><strong>Permission:</strong> Microsoft Graph UserAuthenticationMethod.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_UserAuthMethod</code>, <code>Entra_UserAuthMethodVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the Id values of <code>Entra_User_Current</code> (feed <code>graph-users</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>identity</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-user-employment-dates"><code>graph-user-employment-dates</code></h3>
+<ul>
+<li><strong>Why:</strong> When each user was hired and when the leave date is set, two dates for capacity planning (off by default); no shipped report reads it yet.</li>
+<li><strong>Collects:</strong> OPTIONAL, OFF BY DEFAULT (set &quot;enabled&quot;: true under collectors.graph-user-employment-dates in the config). The employee hire date and the employee leave date of every user, two facts for capacity planning (runway), never a judgement of a person. A feed of its own, so the users feed needs no new permission and a missing User-LifeCycleInfo.Read.All stops only this feed.</li>
+<li><strong>From:</strong> Microsoft Graph GET /users with employeeHireDate and employeeLeaveDateTime</li>
+<li><strong>Permission:</strong> Microsoft Graph User.Read.All and User-LifeCycleInfo.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_UserEmployment</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> off: nothing is collected until <code>enabled</code> is true under collectors.graph-user-employment-dates in the config</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-user-licenses"><code>graph-user-licenses</code></h3>
+<ul>
+<li><strong>Why:</strong> Which licences each user holds and whether they were assigned directly or through a group.</li>
+<li><strong>Collects:</strong> Every licence assigned to every user: one row per user, licence and way it was assigned (directly or through a group). Users without a licence give no rows. Join SkuId to Entra_License for the licence name.</li>
+<li><strong>From:</strong> Microsoft Graph GET /users (property assignedLicenses and licenseAssignmentStates)</li>
+<li><strong>Permission:</strong> Microsoft Graph User.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_UserLicense</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 80 percent of the previous rows, if that had at least 30 (set in the header)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>copilot</code>, <code>identity</code>, <code>licences</code>, <code>rooms</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-user-signin-activity"><code>graph-user-signin-activity</code></h3>
+<ul>
+<li><strong>Why:</strong> When each user last signed in, shown beside the user as a fact.</li>
+<li><strong>Collects:</strong> The last sign-in times of every user: interactive, non-interactive and successful. A feed of its own, so a missing AuditLog permission stops this feed and not the users feed.</li>
+<li><strong>From:</strong> Microsoft Graph GET /users (property signInActivity)</li>
+<li><strong>Permission:</strong> Microsoft Graph User.Read.All and AuditLog.Read.All (application); the tenant needs Microsoft Entra ID P1 or P2</li>
+<li><strong>Saves:</strong> <code>Entra_UserSignInActivity</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>identity</code>, <code>licences</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="graph-users"><a href="collectors/graph-users.html"><code>graph-users</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Which users and guests exist, with their directory fields and manager; the base of most reports.</li>
+<li><strong>Collects:</strong> Every directory user (members and guests) with the common directory fields, the fifteen on-premises extension attributes and the manager.</li>
+<li><strong>From:</strong> Microsoft Graph GET /users</li>
+<li><strong>Permission:</strong> Microsoft Graph User.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Entra_User</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 90 percent of the previous rows, if that had at least 30 (set in the header)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>apps</code>, <code>copilot</code>, <code>groups</code>, <code>identity</code>, <code>licences</code>, <code>mailboxes</code>, <code>powerbi</code>, <code>retention</code>, <code>rooms</code>, <code>sites</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="powerbi-capacities"><code>powerbi-capacities</code></h3>
+<ul>
+<li><strong>Why:</strong> Which Power BI capacities (their size, region and state) the tenant has.</li>
+<li><strong>Collects:</strong> Every Power BI capacity of the tenant from the admin API: id, name, SKU (size), region and state. No capacity administrators are kept.</li>
+<li><strong>From:</strong> Power BI admin REST API GET /admin/capacities</li>
+<li><strong>Permission:</strong> Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs (tenant setting, through a security group)</li>
+<li><strong>Saves:</strong> <code>PowerBi_Capacity</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 1 (set in the header)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>powerbi</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="powerbi-published-to-web"><code>powerbi-published-to-web</code></h3>
+<ul>
+<li><strong>Why:</strong> Which Power BI items are published to the web (open to the internet, no sign-in), and who made the link.</li>
+<li><strong>Collects:</strong> Every Power BI item that is published to the web (open to the internet, no sign-in), one row per item and sharer. The sharer is the owner of the link: identifier first, then display name, mail and principal type.</li>
+<li><strong>From:</strong> Power BI admin REST API GET /admin/widelySharedArtifacts/publishedToWeb</li>
+<li><strong>Permission:</strong> Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs (tenant setting, through a security group)</li>
+<li><strong>Saves:</strong> <code>PowerBi_PublishedToWeb</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 1 (set in the header)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>powerbi</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="powerbi-scan"><code>powerbi-scan</code></h3>
+<ul>
+<li><strong>Why:</strong> Which Power BI workspaces, reports, datasets and workspace roles exist, from the light metadata scan.</li>
+<li><strong>Collects:</strong> The Power BI metadata scan (light): every workspace, personal ones as their own kind, with its reports, datasets and the people with a role on the workspace (owner, member, viewer). Groups of at most 100 workspaces, one at a time. No lineage, schema or expressions; nothing about what a person opened.</li>
+<li><strong>From:</strong> Power BI admin REST API GET /admin/workspaces/modified, then POST /admin/workspaces/getInfo (a read-only request), scanStatus and scanResult</li>
+<li><strong>Permission:</strong> Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs and the detailed metadata (tenant settings, through a security group)</li>
+<li><strong>Saves:</strong> <code>PowerBi_ScanWorkspace</code>, <code>PowerBi_ScanReport</code>, <code>PowerBi_ScanDataset</code>, <code>PowerBi_ScanWorkspaceUser</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 1 (set in the header)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>powerbi</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="powerbi-shared-to-org"><code>powerbi-shared-to-org</code></h3>
+<ul>
+<li><strong>Why:</strong> Which Power BI items are shared by a link with the whole organisation, and who made the link.</li>
+<li><strong>Collects:</strong> Every Power BI item shared by a link with the whole organisation (an internal link: sign-in with an account of the tenant), one row per item and sharer. The sharer is the owner of the link: identifier first, then display name, mail and principal type.</li>
+<li><strong>From:</strong> Power BI admin REST API GET /admin/widelySharedArtifacts/linksSharedToWholeOrganization</li>
+<li><strong>Permission:</strong> Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs (tenant setting, through a security group)</li>
+<li><strong>Saves:</strong> <code>PowerBi_SharedToOrg</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 1 (set in the header)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>powerbi</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="powerbi-workspaces"><code>powerbi-workspaces</code></h3>
+<ul>
+<li><strong>Why:</strong> Which Power BI workspaces exist in the tenant.</li>
+<li><strong>Collects:</strong> Every Power BI workspace of the tenant from the admin API, all fields the API returns.</li>
+<li><strong>From:</strong> Power BI admin REST API GET /admin/groups</li>
+<li><strong>Permission:</strong> Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs (tenant setting)</li>
+<li><strong>Saves:</strong> <code>PowerBi_Workspace</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up switches it off, because no pack reads it</li>
+<li><strong>Read by:</strong> no shipped report reads it yet</li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="spo-site-access"><a href="collectors/spo-site-access.html"><code>spo-site-access</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Who holds a role on the root of each site, directly or through a SharePoint group, so site access can be reviewed.</li>
+<li><strong>Collects:</strong> Who holds a role on the root web of a site collection: the role assignments (one row per principal and role) and the members of each SharePoint site group that holds a role. Item key = site URL.</li>
+<li><strong>From:</strong> SharePoint REST GET /_api/web/roleassignments and the members of each SharePoint group, per site</li>
+<li><strong>Permission:</strong> SharePoint Sites.FullControl.All (application)</li>
+<li><strong>Saves:</strong> <code>Spo_SiteRoleAssignment</code>, <code>Spo_SiteGroupMember</code>, <code>Spo_SiteAccessVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the WebUrl values of <code>Spo_Site_Current</code> (feed <code>spo-sites</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>sites</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="spo-site-admin"><a href="collectors/spo-site-admin.html"><code>spo-site-admin</code></a></h3>
+<ul>
+<li><strong>Why:</strong> The tenant-level properties of each site (sharing, lock, label, search restriction), so settings that matter for governance can be checked.</li>
+<li><strong>Collects:</strong> Tenant-administration properties of a site collection (the SiteProperties object, as Get-SPOSite shows them): search restriction, sharing, lock, label, restricted access control and more; one row per site with the whole answer as JSON. Item key = site URL.</li>
+<li><strong>From:</strong> SharePoint admin REST GET /_api/SPO.Tenant/sites(''), per site</li>
+<li><strong>Permission:</strong> SharePoint Sites.FullControl.All (application)</li>
+<li><strong>Saves:</strong> <code>Spo_SiteAdmin</code>, <code>Spo_SiteAdminVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the WebUrl values of <code>Spo_Site_Current</code> (feed <code>spo-sites</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>sites</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="spo-site-owners"><code>spo-site-owners</code></h3>
+<ul>
+<li><strong>Why:</strong> Who administers and who owns each site, so a finding about a site can be sent to someone.</li>
+<li><strong>Collects:</strong> Site collection administrators and members of the associated owners group of a site collection, one row per principal. Item key = site URL.</li>
+<li><strong>From:</strong> SharePoint REST GET /_api/web/siteusers (administrators) and /_api/web/AssociatedOwnerGroup/users, per site</li>
+<li><strong>Permission:</strong> SharePoint Sites.FullControl.All (application)</li>
+<li><strong>Saves:</strong> <code>Spo_SiteOwner</code>, <code>Spo_SiteOwnerVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the WebUrl values of <code>Spo_Site_Current</code> (feed <code>spo-sites</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>sites</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="spo-site-preservation-hold"><code>spo-site-preservation-hold</code></h3>
+<ul>
+<li><strong>Why:</strong> How much content a retention hold keeps in each site's Preservation Hold library (file type and size only, no names).</li>
+<li><strong>Collects:</strong> The items of the Preservation Hold library of each site collection, one row per item: id, file extension only (never a file name, a path or a person), sizes, version string, dates, retention label. Item key = site URL.</li>
+<li><strong>From:</strong> SharePoint REST GET /_api/web/lists/getbytitle('Preservation Hold Library') and its items, per site</li>
+<li><strong>Permission:</strong> SharePoint Sites.FullControl.All (application)</li>
+<li><strong>Saves:</strong> <code>Spo_SitePreservationHold</code>, <code>Spo_SitePreservationHoldVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the WebUrl values of <code>Spo_Site_Current</code> (feed <code>spo-sites</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>retention</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="spo-site-propertybag"><a href="collectors/spo-site-propertybag.html"><code>spo-site-propertybag</code></a></h3>
+<ul>
+<li><strong>Why:</strong> The settings kept in each site's property bag, such as the site classification.</li>
+<li><strong>Collects:</strong> Root web property bag of a site collection: every key and value, one row each. Item key = site URL.</li>
+<li><strong>From:</strong> SharePoint REST GET /_api/web/AllProperties, per site</li>
+<li><strong>Permission:</strong> SharePoint Sites.FullControl.All (application)</li>
+<li><strong>Saves:</strong> <code>Spo_SitePropertyBag</code>, <code>Spo_SitePropertyBagVisit</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the WebUrl values of <code>Spo_Site_Current</code> (feed <code>spo-sites</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>retention</code>, <code>sites</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<h3 id="spo-site-web"><code>spo-site-web</code></h3>
+<ul>
+<li><strong>Why:</strong> Title, language, time zone and last change of each site's root web.</li>
+<li><strong>Collects:</strong> Root web of a site collection: title, language (LCID), time zone, created and last item change. Item key = site URL.</li>
+<li><strong>From:</strong> SharePoint REST GET /_api/web, per site</li>
+<li><strong>Permission:</strong> SharePoint Sites.FullControl.All (application)</li>
+<li><strong>Saves:</strong> <code>Spo_SiteWeb</code></li>
+<li><strong>Shape and cadence:</strong> visit, weekly; the items are the WebUrl values of <code>Spo_Site_Current</code> (feed <code>spo-sites</code>)</li>
+<li><strong>Completeness:</strong> loop (one read per item)</li>
+<li><strong>Shrink limit:</strong> not looked at</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>groups</code>, <code>sites</code></li>
+<li><strong>Status:</strong> tested offline only</li>
+</ul>
+<h3 id="spo-sites"><a href="collectors/spo-sites.html"><code>spo-sites</code></a></h3>
+<ul>
+<li><strong>Why:</strong> Which SharePoint sites exist; the list the site feeds visit.</li>
+<li><strong>Collects:</strong> Every SharePoint site collection of the tenant, personal sites included. Feeds the keys of the site visit collectors.</li>
+<li><strong>From:</strong> Microsoft Graph GET /sites/getAllSites</li>
+<li><strong>Permission:</strong> Microsoft Graph Sites.Read.All (application)</li>
+<li><strong>Saves:</strong> <code>Spo_Site</code></li>
+<li><strong>Shape and cadence:</strong> sweep, daily</li>
+<li><strong>Completeness:</strong> list (whole or nothing)</li>
+<li><strong>Shrink limit:</strong> held when under 50 percent of the previous rows, if that had at least 20 (engine default)</li>
+<li><strong>Default:</strong> on; set-up leaves it on when a chosen pack reads it</li>
+<li><strong>Read by:</strong> <code>retention</code>, <code>sites</code></li>
+<li><strong>Status:</strong> ran on a tenant</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

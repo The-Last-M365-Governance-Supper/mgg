@@ -1,0 +1,558 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/grafana-groups.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="grafana-dashboards-groups">Grafana dashboards: groups</h1>
+<p><code>reports\groups\grafana\</code> holds eight Grafana dashboards, one per question, over the views of the groups report
+(<code>reports\groups\views.sql</code>). The engine only collects; the dashboards only read views. They answer: how many groups are there and of
+which kinds, which groups are empty, ownerless, shared with guests or nested too deep, who is in a group and why, which groups is a
+person in and why, what changed since the previous load.</p>
+<p><strong>Not rendered yet.</strong> These dashboards have not been opened in Grafana: there was no Grafana to open them in. What was checked is the
+JSON (it parses, uids, tag strip, data links, the fixed colour of each category) and that every panel query runs and shows the right
+numbers on fixture stores (<code>tests\Test-GroupDashboards.ps1</code>). Colours,
+bar and donut layout, the hidden key columns and the data links from bar charts follow the licence, apps and mailboxes pages;
+these pages have not been looked at in Grafana.</p>
+<h2 id="requirements">Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Version</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grafana</td>
+<td>Tested: OSS 13.4 with frser-sqlite-datasource 4.1.3; older versions not tried</td>
+<td>Dashboard schema version 39, core panels only (stat, bar chart, donut, time series, table, text).</td>
+</tr>
+<tr>
+<td>SQLite data source plugin <code>frser-sqlite-datasource</code></td>
+<td>4.1 or later</td>
+<td>The only plugin needed. Data source options as in <code>docs\grafana-licences.md</code> (read-only, <code>temp_store(2)</code>).</td>
+</tr>
+<tr>
+<td>The groups report in the store</td>
+<td><code>reports\groups\views.sql</code></td>
+<td><code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report groups</code></td>
+</tr>
+<tr>
+<td>Feeds</td>
+<td><code>graph-groups</code> (required); optional: <code>graph-group-owners</code>, <code>graph-users</code></td>
+<td>Each with at least one complete load. Without an optional feed the views and pages still work and say what is missing.</td>
+</tr>
+</tbody>
+</table>
+<p><code>graph-group-owners</code> is the one collector this report added (a visit over the groups of <code>graph-groups</code>, one call per group, weekly). The
+members and nested groups come from <code>graph-groups</code>, which already lands them (direct members, a nested group is a member of type group).</p>
+<h2 id="import">Import</h2>
+<ol>
+<li><strong>Dashboards</strong> &gt; <strong>New</strong> &gt; <strong>Import</strong>, upload each <code>groups-*.json</code> (or all eight through a provisioning folder).</li>
+<li>Pick the SQLite data source in <strong>Data source</strong> on any page; the strip carries the choice to the other pages.</li>
+<li>The strip lists the dashboards tagged <code>mgg-groups</code>. The titles start with a number to keep the pages in order.</li>
+</ol>
+<h2 id="variables">Variables</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Pages</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ds</code> Data source</td>
+<td>all</td>
+<td>Which SQLite data source the panels read.</td>
+</tr>
+<tr>
+<td><code>kind</code> Group kind</td>
+<td>2</td>
+<td>The kinds in the store: Microsoft 365, Security, Mail-enabled security, Distribution, Other. Default All.</td>
+</tr>
+<tr>
+<td><code>reason</code> Reason</td>
+<td>2</td>
+<td>Empty, No owner, One owner, Owners disabled, Guests inside, Unknown members, Hidden, Deep nesting, Circular. Default All (a group shows when it has any of the chosen reasons).</td>
+</tr>
+<tr>
+<td><code>group</code> Group</td>
+<td>3, 8</td>
+<td>Text box: a group's address, its name as written, or its id (exact, case ignored). The Look-up also lists groups by part of a name.</td>
+</tr>
+<tr>
+<td><code>who</code> Person</td>
+<td>4</td>
+<td>Text box: a user principal name, a mail address, a name as written, or an id. The page also lists people by part of the text.</td>
+</tr>
+</tbody>
+</table>
+<p>Choosing &quot;All&quot; is a marker value, not a list of every id. When a text matches several groups (two groups can share a name) the page adds
+them together and the first card says how many match; use the id to pick one.</p>
+<h2 id="the-pages">The pages</h2>
+<p>Each page has the question as its description and as a header band, and a Data as of card (the oldest last complete load of the feeds the
+page needs; &quot;not loaded yet&quot; when one has none or one has never run).</p>
+<table>
+<thead>
+<tr>
+<th>Page (file, uid)</th>
+<th>Question</th>
+<th>Variables</th>
+<th>Panels</th>
+<th>Views</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Overview (<code>groups-overview.json</code>, <code>mgg-grp-overview</code>)</td>
+<td>Where do we stand?</td>
+<td>none</td>
+<td>Two large cards with a history line (groups, Microsoft 365 groups); the priority cards (high, medium, low, groups with a finding); groups by kind; groups by number of members; groups by reason; Needs attention table</td>
+<td><code>Group_Growth</code>, <code>Group_Action</code>, <code>Group_Directory</code>, <code>Group_Inventory</code>, <code>Group_Flag</code></td>
+</tr>
+<tr>
+<td>2 Hygiene (<code>groups-hygiene.json</code>, <code>mgg-grp-hygiene</code>)</td>
+<td>Which groups are empty, ownerless, shared with guests, nested too deep?</td>
+<td>Group kind, Reason</td>
+<td>One card per reason (and abandoned groups); reasons by kind; groups by number of reasons; people who own the most groups; Groups to clean up table</td>
+<td><code>Group_Flag</code>, <code>Group_OwnerSummary</code>, <code>Group_Directory</code></td>
+</tr>
+<tr>
+<td>3 Membership (<code>groups-membership.json</code>, <code>mgg-grp-membership</code>)</td>
+<td>Who is in a group, in which role, directly or nested, along which path?</td>
+<td>Group</td>
+<td>Cards: group, direct members, people, nested groups, levels, owners; direct or nested; people by department; members by type; Members and owners table</td>
+<td><code>Group_Directory</code>, <code>Group_Link</code>, <code>Group_Person</code>, <code>Group_Owner</code>, <code>Group_OwnerLink</code></td>
+</tr>
+<tr>
+<td>4 Person (<code>groups-person.json</code>, <code>mgg-grp-person</code>)</td>
+<td>Why is this person in this group?</td>
+<td>Person</td>
+<td>Cards: person, department, groups, direct, only through nesting, owner of; groups by kind; groups by how the person is in them; groups by visibility; Why is this person in these groups table; Matching people</td>
+<td><code>Group_Person</code>, <code>Group_Link</code>, <code>Group_Directory</code>, <code>Group_OwnerLink</code></td>
+</tr>
+<tr>
+<td>5 Guests and external (<code>groups-guests.json</code>, <code>mgg-grp-guests</code>)</td>
+<td>Which guests are inside groups, where from?</td>
+<td>none</td>
+<td>Cards: guests, memberships, groups with guests, public groups with guests, invitations pending, domains; guests by domain; groups with the most guests; groups with guests by kind and visibility; Guests inside groups table</td>
+<td><code>Group_Guest</code>, <code>Group_GuestSummary</code></td>
+</tr>
+<tr>
+<td>6 Growth and lifecycle (<code>groups-growth.json</code>, <code>mgg-grp-growth</code>)</td>
+<td>How fast do groups appear, and how old are they?</td>
+<td>none</td>
+<td>A card with a history line; created in the last 30 days, in the last year, older than two years, without a creation date; groups over time by kind; created per month; groups by age; oldest groups with a reason</td>
+<td><code>Group_Growth</code>, <code>Group_Directory</code>, <code>Group_Flag</code></td>
+</tr>
+<tr>
+<td>7 Change log (<code>groups-changes.json</code>, <code>mgg-grp-changes</code>)</td>
+<td>What changed between the two newest loads?</td>
+<td>none</td>
+<td>Cards: members gained, lost, groups created, deleted, newest load, compared with; changes by kind; groups with the most member changes; rows written per load; table of changes</td>
+<td><code>Group_Change</code>, <code>Group_LoadHistory</code></td>
+</tr>
+<tr>
+<td>8 Look-up (<code>groups-lookup.json</code>, <code>mgg-grp-lookup</code>)</td>
+<td>Everything about one group</td>
+<td>Group</td>
+<td>Cards: group, kind, visibility, members, owners, guests, created; matching groups; owners; direct members; groups this group is a member of</td>
+<td><code>Group_Directory</code>, <code>Group_Link</code>, <code>Group_OwnerLink</code>, <code>Group_Owner</code>, <code>Group_Person</code></td>
+</tr>
+</tbody>
+</table>
+<p>Every group name in a table or bar chart on pages 1 to 7 is a data link to the Look-up with the group filled in
+(<code>/d/mgg-grp-lookup?var-group=&lt;key&gt;</code>), every person likewise to the Person page (<code>var-who=&lt;key&gt;</code>). A nested group in the Look-up's member
+list is linked as a person and finds nothing: type its name in Group instead. Pages 3 and 4 follow nesting with a recursive query over
+<code>Group_Link</code> (at most 10 levels; a group met twice on one path ends the path); the numbers on those pages are for the group or person
+chosen, not for the tenant.</p>
+<h2 id="views-and-rules">Views and rules</h2>
+<p>All views are in <code>reports\groups\views.sql</code>; the comment above each is its rule. The short version:</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>One row per</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Group_Setting</code></td>
+<td>store (one row)</td>
+<td><code>NewGroupDays</code> (default 14) and <code>DeepNestingDepth</code> (default 4) from the setup table <code>GroupSetting</code>.</td>
+</tr>
+<tr>
+<td><code>Group_Rule</code></td>
+<td>rule</td>
+<td>The eleven rules of <code>Group_Action</code>, with default priority and the state after the setup table <code>GroupRule</code> (Rule, Enabled, Priority).</td>
+</tr>
+<tr>
+<td><code>Group_Directory</code></td>
+<td>group</td>
+<td>Attributes only (light): key, name, address, kind, dynamic, visibility, source (cloud or on-premises), created, age. Kind: Microsoft 365 when the group types hold Unified; else mail and security = Mail-enabled security, mail = Distribution, security = Security.</td>
+</tr>
+<tr>
+<td><code>Group_Person</code></td>
+<td>directory user</td>
+<td>Attributes only: name, address, user type, enabled, department (as the directory holds it).</td>
+</tr>
+<tr>
+<td><code>Group_Link</code> / <code>Group_LinkScan</code></td>
+<td>direct membership</td>
+<td>Group id and member id with the member type (User, Group, Device, Service principal, Contact, Other). <code>Group_Link</code> is the view to look one group's members or one person's groups up with (it uses the key indexes); <code>Group_LinkScan</code> has the same rows and is built for counting over every group in one pass (the Inventory and Guest views read it). <code>tests\Test-GroupReport.ps1</code> checks that both equal the engine's current view.</td>
+</tr>
+<tr>
+<td><code>Group_Edge</code></td>
+<td>nesting link</td>
+<td>The members that are groups: a child group and the parent group that contains it.</td>
+</tr>
+<tr>
+<td><code>Group_NestDepth</code></td>
+<td>group that has nested groups</td>
+<td>How many levels of nested groups lie below it (at most 12 are followed) and whether following them leads back to the group itself.</td>
+</tr>
+<tr>
+<td><code>Group_Inventory</code></td>
+<td>group</td>
+<td>Direct counts: members (users, nested groups, others, guests, disabled, unknown), parent groups, owners (enabled, disabled, read or not), size band, nesting depth.</td>
+</tr>
+<tr>
+<td><code>Group_Flag</code></td>
+<td>group</td>
+<td>The clean-up reasons as 0/1 flags plus <code>FlagCount</code> and <code>Reasons</code> (below). Nothing is left out.</td>
+</tr>
+<tr>
+<td><code>Group_Action</code></td>
+<td>finding</td>
+<td>The contract view: Pack, Rule, Priority, ObjectType, ObjectKey, ObjectName, Detail, WhatToDo.</td>
+</tr>
+<tr>
+<td><code>Group_Member</code></td>
+<td>group and member</td>
+<td>Direct members with name, address, user type, state and department.</td>
+</tr>
+<tr>
+<td><code>Group_Ownership</code></td>
+<td>group and person who owns it</td>
+<td>The ownership contract view for the home page (<code>docs\reports.md</code>): the owner as a person with a state (Active, Disabled, Gone, Guest), the number of owners of the group, 1 when the person owns it alone. Service principal owners are counted but get no row.</td>
+</tr>
+<tr>
+<td><code>Group_Owner</code> / <code>Group_OwnerLink</code> / <code>Group_OwnerSummary</code></td>
+<td>group and owner / group and owner (ids only) / owner</td>
+<td>Owners with directory data; the same owners as ids only (for lookups); per owner, the groups owned and the groups they own alone.</td>
+</tr>
+<tr>
+<td><code>Group_Guest</code> / <code>Group_GuestSummary</code></td>
+<td>group and guest / guest</td>
+<td>Guest users who are direct members, with the domain of their mail address, and per guest the groups they are in.</td>
+</tr>
+<tr>
+<td><code>Group_Growth</code></td>
+<td>month and kind</td>
+<td>Groups created per month and kind with the running total.</td>
+</tr>
+<tr>
+<td><code>Group_Change</code></td>
+<td>change</td>
+<td>Members gained or lost, groups created or deleted by the newest complete load of <code>graph-groups</code>.</td>
+</tr>
+<tr>
+<td><code>Group_LoadHistory</code></td>
+<td>complete load</td>
+<td>Rows each load of <code>graph-groups</code> wrote.</td>
+</tr>
+<tr>
+<td><code>Group_Counter</code></td>
+<td>store (one row)</td>
+<td>The headline numbers; each equals the count of its view (checked by <code>tests\Test-GroupReport.ps1</code>).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The reasons (<code>Group_Flag</code>).</strong> Each is a 0/1 column; <code>FlagCount</code> adds the nine; <code>Reasons</code> says them in words.</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Empty</code></td>
+<td>No direct members.</td>
+</tr>
+<tr>
+<td><code>Ownerless</code></td>
+<td>The owner feed read the group and found no owner, and the group is not synced from a local directory (there the owners are kept locally; the report does not claim to know them).</td>
+</tr>
+<tr>
+<td><code>SingleOwner</code></td>
+<td>Exactly one owner (read).</td>
+</tr>
+<tr>
+<td><code>OwnersDisabled</code></td>
+<td>It has owners and every one is a disabled account.</td>
+</tr>
+<tr>
+<td><code>GuestsInside</code></td>
+<td>A guest user is a direct member.</td>
+</tr>
+<tr>
+<td><code>Unresolved</code></td>
+<td>A user member is not among the directory users. Zero while the user feed has not run.</td>
+</tr>
+<tr>
+<td><code>Hidden</code></td>
+<td>The membership is hidden (visibility HiddenMembership).</td>
+</tr>
+<tr>
+<td><code>DeepNesting</code></td>
+<td>Nested groups reach <code>DeepNestingDepth</code> levels or more.</td>
+</tr>
+<tr>
+<td><code>Circular</code></td>
+<td>A group contains itself through nested groups.</td>
+</tr>
+<tr>
+<td><code>Abandoned</code>, <code>PublicWithGuests</code>, <code>IsNew</code></td>
+<td>Derived, not counted in <code>FlagCount</code>: empty and ownerless and not new; a public Microsoft 365 group with guests; created within <code>NewGroupDays</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The findings (<code>Group_Action</code>).</strong> One situation is reported once: an empty group without an owner is ABANDONED (not also EMPTY and
+NOOWNER), a public group with guests is GUESTPUBLIC (not also GUESTS), a group whose owners are all disabled is OWNERSDISABLED (not also
+ONEOWNER), a circular group is CIRCULAR (not also DEEPNEST).</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Default priority</th>
+<th>Finding</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GUESTPUBLIC</code></td>
+<td>1 high</td>
+<td>Guests in a public Microsoft 365 group</td>
+<td>Check with the owner or the members which guests still need to see the group, then make it private or remove the others.</td>
+</tr>
+<tr>
+<td><code>OWNERSDISABLED</code></td>
+<td>2 medium</td>
+<td>Every owner is a disabled account</td>
+<td>Name an active owner; if nobody can say what the group is for, look at what uses it first (<code>Group_UsedFor</code>).</td>
+</tr>
+<tr>
+<td><code>NOOWNER</code></td>
+<td>2</td>
+<td>No owner (not empty)</td>
+<td>Name an owner; if nobody can say what the group is for, look at what uses it first (<code>Group_UsedFor</code>).</td>
+</tr>
+<tr>
+<td><code>ABANDONED</code></td>
+<td>2</td>
+<td>No members and no owner. The detail says what uses the group, or &quot;no use found in what is collected&quot; and names what was NOT checked</td>
+<td>Check first (the detail names what to look at), then decide; delete only when nothing uses it, else give it an owner and members. A used group says &quot;do not delete it&quot;.</td>
+</tr>
+<tr>
+<td><code>UNRESOLVED</code></td>
+<td>2</td>
+<td>Members the directory does not know</td>
+<td>Check what the unknown members are (deleted users, or the users feed is incomplete); remove them only when the directory confirms they are gone.</td>
+</tr>
+<tr>
+<td><code>CIRCULAR</code></td>
+<td>2</td>
+<td>Groups that contain each other</td>
+<td>Check which nesting is meant, then remove the link that is not.</td>
+</tr>
+<tr>
+<td><code>EMPTY</code></td>
+<td>3 low</td>
+<td>No members (an owner exists). Same detail as ABANDONED: what uses it, or what was not checked</td>
+<td>Add the members the group is for; if nobody can say what it is for, check what uses it before anyone deletes it.</td>
+</tr>
+<tr>
+<td><code>ONEOWNER</code></td>
+<td>3</td>
+<td>A single owner</td>
+<td>Add a second owner.</td>
+</tr>
+<tr>
+<td><code>GUESTS</code></td>
+<td>3</td>
+<td>Guests inside (not a public Microsoft 365 group)</td>
+<td>Check that the guests still need access.</td>
+</tr>
+<tr>
+<td><code>HIDDEN</code></td>
+<td>3</td>
+<td>Hidden membership</td>
+<td>Check that hiding it is intended.</td>
+</tr>
+<tr>
+<td><code>DEEPNEST</code></td>
+<td>3</td>
+<td>Nested <code>DeepNestingDepth</code> levels or more</td>
+<td>Flatten the nesting.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What a group is used for.</strong> <code>Group_UsedFor</code> has one row per group and use, from the landing tables that exist: a licence assigned to it (<code>Entra_LicensingGroupLicense</code>), a site built on it (<code>Spo_SiteWeb</code>), a team (<code>Teams_Team</code>), a directory role it holds, a mail address people send to (distribution and mail-enabled security groups) and a parent group it is nested in. <code>Group_UsedForCheck</code> says, source by source, whether the data was collected (a source that landed nothing is not &quot;no use&quot;), and four sources are never checked because no feed collects them: the applications a group is assigned to, conditional access, Intune assignments and the rights of a group on content. <code>Group_UsedForNote</code> is the two sentences the rules use. A group with no row is &quot;no use found in what is collected&quot;, never &quot;unused&quot;.</p>
+<p><strong>What is left out, and what is not.</strong> Every group is in <code>Group_Flag</code> and in every count. The only things left out of the findings:
+an empty group created within <code>NewGroupDays</code> (EMPTY and ABANDONED skip it; it is marked <code>IsNew</code>; set <code>NewGroupDays</code> to 0 to see it) and
+a finding whose rule you switched off in <code>GroupRule</code>. The Overview and Hygiene pages say so.</p>
+<h2 id="kept-results">Kept results</h2>
+<p><code>reports\groups\kept.txt</code> keeps <code>Group_Inventory</code>, <code>Group_Flag</code>, <code>Group_Action</code>, <code>Group_Guest</code>, <code>Group_GuestSummary</code>, <code>Group_Owner</code>, <code>Group_OwnerSummary</code>, <code>Group_Ownership</code> and <code>Group_Counter</code> as tables, with indexes on the group and guest keys. These are the views that took 77 to 150 seconds each on the large test store. The runner rebuilds them after the feeds have loaded; <code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report groups -RefreshKept</code> does it by hand. The pack's SQL and the dashboards are unchanged. A kept view is as old as its last build (see <code>docs\reports.md</code>, &quot;Kept results&quot;).</p>
+<h2 id="setup-tables">Setup tables</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Columns</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GroupSetting</code></td>
+<td>Setting, Value</td>
+<td><code>NewGroupDays</code>, <code>DeepNestingDepth</code>. Example: <code>reports\groups\setup-tables\GroupSetting.example.csv</code>.</td>
+</tr>
+<tr>
+<td><code>GroupRule</code></td>
+<td>Rule, Enabled, Priority</td>
+<td>Switch a rule off (Enabled 0, false, no, off) or give it another priority (1, 2, 3). No row means the default; an unknown rule or value changes nothing. Example: <code>reports\groups\setup-tables\GroupRule.example.csv</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>The entity dimension (<code>Group_ObjectEntity</code>) also reads the engine tables <code>Setup_Entity</code>, <code>Setup_EntityMap</code>, <code>Setup_EntityException</code> and <code>Setup_EntitySetting</code>: <code>docs\entity-dimension.md</code>.</p>
+<p>Load them as described in <code>docs\setup-tables.md</code>.</p>
+<h2 id="colours">Colours</h2>
+<p>Core panels only. The look follows the licence Overview (<code>docs\grafana-licences.md</code>): header band and Data as of; two large cards with a
+history line and the priority cards; charts of comparison as horizontal bars; one table at the bottom of the Overview.</p>
+<ul>
+<li><strong>Identity colours, the same on every page.</strong> Group kind: Microsoft 365 <code>#338ced</code>, Security <code>#5b7083</code>, Mail-enabled security <code>#9887ef</code>, Distribution <code>#00a888</code>, Other <code>#a3a3a3</code>. Visibility: Public <code>#e76624</code>, Private <code>#1f9e89</code>, HiddenMembership <code>#7e57c2</code>, Not set <code>#a3a3a3</code>. Member type: User <code>#4f6d9a</code>, Guest <code>#b2478c</code>, Group <code>#c2761b</code>, Device <code>#8a8f3c</code>, Service principal <code>#7e8a97</code>, Contact <code>#b5527a</code>. Change: Gained <code>#338ced</code>, Lost <code>#e76624</code>, Created <code>#00a888</code>, Deleted <code>#b2478c</code>. Reason: Empty <code>#7e8a97</code>, No owner <code>#c2761b</code>, One owner <code>#8a8f3c</code>, Owners disabled <code>#b5527a</code>, Guests inside <code>#b2478c</code>, Unknown members <code>#4f6d9a</code>, Hidden <code>#7e57c2</code>, Deep nesting <code>#00a888</code>, Circular <code>#338ced</code>. The test checks that every series named like one of these has its colour.</li>
+<li><strong>Status colours only for status.</strong> Good <code>#0aac23</code>, warning <code>#fbb315</code>, critical <code>#dc3c3d</code>: a reason card is green at 0 and amber from 1 (circular nesting and a public group with guests: red); the priority cards are red (high), amber (medium) and blue (low). A count that is not a status is blue or its identity colour.</li>
+<li><strong>Empty panels say why</strong>, in one explanatory row (&quot;Needs a second complete load of graph-groups that is not a full load&quot;, &quot;No owners read yet (graph-group-owners)&quot;, &quot;Choose a group: ...&quot;), and every panel has a description.</li>
+</ul>
+<h2 id="what-the-pages-do-not-show-known-limits">What the pages do not show (known limits)</h2>
+<ul>
+<li><strong>Expiry and last activity are not collected.</strong> The directory data landed has no expiry date and no last-activity date of a group
+(Microsoft 365 group activity is a separate usage report that no feed reads yet). &quot;Never used&quot; and &quot;expires soon&quot; are therefore not
+findings; the Growth page ages groups by creation date only. A feed of the group activity report and the group expiry date would add both.</li>
+<li><strong>Team-connected, sensitivity label, naming-policy and &quot;who may send to it&quot; are not landed</strong>, so they are not shown (the old mail-group
+reports showed sender restrictions and the address-list flag; those are Exchange data, not directory data).</li>
+<li><strong>Membership is direct.</strong> Group counts (members, guests, disabled) count what is written in the group; nested members are followed only on
+the Membership and Person pages, 10 levels deep (12 for the nesting depth of <code>Group_NestDepth</code>). A cycle longer than 12 groups is not
+detected; a chain deeper than 12 stops at 12.</li>
+<li><strong>Ownerless means &quot;read and found none&quot;.</strong> The owner feed reads a group once a week; a group not yet read is &quot;Not read yet&quot;, never
+ownerless. A group synced from a local directory is never called ownerless. Owners of a group that were deleted from the directory are not
+returned by the directory, so a group whose only owner was deleted looks ownerless, which it is.</li>
+<li><strong>Unknown members</strong> are user members absent from the user feed; if the user feed is filtered (for example only members, no guests), its
+guests would show as unknown. Zero until the user feed has run.</li>
+<li><strong>The change log covers one load.</strong> The feed lands only what changed, so <code>Group_Change</code> explains the newest complete load against the one
+before it, and is empty after a full load (the first, or after the delta link expired). A member removed and added back inside one load
+shows as gained. Earlier loads are summarised only as rows written (<code>Group_LoadHistory</code>).</li>
+<li><strong>Deleted groups</strong> disappear from the directory views; the growth page counts the groups that exist now.</li>
+<li><strong>Department</strong> is the directory attribute as it is; there is no mapping to organisational units.</li>
+</ul>
+<h2 id="unverified-points-verify-on-tenant">Unverified points (VERIFY ON TENANT)</h2>
+<ul>
+<li><code>graph-group-owners</code>: that <code>$select=id,displayName,userPrincipalName,accountEnabled</code> is accepted on <code>/groups/{id}/owners</code>; that the call
+answers for every kind of group; what it returns for a group synced from a local directory (marked in the collector).</li>
+<li><code>graph-groups</code> (the delta feed this report reads, marked in its own header): that a delta load writes a member row only for a change; that
+a removed group comes with a removal row, so the change view lists it as deleted.</li>
+<li>That Graph returns a user owner as id and type only when the app may not read users (the report then takes the name and the state from the
+user feed).</li>
+<li>That the first full load after a restart of the delta feed is flagged as a baseline load by the engine (the change log relies on it).</li>
+</ul>
+<h2 id="cost">Cost</h2>
+<p>Panel queries read the report views, so a panel costs what its view costs. Timings are not published for a real store; the ranking below says which views are slow and why.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Cost</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Group_Directory</code>, <code>Group_Growth</code>, <code>Group_LoadHistory</code>, <code>Group_Change</code>, <code>Group_Owner</code>, <code>Group_OwnerLink</code>, <code>Group_OwnerSummary</code>, <code>Group_Person</code></td>
+<td>fast</td>
+<td>One read of the group, owner or user table, or of the rows the newest load wrote.</td>
+</tr>
+<tr>
+<td><code>Group_Edge</code> and <code>Group_NestDepth</code> (nesting links and depth)</td>
+<td>a little over the fast ones</td>
+<td>Only the members that are groups are looked up in the engine's current view.</td>
+</tr>
+<tr>
+<td><code>Group_Inventory</code>, and so <code>Group_Flag</code>, <code>Group_Action</code>, <code>Group_Counter</code> and the Overview, Hygiene and Growth panels that read them</td>
+<td>slow at large size</td>
+<td>The counts per group need every membership row, and each member is looked up among all users (the larger part: SQLite has no hash join, it probes an automatic index once per membership row).</td>
+</tr>
+<tr>
+<td><code>Group_Guest</code>, <code>Group_GuestSummary</code></td>
+<td>slow at large size</td>
+<td>The same lookup, and the guest memberships come back.</td>
+</tr>
+<tr>
+<td>The panels of Membership, Person, Look-up and Change log</td>
+<td>fast</td>
+<td>They read one group or one person through the key indexes, or the rows of the newest load.</td>
+</tr>
+<tr>
+<td>A group with a very large member list on the Membership page</td>
+<td>slower per panel</td>
+<td>The page lists and counts every member of that group.</td>
+</tr>
+</tbody>
+</table>
+<p>Nothing but the lookups and the small views is fast at large size. The cause is one thing: the counts per group are an aggregate over
+every membership row, and a view cannot keep an aggregate. The engine's own current view of the membership table was the first cost
+(it looks up the newest row of every pair); <code>Group_LinkScan</code> replaces it for the aggregates. What brings the rest down is a stored summary, which <code>kept.txt</code> now makes (see &quot;Kept results&quot; above): one row per group, kept up to date by the load
+(members, guests, disabled, owners), which the views then read. The engine does that now (kept results); without them the Overview and
+Hygiene pages are slow on a large tenant and fast on a small one.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

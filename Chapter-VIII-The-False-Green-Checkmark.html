@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Chapter VIII The False Green Checkmark</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="Appendix-B-Installing.html">Installing</a></li>
+<li><a href="Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a class="here" href="Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="The-Book.html">Contents</a></li>
+<li><a href="AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="chapter-viii-the-book-of-the-false-green-checkmark">Chapter VIII: The Book of the False Green Checkmark</h1>
+<blockquote>
+<ol>
+<li>And the test runner returned many green marks, and the people rejoiced.</li>
+<li>But one scribe discovered that the driver was missing and the suites had been skipped.</li>
+<li>And Moises said: <em>A skipped trial is not a victory.</em></li>
+<li>And the Board put away its release announcement until the evidence had been counted.</li>
+</ol>
+</blockquote>
+<hr />
+<p><em>From <code>README.md</code> of MGG 1.0.0.</em></p>
+<h2 id="tests">Tests</h2>
+<p>The full suite (well over a hundred suites) takes well over an hour; plan for two to three hours on a modest host.</p>
+<pre><code class="language-powershell">pwsh -NoProfile -File .\tools\Invoke-MggTests.ps1
+</code></pre>
+<p>Temporary files: every run gets its own folder (<code>mgg-tests-&lt;id&gt;</code>) under the system temp folder, each suite works in a subfolder of it as its <code>TEMP</code>, and the whole folder is removed when the run ends (also after a failure, a time limit or Ctrl+C; the size removed is printed); to put it on another drive give <code>-TempRoot &lt;folder&gt;</code> or set the environment variable <code>MGG_TEST_TEMP</code>, and <code>-KeepTemp</code> keeps it for inspection.</p>
+<p>All offline, no tenant needed. The runner runs every <code>tests\Test-*.ps1</code> in turn and ends with one table: suites run, passed, failed, SKIPPED (with the reason) and total time. It exits non-zero if a suite failed or was skipped (<code>-AllowSkip</code> accepts skips). It stops before running anything, with &quot;run tools\Restore-Dependencies.ps1 first&quot;, when <code>lib\sqlite</code> is missing. Tests that need the SQLite driver print <code>SKIPPED</code> when it is missing. Each suite has a time limit (<code>-TimeoutMinutes</code>, default 30, or a <code># mgg-test-timeout-minutes: N</code> line in the suite) and a memory ceiling for its process tree (<code>-MaxMemoryGB</code>, default 8); a suite over either is stopped with all its child processes and reported FAILED (&quot;timed out after N minutes&quot;, &quot;stopped: memory above N GB&quot;), and the run goes on. No child of the runner outlives it (Windows: job object; Linux: stopped in a finally block, so a SIGKILL of the runner is not covered).</p>
+<p>Two suites, <code>Test-ViewsOnSqlite</code> and <code>Test-DashboardsOnSqlite</code>, need the environment variable <code>MGG_SQLITE_CLI</code> set to the path of the <code>sqlite3</code> command-line tool (<code>sqlite3.exe</code>) of version 3.54.1; without it those suites are SKIPPED and the runner ends <code>NOT CLEAN</code> with exit 1 although nothing failed, and it says so in its last lines. Set the variable and run again, or accept the skip with <code>-AllowSkip</code>. The tool is not part of the package: it is the <code>sqlite-tools</code> download for Windows from sqlite.org (unpack it anywhere; nothing is installed), and <code>sqlite3.exe --version</code> prints its version as the first word.</p>
+<h3 id="a-clean-run-from-the-release-zip-no.git-folder">A clean run from the release zip (no .git folder)</h3>
+<p>Unpack the zip, copy or restore <code>lib\sqlite</code> (<code>tools\Restore-Dependencies.ps1</code>), set <code>MGG_SQLITE_CLI</code> as described above, and run the same command. A clean run looks like this: every <code>tests\Test-*.ps1</code> suite run, all passed, 0 failed, 0 SKIPPED, <code>Result: OK</code>, exit 0 (the number of suites grows; the runner's table prints it). Nothing is skipped because there is no git: <code>tests\Test-HygieneZip.ps1</code> uses the unpacked folder itself as the tree it copies (that is exactly the case it proves: a folder with no <code>.git</code>), and says so in its first line (<code>source of the copy: the unpacked tree itself (no git)</code>). The count grows when suites are added; what matters is <code>0 failed, 0 SKIPPED</code>.</p>
+<h3 id="what-the-tests-skip-and-why">What the tests skip and why</h3>
+<p><code>lib\</code> is not in git (<code>.gitignore</code>), so a fresh clone or a <code>git worktree add</code> has no <code>lib\sqlite</code> until <code>tools\Restore-Dependencies.ps1</code> is run or the folder is copied from another installation. Without it, <strong>every suite that opens a store prints one <code>SKIPPED</code> line and exits 0</strong>, which looks like a pass. With the driver in place, on Windows with PowerShell 7, no suite is skipped (the runner reports it if one is).</p>
+<table>
+<thead>
+<tr>
+<th>Skip</th>
+<th>Suites</th>
+<th>Reason</th>
+<th>Legitimate?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SKIPPED: SQLite driver not found</code> (whole suite)</td>
+<td>App/Group/Home/Identity/Mailbox/PowerBi/Retention/Room/Service/Site <code>Report</code> and <code>Dashboards</code>, PlainFiguresHold, Report, Kept, Publish, Runner, Store, SetupTables, LandingTables, Indexes, Dimensions, Delta, Export, Console, Throttle, EngineDashboards, Setup</td>
+<td>a missing tool: <code>lib\sqlite\Microsoft.Data.Sqlite.dll</code></td>
+<td>yes, they need a real store; run <code>pwsh -File tools\Restore-Dependencies.ps1</code> (downloads five pinned NuGet packages) or copy <code>lib\sqlite</code></td>
+</tr>
+<tr>
+<td><code>SKIPPED</code> for the store part only</td>
+<td>Import, Materialize, StoreProvider (K5, K6)</td>
+<td>same driver; the part without a store still runs</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>SKIPPED: the certificate checks need the Windows certificate store</code></td>
+<td>Setup</td>
+<td>platform: not Windows</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>SKIPPED: no Edge or Chrome found</code> (whole suite)</td>
+<td>ConsoleScript</td>
+<td>a missing tool: a Chromium-based browser (Edge, Chrome; or name one in <code>MGG_TEST_BROWSER</code>); the suite parses the console page's script in a headless browser</td>
+<td>yes; it needs no store and no driver</td>
+</tr>
+<tr>
+<td><code>NOTE S4 skipped</code> (one check)</td>
+<td>Console</td>
+<td>no network adapter with a non-loopback IPv4 address up</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>none</td>
+<td>Exo, Collector(s), Http, Policy, Seal, SecurityClaims, the other <code>*Collectors</code></td>
+<td>these never need the driver; Exo uses fake Exchange functions and never imports <code>ExchangeOnlineManagement</code></td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+<p><a href="https://github.com/The-Last-M365-Governance-Supper/mgg">The source code and the releases are on GitHub</a></p>
+</footer></main></body></html>

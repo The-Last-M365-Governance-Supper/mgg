@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/field-guide/report-shared-mailboxes.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="report-pack-shared-mailboxes">Report pack: shared mailboxes</h1>
+<p>A specification you can implement as views on the landing tables. It says what the report answers, which pages it has, how each computed column is defined, which setup data it needs and what goes wrong. Field sources are in <a href="data-mapping.html">data-mapping.md</a>; the techniques it uses are in <a href="patterns.html">patterns.md</a>.</p>
+<p>Grouping the report by department, company or any other organisational unit is a dimension: see <a href="../dimension-rules.html">docs\dimension-rules.md</a>. This page does not define any.</p>
+<h2 id="questions-the-report-answers">Questions the report answers</h2>
+<ol>
+<li>Which shared mailboxes exist, and how old are they?</li>
+<li>How full is each one, and which are close to their limit?</li>
+<li>Which are not used any more?</li>
+<li>Does a mailbox have an archive, and how large is it?</li>
+<li>Is a licence assigned to the mailbox account, and does that match your rule?</li>
+<li>Who can open it (Full Access), send as it (Send As) and send on its behalf (Send on Behalf), directly or through a group, and through how many levels?</li>
+<li>Which mailboxes have no access at all, or access that cannot be resolved?</li>
+</ol>
+<h2 id="inputs">Inputs</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Exo_Mailbox_Current</code></td>
+<td>The list. Filter <code>RecipientTypeDetails = 'SharedMailbox'</code>. Archive, quotas, Send on Behalf.</td>
+</tr>
+<tr>
+<td><code>Exo_MailboxStatistics_Current</code></td>
+<td>Exact primary and archive size, last logon.</td>
+</tr>
+<tr>
+<td><code>Report_MailboxUsageDetail_Current</code></td>
+<td>Size, item count, last activity, quota in bytes. Optional second source.</td>
+</tr>
+<tr>
+<td><code>Exo_MailboxPermission_Current</code>, <code>Exo_MailboxPermissionVisit_Current</code></td>
+<td>Full Access, and proof that the read happened.</td>
+</tr>
+<tr>
+<td><code>Exo_RecipientPermission_Current</code></td>
+<td>Send As.</td>
+</tr>
+<tr>
+<td><code>Entra_User_Current</code>, <code>Entra_UserLicense_Current</code>, <code>Entra_License_Current</code></td>
+<td>Licence of the account, trustee resolution.</td>
+</tr>
+<tr>
+<td><code>Entra_Group_Current</code>, <code>Entra_GroupMember_Current</code></td>
+<td>Group expansion.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="pages">Pages</h2>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overview</td>
+<td>Count of shared mailboxes; counts by storage band, activity band, archive yes/no, licensed yes/no; the data dates.</td>
+</tr>
+<tr>
+<td>Mailbox list</td>
+<td>One row per mailbox with the columns below.</td>
+</tr>
+<tr>
+<td>Storage and quota</td>
+<td>Mailboxes sorted by quota percentage; band chart; archive sizes.</td>
+</tr>
+<tr>
+<td>Activity</td>
+<td>Activity band and last activity date; the inactive list.</td>
+</tr>
+<tr>
+<td>Access review</td>
+<td>One row per mailbox, permission type and trustee or person, with access type, nesting level and chain. Filters for type and for unresolved.</td>
+</tr>
+<tr>
+<td>Data dates</td>
+<td>One row per source with its &quot;as of&quot; date (<a href="patterns.html">patterns.md</a>, section 5).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="computed-columns">Computed columns</h2>
+<h3 id="storage-used">Storage used</h3>
+<p>Choose one source per column and say which:</p>
+<ul>
+<li><code>StorageUsedBytes</code> from <code>Exo_MailboxStatistics.TotalItemSizeBytes</code> where <code>Archive = 0</code> (exact, weekly), or</li>
+<li>from <code>Report_MailboxUsageDetail.Storage_Used__Byte_</code> cast to integer (daily, two days old).</li>
+</ul>
+<p><code>StorageUsedGB = StorageUsedBytes / 1073741824.0</code>, rounded to two decimals (1 GB = 1024^3 bytes). Add a <code>StorageSource</code> column. NULL bytes give band <code>No data</code>, never 0.</p>
+<h3 id="storage-band-suggested-default">Storage band (suggested default)</h3>
+<p>Lower bound inclusive, upper bound exclusive. Keep the bounds in setup data (a small table <code>Band_Storage</code> with <code>LowerGB</code>, <code>Label</code>), not in the view text.</p>
+<table>
+<thead>
+<tr>
+<th>From (GB)</th>
+<th>Label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Below 10 GB</td>
+</tr>
+<tr>
+<td>10</td>
+<td>10-20 GB</td>
+</tr>
+<tr>
+<td>20</td>
+<td>20-30 GB</td>
+</tr>
+<tr>
+<td>30</td>
+<td>30-40 GB</td>
+</tr>
+<tr>
+<td>40</td>
+<td>40-45 GB</td>
+</tr>
+<tr>
+<td>45</td>
+<td>45-50 GB</td>
+</tr>
+<tr>
+<td>50</td>
+<td>Over 50 GB</td>
+</tr>
+</tbody>
+</table>
+<p>These bounds are tied to the 50 GB limit that Microsoft documents for an unlicensed shared mailbox (a licensed one can be larger). Check the current limit for your tenant and move the bounds if your limit is different.</p>
+<h3 id="activity-band-suggested-default">Activity band (suggested default)</h3>
+<p>Relative to the report date of the source, not today.</p>
+<table>
+<thead>
+<tr>
+<th>Rule, first match wins</th>
+<th>Label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No row for the mailbox in the activity source</td>
+<td>Not in report</td>
+</tr>
+<tr>
+<td>Last activity is empty</td>
+<td>No activity recorded</td>
+</tr>
+<tr>
+<td>Last activity within 30 days of the report date</td>
+<td>Active (30 days)</td>
+</tr>
+<tr>
+<td>Within 90 days</td>
+<td>Active (90 days)</td>
+</tr>
+<tr>
+<td>Older</td>
+<td>Inactive (over 90 days)</td>
+</tr>
+</tbody>
+</table>
+<p>The activity source is <code>Report_MailboxUsageDetail.Last_Activity_Date</code> or <code>Exo_MailboxStatistics.LastLogonTime</code>. They measure different things; pick one and name it in the column. Check on your tenant what each one records for a mailbox that people reach only through delegation.</p>
+<h3 id="licensed">Licensed</h3>
+<p>&quot;Licensed&quot; has no single meaning. Decide, write the definition on the report page and implement it once (<a href="patterns.html">patterns.md</a>, section 4). Common definitions:</p>
+<ul>
+<li>the mailbox account holds any licence;</li>
+<li>it holds a licence from a list of codes you maintain (for example the ones that give a larger mailbox or an archive);</li>
+<li>it holds a licence in a state without error.</li>
+</ul>
+<p>Implementation: join the mailbox to <code>Entra_User</code> on the object id, then to <code>Entra_UserLicense</code> on <code>UserId</code>, then to <code>Entra_License</code> on <code>SkuId</code>. Test <code>SkuPartNumber</code> by equality against a setup list <code>Licence_Counted(SkuPartNumber)</code>. Do not use <code>LIKE</code> on a joined text (<a href="patterns.html">patterns.md</a>, section 6). Count a user once however many paths assign the licence. Decide whether <code>State</code> values other than <code>Active</code> count, and whether <code>Error</code> other than <code>None</code> disqualifies. A mailbox without any assignment row is <code>No</code>; a mailbox whose account cannot be found in <code>Entra_User</code> is <code>Unknown</code>. The column has three values: <code>Yes</code>, <code>No</code>, <code>Unknown</code>.</p>
+<h3 id="archive">Archive</h3>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HasArchive</code></td>
+<td><code>ArchiveStatus = 'Active'</code> and <code>ArchiveGuid</code> is not NULL and not the all-zero GUID.</td>
+</tr>
+<tr>
+<td><code>ArchiveUsedGB</code></td>
+<td><code>TotalItemSizeBytes</code> of the row with <code>Archive = 1</code>, divided by <code>1073741824.0</code>. NULL when there is no archive or the statistics were not read.</td>
+</tr>
+<tr>
+<td><code>AutoExpanding</code></td>
+<td><code>AutoExpandingArchiveEnabled</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Do not derive the archive size from the <code>TotalItemSize</code> text; that column is not numeric.</p>
+<h3 id="quota-percentage">Quota percentage</h3>
+<p><code>QuotaPercent = StorageUsedBytes * 100.0 / QuotaBytes</code>, rounded to one decimal. Name the denominator in the column title. The usual choices:</p>
+<table>
+<thead>
+<tr>
+<th>Denominator</th>
+<th>Use when you want to know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prohibit send quota</td>
+<td>how close the mailbox is to being blocked from sending</td>
+</tr>
+<tr>
+<td>Issue warning quota</td>
+<td>when the owner starts receiving warnings</td>
+</tr>
+</tbody>
+</table>
+<p>Pick one for the headline column; if you show both, they are two columns. Quota bytes come from <code>Report_MailboxUsageDetail</code> (<code>Prohibit_Send_Quota__Byte_</code>, <code>Issue_Warning_Quota__Byte_</code>) or from the bracketed bytes in <code>Exo_Mailbox.ProhibitSendQuota</code> and <code>IssueWarningQuota</code>. <code>Unlimited</code> or a zero quota gives NULL, not a percentage. Flags <code>NearLimit</code> (suggested default: 80 percent) and <code>VeryNearLimit</code> (90 percent) are thresholds in setup data.</p>
+<h3 id="access-type-nesting-level-chain">Access type, nesting level, chain</h3>
+<p>Build one access list with one row per mailbox, permission type and grantee:</p>
+<table>
+<thead>
+<tr>
+<th>Permission type</th>
+<th>Source rows</th>
+<th>Filter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full Access</td>
+<td><code>Exo_MailboxPermission_Current</code></td>
+<td><code>AccessRights</code> contains <code>FullAccess</code>, <code>Deny = 0</code>, <code>IsInherited = 0</code>, trustee not <code>NT AUTHORITY\SELF</code></td>
+</tr>
+<tr>
+<td>Send As</td>
+<td><code>Exo_RecipientPermission_Current</code></td>
+<td><code>AccessRights</code> contains <code>SendAs</code>, <code>AccessControlType = 'Allow'</code>, trustee not <code>NT AUTHORITY\SELF</code></td>
+</tr>
+<tr>
+<td>Send on Behalf</td>
+<td><code>json_each(Exo_Mailbox.GrantSendOnBehalfTo)</code></td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>For each trustee string run the resolution of <a href="patterns.html">patterns.md</a>, section 1, and keep the outcome. If the resolved object is a group, expand it (section 2). Output columns:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PermissionType</code></td>
+<td><code>FullAccess</code>, <code>SendAs</code>, <code>SendOnBehalf</code></td>
+</tr>
+<tr>
+<td><code>TrusteeRaw</code></td>
+<td>the text as collected</td>
+</tr>
+<tr>
+<td><code>Resolution</code></td>
+<td><code>ObjectId</code>, <code>Upn</code>, <code>Smtp</code>, <code>SamAccountName</code>, <code>RecipientName</code>, <code>Ambiguous</code>, <code>Unresolved</code>, <code>Orphaned</code></td>
+</tr>
+<tr>
+<td><code>GrantedTo</code></td>
+<td>the person, or the group when the group is not expanded</td>
+</tr>
+<tr>
+<td><code>AccessType</code></td>
+<td><code>Direct</code> when the trustee is a person, <code>Group</code> when the person comes through a group</td>
+</tr>
+<tr>
+<td><code>NestingLevel</code></td>
+<td>0 for a direct grant, 1 for a direct member of the granted group, 2 and more below that</td>
+</tr>
+<tr>
+<td><code>ViaGroup</code></td>
+<td>the group that holds the grant</td>
+</tr>
+<tr>
+<td><code>AccessChain</code></td>
+<td><code>Group A &gt; Group B &gt; person</code> for group routes, the person for direct ones</td>
+</tr>
+<tr>
+<td><code>StoppedAtLimit</code></td>
+<td>1 when the expansion hit the depth limit</td>
+</tr>
+</tbody>
+</table>
+<p>A person with a direct grant and a group route to the same mailbox appears in both rows; the report can collapse to the most direct one, but say so. A direct grant to a person that your policy wants to go through a group is a finding, and the policy is yours to define.</p>
+<h3 id="mailboxes-without-access">Mailboxes without access</h3>
+<p>A mailbox is &quot;no access recorded&quot; only when its permission visit is <code>Active</code> and there are no rows left after the filters above. Without a visit row it is &quot;not read&quot;. Either state is listed separately.</p>
+<h2 id="setup-data">Setup data</h2>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage band table</td>
+<td>Band bounds and labels.</td>
+</tr>
+<tr>
+<td>Activity band thresholds</td>
+<td>30 and 90 days, or yours.</td>
+</tr>
+<tr>
+<td>Counted licence codes</td>
+<td>The definition of licensed.</td>
+</tr>
+<tr>
+<td>Quota flag thresholds</td>
+<td>80 and 90 percent, or yours.</td>
+</tr>
+<tr>
+<td>Depth limit for group expansion</td>
+<td>Default 10.</td>
+</tr>
+<tr>
+<td>Names to exclude</td>
+<td>Mailbox names that are not part of the review, if any.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="known-traps">Known traps</h2>
+<ul>
+<li><code>Exo_MailboxPermission</code> and its visit cover shared, room, equipment and scheduling mailboxes. Filter to shared mailboxes in the report, or the review contains rooms.</li>
+<li><code>Exo_RecipientPermission.Identity</code> is not necessarily the UPN. Map it to the mailbox with a tested key; two mailboxes with the same display name break a join on that text.</li>
+<li>The trustee text for Full Access, for Send As and for Send on Behalf have different forms. Resolve each with the same procedure and compare the <code>Resolution</code> counts to see how much is unresolved.</li>
+<li>Inherited Full Access entries and the mailbox's own account are noise in a review; excluding them must be visible on the page.</li>
+<li>A group trustee that is mail-enabled but not in <code>Entra_Group_Current</code>, or a dynamic distribution group, is not expandable. Show it as such.</li>
+<li>Usage-report names can be concealed by a tenant setting; then no row joins.</li>
+<li>The usage report is two days old and the statistics are up to a week old. Do not subtract one from the other.</li>
+<li>Integer division makes every percentage 0 or 100. Use a decimal literal.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>grafana/README.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="grafana-for-mgg-turnkey">Grafana for MGG, turnkey</h1>
+<p>MGG shows its data in Grafana through report packs: <code>reports\&lt;pack&gt;\grafana\*.json</code> or, for a switched pack, <code>reports\&lt;pack&gt;\grafana-generated\*.json</code> (one of the two per pack, see &quot;Generated dashboards&quot; below; every pack with its dashboards; all packs but <code>engine</code> install views, <code>engine</code> is dashboards only). This folder makes a clean
+install automatic: a data source and the dashboards load by themselves when Grafana starts. No tenant is needed to try it: build the invented
+demo store first (<code>tools\New-MggDemoStore.ps1</code>, see <code>docs\demo-store.md</code>; it can also write a config that points at the store, <code>-WriteConfig</code>).</p>
+<h2 id="steps">Steps</h2>
+<ol>
+<li><strong>Install Grafana.</strong> Tested: Grafana OSS 13.4 with <code>frser-sqlite-datasource</code> 4.1.3 on Windows 11. Older Grafana versions have not been tried. Any install works (Windows service, Linux package, container).
+<em>Hardened Windows hosts:</em> endpoint protection (for example Microsoft Defender attack-surface-reduction rules that block executables which are new or not widely used) may refuse to run the Grafana executable from a freshly released zip build with &quot;Access is denied&quot;. Use the signed installer, or a release that has been out for a while, or ask the host's administrator; do not switch the protection off.</li>
+<li><strong>Install the SQLite plugin</strong> <code>frser-sqlite-datasource</code> (tested: 4.1.3):
+<code>grafana cli plugins install frser-sqlite-datasource</code> (container: <code>GF_INSTALL_PLUGINS=frser-sqlite-datasource</code>). Restart Grafana.</li>
+<li><strong>Get a store.</strong> Either the demo store, <code>pwsh -NoProfile -File tools\New-MggDemoStore.ps1</code> (writes <code>demo\mgg-demo.db</code>, about 5 minutes; needs the SQLite driver:
+<code>tools\Restore-Dependencies.ps1</code> first), or your own
+store with the report packs installed (<code>src\Install-MggReport.ps1 -Report &lt;pack&gt;</code>).</li>
+<li><strong>Make the dashboard files</strong> (the dashboards stay single-sourced in <code>reports\</code>; this copies each pack's one set, hand-made or generated, and defaults the data source variable; it prints which set each pack used):
+<code>pwsh -NoProfile -File tools\Export-MggDashboardsForProvisioning.ps1</code></li>
+<li><strong>Drop in the provisioning</strong>: copy <code>grafana\provisioning\datasources\mgg.yaml</code> and <code>grafana\provisioning\dashboards\mgg.yaml</code> into Grafana's
+<code>provisioning\datasources\</code> and <code>provisioning\dashboards\</code> folders, and make the <code>path:</code> in the dashboards file point at the folder from step 4
+(<code>grafana\provisioning\dashboards\files</code>, one sub-folder per pack; it becomes one Grafana folder per pack). The file ships with the Linux path
+<code>/etc/grafana/provisioning/dashboards/files</code>. On Windows write the real path, with forward slashes, for example <code>path: E:/mgg/grafana/provisioning/dashboards/files</code>.</li>
+<li><strong>Set the store path.</strong> Primary way, and the one to use for Grafana as a Windows service: in <code>provisioning\datasources\mgg.yaml</code> replace <code>${MGG_STORE_PATH}</code> with the literal
+path, with forward slashes, for example <code>path: E:/mgg/demo/mgg-demo.db</code>. The account Grafana runs as must be able to read the file.
+The other way is the environment variable <code>MGG_STORE_PATH=&lt;full path of the store file&gt;</code> set in the environment of the Grafana process. Grafana's provisioning page
+says environment variable lookups (<code>$NAME</code> or <code>${NAME}</code>) work in all provisioning configuration. For a Windows service, Grafana's documentation does not say how
+the service gets its environment variables (its Windows page only points to NSSM for running Grafana as a service and does not mention them), so this is <strong>not confirmed</strong>:
+if you use it, set <code>MGG_STORE_PATH</code> as a system environment variable, restart the service, and check on the data source page that the path was filled in. If in doubt, use the literal path.
+Sources: <a href="https://grafana.com/docs/grafana/latest/administration/provisioning/">https://grafana.com/docs/grafana/latest/administration/provisioning/</a>, <a href="https://grafana.com/docs/grafana/latest/setup-grafana/installation/windows/">https://grafana.com/docs/grafana/latest/setup-grafana/installation/windows/</a>.</li>
+<li><strong>Restart Grafana.</strong> Open Dashboards: the folders <code>apps</code>, <code>groups</code>, <code>home</code>, ... are there, and every dashboard opens on the data source <code>MGG</code> with no choice to make.</li>
+</ol>
+<p>Done.</p>
+<p><strong>Point an engine config at the demo store</strong> (to run <code>Invoke-Mgg.ps1 -List</code> or the console on it; Grafana does not need this): copy <code>config\mgg.example.json</code> to <code>config\mgg.json</code>, set
+<code>database</code> to the demo store path, then <code>pwsh -NoProfile -File src\Invoke-Mgg.ps1 -List</code> and <code>pwsh -NoProfile -File src\Start-MggConsole.ps1</code>. Or let the generator do it:
+<code>tools\New-MggDemoStore.ps1 -WriteConfig config\mgg.demo.json</code> (refuses to overwrite without <code>-Force</code>; prints both commands with <code>-ConfigPath</code>). Details: <code>docs\demo-store.md</code>.</p>
+<h2 id="the-settings-that-matter-temp_store2-query_only1-busy_timeout">The settings that matter: <code>temp_store(2)</code>, <code>query_only(1)</code>, <code>busy_timeout</code></h2>
+<p>The SQLite plugin cannot create temporary files. Any heavier query (a sort, a GROUP BY, a join over the kept results, a <code>MATERIALIZED</code> subquery) then fails with
+<strong><code>unable to open database file (14)</code></strong> and the panel shows an error or &quot;No data&quot;. The data source must carry the path option</p>
+<pre><code>_pragma=query_only(1)&amp;_pragma=busy_timeout(10000)&amp;_pragma=temp_store(2)
+</code></pre>
+<ul>
+<li><code>temp_store(2)</code> keeps SQLite's temporary data in memory.</li>
+<li><code>query_only(1)</code> makes the connection unable to change anything: any write is refused by SQLite itself, so Grafana can read the store and nothing else.</li>
+<li><code>busy_timeout(10000)</code> makes a panel wait up to ten seconds for a lock instead of failing at once.</li>
+</ul>
+<p><strong>Why not <code>mode=ro</code>.</strong> The store is a SQLite file in WAL mode while the runner or the console writes it. A connection opened strictly read-only (<code>mode=ro</code>) cannot create the <code>-shm</code> file and cannot run the WAL recovery, so a store whose WAL was left behind (a runner that was stopped) or that has no side files fails with <strong><code>database is locked (261)</code></strong> (SQLITE_BUSY_RECOVERY), and with many panels opening at once they all fail. <code>query_only</code> is an ordinary connection that is told not to write: it can create the side files and recover.
+<strong>What the account needs.</strong> The account Grafana runs as needs <strong>read access to the store file and write (modify) access to the store's FOLDER</strong>, so that SQLite can create and update <code>&lt;store&gt;.db-shm</code> and <code>&lt;store&gt;.db-wal</code> there. That is not a write path for MGG data: <code>query_only</code> refuses every statement that would change the database. Do not give Grafana write access to anything else.
+<strong>What the engine does on its side.</strong> At the end of a runner pass, of an install, of the demo build and when the console exits, the engine folds the WAL into the file and puts the store back to rollback-journal mode (<code>Set-MggStoreAtRest</code>): one self-contained file, no side files, which any reader opens. It does so only when no other process holds the store (it gives up after two seconds, nothing changes). <code>tests\Test-StoreReaders.ps1</code> proves it with the engine's own driver: six processes at once of each kind (<code>mode=ro</code>, <code>query_only</code>), no other process holding the store, right after a demo build and after a runner pass, while a writer holds the store open, and after a writer was killed: no &quot;locked&quot;, no write possible. <strong>What it cannot show:</strong> the Go SQLite driver inside the Grafana plugin may differ from the driver of the engine; the tester has to confirm it in a real Grafana.
+<strong>Do not use <code>immutable=1</code></strong> for a store that a runner writes to: it switches the file locking off and can return wrong results while the file changes. It is fine for a <strong>read-only copy</strong> of the store that nothing writes (an archive, a demo copy).</p>
+<p><code>provisioning\datasources\mgg.yaml</code> has the option. If you create the data source by hand, put the same text into <strong>Path options</strong> and <code>file:</code> into <strong>Path prefix</strong>. More in <code>docs\grafana-licences.md</code>.
+<strong>Measured result behind these settings.</strong> On a Grafana 13.4.0 (plugin 4.1.3, SQLite 3.54.1), 74 dashboards and 915 panel queries per pass, the old setting (<code>mode=ro</code>, no busy timeout) gave 45 to 62 &quot;database is locked (261)&quot; errors per pass on an idle store, during a live reinstall loop and after a killed writer; the settings above gave zero lock errors in every case, first paint was not slower, and the plugin honours <code>busy_timeout</code> (a reader waited 5.1 s for an exclusive holder and succeeded).
+<strong>The store folder must be writable by the Grafana service account even for read-only use:</strong> the first query creates an empty <code>&lt;store&gt;.db-wal</code> and a <code>&lt;store&gt;.db-shm</code> there (measured: this happens with <code>mode=ro</code> too). <code>query_only(1)</code> is what keeps Grafana from changing any data, not the folder permission.
+<strong>Auto-refresh.</strong> With every dashboard open at a refresh of 10 s while a runner pass was running, queries took up to 21 s and each refresh cancelled its own unfinished queries. Do not set auto-refresh below 1 minute while a pass runs (the shipped dashboards ship with auto-refresh off: none refreshes by itself, so none is raised).</p>
+<h2 id="what-a-real-grafana-has-confirmed-and-what-not">What a real Grafana has confirmed (and what not)</h2>
+<p><strong>The data source brings its own SQLite.</strong> The plugin carries its own SQLite library (3.54.1 in plugin 4.1.3), not the one the engine's driver carries (3.46.1), and a version expands a common table expression or view again at every mention, so a view that mentions a heavy one many times can be refused with &quot;VIEWs and/or subqueries nested too deep&quot; there while it runs on the engine's. The views are therefore tested on 3.54.1: <code>tools\Test-MggViewsOnSqlite.ps1 -Store &lt;store&gt; -SqliteCli &lt;sqlite3.exe&gt;</code> runs every view of a store through a given command line, and <code>tests\Test-ViewsOnSqlite.ps1</code> does it for the command line named by the environment variable <code>MGG_SQLITE_CLI</code> (skipped when it is not set). On the demo store every view runs on 3.54.1 except seven <code>__src</code> views, which are the sources of kept tables that the engine builds on its own SQLite and no panel reads.</p>
+<p>Confirmed by an independent tester in Grafana OSS 13.4 with the plugin 4.1.3: the <strong>All</strong> selection works on the seven affected dashboards in 22 page states; the <strong>footer</strong> is visible on all 74 dashboards; <strong>value mappings</strong> apply on the category axis of a bar chart. Not confirmed there yet: the data source options above against <code>database is locked (261)</code> (proved with the engine's own driver in <code>tests\Test-StoreReaders.ps1</code>; the Go driver of the plugin may differ), and the two panels that failed with <code>VIEWs and/or subqueries nested too deep</code> (apps Overview, Needs attention; licences Reclaim, Two licences of one family): the views they read (<code>App_HighPrivilege</code>, <code>Licence_Product</code>, <code>Licence_FamilyOverlap</code>) are kept tables now. The cause was measured on a Grafana: SQLite 3.54.1 inside the plugin raises that message when one statement reaches 1000 cursors while CTEs are expanded (a cursor budget, not view depth; 3.46.1, 3.49.1 and 3.55.0 run the same SQL). The dashboard tests therefore enforce a cursor budget per panel query (<code>tools\lib\ViewDepth.ps1</code>, <code>MaxPanelCursors</code> = 320 in the final plan of the engine's driver; <code>tools\Get-MggPanelCursors.ps1</code> lists panels and views by cursors), and a heavy view becomes a kept table. The view-depth number (<code>MaxViewDepth</code>) stays as a second, coarse guard.</p>
+<h2 id="the-manual-way-api-import">The manual way (API import)</h2>
+<p>If you prefer not to provision, create the data source yourself (path options as above), then push the dashboards through the Grafana HTTP API with a
+service account token (role Editor or Admin) kept in a file:</p>
+<pre><code>pwsh -NoProfile -File tools\Import-MggDashboards.ps1 -TokenFile C:\secure\grafana-token.txt [-Report apps,groups] [-Folder 'Governance']
+</code></pre>
+<p>Each dashboard's <strong>Data source</strong> variable is then picked at the top of the page (the choice travels to the other pages through the link strip).</p>
+<h2 id="check-that-every-panel-runs">Check that every panel runs</h2>
+<p><code>tools\Test-MggDashboardQueries.ps1 -TokenFile &lt;file&gt; -Database demo\mgg-demo.db -CreateTempDataSource</code> runs every panel query of every pack through Grafana against a
+temporary data source (created and deleted by the script) and prints, per pack, the panel x variable-state pairs run, failing and returning no rows. Every panel runs once for each state of its
+variables: the saved default, All, one value, two values (multi-value variables), and for each variable that has All: All with the others on one value, and one value with the others on All.
+Without Grafana: <code>-Local -Database demo\mgg-demo.db</code> runs the same queries straight on the file. The tool interpolates exactly as Grafana does (see below), so what it reports is what Grafana would send.</p>
+<h2 id="variables-and-all-the-one-pattern">Variables and &quot;All&quot; (the one pattern)</h2>
+<p>Grafana puts a custom all value into the query <strong>as it is</strong>, without the format and without quotes; without a custom all value, All becomes every option, formatted (<code>${v:sqlstring}</code> quotes each value).
+So in these dashboards:</p>
+<ul>
+<li>a variable normally has <strong>no</strong> custom all value and is used as <code>Col IN (${v:sqlstring})</code>;</li>
+<li>where All must mean &quot;no filter&quot; (long or cut-off option lists) the all value is exactly <code>'*'</code> <strong>with the quotes</strong>, and every use is <code>('*' IN (${v:sqlstring}) OR Col IN (${v:sqlstring}))</code>,
+which Grafana sends as <code>('*' IN ('*') OR Col IN ('*'))</code>.</li>
+</ul>
+<p>A bare <code>*</code> as all value is a syntax error in Grafana. Details and the reasons: <code>docs\dashboard-writing.md</code>; checked by <code>tests\Test-GrafanaStates.ps1</code>.</p>
+<h2 id="what-every-dashboard-shows-the-same-way-rules-kept-by-toolslibdashboardrules.ps1">What every dashboard shows the same way (rules kept by <code>tools\lib\DashboardRules.ps1</code>)</h2>
+<ul>
+<li><strong>Colours.</strong> Green is good or healthy, amber needs a look, red is failing or short, blue (or another neutral colour) is a plain count or money, grey is no data. Nothing is green for waste, for a negative value or for a failure. The first page of every pack says so in its description.</li>
+<li><strong>No data is never &quot;all clear&quot;.</strong> A stat that has no row, or a null, reads in words (&quot;no data&quot;, &quot;not loaded yet&quot;, &quot;choose a room above&quot;) on grey, never as a green 0. A green base colour is only for a count that should be 0 (a step above it turns amber or red) or for a count of healthy things (listed in the rule with the reason).</li>
+<li><strong>Rounding does not lie.</strong> Shares and gauges show one decimal with the unit percent, a share that is not full never shows 100 (the SQL rounds down), percent axes run 0 to 100, charts of whole numbers have no decimals, durations carry their unit.</li>
+<li><strong>Storage</strong> is counted in GiB (1073741824 bytes) and labelled GiB wherever a dashboard divides; Grafana's own bytes unit also reads GiB. <strong>Money</strong> carries the currency from the price data.</li>
+<li><strong>Tables</strong> are as high as their rows. A table longer than 20 rows ends with a line &quot;Showing the first N of M rows&quot; (or &quot;All M rows, scroll for the rest&quot;).</li>
+<li><strong>Data as of</strong> has three fields: the oldest last-complete END time among the feeds the page reads, the newest, and the feed that sets the oldest. The feed list is typed in the query and checked by the tests against the landing tables the page's views read (<code>FeedTable</code>). Home counts every enabled feed; the engine pages the feeds that made calls.</li>
+<li><strong>Readable names.</strong> Enum names, template ids and rule codes are shown as words (value mappings from <code>tools\lib\readable-names.json</code>, rule Titles from <code>&lt;Pack&gt;_Rule</code>, product names from <code>Licence_Product</code>).</li>
+</ul>
+<h2 id="generated-dashboards">Generated dashboards</h2>
+<p><strong>How a pack's dashboards are chosen.</strong> Which dashboards a pack has is decided in one place (<code>src\lib\Mgg.PackDashboards.ps1</code>): the JSON in <code>reports\&lt;pack&gt;\grafana-generated\</code> when that pack is switched, otherwise the JSON in <code>reports\&lt;pack&gt;\grafana\</code>; never both, because two sets would answer the same question with different numbers. A pack is switched when its hand-made <code>grafana</code> folder is gone (or holds no JSON); while both folders exist the hand-made set is used, the other is ignored, and every tool prints a NOTE saying so. The export, the import, the footer updater, the console and the tests all follow that rule.</p>
+<p><code>tools\New-MggGrafanaDashboards.ps1 -PagesPath reports\&lt;pack&gt;\&lt;pack&gt;.pages.psd1 -StorePath &lt;store&gt;</code> writes one dashboard per page of a pack's page definition (<code>docs\page-definition.md</code>) into <code>reports\&lt;pack&gt;\grafana-generated\</code> (files <code>&lt;pack&gt;-&lt;topic&gt;.json</code>, uids <code>mggp_&lt;pack&gt;_&lt;topic&gt;</code>, never the <code>mgg-...</code> uid of a hand-built dashboard; two pages of one run that would get the same uid stop the generator; tag <code>mgg-generated</code>). They are not hand-built and follow the same writing rules (<code>docs\dashboard-writing.md</code>). A pack whose views are not in the store yet (the licences pack waits for its status and verdict views) is not generated; the generator says which views it waits for.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

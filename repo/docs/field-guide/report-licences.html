@@ -1,0 +1,307 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/field-guide/report-licences.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="report-pack-licences">Report pack: licences</h1>
+<p>A specification you can implement as views on the landing tables. Field sources are in <a href="data-mapping.html">data-mapping.md</a>; the techniques are in <a href="patterns.html">patterns.md</a>. Splitting the report by department, company or any other organisational unit is a dimension: see <a href="../dimension-rules.html">docs\dimension-rules.md</a>.</p>
+<h2 id="questions-the-report-answers">Questions the report answers</h2>
+<ol>
+<li>How many units of each licence does the tenant hold, how many are used, how many are left?</li>
+<li>Who holds each licence?</li>
+<li>How was each licence assigned: directly or through a group, and which group?</li>
+<li>Which assignments have an error?</li>
+<li>Which assigned licences are on accounts that are disabled?</li>
+<li>Which users hold the same licence through several paths?</li>
+<li>Which direct assignments exist where your policy wants group-based licensing?</li>
+</ol>
+<h2 id="inputs">Inputs</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Entra_License_Current</code></td>
+<td>The licences the tenant owns, units bought and used.</td>
+</tr>
+<tr>
+<td><code>Entra_UserLicense_Current</code></td>
+<td>One row per user, licence and assignment path.</td>
+</tr>
+<tr>
+<td><code>Entra_User_Current</code></td>
+<td>The user's account state, UPN, department and so on.</td>
+</tr>
+<tr>
+<td><code>Entra_Group_Current</code>, <code>Entra_GroupMember_Current</code></td>
+<td>Names of licensing groups, group size.</td>
+</tr>
+<tr>
+<td>Group assigned licences (not collected yet)</td>
+<td>Which licences a group grants and which plans it disables. Add <code>assignedLicenses</code> to the <code>$select</code> of the groups feed.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="pages">Pages</h2>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pool</td>
+<td>One row per licence: bought, used, available, status.</td>
+</tr>
+<tr>
+<td>Holders</td>
+<td>One row per user and licence, with the assignment path.</td>
+</tr>
+<tr>
+<td>Errors</td>
+<td>Assignments with a state or error to fix.</td>
+</tr>
+<tr>
+<td>Governance</td>
+<td>Direct assignments, duplicates, disabled accounts.</td>
+</tr>
+<tr>
+<td>Groups</td>
+<td>One row per licensing group: licences, member count.</td>
+</tr>
+<tr>
+<td>Data dates</td>
+<td>Source dates (<a href="patterns.html">patterns.md</a>, section 5).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="computed-columns">Computed columns</h2>
+<h3 id="pool">Pool</h3>
+<p>From <code>Entra_License_Current</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LicenceCode</code></td>
+<td><code>SkuPartNumber</code></td>
+</tr>
+<tr>
+<td><code>Enabled</code></td>
+<td><code>json_extract(PrepaidUnits, '$.enabled')</code></td>
+</tr>
+<tr>
+<td><code>Suspended</code>, <code>Warning</code>, <code>LockedOut</code></td>
+<td>the other keys of <code>PrepaidUnits</code></td>
+</tr>
+<tr>
+<td><code>Consumed</code></td>
+<td><code>ConsumedUnits</code></td>
+</tr>
+<tr>
+<td><code>Available</code></td>
+<td><code>Enabled - Consumed</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>Available</code> is the only pool figure this guide defines. A &quot;purchased total&quot; that adds suspended and warning units, a utilisation percentage, or a warning threshold are choices; if you add them, name them and write the definition (<a href="patterns.html">patterns.md</a>, section 4). Check on your tenant whether <code>ConsumedUnits</code> includes units on suspended subscriptions before you put <code>Enabled + Suspended + Warning</code> in a denominator. A negative <code>Available</code> is a real state (more used than paid) and must show as negative.</p>
+<p>Filter <code>AppliesTo = 'User'</code> for per-user licences; company-level SKUs are not assigned to users. Friendly names are not in the API: keep a setup table <code>Licence_Name(SkuPartNumber, Name)</code> and fall back to the part number, or to the <code>SkuId</code> text when the SKU is not in the pool list.</p>
+<p>Pool history needs your own daily copy. The engine prunes old loads after <code>runner.keepDays</code>; the <code>_Current</code> view only shows the newest. Write one row per licence per day into a table of yours if you need a trend. For a weekly trend use the last date of each week. State the week start you use.</p>
+<h3 id="holder-rows">Holder rows</h3>
+<p>Join <code>Entra_UserLicense_Current</code> to <code>Entra_License_Current</code> on <code>SkuId</code>, and to <code>Entra_User_Current</code> on <code>UserId</code>, all lower-cased. Use left joins from the assignment so a user or SKU that is missing from the directory stays visible; show the SKU as its GUID text when the code is unknown.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AssignmentPath</code></td>
+<td><code>Direct</code> when <code>AssignedByGroup</code> is NULL, empty or the all-zero GUID; otherwise <code>Group</code></td>
+</tr>
+<tr>
+<td><code>AssigningGroup</code></td>
+<td><code>Entra_Group.DisplayName</code> where <code>Id = AssignedByGroup</code>; the id text if the group is not found</td>
+</tr>
+<tr>
+<td><code>State</code>, <code>Error</code></td>
+<td>as collected; <code>Error</code> of <code>None</code> or empty is &quot;no error&quot;</td>
+</tr>
+<tr>
+<td><code>AccountEnabled</code></td>
+<td><code>Entra_User.AccountEnabled</code></td>
+</tr>
+</tbody>
+</table>
+<p>Rows built from <code>assignedLicenses</code> (when the user had no assignment states) have <code>State</code>, <code>Error</code> and <code>AssignedByGroup</code> NULL. Their path is unknown: the collector cannot tell direct from group there. Show them as <code>Unknown path</code>, not as <code>Direct</code>, or you create phantom direct assignments. Count <code>State IS NULL</code> rows on the data-dates page.</p>
+<h3 id="counting-licensed-users">Counting licensed users</h3>
+<p>&quot;Licensed&quot; needs a definition: any licence, a paid one, one from a counted list. The usual approach is a setup list <code>Licence_Counted(SkuPartNumber)</code> and:</p>
+<pre><code class="language-sql">SELECT count(DISTINCT lower(ul.UserId))
+FROM Entra_UserLicense_Current ul
+JOIN Entra_License_Current l ON lower(l.SkuId) = lower(ul.SkuId)
+JOIN Licence_Counted c ON c.SkuPartNumber = l.SkuPartNumber
+WHERE ul.State IN ('Active', 'ActiveWithError') OR ul.State IS NULL;   -- your choice, write it down
+</code></pre>
+<p>Decide which states count: an assignment in error may or may not hold a seat. If the counted list is empty, report &quot;definition missing&quot;, not 0 and not everyone. Count users, not rows: one user with the same licence through two paths is one licensed user.</p>
+<h3 id="free-trial-and-self-service-licences">Free, trial and self-service licences</h3>
+<p>Many tenants hold licences that should not appear in cost or governance counts (free, trial, self-service sign-up, deprecated). Put them in a setup table with the match kind: exact code, prefix, or suffix. Compare exact codes by equality; for prefix and suffix use <code>LIKE</code> with the underscore escaped (<a href="patterns.html">patterns.md</a>, section 6). The list is data you review, not a condition in a view.</p>
+<h3 id="assignment-errors">Assignment errors</h3>
+<p>Rows where <code>Error</code> is not NULL, not empty and not <code>None</code>, or <code>State</code> is <code>Error</code> or <code>ActiveWithError</code>. Columns: user, licence, state, error, assigning group, direct or group, last updated. Error values include count, dependency, mutual-exclusion, usage-location and uniqueness violations. The usual first fix for a usage-location error is setting <code>Entra_User.UsageLocation</code>.</p>
+<h3 id="direct-assignments">Direct assignments</h3>
+<p>Direct rows are holder rows with <code>AssignmentPath = 'Direct'</code>, restricted to the licences your policy covers (setup list). They are the &quot;licence outside a group&quot; finding. Group membership is not the same as a licence: the licence arrives through the group assignment, so check <code>AssignedByGroup</code>, not membership.</p>
+<h3 id="duplicates-and-disabled-accounts">Duplicates and disabled accounts</h3>
+<ul>
+<li>Same licence through several paths: <code>count(*) &gt; 1</code> per user and <code>SkuId</code>. Show the paths (<code>Direct</code>, group names). Direct plus group is the normal state during a migration to group-based licensing.</li>
+<li>Seat held by a disabled account: <code>AccountEnabled = 0</code> and a counted licence. Decide whether to exclude shared and resource mailboxes, which are often disabled by design and may hold a licence on purpose.</li>
+</ul>
+<h3 id="licensing-groups">Licensing groups</h3>
+<p>Needs the group's <code>assignedLicenses</code> (not collected yet). With it:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GroupName</code></td>
+<td><code>DisplayName</code></td>
+</tr>
+<tr>
+<td><code>MembershipType</code></td>
+<td><code>Dynamic</code> when <code>GroupTypes</code> contains <code>DynamicMembership</code>, otherwise <code>Assigned</code></td>
+</tr>
+<tr>
+<td><code>Licences</code></td>
+<td>codes of the licences the group assigns, from the group's list, joined to <code>Entra_License</code> on <code>SkuId</code></td>
+</tr>
+<tr>
+<td><code>DisabledPlans</code></td>
+<td>plan ids the group turns off</td>
+</tr>
+<tr>
+<td><code>MemberCount</code></td>
+<td>direct members from <code>Entra_GroupMember_Current</code>; state that nested groups are not counted, or expand them (<a href="patterns.html">patterns.md</a>, section 2)</td>
+</tr>
+</tbody>
+</table>
+<p>Check Microsoft's current documentation on whether members of a nested group receive a group-assigned licence before you count nested members as licensed.</p>
+<h3 id="monitoring-group-based-licensing">Monitoring group-based licensing</h3>
+<p>Per licence, with the rule &quot;given only through groups, members equal consumed; any gap is the finding&quot;: count distinct people, not rows. A person holds a unit when one of their assignments of the licence uses one (state <code>Error</code> uses none; <code>ActiveWithError</code> does). Split the holders by route in an order that does not overlap: direct and group, direct only, through a listed licensing group, through a group that is not on the list. Their sum is <em>explained</em>; consumed minus explained is <em>unexplained</em>, signed and shown. Beside it: members of the licensing groups that hold no unit by any route (split into failed assignments and no assignment yet) and holders who are not members now. When the pool is empty Entra ID removes no licence from anyone: holders keep theirs, new members get none and their assignment is in error.</p>
+<p><code>Members</code> of a group means direct members that are users (enabled and disabled, members and guests). Nested groups are not licensed through the outer group and the collector does not land their members; count devices, service principals and nested groups in their own columns. Utilisation is <code>consumed / purchased</code> rounded down, never up to 100. Growth is the least-squares slope of consumed units over the loads in a window; say how many loads and how many days it rests on, and give no projection below a minimum of each. Run-out after reclaim uses only the seats that are certain to be freed. Names of products are a mapping you keep: the licence call has none. Views: <code>Licence_Reconcile</code>, <code>Licence_Projection</code>, <code>Licence_GroupHistory</code>, <code>Licence_Product</code>, <code>Licence_ActionEntity</code> (<code>docs\grafana-licences.md</code>).</p>
+<h3 id="status-and-verdict">Status and verdict</h3>
+<p>Four views say in words what to look at first, so that every front end shows the same sentence. A front end shows <code>Sentence</code> as it is, maps <code>State</code> to its own colour and never recomputes a sentence or a state. The shape is described in <code>docs\reports.md</code>, &quot;Status and verdict views&quot;.</p>
+<p>State keywords (a closed set): <code>good</code>, <code>warn</code>, <code>crit</code>, <code>neutral</code>.</p>
+<p><code>Licence_Verdict</code>: <code>Pack</code>, <code>Verdict</code>, <code>Sentence</code>, <code>State</code>, <code>Ord</code>, and the figures the sentence is made from (<code>Product</code>, <code>RunOutDate</code>, <code>WeeksToRunOut</code>, <code>UnitsToBuy3M</code>, <code>Cost3M</code>, <code>Currency</code>, <code>CertainSeats</code>, <code>DaysGainedByReclaim</code> for <code>runway</code>; <code>MembersWithoutLicence</code>, <code>LicensedNotMember</code>, <code>Unexplained</code>, <code>LicencesWithRemainder</code> for <code>group-licensing</code>).</p>
+<ul>
+<li><code>runway</code>: a pool that is full now (utilisation at or above <code>RunwayFullPercent</code>, default 100) is the most urgent case whatever its dates, so full pools lead: &quot;Contoso Compliance add-on is full now: 50 of 50 units consumed, and groups ask for 63.&quot; (the demand clause only when groups ask for more than is purchased); several: &quot;2 licences are full now: A and B.&quot; (the three most over-demanded, then &quot;and 2 more&quot;). Then, when a pool that is not full has a run-out date, a second sentence: &quot;Next: Microsoft Teams Phone Standard runs out Wednesday 6 January 2027, 1.9 weeks away at the current growth. To last three more months: buy 54 units (4,752 EUR). No certain seat to take back on this licence.&quot; Without a full pool the verdict is that sentence with &quot;runs out first:&quot;. The earliest <code>RunOutDate</code> decides (the product first in alphabetical order when several share it). State <code>crit</code> when a pool is full, else that licence's <code>RunwayStateKey</code>. &quot;Three more months&quot; is the 3M horizon of <code>UnitsToBuy3M</code> and <code>Cost3M</code> (13 weeks). With nothing full and no run-out date: &quot;No licence has a run-out date. The per-licence list says why.&quot; (<code>neutral</code>). Figures: the licence named after &quot;runs out&quot; and <code>FullLicences</code> (how many are full now).</li>
+<li><code>group-licensing</code>: &quot;No mismatch found between group membership and licences.&quot; (<code>good</code>) when nothing is missing, nothing is held without membership and no licence has an unexplained remainder (direct-only holders are not part of this check, so it does not say &quot;equals&quot;); otherwise <code>warn</code>: &quot;Group membership and licences do not match: 3 group memberships without the licence the group gives, 2 licences held through a group the holder is not in, 5 units unexplained.&quot; The first two numbers are pairs of a person and a licence, summed per licence, so a person who lacks two licences counts twice; distinct people would need the member rows of every licence (the heavy part of <code>Licence_Reconcile</code>), so they are not offered. A plus and a minus remainder do not cancel into &quot;all fine&quot;: when the sum is 0 but some licence has a remainder, the last clause reads &quot;2 licences have an unexplained remainder that cancels out in total&quot;.</li>
+</ul>
+<p><code>Licence_Status</code>: one row per topic, once each, nineteen topics: <code>briefing</code> (1), <code>overview</code> (2), <code>actions</code> (3), <code>unused</code> (4), <code>runway</code> (5), <code>subscriptions</code> (6), <code>unexplained</code> (7), <code>assignment-errors</code> (8), <code>reclaim</code> (9), <code>overlap</code> (10), <code>seats-without-entity</code> (11), <code>guests-free-trial</code> (12), <code>direct-or-group</code> (13), <code>baseline</code> (14), <code>changes</code> (15), <code>do-not-delete</code> (16), <code>rules-and-settings</code> (17), <code>data-age</code> (18), <code>people</code> (19). The topics added last: <code>subscriptions</code> (&quot;2 subscriptions suspended or ended&quot; <code>crit</code>, else &quot;1 subscription is in a grace period&quot; <code>warn</code>, else &quot;1 trial ends within 90 days&quot; <code>warn</code>, else &quot;3 subscriptions have their next lifecycle date within 90 days&quot; or &quot;No subscription has a lifecycle date within 90 days&quot; <code>neutral</code>; &quot;Subscription dates not collected&quot; <code>neutral</code> until the feed has loaded), <code>assignment-errors</code> (&quot;1 assignment error on 1 person&quot;, the rows and distinct people of <code>Licence_AssignmentError</code>), <code>overlap</code> (&quot;1 person holds two licences of one family, 5 EUR per year&quot;, from <code>Licence_FamilyOverlap</code>), <code>guests-free-trial</code> (&quot;1 guest seat, 3 trial seats&quot;: seats of guests; seats of licences with a trial subscription or the class Trial; the column <code>TrialSeats</code>), <code>direct-or-group</code> (&quot;9 of 12 seats assigned directly (75.0%)&quot;, seats with <code>HasDirectPath</code>), <code>baseline</code> (&quot;7 people are missing a licence their baseline expects&quot;, &quot;Nobody is missing a baseline licence&quot;, &quot;No baseline is set&quot;; distinct people with a Missing row of <code>Licence_Drift</code>; <code>Figure</code> is that count, the column <code>ExtraPaidPeople</code> the people who hold a paid licence the baseline does not expect, Free and Trial classes left out via <code>IsNoise</code>), <code>changes</code> (&quot;2 seat changes since the previous load&quot;, the rows of <code>Licence_UserChange</code>; &quot;Seat changes need two loads&quot; without a figure before the second load). <code>briefing</code> counts the states of all the other topics (never itself): &quot;1 topic needs action today, 2 to watch&quot; (<code>crit</code> counts as action, <code>warn</code> as watch; neutral and good rows do not count); its state is the worst of them, <code>Figure</code> the number needing action; &quot;Nothing needs action&quot; when there is none. <code>overview</code> is &quot;3,655 of 6,183 units consumed (59.1%)&quot; over the licences of the pool (<code>Licence_Pool</code>) with fewer purchased units than the setting <code>UnlimitedUnits</code> (default 1,000,000); free offers with a nominal million units are left out of both numbers and the sentence says so (&quot;...; 1 free offer with unlimited units not counted&quot;; the column <code>UnlimitedLicences</code> holds the count). The percent is rounded down, <code>neutral</code>. <code>rules-and-settings</code> is &quot;22 of 24 rules on, 1 setting changed from default&quot; (<code>Licence_Setting</code> and <code>Licence_TextSetting</code> both carry <code>Source</code>, so a changed value can be told from a default), neutral, <code>Figure</code> the rules on. <code>data-age</code> repeats <code>Licence_PackStatus</code>: &quot;1 of 5 sources not fresh&quot; or &quot;All 5 sources fresh&quot;. There is no <code>indicators</code> topic: the licences pack has no notion of inputs collected or not (nothing like <code>App_Coverage</code> of the apps pack) and none is invented. Columns <code>Pack</code>, <code>Topic</code>, <code>Title</code>, <code>Sentence</code>, <code>State</code>, <code>Figure</code>, <code>Unit</code>, <code>Ord</code>, and <code>Note</code> (runway: &quot;red inside 4 weeks or full, amber inside 13&quot;, numbers from the settings), <code>UnmappedSeats</code>, <code>UnknownSeats</code> (seats without an entity, split), <code>NeedDecision</code> (do-not-delete entries whose <code>Signal</code> is not <code>OK</code>), <code>RemainderLicences</code> (unexplained), <code>UnlimitedLicences</code> (overview), <code>SettingsChanged</code> (rules-and-settings). <code>unused</code> and <code>reclaim</code> are money: with more than one currency the sentence lists one amount per currency and <code>Figure</code> is NULL; <code>reclaim</code> counts the certain saving only, never the check-first value. Money that leaves seats out says so: &quot;500 EUR certain per year; 1 seat without a price not counted&quot; and &quot;73,144 EUR unused per year; 12 units without a price not counted&quot; (the column <code>NotPriced</code> holds the count; free and trial licences need no price and are not counted, nor are licences with <code>UnlimitedUnits</code> or more purchased). The runway topic says &quot;2 pools full now&quot; first (<code>Figure</code> = pools full, <code>RunwayWeeks</code> = the weeks of the earliest run-out of the others).</p>
+<p><code>Licence_PackStatus</code>: one row: <code>OldestCompleteUtc</code>, <code>OldestFeed</code>, <code>NewestCompleteUtc</code> (the END of the newest complete load of each feed: <code>Mgg_PackFreshness</code> only has the start, so the end comes from <code>Feed_Freshness</code>), <code>FeedCount</code>, <code>FeedsNotFresh</code>, <code>FeedsNeverCompleted</code> (feeds with no complete load at all, named in the sentence: &quot;1 source never loaded: exo-mailboxes. Oldest loaded source: graph-licenses, 2026-12-01 10:05 UTC. 2 of 5 sources are not fresh.&quot;), <code>DataAsOfSentence</code> (&quot;Oldest source: graph-licenses, 2026-12-01 10:05 UTC. 1 of 5 sources is not fresh.&quot;), <code>Currencies</code> (the currencies of the usable price rows), <code>MoneyNote</code> (&quot;Money in EUR at price table prices&quot;; without a usable price it says that no prices are loaded), <code>PriceRowsNoCurrency</code> and <code>PriceRowsNote</code> (a price row with no currency is not used: the licence counts as not priced, and the note says how many rows were left out, &quot;2 price rows without a currency left out, not used&quot;; empty text at 0). <code>Licence_PriceRow</code> has one row per licence with a usable price and is empty while there is none (pages point their price-list need at it). <code>CountedInPool</code> (1 or 0, before <code>Class</code>) in <code>Licence_PoolHistory</code>, <code>Licence_PoolChange</code> (last column) and <code>Licence_Cost</code> is 0 for a licence with <code>UnlimitedUnits</code> purchased units or more (<code>Licence_PoolRule</code>), the rule of the overview sentence. <code>Licence_Projection</code> and the not-priced figure of <code>Licence_Status</code> read <code>UnlimitedUnits</code> from <code>Licence_PoolRule</code> too (one place for the rule). <code>Licence_PoolChangeCounted</code> and <code>Licence_PoolHistoryCounted</code> are the rows of <code>Licence_PoolChange</code> and <code>Licence_PoolHistory</code> with <code>CountedInPool = 1</code>, the same columns in the same order, so that a page chart of the counted pools needs no condition of its own.</p>
+<p product="" ProjectionState="" StateDetail="" p="" consumed="" purchased="" demand=""><code>Licence_Projection</code> has four more columns, at the end: <code>RunwayStateKey</code> (the keyword) and <code>RunwayState</code> (the word <code>Critical</code>, <code>Watch</code>, <code>No date</code>, <code>Healthy</code>; NULL when the licence has no purchased units), <code>RunwaySentence</code> (the per-licence sentence: the same template as the verdict, &quot; runs out: ...&quot;; &quot;No run-out date for this licence. : .&quot; without a date) and <code>Cost3MText</code> (&quot;1,234 EUR&quot;, &quot;no price&quot;, or NULL). Two more columns follow them: <code>DemandUnits</code> (<code>Licence_Demand.Demand</code>) and <code>IsFull</code> (1 at or above <code>RunwayFullPercent</code>). A full pool's <code>RunwaySentence</code> is &quot; is full now:  of  units consumed[, and groups ask for ].&quot;, followed by the buy and reclaim part when the 3M figures exist; it never repeats the projection's own state text, which can say that the pool lasts for years.</p>
+<p>The rule for the licence state: <code>Critical</code> when <code>UtilisationPercent</code> is at or above <code>RunwayFullPercent</code> or <code>WeeksToRunOut</code> is under <code>RunwayCriticalWeeks</code>; else <code>Watch</code> when under <code>RunwayWatchWeeks</code>; else <code>No date</code> when there is no run-out date; else <code>Healthy</code>.</p>
+<p>Settings (<code>Licence_Setting</code>, <code>setup-tables\LicenceSetting.csv</code>): <code>RunwayCriticalWeeks</code> 4, <code>RunwayWatchWeeks</code> 13, <code>RunwayFullPercent</code> 100, <code>ActionsUrgentPriority</code> 1 (open actions with this priority or a smaller number are the urgent ones).</p>
+<p><code>Licence_WhatIf</code>: for a front end that cannot recalculate per ticked account. One row per <code>EntityLabel</code>, <code>ProductName</code>, <code>DecisionClass</code> and <code>Currency</code>, with <code>Accounts</code> (distinct people), <code>Seats</code> and <code>YearlyCost</code>. <code>DecisionClass</code> is the person's most certain decision over all their reclaim rows (<code>1 Certain</code>, <code>2 Check first</code>, <code>3 Attention</code>, <code>Kept</code>, <code>Tidy-up</code>) or <code>No reclaim signal</code>. &quot;Before&quot; is the sum over all classes, &quot;removed&quot; the sum over the class chosen. Never add the classes of different decision kinds as one saving: only <code>1 Certain</code> is a saving, and the class is the person's, repeated on each of their seats.</p>
+<h3 id="subscriptions-what-is-bought-and-when-it-moves-on">Subscriptions: what is bought and when it moves on</h3>
+<p>The feed <code>graph-subscriptions</code> (Microsoft Graph v1.0, <code>GET /directory/subscriptions</code>, resource companySubscription; built and tested offline, not yet run against a tenant) lands every property: id, commerceSubscriptionId, createdDateTime, isTrial, nextLifecycleDateTime, ownerId, ownerTenantId, ownerType, serviceStatus, skuId, skuPartNumber, status (Enabled, Deleted, Suspended, Warning, LockedOut) and totalLicenses. Microsoft's pages: <a href="https://learn.microsoft.com/en-us/graph/api/directory-list-subscriptions?view=graph-rest-1.0">https://learn.microsoft.com/en-us/graph/api/directory-list-subscriptions?view=graph-rest-1.0</a> and <a href="https://learn.microsoft.com/en-us/graph/api/resources/companysubscription?view=graph-rest-1.0">https://learn.microsoft.com/en-us/graph/api/resources/companysubscription?view=graph-rest-1.0</a> (checked 24 December 2026). The least privileged read permission is <code>Organization.Read.All</code> (application and delegated); <code>Directory.Read.All</code> also works. The licence collectors ask for <code>LicenseAssignment.Read.All</code> or <code>Directory.Read.All</code>: an app that holds <code>Directory.Read.All</code> is enough, one that holds only <code>LicenseAssignment.Read.All</code> needs <code>Organization.Read.All</code> added. v1.0 has the endpoint; no beta is needed.</p>
+<p><code>nextLifecycleDateTime</code> is the date the subscription moves to the next state given by <code>status</code> if it is not renewed: a renewal or an end, the data does not say which. So the views say &quot;next lifecycle date&quot;, and &quot;Ended&quot; only for status Deleted or a date that has passed.</p>
+<p><code>Licence_Subscription</code>: one row per subscription: <code>SubscriptionId</code>, <code>CommerceSubscriptionId</code>, <code>SkuId</code>, <code>SkuPartNumber</code>, <code>ProductName</code>, <code>Status</code>, <code>IsTrial</code>, <code>Units</code>, <code>StartDate</code>, <code>NextLifecycleDate</code>, <code>DataAsOf</code> (the day the feed's newest complete load ended: the days are counted to it, and shown with it), <code>DaysToNextLifecycle</code>, <code>LifecycleStateKey</code> and <code>LifecycleState</code>: the state comes from what Microsoft says about the subscription, the date is information. <code>Deleted</code> is <code>crit</code> &quot;Ended&quot; while its end (the resource has only <code>nextLifecycleDateTime</code> for it) lies within <code>SubscriptionEndedDays</code> (default 30) before the data, older or with no date <code>neutral</code> &quot;Ended earlier&quot;, <code>Suspended</code> <code>crit</code> &quot;Suspended&quot;, <code>LockedOut</code> <code>crit</code> &quot;Locked out&quot;, <code>Warning</code> (Microsoft's grace state) <code>warn</code> &quot;In grace period&quot;; an Enabled subscription with a passed date is <code>crit</code> &quot;Ended&quot;; an Enabled TRIAL with a next lifecycle date inside the watch days is <code>warn</code> &quot;Trial ends within 90 days&quot;; any other Enabled subscription is <code>neutral</code> whatever the date (it renews by itself): &quot;Next step within 30 days&quot;, &quot;Next step within 90 days&quot;, &quot;Later&quot;, &quot;No date&quot; (the days are the settings <code>SubscriptionCriticalDays</code> 30 and <code>SubscriptionWatchDays</code> 90). A status value that is not one of the five is <code>neutral</code> with the raw value as the word, <code>LifecycleSentence</code>, <code>PoolEnabledUnits</code>, <code>UnitsOfSku</code> (units of all Enabled subscriptions of the licence) and <code>UnitsDifference</code> (units of the subscriptions minus the pool's purchased units: a licence that does not add up shows the difference on every row, nothing is hidden), <code>YearlyPrice</code>, <code>Currency</code> and <code>YearlyValue</code> (units times the price; NULL without a price).</p>
+<p><code>Licence_SubscriptionMonth</code>: per product and month, for the 12 months from the month of the data, zeros included: <code>ProductName</code>, <code>SkuPartNumber</code>, <code>Month</code> (<code>2026-12</code>), <code>MonthStart</code>, <code>UnitsEnding</code>, <code>Subscriptions</code>, <code>YearlyValueEnding</code>, <code>Currency</code>. Deleted subscriptions, subscriptions with no date and passed dates are in no month.</p>
+<h3 id="available-suspended-and-grace-period-units">Available, suspended and grace-period units</h3>
+<p><code>Licence_Pool.EnabledUnits</code> is <code>prepaidUnits.enabled</code> of the subscribed licence and <code>ConsumedUnits</code> is <code>consumedUnits</code>; <code>AvailableUnits</code> = enabled - consumed. Microsoft reports units in state suspended, warning (grace period) and locked out as separate counts, not inside <code>enabled</code>, so suspended units are already outside <code>EnabledUnits</code> and <code>AvailableUnits</code>, and utilisation, runway and units-to-buy are computed on enabled units only. They are shown beside it (<code>SuspendedUnits</code>, <code>WarningUnits</code>, <code>LockedOutUnits</code>). <code>UsableUnits</code> (enabled - consumed, never below 0) and <code>UnitsNote</code> (&quot;3 units are suspended and cannot be assigned; 2 are in a grace period&quot;, NULL when there are none) are the last two columns.</p>
+<h3 id="licence-class-on-the-per-licence-views">Licence class on the per-licence views</h3>
+<p><code>Class</code> (the same value as <code>Licence_Product.Class</code>: <code>Free</code>, <code>Paid</code>, a class of your <code>LicenceClass.csv</code>, or <code>Unknown</code>) is the last column of <code>Licence_Projection</code>, <code>Licence_Demand</code>, <code>Licence_UserChange</code>, <code>Licence_PoolHistory</code>, <code>Licence_Cost</code>, <code>Licence_ReclaimCost</code> and <code>Licence_Reconcile</code>, each of which also has <code>SkuId</code> and <code>ProductName</code>, so a licence class filter reaches every page.</p>
+<h3 id="drift-and-free-licences">Drift and free licences</h3>
+<p><code>Licence_Drift</code> has two more columns at the end: <code>ProductClass</code> (the licence's class) and <code>IsNoise</code> (1 for class Free or Trial). No row is removed from the view; the drift rule of <code>Licence_ActionAll</code> leaves the noise out unless the setting <code>DriftIncludeFree</code> is 1 (default 0).</p>
+<h3 id="entity-labels">Entity labels</h3>
+<p>A report slices by entity on <code>EntityLabel</code> and by group on <code>EntityGroupLabel</code> (last column of <code>Licence_Seat</code>, <code>Licence_Person</code>, <code>Licence_ActionEntity</code>, <code>Licence_DoNotDelete</code>): the entity group, else <code>(no group)</code>, else the same words as <code>EntityLabel</code> (<code>6 Unmapped</code>, <code>7 Unknown</code>, <code>Tenant-wide</code>). Never empty, and unmapped stays apart from unknown (<code>docs\entity-dimension.md</code>, &quot;Words for no entity&quot;). <code>Licence_DoNotDelete.CurrentEntity</code> is empty for an unknown account: show <code>EntityLabel</code>. <code>Licence_Seat</code> also has <code>ReclaimStateLabel</code>, <code>ReclaimDecisionLabel</code> and <code>AccountStateLabel</code>, <code>Licence_Product</code> <code>FamilyLabel</code>, never empty (the table &quot;Which column a report filters or shows&quot; in the same document lists every case).</p>
+<h2 id="setup-data">Setup data</h2>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Counted licence codes</td>
+<td>The definition of licensed.</td>
+</tr>
+<tr>
+<td>Excluded licence codes (exact, prefix, suffix)</td>
+<td>Free, trial and self-service.</td>
+</tr>
+<tr>
+<td>Licence friendly names</td>
+<td>Display names (<code>Setup_LicenceProduct</code>). The feed lands none, so without a row the part number is shown (<code>ProductNameSource</code> <code>Part number</code>). A starter file for the common Microsoft 365 licences is <code>reports\licences\setup-tables\LicenceProduct.example.csv</code>; Microsoft renames products, so the file is the operator's to maintain (<code>docs\setup-tables.md</code>). In the action list a licence is named <code>Product name (PART_NUMBER)</code> when the two differ.</td>
+</tr>
+<tr>
+<td>Policy licence list</td>
+<td>Licences that should be group-assigned.</td>
+</tr>
+<tr>
+<td>States that count</td>
+<td><code>Active</code> only, or also <code>ActiveWithError</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="known-traps">Known traps</h2>
+<ul>
+<li><code>Entra_License.Id</code> is not the SKU id. Join on <code>SkuId</code>.</li>
+<li><code>LIKE '%CODE%'</code> on codes with an underscore matches unintended codes, and a substring of a joined list matches longer names. Use equality (<a href="patterns.html">patterns.md</a>, section 6).</li>
+<li>A user with no licence has no row in <code>Entra_UserLicense</code>. &quot;Users without a licence&quot; is a left join from <code>Entra_User</code>, and it needs <code>Entra_User</code> to be as fresh as the assignments.</li>
+<li><code>DisabledPlans</code> is a text of plan ids joined with <code>;</code>; split it before you compare.</li>
+<li>Guests can hold licences; decide whether they are in the counts.</li>
+<li>Two reports that count licences from different tables (assignment rows versus a per-user text) disagree on the states that count. Use one definition.</li>
+<li><code>ConsumedUnits</code> comes from the pool call and the assignments from the user call; they are loaded at different moments and can differ by the changes in between. Show both dates.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

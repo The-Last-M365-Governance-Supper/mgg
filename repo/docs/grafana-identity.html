@@ -1,0 +1,686 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/grafana-identity.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="grafana-dashboards-identity-sign-in-protection-guests-use-of-the-licensed-services">Grafana dashboards: Identity (sign-in protection, guests, use of the licensed services)</h1>
+<p><code>reports\identity\grafana-generated\</code> holds the 17 Grafana dashboards of the identity pack, one per page, over the views of the identity report (<code>reports\identity\views.sql</code>). They are written by <code>tools\New-MggGrafanaDashboards.ps1</code> from the page definition <code>reports\identity\identity.pages.psd1</code> (<code>docs\page-definition.md</code>); the hand-made pages that were here before are gone. The engine only collects; the dashboards only read views. The pack covers how well sign-ins are protected (the strongest method of each enabled account), guests, accounts that hold a paid licence while their services show no recent use, who holds a directory role, and what changed between loads.</p>
+<p><strong>What was checked.</strong> The generated JSON is byte-identical to what the generator writes from the definition. Every panel query runs on a demo store in every state of its variables, no query names a view twice, the figures that must agree do agree (<code>tests\pages\identity.checks.psd1</code>), and what each page says when one feed is missing is checked against <code>tests\pages\identity.expected.psd1</code> (<code>tests\Test-IdentityDashboards.ps1</code>, <code>tests\Test-PlainFiguresHold.ps1</code>). <strong>Not rendered by this test:</strong> it does not open Grafana; the look of the pages was seen by the page author in a real Grafana on invented data only.</p>
+<h2 id="requirements">Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Version</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grafana</td>
+<td>Tested: OSS 13.4 with frser-sqlite-datasource 4.1.3; older versions not tried</td>
+<td>Dashboard schema version 39, core panels only (stat, bar chart, donut, time series, table, text).</td>
+</tr>
+<tr>
+<td>SQLite data source plugin <code>frser-sqlite-datasource</code></td>
+<td>4.1 or later</td>
+<td>The only plugin needed. Data source options as in <code>docs\grafana-licences.md</code> (read-only, <code>temp_store(2)</code>).</td>
+</tr>
+<tr>
+<td>The identity report in the store</td>
+<td><code>reports\identity\views.sql</code></td>
+<td><code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report identity</code></td>
+</tr>
+<tr>
+<td>Feeds</td>
+<td><code>graph-users</code>, <code>graph-user-auth-methods</code>; optional: <code>graph-report-active-users</code>, <code>graph-report-mailbox-usage</code>, <code>graph-report-teams-user-activity</code> (the usage reports: use of the services), <code>graph-user-signin-activity</code> (shown only as a plain fact, never judged), <code>graph-directory-role-assignments</code>, <code>graph-user-licenses</code>, <code>graph-licenses</code>, <code>graph-groups</code></td>
+<td>Each with at least one complete load. Without an optional feed the views and pages still work and say what is missing (no usage report: every use state is Not known and nobody is called unused; no role feed: no privileged account).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="import">Import</h2>
+<ol>
+<li><strong>Dashboards</strong> &gt; <strong>New</strong> &gt; <strong>Import</strong>, upload each file of <code>reports\identity\grafana-generated\</code> (or all 17 through a provisioning folder: <code>tools\Export-MggDashboardsForProvisioning.ps1</code>, <code>grafana\README.md</code>). The folder is the pack's whole set: the pack is <em>switched</em>, there is no <code>reports\identity\grafana</code> any more, and <code>src\lib\Mgg.PackDashboards.ps1</code> reads the generated folder.</li>
+<li>Pick the SQLite data source in <strong>Data source</strong> on any page; the side menu on the left (the rail of the pack) carries the choice and the filters to the other pages.</li>
+<li>The uid of a page is <code>mggp_identity_&lt;topic&gt;</code>; the Overview is <code>mggp_identity_overview</code> and the Action list is <code>mggp_identity_actions</code>. The pages are rewritten by <code>tools\New-MggGrafanaDashboards.ps1</code> from <code>reports\identity\identity.pages.psd1</code>; do not edit the JSON by hand (<code>docs\page-definition.md</code>).</li>
+</ol>
+<h2 id="filters">Filters</h2>
+<p><code>ds</code> (Data source) is on every page. A filter is a variable that a page lists in the table below; &quot;All&quot; is a marker value, not a list of every id. A file page (the page of one room, one issue, one workspace) shows nothing until one thing is chosen.</p>
+<ul>
+<li><code>Department</code>: Title = Department; View = Identity_TierCount; Key = Department; Label = Department</li>
+<li><code>Entity</code>: Title = Entity; View = Identity_ObjectEntity; Key = EntityLabel; Label = EntityLabel</li>
+<li><code>SourceDomain</code>: Title = Source domain; View = Identity_Guest; Key = SourceDomain; Label = SourceDomain</li>
+<li><code>EntityGroup</code>: Title = Entity group; View = Identity_ObjectEntity; Key = EntityGroupLabel; Label = EntityGroupLabel</li>
+<li><code>Person</code>: Title = Person; View = Identity_User; Key = UserId; Label = UserPrincipalName; Search = True</li>
+<li><code>UserType</code>: Title = Account type; View = Identity_User; Key = UserType; Label = UserType</li>
+</ul>
+<h2 id="the-pages">The pages</h2>
+<p>Each page has its question as its description, a <strong>Data as of</strong> panel in its head (the oldest last complete load of the feeds the page reads), and the side menu. <strong>Pages with a time axis open on the last 90 days when they are opened directly</strong>; the link in the side menu opens them on the dates the data covers. 17 pages:</p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Uid</th>
+<th>Question</th>
+<th>Filters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Overview</td>
+<td><code>mggp_identity_overview</code></td>
+<td>How many accounts there are, and what the pack says about them</td>
+<td>none</td>
+</tr>
+<tr>
+<td>2 Action list</td>
+<td><code>mggp_identity_actions</code></td>
+<td>What needs looking at first, by rule</td>
+<td>none</td>
+</tr>
+<tr>
+<td>3 Sign-in strength</td>
+<td><code>mggp_identity_strength</code></td>
+<td>How strong is the strongest method of each enabled account</td>
+<td>Department</td>
+</tr>
+<tr>
+<td>4 No protection</td>
+<td><code>mggp_identity_no-protection</code></td>
+<td>Which enabled accounts have no sign-in method that counts, and which of those are explained</td>
+<td>none</td>
+</tr>
+<tr>
+<td>5 Weak methods</td>
+<td><code>mggp_identity_weak-methods</code></td>
+<td>Which accounts rely on a phone, and which have only one method</td>
+<td>none</td>
+</tr>
+<tr>
+<td>6 Privileged accounts</td>
+<td><code>mggp_identity_privileged</code></td>
+<td>Who holds a privileged role, and how strong is their method</td>
+<td>none</td>
+</tr>
+<tr>
+<td>7 Roles</td>
+<td><code>mggp_identity_roles</code></td>
+<td>Who holds which directory role, directly or through a group</td>
+<td>none</td>
+</tr>
+<tr>
+<td>8 Methods</td>
+<td><code>mggp_identity_methods</code></td>
+<td>What is registered, by tier</td>
+<td>none</td>
+</tr>
+<tr>
+<td>9 Guests</td>
+<td><code>mggp_identity_guests</code></td>
+<td>Where guests come from, and which are pending, disabled, from an unapproved domain or show no recent use</td>
+<td>SourceDomain</td>
+</tr>
+<tr>
+<td>10 Guest domains</td>
+<td><code>mggp_identity_guest-domains</code></td>
+<td>Which domains the guests come from</td>
+<td>none</td>
+</tr>
+<tr>
+<td>11 Use by workload</td>
+<td><code>mggp_identity_use</code></td>
+<td>Which accounts have use of the services recorded, in which workload, and which have none</td>
+<td>UserType</td>
+</tr>
+<tr>
+<td>12 Changes</td>
+<td><code>mggp_identity_changes</code></td>
+<td>What changed between the two newest stored loads</td>
+<td>none</td>
+</tr>
+<tr>
+<td>13 Entities</td>
+<td><code>mggp_identity_entities</code></td>
+<td>Which entity each account belongs to, and how that is known</td>
+<td>EntityGroup, Entity</td>
+</tr>
+<tr>
+<td>14 Indicators</td>
+<td><code>mggp_identity_indicators</code></td>
+<td>Which rules are on, and which numbers they use</td>
+<td>none</td>
+</tr>
+<tr>
+<td>15 About</td>
+<td><code>mggp_identity_data-age</code></td>
+<td>How old the data is, and what the report cannot see</td>
+<td>none</td>
+</tr>
+<tr>
+<td>16 Export</td>
+<td><code>mggp_identity_export</code></td>
+<td>Every account, one row each, to take to Excel</td>
+<td>UserType</td>
+</tr>
+<tr>
+<td>17 Person file (hidden: reached by a link)</td>
+<td><code>mggp_identity_person-file</code></td>
+<td>Everything about one account</td>
+<td>Person</td>
+</tr>
+</tbody>
+</table>
+<p>What each page shows (the titles are those of the page; the long lists are cut):</p>
+<ul>
+<li><strong>1 Overview.</strong> a verdict strip (the engine's sentence). 12 tiles: Accounts; Members; Guests; Enabled members; Disabled members; Enabled guests; Disabled guests; .... 3 charts: Accounts, by account type; Enabled accounts read, by strongest method; Accounts, by use of the services.</li>
+<li><strong>2 Action list.</strong> a verdict strip (the engine's sentence). 15 tiles: Open findings; Open, priority one; Accounts with a finding; Rules not on; Privileged account below the strongest tier; No sign-in protection, not explained; No sign-in protection, exemption ended; .... 1 charts: Open findings, by rule. 2 tables: Open findings; Exemption ended.</li>
+<li><strong>3 Sign-in strength.</strong> a verdict strip (the engine's sentence). 6 tiles: Accounts read; Phishing-resistant; Strong app; Phone; None; Not read yet. 3 charts: Accounts read, by strongest method; Strongest method, by department; Strongest method, by entity. 1 tables: Strongest method, by department.</li>
+<li><strong>4 No protection.</strong> a verdict strip (the engine's sentence). 8 tiles: On the worklist; Not explained; Exemption ended; Explained; Routine accounts left off; Exemptions in the setup table; Exemptions that match nobody; .... 2 charts: The worklist, by status; Not explained, by department. 2 tables: The worklist; Exemptions.</li>
+<li><strong>5 Weak methods.</strong> 4 tiles: Phone is the strongest; Phone beside a strong method; No method that counts; One method that counts. 2 charts: Phone is the strongest, by department; Phone beside a strong method, by department. 2 tables: Phone beside a strong method; Phone is the strongest method.</li>
+<li><strong>6 Privileged accounts.</strong> a verdict strip (the engine's sentence). 5 tiles: Privileged accounts, enabled; Below the strongest tier; Methods not read yet; Disabled, still hold a role; Privileged accounts no rule judges, methods not read. 2 charts: Privileged accounts, by strongest method; Privileged accounts, by number of privileged roles. 2 tables: Enabled privileged accounts, weakest first; Disabled accounts that still hold a role.</li>
+<li><strong>7 Roles.</strong> 8 tiles: Role assignments; Accounts that hold a role; Roles in use; Held through a group; Held directly; Scoped to part of the directory; Assignments of privileged roles; .... 2 charts: Role assignments, by role; Role assignments, by scope. 2 tables: Who holds which role; One row per account and role.</li>
+<li><strong>8 Methods.</strong> a verdict strip (the engine's sentence). 8 tiles: Methods registered, all kinds; Registered methods that count; Accounts with a method that counts; Kinds of method in use; Entries that are no sign-in factor; Kinds the table rates; Kinds the customer rated; .... 4 charts: Registered methods, by tier; Accounts, by number of methods that count; Kinds rated, by tier; Accounts, by kind of method. 2 tables: Accounts with exactly one method that counts; How each kind is rated.</li>
+<li><strong>9 Guests.</strong> a verdict strip (the engine's sentence). 12 tiles: Guests; Invitation not accepted; Invitation accepted; Disabled guests; Not from an approved domain; Source domains; Guests with a finding; .... 2 charts: Guests, by state of use; Guests, by source domain and state of use. 2 tables: Guests; Invitations not accepted.</li>
+<li><strong>10 Guest domains.</strong> a verdict strip (the engine's sentence). 4 tiles: Source domains; Approved domains; Domains not approved; Guests from those domains. 3 charts: Guests, by source domain; Invitations not accepted, by source domain; Disabled guests, by source domain. 1 tables: Guests by source domain.</li>
+<li><strong>11 Use by workload.</strong> a verdict strip (the engine's sentence). 19 tiles: Accounts; Used; No recent use; No use recorded; Not known; Not applicable; Usage reports as of; .... 1 charts: Accounts by state, and the workload of the newest use. 3 tables: Use, per workload; Recorded use per account and workload; Enabled members with no recent use.</li>
+<li><strong>12 Changes.</strong> a verdict strip (the engine's sentence). 8 tiles: Moved up a tier; Moved down a tier; Left with no method; Accounts read both times; Accounts added; Accounts removed; Guests added; .... 3 charts: Moves between tiers; Accounts per stored load; Accounts read, by tier per stored load. 3 tables: What changed: strongest method; The moves, by tier before and after; What changed: accounts added and removed.</li>
+<li><strong>13 Entities.</strong> 6 tiles: Accounts; Set explicitly; From the account; Not in the map; Unknown; Without an entity. 2 charts: Accounts, by how the entity is known; Accounts, by entity group. 1 tables: Accounts and their entity.</li>
+<li><strong>14 Indicators.</strong> 8 tiles: Rules; Rules that are on; Rules only observed; Rules that are off; Data date; Window for no recent use, days; Window for an open invitation, days; .... 2 tables: The rules; What each rule rests on.</li>
+<li><strong>15 About.</strong> a verdict strip (the engine's sentence). 4 tiles: Sources not fresh; Sources of this pack; Usage reports as of; Usage reports behind the load, days. 1 tables: Data as of, per source.</li>
+<li><strong>16 Export.</strong> 4 tables: Accounts, one row each: what it is and its strongest method; Accounts, one row each: licences, roles and findings; Accounts, one row each: use of the services; Accounts, one row each: the sign-in times, as facts.</li>
+<li><strong>17 Person file.</strong> 8 tiles: Strong methods; Methods that count; Roles held; Age of the account, days; Licences; Paid licences; Privileged roles; .... 7 tables: The account; Methods registered; Open findings; Roles held directly; Roles held through a group; ....</li>
+</ul>
+<p>A figure rests on the feeds of the view it reads (<code>Mgg_ViewBasis</code>, <code>Mgg_ViewFeedState</code>). When a feed is missing the page says short words (&quot;Not collected&quot;) for a figure that rests wholly on it, carries the mark &quot;partial&quot; on a figure that rests on it in part, and a table or chart says &quot;not collected&quot; or &quot;partly collected&quot; in its title (<code>docs\reports.md</code>, &quot;What a figure rests on&quot;). <code>tests\Test-PlainFiguresHold.ps1</code> checks that a figure shown plain never changes when a feed is made missing.</p>
+<h2 id="what-a-reader-of-the-hand-made-pages-loses">What a reader of the hand-made pages loses</h2>
+<ul>
+<li><strong>Fixed colours:</strong> the hand-made pages gave each category its own colour on every page (tiers, kinds, access paths, states of use, service states). The generated pages use the neutral blue for bars and the state colour only for states (see Colours).</li>
+<li>Compared by SQL and by column with the eight hand-made pages (definitions compared, not values): 59 items are covered, 18 partly, 5 are missing.</li>
+<li><strong>Not drawn, although the views have the columns</strong> (page work): the added and removed tiles for members only, moves by tier before, tier by user type, methods by kind and tier, guests by invitation state, no recent use by department, and some table columns (last recorded use, enabled, detail, user name, findings per account).</li>
+<li><strong>Needs an engine column or view:</strong> nothing that a page cannot already draw.</li>
+<li><strong>Dropped on purpose:</strong> the reasons of sign-in protection exemptions. They are free text of the customer, so the pack shows them only as filled or empty.</li>
+<li><strong>Row cap:</strong> tables show 50 rows; the hand-made ones showed 100 to 200.</li>
+</ul>
+<h2 id="views-and-rules">Views and rules</h2>
+<p>Every view has its rule in the comment above it in <code>reports\identity\views.sql</code>. Short form (the tiers, strongest first: 1 Phishing-resistant,
+2 Strong app, 3 Phone, 4 None; rank 5 is &quot;Not read&quot;, which is not a tier):</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>One row per</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Identity_Setting</code></td>
+<td>(one row)</td>
+<td><code>InactiveDays</code> (90, the window of the state No recent use: days without recorded use before the refresh date of the usage report), <code>RecentActivityDays</code> (30; replaces <code>RecentSignInDays</code>, which is no longer read), <code>PendingInviteDays</code> (30), <code>DataDate</code> (the day the newest complete load of <code>graph-users</code> ended: every age and every date limit of the pack counts to it, never to today). The first two come from the setup table <code>ActivitySetting</code> (<code>InactiveDays</code> is still read from <code>IdentitySetting</code> when <code>ActivitySetting</code> has no row); <code>PendingInviteDays</code> from <code>IdentitySetting</code>. An empty or missing row means the default.</td>
+</tr>
+<tr>
+<td><code>Identity_Activity</code></td>
+<td>directory account</td>
+<td>The one definition of recorded use (see &quot;Recorded use, not sign-ins&quot; below): <code>LastActivityUtc</code> (shown: &quot;Last recorded use&quot;), <code>LastActivityService</code> (shown: &quot;Service&quot;), <code>ActivityAsOfUtc</code>, <code>ActivityState</code> (Used, No recent use, No use recorded, Not known, Not applicable), the date of each service, <code>ActivityNote</code>.</td>
+</tr>
+<tr>
+<td><code>Identity_ActivitySetting</code>, <code>Identity_ActivityStatus</code></td>
+<td>(one row)</td>
+<td>The numbers in force; and whether the usage reports could be matched to accounts (<code>Note</code> is empty, or says in one sentence that the reports hide the user names and which setting to switch off).</td>
+</tr>
+<tr>
+<td><code>Identity_Rule</code></td>
+<td>rule</td>
+<td>The eleven rules of <code>Identity_Action</code> with their switch and priority after the setup table <code>IdentityRule</code>. No row means the default.</td>
+</tr>
+<tr>
+<td><code>Identity_MethodTier</code></td>
+<td>method type</td>
+<td>The tier of each method type: the defaults below, replaced by rows of <code>IdentityMethodTier</code>.</td>
+</tr>
+<tr>
+<td><code>Identity_Method</code></td>
+<td>registered method</td>
+<td>Type, tier, date. Nothing else of a method is read (privacy rule). A type not in the tier table counts as None.</td>
+</tr>
+<tr>
+<td><code>Identity_Tier</code></td>
+<td>user read by the methods feed</td>
+<td>The strongest tier, methods that count, strong methods, phone registered. Read means the visit state is Active.</td>
+</tr>
+<tr>
+<td><code>Identity_Role</code></td>
+<td>user and role</td>
+<td>Active directory role assignments of users, directly or through a group that holds the role (direct user members only).</td>
+</tr>
+<tr>
+<td><code>Identity_User</code></td>
+<td>directory user (members and guests)</td>
+<td>The central view: account, tier, licences, roles, guest facts, the state of use, and every finding as a 0/1 flag plus <code>FlagCount</code>. It carries no sign-in column.</td>
+</tr>
+<tr>
+<td><code>Identity_TierCount</code></td>
+<td>tier, user type, department</td>
+<td>Enabled accounts whose methods were read; the numbers behind every strength chart.</td>
+</tr>
+<tr>
+<td><code>Identity_NoProtection</code></td>
+<td>account on the worklist</td>
+<td>Enabled, methods read, no method that counts: the methods feed alone decides (no licence, use or sign-in sharpens or softens it); accounts that are Not applicable are left off. Status Unexplained, Exemption ended or Explained.</td>
+</tr>
+<tr>
+<td><code>Identity_Exemption</code></td>
+<td>row of <code>IdentityExemption</code></td>
+<td>Status (Active, Expired, Date not understood) and how many worklist accounts the row matches.</td>
+</tr>
+<tr>
+<td><code>Identity_Privileged</code></td>
+<td>user holding a role</td>
+<td>Roles, tier, <code>Priority1</code> (an enabled privileged account below the top tier or not read).</td>
+</tr>
+<tr>
+<td><code>Identity_PhoneBesideStrong</code></td>
+<td>account</td>
+<td>Enabled, a strong method, and a phone method still registered. A stand-in for &quot;default is still a phone&quot; (see Known limits).</td>
+</tr>
+<tr>
+<td><code>Identity_Guest</code></td>
+<td>guest</td>
+<td>Source domain, invitation state, activity, approved domain, the guest flags.</td>
+</tr>
+<tr>
+<td><code>Identity_GuestDomain</code></td>
+<td>source domain</td>
+<td>Guests by activity, pending, disabled, approved.</td>
+</tr>
+<tr>
+<td><code>Identity_NoUse</code></td>
+<td>enabled member</td>
+<td><code>ActivityState</code> No recent use (no recorded use for <code>InactiveDays</code> before the refresh date of the usage report); never No use recorded, Not known or Not applicable; <code>HoldsPaid</code> when a paid licence is held. The sign-in date plays no part.</td>
+</tr>
+<tr>
+<td><code>Identity_UseByService</code></td>
+<td>one row per service</td>
+<td>Exchange, Teams, OneDrive, SharePoint: enabled members expected to use the services, by Used, No recent use, No use recorded and Not known, each measured against the refresh date of the report that supplies the service (<code>AsOfUtc</code>).</td>
+</tr>
+<tr>
+<td><code>Identity_Person</code></td>
+<td>directory user</td>
+<td><strong>The look-up and export view</strong> (its name ends in <code>Person</code>: the marker the guard reads). The one place where the last sign-in appears, as three plain columns <code>LastSignInInteractive</code>, <code>LastSignInNonInteractive</code>, <code>LastSignInSuccessful</code> (each as landed, not combined) and <code>SignInDataCollected</code>, beside the state of use. A fact, not a sign of activity.</td>
+</tr>
+<tr>
+<td><code>Identity_Action</code></td>
+<td>finding</td>
+<td>One row per account and rule, the contract below.</td>
+</tr>
+<tr>
+<td><code>Identity_TierPair</code></td>
+<td>user read in both loads</td>
+<td>The tier in the two newest complete loads of the methods feed; <code>Move</code> is Upgrade, Downgrade or Same.</td>
+</tr>
+<tr>
+<td><code>Identity_TierChange</code></td>
+<td>user whose tier changed</td>
+<td><code>Identity_TierPair</code> without Same.</td>
+</tr>
+<tr>
+<td><code>Identity_TierMatrix</code></td>
+<td>tier before and after</td>
+<td>The from/to counts, the diagonal included.</td>
+</tr>
+<tr>
+<td><code>Identity_UserChange</code></td>
+<td>user added or removed</td>
+<td>Between the two newest complete loads of <code>graph-users</code>; guests are the rows of type Guest.</td>
+</tr>
+<tr>
+<td><code>Identity_Counter</code></td>
+<td>(one row)</td>
+<td>The headline numbers, each equal to the count of the list view of the same name (tested).</td>
+</tr>
+<tr>
+<td><code>Identity_CounterHistory</code></td>
+<td>load, subject, metric</td>
+<td>Users, guests and enabled members per load of <code>graph-users</code>; users read per tier per load of the methods feed (the newest 12 loads of each).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tiers-method-type-to-tier">Tiers: method type to tier</h3>
+<p>The defaults (<code>Identity_MethodTier</code>), re-rankable with the setup table <code>IdentityMethodTier</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Method types by default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phishing-resistant</td>
+<td><code>fido2</code>, <code>windowsHelloForBusiness</code>, <code>platformCredential</code></td>
+</tr>
+<tr>
+<td>Strong app</td>
+<td><code>microsoftAuthenticator</code>, <code>softwareOath</code>, <code>hardwareOath</code>, <code>qrCodePin</code></td>
+</tr>
+<tr>
+<td>Phone</td>
+<td><code>phone</code></td>
+</tr>
+<tr>
+<td>None</td>
+<td><code>password</code>, <code>email</code> (a recovery address, not a sign-in factor), <code>temporaryAccessPass</code> (valid for hours), and any type the table does not know</td>
+</tr>
+</tbody>
+</table>
+<p>An account's tier is the strongest tier among its methods; an account that was read and has no method that counts is None. An account that was not
+read (a guest, a disabled account, an account the feed has not reached) is Not read, never None.</p>
+<h3 id="rules-of-identity_action">Rules of <code>Identity_Action</code></h3>
+<p>One row per finding, columns exactly <code>Pack</code> ('identity'), <code>Rule</code>, <code>Priority</code> (1 high, 2 medium, 3 low), <code>ObjectType</code> (User or Guest), <code>ObjectKey</code>
+(the user principal name), <code>ObjectName</code>, <code>Detail</code>, <code>WhatToDo</code> (one plain sentence for an administrator). A rule is switched on or off and given
+another priority in the setup table <code>IdentityRule</code> (Rule, Enabled, Priority); no row means the default.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Default</th>
+<th>Finding</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PRIV-WEAK</code></td>
+<td>on, 1</td>
+<td>An enabled account holding a privileged role whose strongest method is below Phishing-resistant, or whose methods were not read.</td>
+</tr>
+<tr>
+<td><code>NOPROT</code></td>
+<td>on, 2</td>
+<td>On the no-protection worklist (an enabled account whose methods were read and that has no method that counts, from the methods feed alone) with no exemption that covers it. The detail names no sign-in and no date of use.</td>
+</tr>
+<tr>
+<td><code>NOPROT-EXPIRED</code></td>
+<td>on, 2</td>
+<td>On the worklist; an exemption covered the account and has ended.</td>
+</tr>
+<tr>
+<td><code>WEAK-PHONE</code></td>
+<td>off, 3</td>
+<td>An enabled account whose strongest method is a phone. Off by default: it would list most of the tenant.</td>
+</tr>
+<tr>
+<td><code>PHONE-BESIDE-STRONG</code></td>
+<td>off, 3</td>
+<td>A strong method and a phone still registered. Off by default: a stand-in, see Known limits.</td>
+</tr>
+<tr>
+<td><code>GUEST-UNAPPROVED</code></td>
+<td>on, 2</td>
+<td>A guest from a domain not in <code>IdentityApprovedDomain</code> (only when that table has rows).</td>
+</tr>
+<tr>
+<td><code>GUEST-PENDING</code></td>
+<td>on, 3</td>
+<td>An invitation not accepted for longer than <code>PendingInviteDays</code>.</td>
+</tr>
+<tr>
+<td><code>GUEST-NO-USE-RECORDED</code></td>
+<td>on, 3</td>
+<td>A guest who accepted (acceptance is one fact) and that a collected usage report lists with no use recorded, older than <code>PendingInviteDays</code> (a pending one is <code>GUEST-PENDING</code>, not both). Check first. A guest the report does not list is Not known and is not judged.</td>
+</tr>
+<tr>
+<td><code>GUEST-NO-RECENT-USE</code></td>
+<td>on, 3</td>
+<td>A guest whose newest recorded use is more than <code>InactiveDays</code> before the refresh date of the usage report. Check first.</td>
+</tr>
+<tr>
+<td><code>GUEST-DISABLED</code></td>
+<td>on, 3</td>
+<td>A guest account that is disabled but still present. Check first: who disabled it and why, and what the guest owns or has access to, before any removal.</td>
+</tr>
+<tr>
+<td><code>NOUSE-LICENSED</code></td>
+<td>on, 2</td>
+<td>An enabled member that holds a paid licence and whose <code>ActivityState</code> is No recent use. Title: Holds a paid licence and the usage reports show no recent use. Always Check first: signals, not proof. Not known and Not applicable accounts are never findings and are counted apart. (Before 1.0 this rule was INACTIVE-LICENSED and read the sign-in date.)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reasons are flags.</strong> <code>Identity_User</code> carries one 0/1 column per reason (<code>FlagPrivWeak</code>, <code>FlagUnexplained</code>, <code>FlagExemptExpired</code>,
+<code>FlagWeakPhone</code>, <code>FlagPhoneBesideStrong</code>, <code>FlagNoUseLicensed</code>, <code>FlagGuestUnapproved</code>, <code>FlagGuestPending</code>, <code>FlagGuestNoUseRecorded</code>,
+<code>FlagGuestNoRecentUse</code>, <code>FlagGuestDisabled</code>) and <code>FlagCount</code>, the number of switched-on reasons, so every reason is a filter and accounts with several
+reasons rank first (the Needs attention table does the same with <code>COUNT(*) OVER (PARTITION BY ObjectKey)</code>).</p>
+<p><strong>What is left off by default, and where it says so.</strong> Nothing is hidden except routine rows: an enabled account with no method, no licence and no
+is not on the no-protection worklist if it is Not applicable (the No protection page counts them in &quot;Routine accounts left off&quot;). Disabled accounts are never
+called unprotected. A panel that can be empty says why in its description and shows one explanatory row.</p>
+<h2 id="recorded-use-not-sign-ins">Recorded use, not sign-ins</h2>
+<p>MGG reports whether the licensed services are used. It does not track what people do: a person may be fully at work in ways Microsoft 365 never sees.</p>
+<p><strong>The rule (the owner's, 24 December 2026).</strong> A person's last sign-in date is collected and shown in exports as a plain fact. No count, state, colour, default sort, &quot;inactive&quot; figure, finding, reclaim logic or activity-date calculation reads it. The reasons: with device sign-in and long-lived tokens people work for weeks without the date moving; a restart and a password log-in do not count; work done through an application appears on the application, not on the person. The date measures how someone authenticates, not whether they work. In this pack the only view that carries it is <code>Identity_Person</code> (the look-up and export view, named <code>...Person</code>), and <code>tests\Test-SignInGuard.ps1</code> fails when any other view, rule or dashboard panel of any pack reads a person's sign-in column. The sign-in activity of an application (service principal) is another matter: an application is an object, not a person, and the Apps pack uses it.</p>
+<p><strong>Use is what the usage reports record</strong>: the Microsoft 365 usage report with one row per user (Exchange, OneDrive, SharePoint, Teams), the mailbox usage report and the Teams usage report. Only a date per service is read, never a count. The mailbox statistics (last user action, last interaction) are a date read from the mailbox itself: <code>ExchangeStatsLastActivity</code> shows it beside the state, it never decides the state or the day count, and the later of the two is never computed. Every age is counted to the refresh date of the report the date came from (<code>ActivityAsOfUtc</code>; the lag of the reports is <code>Identity_ActivityStatus.ReportsLagDays</code>), never to today, and no view of this pack uses the clock: ages count from <code>Identity_Setting.DataDate</code>, the day the newest complete load of <code>graph-users</code> ended (<code>tests\Test-NoClock.ps1</code>).</p>
+<p>States of <code>Identity_Activity.ActivityState</code>: <strong>Used</strong>, <strong>No recent use</strong>, <strong>No use recorded</strong> (a report lists the account and shows no use), <strong>Not known</strong> (nobody looked: no usage report is collected, or no report lists the account; never treated as unused, no rule raises a finding on it), <strong>Not applicable</strong> (shared, room and equipment mailboxes, service accounts: never No recent use). The same view is copied, with the prefix changed, into the licences pack (<code>Licence_Activity</code>); <code>tests\Test-ActivityDefinition.ps1</code> checks that the copies are the same.</p>
+<p><strong>What changed from the first release line</strong> (no aliases are kept): the rule <code>INACTIVE-LICENSED</code> is <code>NOUSE-LICENSED</code>; <code>GUEST-NEVER</code> and <code>GUEST-INACTIVE</code> are <code>GUEST-NO-USE-RECORDED</code> and <code>GUEST-NO-RECENT-USE</code> (both from the usage state, not the sign-in); <code>Identity_Inactive</code> is <code>Identity_NoUse</code> and lists only the state No recent use (an account with no use recorded is not listed, however old it is); <code>IsInactive</code> is <code>NoRecentUse</code>; <code>ActivityBand</code> is gone (use <code>ActivityState</code>); <code>DaysSinceSignIn</code>, <code>LastSignIn</code>, <code>LastSignInUtc</code>, <code>LastSignInState</code> and <code>SignInFeed</code> are gone from <code>Identity_User</code>, its list views and <code>Identity_Counter</code> (the dates are in <code>Identity_Person</code>); the counters <code>Inactive</code>, <code>InactiveLicensed</code>, <code>GuestNever</code>, <code>GuestInactive</code> are <code>NoRecentUse</code>, <code>NoUseLicensed</code>, <code>GuestNoUseRecorded</code>, <code>GuestNoRecentUse</code>; the columns of <code>Identity_GuestDomain</code> are <code>Used</code>, <code>NoRecentUse</code>, <code>NoUseRecorded</code>, <code>NotKnown</code>, <code>NotApplicable</code>; the dashboard <code>identity-inactive.json</code> is <code>identity-use.json</code> (page 6, Use of the services).</p>
+<p><strong>What the pack can no longer tell, and why that is right.</strong> It can no longer say that a person &quot;has not signed in for N days&quot;, that a guest &quot;never signed in&quot;, or that an account is &quot;inactive&quot; in the sense of the sign-in. For a guest it can say: the invitation is pending and how old it is (the invitation state, not a sign-in fact), the guest accepted and a usage report lists the guest with no use of Exchange, Teams, SharePoint or OneDrive, or the newest recorded use is old; a guest no usage report lists is Not known. Many guests work only in a Teams team or a shared file and the per-user report lists some guests and not others, so a guest's silence in the reports is a signal to ask the inviter, never proof. The sign-in date answered a different question (how someone authenticates), and with long-lived tokens it answered even that badly, so a finding built on it would have asked administrators to take a licence away from someone who is at work.</p>
+<h2 id="kept-results">Kept results</h2>
+<p><code>reports\identity\kept.txt</code> keeps <code>Identity_User</code> (the one pass over every user that most views are built on), <code>Identity_Action</code>, <code>Identity_Counter</code>, <code>Identity_Method</code>, <code>Identity_Role</code>, <code>Identity_Tier</code>, <code>Identity_CounterHistory</code> and the change and guest-domain views. The other views (<code>Identity_Privileged</code>, <code>Identity_NoProtection</code>, <code>Identity_NoUse</code>, <code>Identity_Guest</code>, and so on) read <code>Identity_User</code> and are fast once it is a table. The runner rebuilds them after the feeds have loaded; <code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report identity -RefreshKept</code> does it by hand. The pack's SQL and the dashboards are unchanged. A kept view is as old as its last build (see <code>docs\reports.md</code>, &quot;Kept results&quot;). The no-recent-use and recent-use cut-offs, measured to the refresh date of the usage report, are taken at the build.</p>
+<p><strong>One key per object.</strong> The findings of Identity_Action are keyed by the object id of the account in lower case (ObjectKey), the same key as Identity_ObjectEntity and the engine's contract views; the user principal name is in Identity_User (join on UserId) and the dashboards show it as the account. Every finding that can lead to a removal or a deletion starts with Check first and says what to check (	ests\Test-IdentityReport.ps1, 	ests\Test-ActionKeys.ps1).</p>
+<h2 id="setup-tables">Setup tables</h2>
+<p>All are optional; an empty or missing table means the defaults. Examples are in <code>reports\identity\setup-tables\*.example.csv</code>; how a file becomes a
+table is in <code>docs\setup-tables.md</code>.</p>
+<p>The entity dimension (<code>Identity_ObjectEntity</code>, which organisational unit each person belongs to) also reads the engine tables <code>Setup_Entity</code>, <code>Setup_EntityMap</code>, <code>Setup_EntityException</code> and <code>Setup_EntitySetting</code>: <code>docs\entity-dimension.md</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Table (columns)</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IdentitySetting</code> (Setting, Value)</td>
+<td><code>PendingInviteDays</code> 30 (and, still read as a fallback, <code>InactiveDays</code>).</td>
+</tr>
+<tr>
+<td><code>ActivitySetting</code> (Setting, Value)</td>
+<td><code>InactiveDays</code> 90, <code>RecentActivityDays</code> 30, <code>BuiltInServiceAccountPatterns</code> 0 (off: the engine does not guess from a name what an account is).</td>
+</tr>
+<tr>
+<td><code>ActivityExempt</code> (Kind, Value, Note)</td>
+<td>Accounts for which use of the services is not expected (state Not applicable): Kind <code>UserPrincipalName</code>, <code>NamePattern</code> (<code>*</code> wildcard) or <code>Department</code>. Shared, room, equipment and scheduling mailboxes (by recipient type) are Not applicable without a row. Service accounts are only Not applicable when you list them; suggested name rows are in <code>reports\identity\setup-tables\ActivityExempt.suggestions.txt</code> to copy (<code>BuiltInServiceAccountPatterns</code> 1 switches the same list on).</td>
+</tr>
+<tr>
+<td><code>IdentityRule</code> (Rule, Enabled, Priority)</td>
+<td>Switch a rule on or off (1, yes, true, on / 0, no, false, off) and give it priority 1, 2 or 3. Anything else keeps the default.</td>
+</tr>
+<tr>
+<td><code>IdentityMethodTier</code> (MethodType, Tier)</td>
+<td>Re-rank a method type. MethodType with or without the ending <code>AuthenticationMethod</code>, case ignored; Tier is Phishing-resistant, Strong app, Phone or None.</td>
+</tr>
+<tr>
+<td><code>IdentityExemption</code> (UserPrincipalName, Reason, ValidUntil)</td>
+<td>Explain accounts that are meant to have no method. <code>UserPrincipalName</code> is a name or a pattern with <code>*</code> as wildcard (case ignored, <code>kiosk-*@contoso.com</code>). <code>ValidUntil</code> is <code>yyyy-mm-dd</code>; empty means no end. After that date the accounts show again as Exemption ended; a date that is not a date is treated as ended. Several matches: a valid one wins.</td>
+</tr>
+<tr>
+<td><code>IdentityApprovedDomain</code> (Domain, Note)</td>
+<td>Domains guests may come from (exact, case ignored). With no rows nothing is called unapproved.</td>
+</tr>
+</tbody>
+</table>
+<p>Patterns are matched only against the accounts on the worklist, not against every user: the exemption table is small (a few dozen rows), the
+worklist is the accounts with no method, so the work is a few comparisons per account even on a very large directory.</p>
+<h2 id="colours">Colours</h2>
+<p>The generated pages take every colour from <code>tools\lib\PageDefTheme.ps1</code>; the page definition names states, never colours. Good <code>#0aac23</code>, needs a look <code>#fbb315</code>, failing <code>#dc3c3d</code>, neutral <code>#2370cd</code>, no data <code>#a3a3a3</code>. A bar chart has one neutral colour; a chart whose series are states takes the colour of each state. A card is green at 0 and amber or red from 1 only where the definition calls the figure a status; a count that is not a status is neutral. The fixed colour of each category that the hand-made pages used (tiers, kinds, access paths, states of use) is not carried over: see &quot;What a reader of the hand-made pages loses&quot;.</p>
+<p>Empty panels say why, in words and not in a number: a tile says short words (&quot;Not collected&quot;, &quot;nothing matches&quot;, &quot;nothing chosen&quot;), a table or chart with no rows says &quot;nothing to show&quot; and its title or the line under it says whether the source was not collected. The house rules are in <code>tools\lib\DashboardRules.ps1</code>.</p>
+<h2 id="the-privacy-rule">The privacy rule</h2>
+<p>The authentication-methods feed no longer lands phone numbers, e-mail addresses used as a method, device or key names or the whole method object (a store filled by an older build may still hold them). <strong>No view of this
+report reads any of them.</strong> The only columns read of the method table are <code>UserId</code>, <code>MethodType</code> and <code>CreatedDateTime</code> (shown as a date); of the visit table
+<code>UserId</code> and <code>State</code>. <code>landing-tables.txt</code> declares only those. A view returns the method type, the tier and a date; no dashboard shows more.</p>
+<p>Whether a method is the default is not landed: the collector calls <code>/users/{id}/authentication/methods</code>, which does not say which is the default (that is
+<code>/users/{id}/authentication/signInPreferences</code>, one more call per user). So no view claims to know a default.</p>
+<p>Tests (<code>tests\Test-IdentityReport.ps1</code>, section G, and <code>tests\Test-IdentityDashboards.ps1</code>, D4, which reads every panel and variable query of the generated pages): the SQL text names none of the forbidden columns and
+declares only the three method columns; the fixture lands phone numbers, a recovery address, a device name, a key name and a method object, and no value of
+any column of any <code>Identity_</code> view (on two stores) contains them, and no panel query of the generated pages names such a column or the method table; no view has a column named like a
+phone, address, device, number or method id.</p>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li><strong>The default sign-in method is not landed.</strong> &quot;Strongest method is good but the default is still a phone&quot; cannot be told. <code>Identity_PhoneBesideStrong</code> lists
+who has a strong method and still has a phone registered; the rule <code>PHONE-BESIDE-STRONG</code> is off by default.</li>
+<li><strong>Guests are not read.</strong> <code>graph-user-auth-methods</code> reads enabled members only (the keys query). A guest is Not read, never unprotected, and the Strength page
+counts members only. A guest signs in with the methods of their home tenant.</li>
+<li><strong>Eligible (PIM) role assignments are not collected</strong>, only active ones; a role held through a group counts only for users that are direct members of the group
+that holds it (groups inside the group are not expanded). A role held by a service principal is not an account of this report.</li>
+<li><strong>A visit feed reads a part of the users per load.</strong> Tier moves compare only users whose methods were read in both of the two newest complete loads; the
+tier history (<code>Identity_CounterHistory</code>, Strength) counts the users each load read, not the tenant, so its line moves with how many users a load reached.</li>
+<li><strong>Added and removed users are the difference of two loads.</strong> A gap in a load (a failed sweep that is marked complete) would show as removals.</li>
+<li><strong>Paid or free licence is a guess from the part number</strong> (free, viral, trial, exploratory, developer, preview in the name; an unknown part number counts as paid).
+The licences report has its own class table; this report does not read it.</li>
+<li><strong>Recorded use is only as good as the usage reports</strong>: they arrive 2 to 8 days after the day they describe (every age is counted to the refresh date of the report, never to today, and <code>ActivityAsOfUtc</code> shows it); the mailbox usage report is requested with period D7, and observed: with period D7 the last-activity dates still reach back beyond the period, so the period does not limit them; and a tenant that hides user names in the reports gives dates that cannot be matched to accounts (every column of recorded use is then empty and <code>Identity_ActivityStatus.Note</code> names the admin setting to switch off). The sign-in feed (Entra ID P1 or P2) is only a displayed fact now: the Look-up page shows it, nothing else does.</li>
+<li><strong>Department is the directory attribute as it is</strong>; there is no mapping to organisational units in the report.</li>
+<li><strong>Cost.</strong> See &quot;Cost&quot; below.</li>
+</ul>
+<h2 id="cost">Cost</h2>
+<p>Panel queries read the report views, so a panel costs what its view costs. <code>Identity_User</code> joins the directory with the methods, sign-in, licence and role
+tables once per query; every list view and counter over it pays that cost again, and <code>Identity_Action</code> reads it once for all rules. Cost by view, in the engine's own SQLite driver (no timing of a real store is published):</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Identity_Setting</code>, <code>Identity_Rule</code>, <code>Identity_MethodTier</code>, <code>Identity_Role</code>, <code>Identity_Exemption</code></td>
+<td>instant</td>
+</tr>
+<tr>
+<td><code>Identity_Method</code>, <code>Identity_Tier</code>, <code>Identity_CounterHistory</code></td>
+<td>fast</td>
+</tr>
+<tr>
+<td><code>Identity_TierPair</code>, <code>Identity_TierMatrix</code>, <code>Identity_UserChange</code>, <code>Identity_TierChange</code></td>
+<td>a little slower</td>
+</tr>
+<tr>
+<td><code>Identity_User</code></td>
+<td>slow at large size</td>
+</tr>
+<tr>
+<td><code>Identity_Guest</code>, <code>Identity_NoUse</code>, <code>Identity_Privileged</code>, <code>Identity_PhoneBesideStrong</code>, <code>Identity_NoProtection</code>, <code>Identity_TierCount</code></td>
+<td>slow at large size (they read <code>Identity_User</code>)</td>
+</tr>
+<tr>
+<td><code>Identity_Counter</code>, <code>Identity_GuestDomain</code>, <code>Identity_Action</code></td>
+<td>slowest (a second pass over the result of <code>Identity_User</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Slow at large size, and why.</strong> Everything built on <code>Identity_User</code> is slow on a large directory: the view is one pass over every user joined to
+the methods, licences, sign-ins and roles, and SQLite cannot skip the joins a thin view does not use, so each list view, counter and panel pays
+that cost again. <code>Identity_Counter</code>, <code>Identity_GuestDomain</code> and <code>Identity_Action</code> add a second pass over that result (a temporary copy and a sort of every user row);
+<code>Identity_Action</code> also returns a row for every guest with a finding (pending or inactive). The tier-move views
+read the method table of two loads. These were rewritten as far as they go; what remains is
+the size of the directory. The remedy is a summary table written by the engine after each load (a materialised <code>Identity_User</code>), not a different query.
+The Overview, Sign-in strength and Guests pages open several of these views at once, so expect them to be slow on a large directory; the dashboards
+on a small tenant are instant.</p>
+<p>On the demo store no enabled member is in tier None, so the no-protection views are empty there;
+the fixture (<code>tests\IdentityFixture.ps1</code>) covers them.</p>
+<h2 id="unverified-points-verify-on-tenant">Unverified points (VERIFY ON TENANT)</h2>
+<ul>
+<li>That <code>GET /users/{id}/authentication/methods</code> answers the type names the tier table expects (<code>fido2AuthenticationMethod</code>, <code>windowsHelloForBusinessAuthenticationMethod</code>,
+<code>platformCredentialAuthenticationMethod</code>, <code>microsoftAuthenticatorAuthenticationMethod</code>, <code>softwareOathAuthenticationMethod</code>, <code>hardwareOathAuthenticationMethod</code>,
+<code>phoneAuthenticationMethod</code>, <code>emailAuthenticationMethod</code>, <code>temporaryAccessPassAuthenticationMethod</code>, <code>passwordAuthenticationMethod</code>, and <code>qrCodePinAuthenticationMethod</code>)
+and that a passkey in the Authenticator app arrives as <code>fido2AuthenticationMethod</code>. A type the table does not know counts as None until it is added to <code>IdentityMethodTier</code>.</li>
+<li>That a user's first page of methods always lists the password method, so that a read user with no sign-in factor has <code>MethodCount</code> of at least one and tier None.</li>
+<li>That <code>signInActivity</code> is empty (not an error) for an account that never signed in, and that the latest of the three times (interactive, non-interactive, successful) is the
+right &quot;last sign-in&quot; to SHOW (it is not used for use or activity).</li>
+<li>That <code>externalUserState</code> is <code>PendingAcceptance</code> or <code>Accepted</code> for guests and empty for members, and that <code>externalUserStateChangeDateTime</code> is the date of the last change.</li>
+<li>That a guest's <code>mail</code> is the address in the home organisation (the source domain). Without it the domain is read from the user principal name (<code>name_domain#EXT#@tenant</code>).</li>
+<li>That <code>isPrivileged</code> of a role definition is returned by the roles feed; when it is empty every role counts as privileged.</li>
+<li>That the role feed lists the members of a role-assignable group only through <code>graph-groups</code> (direct user members), as <code>Identity_Role</code> assumes.</li>
+<li>Grafana rendering of every page (colours, the percent-stacked bars, the hidden key columns, the links from table names).</li>
+</ul>
+<h2 id="proposals-facts-not-landed-yet-and-the-public-api-for-each">Proposals: facts not landed yet, and the public API for each</h2>
+<table>
+<thead>
+<tr>
+<th>Missing fact</th>
+<th>Public API</th>
+<th>Would give</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default sign-in method of each user</td>
+<td><code>GET /users/{id}/authentication/signInPreferences</code> (<code>userPreferredMethodForSecondaryAuthentication</code>), or the registration report <code>GET /reports/authenticationMethods/userRegistrationDetails</code> (<code>userPreferredMethodForSecondaryAuthentication</code>, <code>systemPreferredAuthenticationMethods</code>, <code>isMfaCapable</code>, <code>isPasswordlessCapable</code>; one call for the whole tenant, paged)</td>
+<td>&quot;Strong method, default still a phone&quot;; the registration report also covers guests and disabled accounts in one sweep.</td>
+</tr>
+<tr>
+<td>Conditional access policies and their exclusions</td>
+<td><code>GET /identity/conditionalAccess/policies</code> (<code>Policy.Read.All</code>): <code>conditions.users.excludeUsers</code>, <code>excludeGroups</code>, <code>excludeRoles</code>, <code>grantControls.builtInControls</code> / <code>authenticationStrength</code></td>
+<td>Accounts covered by no policy that requires MFA; an exemption list read from the policies instead of a hand-kept table; accounts excluded from every policy.</td>
+</tr>
+<tr>
+<td>Method registration and reset events</td>
+<td><code>GET /auditLogs/directoryAudits?$filter=category eq 'UserManagement' and activityDisplayName eq 'User registered security info'</code> (and <code>Admin deleted security info</code>, <code>Reset password</code>)</td>
+<td>Time to first strong method, reset hot spots, accounts mid-reset.</td>
+</tr>
+<tr>
+<td>Invitation details of a guest (who invited, when)</td>
+<td><code>GET /users/{id}?$select=externalUserState,externalUserStateChangeDateTime</code> is landed; the inviter is in <code>directoryAudits</code> (<code>Invite external user</code>, <code>initiatedBy</code>)</td>
+<td>Guests per inviting user (guests nobody owns), pending-invitation ageing by inviter.</td>
+</tr>
+<tr>
+<td>Guest access to teams and sites</td>
+<td>Teams and groups: <code>GET /groups/{id}/members</code> (landed by <code>graph-groups</code>, join on <code>memberId</code>); sites: <code>GET /sites/{id}/permissions</code> or the user information list per site (heavy, partial)</td>
+<td>Guest reach score: teams, groups and sites per guest, with last activity.</td>
+</tr>
+<tr>
+<td>Eligible (PIM) role assignments</td>
+<td><code>GET /roleManagement/directory/roleEligibilitySchedules</code> (<code>RoleEligibilitySchedule.Read.Directory</code>)</td>
+<td>Privileged accounts that can activate a role, not only those that hold one.</td>
+</tr>
+<tr>
+<td>Daily history of tiers</td>
+<td>none: it is the product's own load history (<code>Identity_CounterHistory</code>); a daily cadence for the methods feed gives the line its resolution</td>
+<td>Tier shares over time, time-to-compliance.</td>
+</tr>
+<tr>
+<td>Sign-in risk</td>
+<td><code>GET /identityProtection/riskyUsers</code> (<code>IdentityRiskyUser.Read.All</code>, Entra ID P2)</td>
+<td>Findings on accounts at risk with weak protection.</td>
+</tr>
+</tbody>
+</table>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

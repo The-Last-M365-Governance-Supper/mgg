@@ -1,0 +1,559 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/entity-dimension.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="the-entity-dimension">The entity dimension</h1>
+<p>Which organisational unit (an <strong>entity</strong>: a department, a company, a business unit, whatever your organisation calls it) does each object belong to, and <strong>how do we know</strong>?</p>
+<p>The engine answers this in one place, <code>Mgg_ObjectEntity</code>, one row per object, with a <code>Confidence</code> that says whether the answer was decided by a person, read from the object's own attribute, worked out from its members, guessed from its name, or could not be told. Every choice in it is a <strong>setting with a default</strong>; nothing is built in for one organisation. The tables are yours, empty at first, and the engine works with them empty (every object is then &quot;Unmapped&quot; or &quot;Unknown&quot;).</p>
+<p>This is data mapping: the packs map the values you give them. They hold no rule of your organisation.</p>
+<h2 id="the-tables">The tables</h2>
+<p>Four engine setup tables, made empty at <strong>every</strong> <code>Install-MggReport.ps1</code> (so they exist on any store), loaded like any setup table (<code>docs\setup-tables.md</code>: a CSV in <code>&lt;config dir&gt;\setup-tables\</code>, the file is the whole truth). Examples are in <code>reports\engine\setup-tables\*.example.csv</code>; the declarations are in <code>reports\engine\setup-tables.txt</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Columns</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Setup_Entity</code></td>
+<td><code>Entity</code>, <code>EntityGroup</code></td>
+<td>The entities you have, and the group each belongs to (a division, a region). Optional: an entity that is not listed is still used, with no group. When it is listed, its spelling here is the one shown.</td>
+</tr>
+<tr>
+<td><code>Setup_EntityMap</code></td>
+<td><code>Kind</code>, <code>Value</code>, <code>Entity</code></td>
+<td>Maps a source value to an entity. See the kinds below. Value and Kind are matched without regard to case and surrounding spaces.</td>
+</tr>
+<tr>
+<td><code>Setup_EntityException</code></td>
+<td><code>ObjectType</code>, <code>ObjectKey</code>, <code>Entity</code>, <code>DecidedBy</code>, <code>DecidedOn</code>, <code>Note</code></td>
+<td>An explicit decision about one object. It <strong>always wins</strong> until the row is removed. <code>ObjectType</code> is <code>User</code>, <code>Group</code>, <code>Application</code>, <code>ServicePrincipal</code> or <code>App</code> (both objects of an app). <code>ObjectKey</code>: for a group its object id; for a user its object id or its user principal name. <code>DecidedOn</code> as <code>yyyy-mm-dd</code>: with two rows for one object the later one counts.</td>
+</tr>
+<tr>
+<td><code>Setup_EntitySetting</code></td>
+<td><code>Name</code>, <code>Value</code></td>
+<td>The settings below. A missing, empty or not understood value means the default.</td>
+</tr>
+</tbody>
+</table>
+<p>Kinds of <code>Setup_EntityMap</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th><code>Value</code> is</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UserAttribute</code></td>
+<td>a value of the user attribute chosen by <code>UserEntityAttribute</code> (default <code>Department</code>)</td>
+<td>people</td>
+</tr>
+<tr>
+<td><code>Domain</code></td>
+<td>a mail domain (<code>fabrikam.com</code>), exact match</td>
+<td>guests always; members when <code>UserEntityByDomain</code> = 1</td>
+</tr>
+<tr>
+<td><code>GroupAttribute</code></td>
+<td>a value of the group attribute chosen by <code>GroupEntityAttribute</code></td>
+<td>groups, only when that setting is not empty</td>
+</tr>
+<tr>
+<td><code>NamePrefix</code></td>
+<td>the start of a group's display name or mail alias (<code>FIN-</code>)</td>
+<td>groups. The longest matching prefix wins</td>
+</tr>
+<tr>
+<td><code>AppNamePrefix</code></td>
+<td>the start of an application's or service principal's display name (<code>Contoso Payroll</code>)</td>
+<td>applications. The longest matching value wins</td>
+</tr>
+<tr>
+<td><code>AppNameContains</code></td>
+<td>a text inside the display name (<code>HR </code>), case ignored</td>
+<td>applications. Competes with <code>AppNamePrefix</code> by length; a prefix wins a tie</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-result-mgg_objectentity">The result: <code>Mgg_ObjectEntity</code></h2>
+<p>A third contract view, joined by the engine exactly like <code>Mgg_Action</code> and <code>Mgg_Ownership</code> (<code>docs\reports.md</code>, &quot;Joining the home page&quot;): every pack may offer a view <code>&lt;Prefix&gt;_ObjectEntity</code> with these columns, and after every install the engine unions the ones that have them. A store with no pack has <code>Mgg_ObjectEntity</code>, empty.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Pack</code></td>
+<td>The pack (<code>identity</code>, <code>groups</code>, <code>apps</code>).</td>
+</tr>
+<tr>
+<td><code>ObjectType</code></td>
+<td><code>User</code>, <code>Group</code>, <code>Application</code> or <code>Service principal</code>.</td>
+</tr>
+<tr>
+<td><code>ObjectKey</code></td>
+<td>Lower-case object id (the same key the pack uses elsewhere).</td>
+</tr>
+<tr>
+<td><code>ObjectName</code></td>
+<td>The name a person knows it by.</td>
+</tr>
+<tr>
+<td><code>Entity</code></td>
+<td>The entity; NULL when <code>Confidence</code> is 6 or 7.</td>
+</tr>
+<tr>
+<td><code>EntityGroup</code></td>
+<td>From <code>Setup_Entity</code>; NULL when the entity is not listed there or there is none.</td>
+</tr>
+<tr>
+<td><code>Confidence</code></td>
+<td>A numbered label, so the order is stable (below).</td>
+</tr>
+<tr>
+<td><code>Source</code></td>
+<td>What decided it: <code>Setup_EntityException</code>, <code>User attribute Department</code>, <code>Mail domain</code>, <code>Group attribute &lt;name&gt;</code>, <code>Members</code>, <code>Name prefix</code>.</td>
+</tr>
+<tr>
+<td><code>Detail</code></td>
+<td>The evidence in one sentence.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>Confidence</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1 Set explicitly</code></td>
+<td>An exception row.</td>
+</tr>
+<tr>
+<td><code>2 Own attribute</code></td>
+<td>The object's own attribute (a user's department, a guest's mail domain, a group's own attribute) was found in the map.</td>
+</tr>
+<tr>
+<td><code>3 Inherited</code></td>
+<td>Reserved (an object that takes the entity of its container, for example a site of its team). No pack gives it yet.</td>
+</tr>
+<tr>
+<td><code>4 By majority</code></td>
+<td>The members of a group, by majority or plurality.</td>
+</tr>
+<tr>
+<td><code>5 By name</code></td>
+<td>A <code>NamePrefix</code> matched.</td>
+</tr>
+<tr>
+<td><code>6 Unmapped</code></td>
+<td>A source value exists and <code>Setup_EntityMap</code> does not know it. <code>Detail</code> <strong>is</strong> the value: <code>GROUP BY Detail</code> lists what to add to the map.</td>
+</tr>
+<tr>
+<td><code>7 Unknown</code></td>
+<td>No source value at all (an empty department, a guest with no mail address, a group nobody can be counted for). <code>Detail</code> says why.</td>
+</tr>
+</tbody>
+</table>
+<p>Unmapped and Unknown are different on purpose: different people fix them. Unmapped is fixed by whoever keeps the map (add a row); Unknown by whoever keeps the directory (fill in the attribute), or by an exception.</p>
+<h2 id="words-for-no-entity">Words for no entity</h2>
+<p>Where <code>Entity</code> is NULL a report still needs something to show, so every view that is meant for a report gives a label that is never NULL. The words are the dimension's own, defined once here and used everywhere:</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>An entity, listed in <code>Setup_Entity</code> with a group</td>
+<td>the entity (for <code>EntityLabel</code>), the group (for <code>EntityGroupLabel</code>)</td>
+</tr>
+<tr>
+<td>An entity with no group (not listed, or listed with an empty group)</td>
+<td>the entity; <code>(no group)</code></td>
+</tr>
+<tr>
+<td><code>6 Unmapped</code></td>
+<td><code>6 Unmapped</code> in the people, group, licence views (the <code>Confidence</code> text); <code>Unmapped</code> in <code>App_Entity</code></td>
+</tr>
+<tr>
+<td><code>7 Unknown</code></td>
+<td><code>7 Unknown</code>; in <code>App_Entity</code> <code>Unknown (&lt;source&gt;)</code> (<code>Unknown (no owner)</code>, <code>Unknown (owners not collected)</code>, <code>Unknown (no owner with an entity)</code>), or <code>entity dimension not installed</code></td>
+</tr>
+<tr>
+<td>An app outside the scope (other tenant, Microsoft)</td>
+<td><code>Not in scope (other tenant or Microsoft app)</code></td>
+</tr>
+<tr>
+<td>A finding about a tenant-wide object (a licence, a group, a list entry)</td>
+<td><code>Tenant-wide</code></td>
+</tr>
+<tr>
+<td>A finding of an app that is not in the inventory</td>
+<td><code>Not in the inventory</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>EntityGroupLabel</code> is the group version of <code>EntityLabel</code>, added <strong>at the end</strong> of each view (existing columns keep their names and positions): the entity group when there is one, else <code>(no group)</code> when the entity has none, else exactly the words <code>EntityLabel</code> uses for that case. Unmapped and Unknown stay distinct in it. A filter or a chart on <code>EntityGroupLabel</code> therefore never shows a blank. <code>EntityGroup</code> itself stays NULL where there is no group.</p>
+<p><code>EntityGroupLabel</code> is on: <code>Licence_Seat</code>, <code>Licence_Person</code>, <code>Licence_ActionEntity</code> (account rows as above, <code>Tenant-wide</code> for the others), <code>Licence_DoNotDelete</code> (of the matched accounts' entity when they agree), <code>App_Entity</code>, <code>App_ActionDetail</code>, and the contract views of the packs <code>Identity_ObjectEntity</code>, <code>Group_ObjectEntity</code> and <code>App_ObjectEntity</code> (an extra column beyond the nine; <code>Mgg_ObjectEntity</code> itself keeps the nine). <code>tests\Test-Entity.ps1</code> and <code>tests\Test-LicenceMonitoring.ps1</code> prove that it is never NULL and that an unmapped row's label differs from an unknown row's.</p>
+<h3 id="which-column-a-report-filters-or-shows">Which column a report filters or shows</h3>
+<p>A column that is empty where it has nothing to say is the data; a report that filters or charts on it shows a blank. Where a sibling label column has words, use that one:</p>
+<table>
+<thead>
+<tr>
+<th>Empty column</th>
+<th>Use</th>
+<th>Words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Entity</code>, <code>EntityGroup</code> (every view above)</td>
+<td><code>EntityLabel</code>, <code>EntityGroupLabel</code></td>
+<td>the words of the table above. <code>Mgg_ObjectEntity</code> keeps its nine contract columns: where <code>Entity</code> is empty use <code>Confidence</code> (<code>6 Unmapped</code>, <code>7 Unknown</code>); the pack views <code>Identity_ObjectEntity</code>, <code>Group_ObjectEntity</code>, <code>App_ObjectEntity</code> have <code>EntityLabel</code> and <code>EntityGroupLabel</code></td>
+</tr>
+<tr>
+<td><code>Licence_DoNotDelete.CurrentEntity</code></td>
+<td><code>EntityLabel</code>, <code>EntityGroupLabel</code></td>
+<td><code>6 Unmapped</code>, <code>7 Unknown</code>, or the entity</td>
+</tr>
+<tr>
+<td><code>App_ActionDetail.Tier</code>, <code>App_Tier.Tier</code> (<code>None</code>)</td>
+<td><code>TierLabel</code></td>
+<td><code>Not rated: ...</code> with the reason</td>
+</tr>
+<tr>
+<td><code>App_Owner.OwnerName</code>, <code>OwnerState</code> on the row with no owner</td>
+<td><code>OwnerLabel</code> (and <code>OwnerStatus</code>)</td>
+<td><code>No owner</code>, <code>Owners not collected</code>, <code>Object not found (owners not read)</code></td>
+</tr>
+<tr>
+<td><code>Licence_Seat.ReclaimState</code>, <code>ReclaimDecision</code></td>
+<td><code>ReclaimStateLabel</code>, <code>ReclaimDecisionLabel</code></td>
+<td><code>Not a reclaim row</code></td>
+</tr>
+<tr>
+<td><code>Licence_Seat.AccountState</code> (user not in the users feed)</td>
+<td><code>AccountStateLabel</code></td>
+<td><code>User record not found</code> (as <code>Licence_Person.AccountState</code>)</td>
+</tr>
+<tr>
+<td><code>Licence_Product.Family</code></td>
+<td><code>FamilyLabel</code></td>
+<td><code>No family</code></td>
+</tr>
+<tr>
+<td><code>Licence_Product.ProductName</code></td>
+<td>never empty; <code>ProductNameSource</code> says <code>Mapping</code> or <code>Part number</code></td>
+<td></td>
+</tr>
+<tr>
+<td>money columns (<code>YearlyValue</code>, <code>Currency</code>) empty for an unpriced licence</td>
+<td><code>Licence_Product.Priced</code> (Yes / No)</td>
+<td>not relabelled: money is never shown as text</td>
+</tr>
+</tbody>
+</table>
+<p>Not changed: <code>Site_Inventory.OwnerName</code> is empty for a site whose report gives no owner (2 of 1287 in the demo); <code>DirectOwners</code> and <code>OwnerGroups</code> of the same view say who owns it. <code>Reason</code> columns that are optional notes (<code>App_Finding</code>, <code>Licence_Drift</code>) stay empty on purpose.</p>
+<h2 id="who-is-resolved-how">Who is resolved how</h2>
+<h3 id="people-identity-pack-identity_objectentity">People (identity pack: <code>Identity_ObjectEntity</code>)</h3>
+<ol>
+<li>An exception (<code>ObjectType</code> <code>User</code>).</li>
+<li>A <strong>member</strong>: the user attribute named by <code>UserEntityAttribute</code>, through <code>Setup_EntityMap</code> kind <code>UserAttribute</code>. If that gives nothing and <code>UserEntityByDomain</code> = 1, the domain of the mail address (the user principal name when there is no mail) through kind <code>Domain</code>.</li>
+<li>A <strong>guest</strong> (<code>userType</code> Guest): the domain of the mail address only (kind <code>Domain</code>); the attribute is never read for a guest, and a guest with no mail address is Unknown.</li>
+<li>Otherwise <code>6 Unmapped</code> when a value was found (the attribute value, else the domain), else <code>7 Unknown</code>.</li>
+</ol>
+<p>The allowed values of <code>UserEntityAttribute</code> are the columns the users feed (<code>graph-users</code>) lands: <code>Department</code>, <code>CompanyName</code>, <code>JobTitle</code>, <code>OfficeLocation</code>, <code>City</code>, <code>Country</code>, <code>UsageLocation</code>, <code>EmployeeType</code>, <code>ExtensionAttribute1</code> to <code>ExtensionAttribute15</code>. Any other text is ignored and <code>Department</code> is used; <code>Identity_EntitySetting.UserEntityAttributeValid</code> is 0 then.</p>
+<p>The console's Setup page can set <code>UserEntityAttribute</code> for you: it profiles the attribute columns, proposes at most ten, and when a person answers &quot;the organisational unit&quot; for one it writes this setting (and records who decided and when in <code>Setup_AttributeMeaning</code>). A customer <code>EntitySetting.csv</code> is the whole truth of the table and replaces what the console wrote when the file changes (<code>docs\console.md</code>, &quot;Setup: proposals&quot;).</p>
+<h3 id="groups-groups-pack-group_objectentity">Groups (groups pack: <code>Group_ObjectEntity</code>)</h3>
+<p>The first step that answers wins:</p>
+<ol>
+<li>An exception (<code>ObjectType</code> <code>Group</code>, <code>ObjectKey</code> the group id).</li>
+<li>The group's <strong>own attribute</strong>: only when <code>GroupEntityAttribute</code> is set to a column the groups feed lands (<code>Description</code>, <code>Visibility</code>, <code>Mail</code>, <code>MailNickname</code>); looked up in kind <code>GroupAttribute</code>. Default: the step is skipped.</li>
+<li>The <strong>members</strong> (below).</li>
+<li>The <strong>name</strong>: the longest <code>NamePrefix</code> that the display name or the mail alias starts with.</li>
+<li><code>6 Unmapped</code> when the own attribute had a value the map does not know, else <code>7 Unknown</code>.</li>
+</ol>
+<p>With <code>NameWins</code> = 1 the name comes before the members.</p>
+<h4 id="how-the-members-decide">How the members decide</h4>
+<p>Every member who votes counts for their own entity (the one <code>Identity_ObjectEntity</code> gives them, an exception included). The questions, with the setting that answers each and its default:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Setting</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Majority or plurality?</td>
+<td><code>MajorityMode</code> = <code>Majority</code> (the winner needs <strong>more than</strong> <code>MajorityMinShare</code> percent of what is counted) or <code>Plurality</code> (the highest count wins if it <strong>reaches</strong> <code>MajorityMinShare</code> percent)</td>
+<td><code>Majority</code></td>
+</tr>
+<tr>
+<td>How big a share?</td>
+<td><code>MajorityMinShare</code>, 0 to 100</td>
+<td>50 for Majority, 0 for Plurality</td>
+</tr>
+<tr>
+<td>Two entities with the same top count?</td>
+<td>Never decided by the members: the next step is tried and <code>Detail</code> says <code>tie between X and Y</code> (and <code>and N more</code> for three or more)</td>
+<td>not a setting</td>
+</tr>
+<tr>
+<td>How many people before the rule applies?</td>
+<td><code>MajorityMinMembers</code>, people counted (not weight)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>What does an owner count for?</td>
+<td><code>OwnerWeight</code>, a whole number; 0 = owners ignored. An owner who is also a member counts once, with this weight; an owner who is not a member counts too</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Do guests vote?</td>
+<td><code>CountGuests</code> (a guest has the entity of their mail domain)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Do disabled accounts vote?</td>
+<td><code>CountDisabled</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>Members of nested groups?</td>
+<td><code>CountNestedGroupMembers</code>: 1 = the users in every nested group below count too, with weight 1</td>
+<td>0 (only direct user members)</td>
+</tr>
+<tr>
+<td>Members with no usable entity?</td>
+<td>They do not vote; how many there are is in <code>Detail</code>: <code>2 not counted</code>. A member the directory does not hold counts here too</td>
+<td>not a setting</td>
+</tr>
+<tr>
+<td>Name against members?</td>
+<td><code>NameWins</code> = 1: a <code>NamePrefix</code> match beats the members</td>
+<td>0 (the name only when the members give no answer)</td>
+</tr>
+</tbody>
+</table>
+<p>Boolean settings accept 1/0, true/false, yes/no, on/off.</p>
+<p><code>Detail</code> of a majority reads <code>Finance 7 of 10 counted (70%), 2 not counted</code>. When <code>OwnerWeight</code> is not 1 the numbers are weights, not heads. When the members did not decide but the name did, <code>Detail</code> says both: <code>name starts with fin-; members: only 2 counted, minimum 3</code>. People left out by a setting (guests, disabled accounts) are not in the &quot;not counted&quot; number: that number is a data problem, they are a choice.</p>
+<h3 id="applications-apps-pack-app_objectentity">Applications (apps pack: <code>App_ObjectEntity</code>)</h3>
+<p>One row per application and per service principal <strong>of this tenant</strong> (<code>Origin</code> This tenant); other-tenant and Microsoft apps get none unless <code>AppEntityForOtherTenant</code> = 1. An application and its service principal share one set of owners. The first step that answers wins:</p>
+<ol>
+<li>An exception (<code>ObjectType</code> <code>Application</code>, <code>ServicePrincipal</code> or <code>App</code>; <code>ObjectKey</code> the object id, or the application id). <code>1 Set explicitly</code>.</li>
+<li>The <strong>name</strong>: the longest <code>AppNamePrefix</code> / <code>AppNameContains</code> value (and, with <code>AppEntityGroupPrefixes</code> = 1, <code>NamePrefix</code> values) that matches the display name. <code>5 By name</code>, Source <code>Name prefix</code> or <code>Name pattern</code>.</li>
+<li>The <strong>owners</strong> (people only; service principal owners do not vote and are in the &quot;not counted&quot; number): their entity is the one <code>Identity_ObjectEntity</code> gives them (the apps pack carries its own copy of those rules, because a pack cannot read another pack's views, and reads the users feed). Exactly one counted owner: that entity, <code>3 Inherited</code> (the label the engine reserved for &quot;takes the entity of something it belongs to&quot;: here the owner. It is the only unused label that fits; note that its number is lower than 4, although one owner is weaker evidence than a majority of several: read the Source, <code>Owners (sole owner)</code>), <code>AppEntitySoleOwner</code> = 0 judges it like any majority. Several: <code>4 By majority</code>, with the shared settings <code>MajorityMode</code>, <code>MajorityMinShare</code>, <code>CountGuests</code>, <code>CountDisabled</code> (default 1: a disabled owner still counts) and <code>AppEntityMinOwners</code> (default 2) instead of <code>MajorityMinMembers</code>.</li>
+<li><code>6 Unmapped</code> when owners with an entity were counted and no majority came out (Detail: <code>tie between X and Y</code>, <code>no majority: X 2 of 5 counted (40%)</code>, <code>only 1 owner(s) counted, minimum 2</code>). <code>7 Unknown</code> when it cannot be said, the Source telling why: <code>Owners not collected</code> (the owner visit has not read the object), <code>No owner</code> (read, none), <code>No owner with an entity</code> (owners, none with an entity that counts), <code>Entity dimension not installed</code> (no directory user has landed at all, so no owner can be resolved).</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Allowed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AppEntityForOtherTenant</code></td>
+<td>0</td>
+<td>boolean</td>
+</tr>
+<tr>
+<td><code>AppEntityMinOwners</code></td>
+<td>2</td>
+<td>a whole number</td>
+</tr>
+<tr>
+<td><code>AppEntitySoleOwner</code></td>
+<td>1</td>
+<td>boolean</td>
+</tr>
+<tr>
+<td><code>AppEntityGroupPrefixes</code></td>
+<td>0</td>
+<td>boolean</td>
+</tr>
+</tbody>
+</table>
+<p><code>App_Entity</code> (one row per app, <code>EntityLabel</code>, <code>EntityGroupLabel</code>) and <code>App_ActionDetail</code> (Entity, EntityGroup, EntityLabel, EntityConfidence, and at the end EntityGroupLabel, on every finding) are the views for reports. <code>App_ObjectEntity</code> is a kept table.</p>
+<h2 id="every-setting">Every setting</h2>
+<p>All in <code>Setup_EntitySetting (Name, Value)</code>. Example: <code>reports\engine\setup-tables\EntitySetting.example.csv</code>. Names are not case sensitive.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Default</th>
+<th>Allowed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UserEntityAttribute</code></td>
+<td><code>Department</code></td>
+<td>a column listed above</td>
+</tr>
+<tr>
+<td><code>UserEntityByDomain</code></td>
+<td>0</td>
+<td>boolean</td>
+</tr>
+<tr>
+<td><code>GroupEntityAttribute</code></td>
+<td>empty (skip)</td>
+<td><code>Description</code>, <code>Visibility</code>, <code>Mail</code>, <code>MailNickname</code></td>
+</tr>
+<tr>
+<td><code>MajorityMode</code></td>
+<td><code>Majority</code></td>
+<td><code>Majority</code>, <code>Plurality</code></td>
+</tr>
+<tr>
+<td><code>MajorityMinShare</code></td>
+<td>50 (Majority), 0 (Plurality)</td>
+<td>a number 0 to 100</td>
+</tr>
+<tr>
+<td><code>MajorityMinMembers</code></td>
+<td>3</td>
+<td>a whole number</td>
+</tr>
+<tr>
+<td><code>OwnerWeight</code></td>
+<td>1</td>
+<td>a whole number, 0 = ignore owners</td>
+</tr>
+<tr>
+<td><code>CountGuests</code></td>
+<td>0</td>
+<td>boolean</td>
+</tr>
+<tr>
+<td><code>CountDisabled</code></td>
+<td>1</td>
+<td>boolean</td>
+</tr>
+<tr>
+<td><code>CountNestedGroupMembers</code></td>
+<td>0</td>
+<td>boolean</td>
+</tr>
+<tr>
+<td><code>NameWins</code></td>
+<td>0</td>
+<td>boolean</td>
+</tr>
+</tbody>
+</table>
+<p>The settings as the packs read them are the views <code>Identity_EntitySetting</code> and <code>Group_EntitySetting</code> (one row each, with <code>...Valid</code> flags that say when a value was not understood).</p>
+<h2 id="worked-examples">Worked examples</h2>
+<p>Setup: <code>Finance</code>, <code>Sales</code> and <code>Research</code> are entities; the map says <code>UserAttribute, Finance, Finance</code>, <code>UserAttribute, Sales, Sales</code>, <code>Domain, fabrikam.com, Fabrikam Partners</code>, <code>NamePrefix, FIN-, Finance</code>.</p>
+<ul>
+<li><strong>Ann</strong>, Department <code>Finance</code>: <code>Finance</code>, <code>2 Own attribute</code>, Detail <code>Department = Finance</code>.</li>
+<li><strong>Bo</strong>, Department <code>Basket Weaving</code>: no entity, <code>6 Unmapped</code>, Detail <code>Basket Weaving</code>. Add <code>UserAttribute, Basket Weaving, Operations</code> to the map and Bo is resolved at the next read.</li>
+<li><strong>Cy</strong>, no department: no entity, <code>7 Unknown</code>. The directory is to be fixed, or an exception written.</li>
+<li><strong>Jo</strong>, a guest <code>jo@fabrikam.com</code>: <code>Fabrikam Partners</code>, <code>2 Own attribute</code>, Source <code>Mail domain</code>, whatever Jo's Department says.</li>
+<li><strong>Group &quot;Sales Team&quot;</strong>, 12 members: 7 Finance, 3 Sales, 2 with no department. Majority: <code>Finance 7 of 10 counted (70%), 2 not counted</code>, <code>4 By majority</code>.</li>
+<li><strong>Group &quot;Project X&quot;</strong>, 3 Finance and 3 Sales: a tie. <code>7 Unknown</code>, Detail <code>tie between Finance and Sales</code>. Write an exception, or set <code>OwnerWeight</code> so that the owner (a Finance person) breaks it: with weight 1 and the owner outside the members, Finance is 4 of 7.</li>
+<li><strong>Group &quot;FIN-Budget&quot;</strong>, 2 members: below <code>MajorityMinMembers</code>. The name decides: <code>Finance</code>, <code>5 By name</code>, Detail <code>name starts with fin-; members: only 2 counted, minimum 3</code>.</li>
+<li><strong>Group &quot;SALES-Team&quot;</strong>, 4 Finance members: Finance by majority; with <code>NameWins</code> = 1 it is Sales by name.</li>
+</ul>
+<h2 id="speed">Speed</h2>
+<p><code>Group_ObjectEntity</code> reads every user, every membership and every owner once. It is a plain view (not kept). Measured with <code>tests\Bench-Entity.ps1</code> on an invented store of 20,000 groups, 300,000 memberships and 60,000 users:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Seconds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Group_ObjectEntity</code> as a plain view, default settings (read of all 20,000 groups; a lookup of one group costs the same)</td>
+<td>4.3 to 5.0</td>
+</tr>
+<tr>
+<td>the same with <code>CountNestedGroupMembers</code> = 1 (3 % of the memberships are nested groups)</td>
+<td>10.9 to 11.6</td>
+</tr>
+<tr>
+<td><code>Identity_ObjectEntity</code> as a plain view, 60,000 users</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>rebuild of the kept table of groups (default / nested)</td>
+<td>9.8 / 16.8 (in the run of the runner, after the feeds)</td>
+</tr>
+<tr>
+<td>rebuild of the kept table of identity</td>
+<td>5.0</td>
+</tr>
+<tr>
+<td>read of <code>Group_ObjectEntity</code>, <code>Identity_ObjectEntity</code> or <code>Mgg_ObjectEntity</code> (kept tables), by count, group-by or one key</td>
+<td>0.0 to 0.1</td>
+</tr>
+</tbody>
+</table>
+<p>Because a plain read took 5 to 12 seconds and a dashboard asks for it many times, <strong>both views are kept tables</strong> (<code>reports\groups\kept.txt</code>, <code>reports\identity\kept.txt</code>, indexed on <code>ObjectKey</code> and <code>Entity</code>): rebuilt by the runner after the feeds, and by <code>Install-MggReport.ps1 -Report &lt;pack&gt; -RefreshKept</code>. They go stale when a feed of the pack or one of the four <code>Setup_Entity*</code> tables is loaded from its file; a change made inside the store (rows written by hand) needs <code>-RefreshKept</code>. Times are from a loaded shared machine; treat them as an order of magnitude.</p>
+<h2 id="not-built-yet">Not built yet</h2>
+<p>These are decided to be needed and are <strong>not</strong> part of the engine yet:</p>
+<ul>
+<li><strong>Stability over time.</strong> The entity of an object does not yet wait: it follows the data of the last load. Wanted: no flip on a one-day wobble, a change only after N consecutive loads, and every change recorded.</li>
+<li><strong>Locking an auto-assigned entity.</strong> Today an exception is the only way to pin an answer; there is no &quot;keep what the rules said on this date&quot;.</li>
+<li><strong>Other packs.</strong> (Applications are done: see above.) Sites, rooms, mailboxes and Teams do not offer <code>&lt;Prefix&gt;_ObjectEntity</code> yet (the contract is ready: a pack adds a view with the nine columns). <code>3 Inherited</code> is reserved for them.</li>
+<li><strong>Access alignment.</strong> Comparing the entity of an object with the entities of the people who can reach it.</li>
+<li><strong>Row-level security.</strong> Entity as a filter on who may see which row of a report.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

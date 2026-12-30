@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/grafana-engine.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="grafana-dashboards-throttling-engine-pack">Grafana dashboards: throttling (engine pack)</h1>
+<p><code>reports\engine\grafana\</code> holds three Grafana dashboards over the <strong>engine's own</strong> HTTP record (the table <code>HttpMinute</code> and the <code>Http_*</code> views, see
+<a href="throttling.html">throttling.md</a>). The pack has no <code>views.sql</code> and no landing tables: the views are installed with every store, so there is nothing to
+install with <code>Install-MggReport.ps1</code>. Import the dashboards as for the other packs (<code>tools\Import-MggDashboards.ps1 -Report engine</code>). They answer:
+how hard does the engine push, how often does the service refuse, how much time goes into waiting, how fast does each feed go, and when does this
+tenant refuse least.</p>
+<p><strong>Not rendered yet.</strong> These dashboards have not been opened in Grafana. What was checked is the JSON (uids, tag strip, chart rules) and that every
+panel query runs and shows the right numbers on a fixture store whose answers are known by hand (<code>tests\Test-EngineDashboards.ps1</code>,
+<code>tests\EngineFixture.ps1</code>).</p>
+<h2 id="requirements">Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Version</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grafana</td>
+<td>Tested: OSS 13.4 with frser-sqlite-datasource 4.1.3; older versions not tried</td>
+<td>Schema version 39, core panels only (stat, bar chart, time series, table, text). Time zone UTC.</td>
+</tr>
+<tr>
+<td>SQLite data source plugin <code>frser-sqlite-datasource</code></td>
+<td>4.1 or later</td>
+<td>The data source variable is <code>${ds}</code>; options as in <code>docs\grafana-licences.md</code>: at least <code>_pragma=query_only(1)&amp;_pragma=busy_timeout(10000)&amp;_pragma=temp_store(2)</code> (without <code>temp_store(2)</code> larger queries fail with &quot;unable to open database file&quot;).</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>one or more runs of the engine</td>
+<td>The record starts when this version of the engine first runs. Before that every page says &quot;no calls recorded yet&quot; or shows empty tables.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-pages">The pages</h2>
+<table>
+<thead>
+<tr>
+<th>Page (uid)</th>
+<th>Question</th>
+<th>Panels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Throttling (<code>mgg-eng-throttling</code>)</td>
+<td>How hard does the engine push, and how often does the service say no?</td>
+<td>Data as of; tiles: calls, refused calls, share refused, time lost waiting; tiles per connector: safe pace and the pace at which a refusal was seen (the <strong>headroom</strong>); time series of calls per minute with the refusals marked; table per hour; time series of the share of time lost waiting; table of every throttle event. Filter: connector</td>
+</tr>
+<tr>
+<td>2 Feed pace (<code>mgg-eng-pace</code>)</td>
+<td>How fast does each feed go, and what does waiting cost it?</td>
+<td>Data as of; tiles: loads, hours spent waiting, share refused; bar chart of items an hour per visit feed, and the same without waiting (the &quot;what if&quot;); stacked bar chart of seconds waited per feed by cause; table of loads. Filter: feed contains</td>
+</tr>
+<tr>
+<td>3 When to run (<code>mgg-eng-when</code>)</td>
+<td>When does this tenant refuse least?</td>
+<td>Data as of; heat map (a table whose cells are shaded) of the share refused by hour of day (rows) and weekday (columns); bar chart by hour of day; table of the 12 quietest hours. Filters: connector, <strong>Hours from UTC</strong> (-12 to +14: the hours and weekdays move to your time zone)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="chart-rules-these-pages-follow">Chart rules these pages follow</h2>
+<ul>
+<li>One y-axis per chart. The calls per minute and the refused calls per minute are the same unit, so they share the axis (refusals are red points). Seconds waited and
+the share waiting are different measures, so they are different panels.</li>
+<li>A legend when a chart has several series. A bar chart with one series has none.</li>
+<li>Status colours only for status: green, amber and red appear only on the tiles &quot;Share refused&quot; and &quot;Time lost waiting&quot;, and red on the refusal points. Everything else is a neutral colour, or a
+scale from white to dark blue (the heat map), which is a measurement and not a verdict.</li>
+<li>Next to every chart there is a table with the exact numbers (the hour table, the Loads table, the heat map itself, Quietest hours).</li>
+<li>The thresholds of a coloured tile are written in its description (&quot;green below 1 %, amber from 1 % to below 5 %, red from 5 %&quot;).</li>
+</ul>
+<h2 id="reading-the-headroom-tiles">Reading the headroom tiles</h2>
+<p>&quot;Safe pace&quot; is the highest pace (calls a minute, averaged over 10 minutes) at which no refusal and no warning signal was seen; &quot;Refusal seen at&quot; is the lowest pace at
+which a refusal followed. Tune against the first: put <code>minIntervalMs</code> at <code>60000 / safe pace</code> milliseconds, or let <code>pacing: &quot;adaptive&quot;</code> find it.
+&quot;none yet&quot; means it has not been seen. Both depend on what else the tenant was doing at the time, so look at &quot;When to run&quot; before you trust a number.</p>
+<h2 id="unverified-points">Unverified points</h2>
+<ul>
+<li>The heat map shading uses <code>continuous-blues</code> and <code>color-background</code> cells, which the plugin and Grafana versions above should support; they have not been rendered.</li>
+<li>The time series of calls per minute has one point per minute and connector. Over a time range of many weeks the query returns many rows; use a shorter range (the default is 7 days).</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

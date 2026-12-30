@@ -1,0 +1,955 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/grafana-licences.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="grafana-dashboards-licences">Grafana dashboards: licences</h1>
+<p><code>reports\licences\grafana\</code> holds the eight Grafana dashboards over the views of the licences report. It shows the licence pool,
+what the licensing groups ask for, how licences were assigned, and assignment errors. The engine only collects; the dashboard
+only reads views.</p>
+<h2 id="requirements">Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Version</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grafana</td>
+<td>Tested: OSS 13.4 with frser-sqlite-datasource 4.1.3; older versions not tried</td>
+<td>Written to dashboard schema version 39. The dashboard as a whole has not been rendered in Grafana yet (only its Look-up page was seen).</td>
+</tr>
+<tr>
+<td>SQLite data source plugin <code>frser-sqlite-datasource</code></td>
+<td>4.1 or later</td>
+<td>The only plugin the dashboard needs.</td>
+</tr>
+<tr>
+<td>Licences report views in the store</td>
+<td><code>reports\licences\views.sql</code></td>
+<td><code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report licences</code></td>
+</tr>
+<tr>
+<td>Feeds</td>
+<td><code>graph-licenses</code>, <code>graph-user-licenses</code>, <code>graph-licensing-groups</code>, <code>graph-users</code></td>
+<td>Each with at least one complete load.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-data-source">The data source</h2>
+<p>Point an SQLite data source at the store file. The console's Set up (step 9, <code>docs\console.md</code>) shows these settings with copy buttons. Path options:</p>
+<pre><code>_pragma=query_only(1)&amp;_pragma=busy_timeout(10000)&amp;_pragma=temp_store(2)
+</code></pre>
+<ul>
+<li><code>query_only(1)</code>: no query can write to the store (the connection refuses every statement that changes data). Use this and <strong>not</strong> <code>mode=ro</code>: a strictly read-only connection cannot recover a WAL and fails with &quot;database is locked (261)&quot;. The account Grafana runs as needs read access to the store file and write access to the store's folder (SQLite creates the <code>-shm</code> and <code>-wal</code> side files there); <code>grafana\README.md</code> has the reasoning and what the engine does on its side.</li>
+<li><code>busy_timeout(10000)</code>: a panel waits up to ten seconds for a lock instead of failing at once.</li>
+<li><code>temp_store(2)</code>: SQLite keeps temporary data in memory. <strong>Without it the plugin fails on larger queries with &quot;unable to open database file (14)&quot;</strong>: it cannot create temporary files, and several report views use <code>MATERIALIZED</code> subqueries, which SQLite otherwise writes to a temporary file; the panels show &quot;No data&quot;.</li>
+<li>Not <code>immutable=1</code> for a store a runner writes to (it switches locking off); only for a read-only copy.
+Turnkey install (a provisioned data source and dashboards, and a demo store with invented data): <code>grafana\README.md</code>. Provisioned, the data source looks like this (<code>provisioning\datasources\mgg.yaml</code>):</li>
+</ul>
+<pre><code class="language-yaml">apiVersion: 1
+datasources:
+  - name: mgg
+    uid: mgg-sqlite
+    type: frser-sqlite-datasource
+    access: proxy
+    editable: false
+    jsonData:
+      path: C:/mgg/store/mgg.db
+      pathPrefix: &quot;file:&quot;
+      pathOptions: &quot;_pragma=query_only(1)&amp;_pragma=busy_timeout(10000)&amp;_pragma=temp_store(2)&quot;
+</code></pre>
+<h2 id="import">Import</h2>
+<ol>
+<li>In Grafana: <strong>Dashboards</strong> &gt; <strong>New</strong> &gt; <strong>Import</strong>, upload each of the eight <code>licences-*.json</code> files, and import.</li>
+<li>At the top of the dashboard, pick the SQLite data source in <strong>Data source</strong>. The dashboard holds no data source uid of its own,
+so the same file works with any SQLite data source; with only one, it is picked on its own.</li>
+</ol>
+<p>To provision it instead, copy the file into the folder a dashboard provider reads. The data source variable works there too.</p>
+<h2 id="variables">Variables</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ds</code> (Data source)</td>
+<td>Which SQLite data source the panels read.</td>
+</tr>
+<tr>
+<td><code>licence</code> (Licence)</td>
+<td>Licences to show, by <code>SkuPartNumber</code>. Multi-select, default All. Filters the charts and tables, except the groups chart and the department panels; the tiles always show the whole tenant.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-page-dashboards-one-per-question">The page dashboards (one per question)</h2>
+<p><code>reports\licences\grafana\</code> has eight dashboards, one per page (the former single-screen <code>licences.json</code> was removed: every panel of it is on one of the eight). Each is
+tagged <code>mgg-licences</code> and carries a dashboard link by that tag, shown as a strip across the top, that keeps the time range and the
+variables. Each carries only the variables its page needs, and all of them start with <code>Licence class</code> and <code>Licence</code> (see below). The strip lists the pages alphabetically, so the titles start with a
+number to keep them in order.</p>
+<table>
+<thead>
+<tr>
+<th>Dashboard (file, uid)</th>
+<th>Question</th>
+<th>Variables</th>
+<th>Panels</th>
+<th>Views</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Overview (<code>licences-overview.json</code>, <code>mgg-lic-overview</code>)</td>
+<td>Where do we stand today?</td>
+<td>Licence class, Licence</td>
+<td>Header band and Data as of; two large tiles (consumed units with its history line, licensed users); licensing groups, direct users, shortfall and assignment errors (the last two coloured as status); two money tiles (unused spend per year, reclaimable per year, one tile per currency); six seat-usage gauges; assignment path per licence (stacked bars); path and class donuts; largest departments (bars, click opens Look-up); consumed units over time; one &quot;Needs attention&quot; table (the action list)</td>
+<td><code>Licence_Demand</code>, <code>Licence_Pool</code>, <code>Licence_Class</code>, <code>Licence_Assignment</code>, <code>Licence_Group</code>, <code>Licence_AssignmentError</code>, <code>Licence_PoolHistory</code>, <code>Licence_PathSummary</code>, <code>Licence_Department</code>, <code>Licence_Reclaim</code>, <code>Licence_Cost</code>, <code>Licence_ReclaimCost</code>, <code>Licence_Action</code></td>
+</tr>
+<tr>
+<td>2 Pool (<code>licences-pool.json</code>, <code>mgg-lic-pool</code>)</td>
+<td>Which licences are full, and which have units left?</td>
+<td>Licence</td>
+<td>Cards: licences, full, nearly full, shortfall; licence pool table (fill gauge, unused money per year); unused units; purchased and consumed over time; unused spend by licence (bars); first seen (table); runway (table)</td>
+<td><code>Licence_Pool</code>, <code>Licence_Demand</code>, <code>Licence_PoolHistory</code>, <code>Licence_Cost</code>, <code>Licence_FirstSeen</code>, <code>Licence_Runway</code></td>
+</tr>
+<tr>
+<td>3 Reclaim (<code>licences-reclaim.json</code>, <code>mgg-lic-reclaim</code>)</td>
+<td>Which licences could be taken back?</td>
+<td>Licence, Department, Reclaim state</td>
+<td>Cards (certain candidates, kept, tidy-ups, not checked, saving per year (certain only), then check first, possible per year after checking, attention, name hints); by licence and state (stacked bars); by department (links to Look-up); rows by department, licence and reason (with money per year, and the possible value of Check-first rows apart); two licences of one family (table); per-user table (with price and whether the seat is freed); a card with the reclaimable money per year</td>
+<td><code>Licence_Reclaim</code>, <code>Licence_FamilyOverlap</code>, <code>Licence_FamilyRule</code></td>
+</tr>
+<tr>
+<td>4 Look-up (<code>licences-lookup.json</code>, <code>mgg-lic-lookup</code>)</td>
+<td>Which department or person holds which licence?</td>
+<td>Licence class, Licence, Department, Assignment path, User search</td>
+<td>Cards; departments and their licences (nested table: expand a department; links set the filters below); users and their licences (first 1,000, with the total shown above it); wide department-by-licence matrix in a collapsed row</td>
+<td><code>Licence_Assignment</code></td>
+</tr>
+<tr>
+<td>5 Routes (<code>licences-routes.json</code>, <code>mgg-lic-routes</code>)</td>
+<td>Through a group or directly?</td>
+<td>Licence</td>
+<td>Cards; path donut; path per licence; departments with direct share (drill to Look-up); bars per licensing group; licence table (drill to Look-up)</td>
+<td><code>Licence_PathSummary</code>, <code>Licence_Department</code>, <code>Licence_Group</code></td>
+</tr>
+<tr>
+<td>6 Failures (<code>licences-failures.json</code>, <code>mgg-lic-failures</code>)</td>
+<td>Which assignments did not work, and why?</td>
+<td>Licence, Error type</td>
+<td>Cards; errors by type; errors by group and licence; what each error means and what to do (table); what fixes it (text); failing assignments (with problem and fix)</td>
+<td><code>Licence_AssignmentError</code>, <code>Licence_Group</code>, <code>Licence_ErrorHelp</code></td>
+</tr>
+<tr>
+<td>7 Groups (<code>licences-groups.json</code>, <code>mgg-lic-groups</code>)</td>
+<td>What does each group hand out, and who differs from the baseline?</td>
+<td>Licence, Drift kind</td>
+<td>Cards (with drift); groups table; service plans switched off; drift per licence (click to list the users); drift users</td>
+<td><code>Licence_Group</code>, <code>Licence_GroupPlan</code>, <code>Licence_Drift</code></td>
+</tr>
+<tr>
+<td>8 Change log (<code>licences-changes.json</code>, <code>mgg-lic-changes</code>)</td>
+<td>What moved between loads?</td>
+<td>Licence</td>
+<td>Cards; pool size over time; pool changes between loads; who gained or lost a licence (per licence and per user)</td>
+<td><code>Licence_PoolHistory</code>, <code>Licence_PoolChange</code>, <code>Licence_UserChange</code></td>
+</tr>
+</tbody>
+</table>
+<p>Every page has a one-line question as the dashboard description and as a slim text panel, and a Data as of card. The cards of a page
+follow its variables (the Overview cards always show the whole tenant). Grafana has no decomposition tree: the drill is a table or
+bar whose department or licence links to the Look-up dashboard with that value already chosen.</p>
+<h3 id="import-1">Import</h3>
+<ol>
+<li><strong>Dashboards</strong> &gt; <strong>New</strong> &gt; <strong>Import</strong>, upload each <code>licences-*.json</code> (or all eight at once through a provisioning folder).</li>
+<li>Pick the SQLite data source in <strong>Data source</strong> on any page. The strip carries the choice to the other pages.</li>
+<li>The strip lists the dashboards tagged <code>mgg-licences</code>, so it appears as soon as the eight are imported.</li>
+</ol>
+<p>Every query was run against a fixture store (<code>tests\Test-Report.ps1</code>). The Look-up page has been seen in Grafana 13.4; the nested table, the collapsed row and the matrix colours of this version have not been rendered yet.</p>
+<h3 id="licence-class-free-and-paid">Licence class: free and paid</h3>
+<p>Every page has a <code>Licence class</code> variable before <code>Licence</code>. <code>Licence</code> is chained to it: its list holds the licences of the selected
+classes, so <code>Licence = All</code> means all licences of those classes. Panels with a licence dimension follow the class through that list;
+the strip and every data link carry it. Not affected by the class, because they have no licence dimension: the largest-departments
+bars (Overview) and the department drill table (Routes), both from <code>Licence_Department</code>, and Loads kept (Change log).</p>
+<p>The class comes from <code>Licence_Class</code> (one row per licence: <code>SkuId</code>, <code>SkuPartNumber</code>, <code>Class</code>, <code>Source</code>):</p>
+<ul>
+<li><strong>Your file wins.</strong> <code>setup-tables\LicenceClass.csv</code> becomes <code>Setup_LicenceClass</code> (columns <code>SkuPartNumber</code>, <code>Class</code>; part number case
+ignored). The class is free text: add your own (<code>Add-on</code>, <code>Trial</code>) and it appears in the dropdown. The installer creates the table
+empty when it is missing (<code>reports\licences\setup-tables.txt</code>). An example: <code>reports\licences\setup-tables\LicenceClass.example.csv</code>
+(public part numbers, not a statement of what you own).</li>
+<li><strong>Default rule, when there is no row:</strong> <code>Free</code> when the upper-case part number contains FREE, VIRAL, TRIAL, EXPLORATORY, DEVELOPER,
+PREVIEW or PRIVPREV, ends in <code>_IW</code>, or is one of POWER_BI_STANDARD, STREAM, MICROSOFT_BUSINESS_CENTER, WINDOWS_STORE,
+RIGHTSMANAGEMENT_ADHOC, AAD_BASIC, POWERAPPS_DEV; otherwise <code>Paid</code>. It is a guess from Microsoft's public product names: check it and
+correct it in the file. Licences with very large unit counts that are still <code>Paid</code> by default (for example form or capacity offers)
+are the usual ones to map.</li>
+</ul>
+<h3 id="look-up-the-expandable-matrix">Look-up: the expandable matrix</h3>
+<p>&quot;Departments and their licences&quot; is a table with nested rows (transformation &quot;Group to nested tables&quot;, id <code>groupToNestedTable</code>):
+one row per department with licensed users, assignments, direct, through a group and number of licences; expand a row for its
+licences, largest first. It carries no user rows. Clicking a department sets <code>Department</code> on this page, clicking a licence in an
+expanded row sets <code>Licence</code>, and the table &quot;Users and their licences&quot; below lists the people of that selection (first 1,000; the line
+above it says how many match). An empty User search is no filter; typed text matches the user principal name or display name,
+contains, case ignored. The wide matrix (Grouping to matrix) is in the collapsed row at the bottom.</p>
+<h3 id="how-the-pages-look-the-overview-is-the-reference">How the pages look (the Overview is the reference)</h3>
+<p>Core Grafana panels only, so the dashboards import anywhere. The other seven pages follow this later. The two money tiles sit in a row of their own (height 4, width 12) under the large tiles.</p>
+<ul>
+<li><strong>Colour has three jobs and they do not mix.</strong> Identity: one fixed colour per thing, the same on every chart and page (dataviz categorical palette, dark values). Magnitude: one blue ramp. Status: green, amber, red only for status.</li>
+<li><strong>Identity colours.</strong> Assignment path: listed group blue <code>#338ced</code>, direct orange <code>#e76624</code>, other group violet <code>#9887ef</code>, direct and group magenta <code>#e24d8b</code>. Licence class: Paid aqua <code>#00a888</code>, Free yellow <code>#d28e05</code> (a customer's own class takes the next palette colour).</li>
+<li><strong>Magnitude.</strong> The blue ramp <code>#cce3fd</code> to <code>#1757ac</code> (large tiles use the dark end, bar charts of one measure use <code>#338ced</code>).</li>
+<li><strong>Status.</strong> Good <code>#0aac23</code>, warning <code>#fbb315</code>, critical <code>#dc3c3d</code>. A status colour needs a status: the shortfall and error tiles are green at 0 and red from 1; seat gauges and fill cells are blue while there is room, amber from 95 %, red when full or short. A normal value is never red.</li>
+<li><strong>The page, top to bottom (24 columns).</strong> Header band (title and question, Data as of); two large tiles (height 5, width 6, number size 56) and four small ones (width 3, size 40); a row of six gauges (height 8); charts of comparison, 9 high (stacked bars width 10, donuts width 7, bar chart and time line width 12); at most one table, at the bottom, for what needs a decision.</li>
+<li><strong>Which panel for which question.</strong> A comparison between things: horizontal bars (stacked when the parts matter). Share: a donut with at most four slices. Over time: a line with one colour per licence. How full: a gauge (one per licence, from one query with a row each). A list of cases to act on: a table, with the issue as a coloured cell.</li>
+<li><strong>Empty panels say why</strong> (see below) and never show &quot;No data&quot; or a grey gauge.</li>
+</ul>
+<h3 id="empty-panels">Empty panels</h3>
+<p>A panel that can legitimately be empty (no errors, no baseline, one load) returns one explanatory row instead of nothing, for example &quot;No assignment errors reported&quot;, &quot;No baseline loaded: see the setup table LicenceBaseline&quot; or &quot;Needs a second load of graph-licenses&quot;. The query is wrapped in a <code>WITH r AS (...) SELECT * FROM r UNION ALL SELECT &lt;message&gt; WHERE NOT EXISTS (SELECT 1 FROM r)</code>; no Grafana setting is involved, so it renders the same everywhere. Bar and gauge panels show the message as the name of a zero bar. Lines show a single point with one load and say so in their description.</p>
+<h3 id="licence-class-default">Licence class default</h3>
+<p><code>Licence class</code> opens on Paid: free licences are off until Free (or All) is ticked. A customer whose mapping has no class called Paid gets Grafana's fallback for a saved value that is not an option, which is the first option (All, because &quot;All&quot; is enabled), so the dashboard still opens with data. Cards and charts therefore describe the selected licences, not the tenant; their descriptions say so.</p>
+<h3 id="groups-failures-and-states">Groups, failures and states</h3>
+<ul>
+<li><code>Licence_Group</code> now counts <code>Licensed</code> as members whose assignment is Active, so it never exceeds <code>Members</code>. <code>LicensedNotMember</code> is the users who still hold the assignment without being a member (the two feeds are loaded at different times; a few are normal) and <code>MembersWithoutLicence</code> is members minus licensed, never below zero. The Groups table shows them in separate columns; the percentage is capped at 100 and is green only at 100, amber below, orange below 90, blank for a group with no members.</li>
+<li><code>Licence_AssignmentState</code> counts assignments per state and licence. Microsoft documents the states Active, ActiveWithError, Disabled and Error; other values (for example Suspended) are shown as reported. The Failures page has a card and a table for assignments in a state other than Active that carry no error.</li>
+<li><code>Licence_BaselineRule</code> exposes the loaded baseline rows so a panel can tell &quot;no baseline&quot; from &quot;no drift&quot;.</li>
+</ul>
+<h3 id="what-moved-the-two-history-views">What moved: the two history views</h3>
+<ul>
+<li><code>Licence_PoolChange</code>: per licence and pair of consecutive complete loads of <code>graph-licenses</code>, the purchased and consumed units
+before and after and the difference. A licence in only one load gives no row; with one load the view is empty.</li>
+<li><code>Licence_UserChange</code>: the users and licences gained or lost between the two newest complete loads of <code>graph-user-licenses</code>.
+A user holds a licence when the load has any assignment of it, so a switch from direct to group is no change. With fewer than two
+complete loads the view is empty.</li>
+</ul>
+<h3 id="the-baseline-drift">The baseline (drift)</h3>
+<p>The Groups page compares what users hold with a baseline you keep. The baseline is a file, not logic: one row per rule, &quot;users
+whose <attribute> is <value> are expected to hold <licence>&quot;.</p>
+<pre><code>Attribute,Value,SkuPartNumber
+Department,Finance,SPE_E3
+Department,Finance,POWER_BI_PRO
+Department,Engineering,SPE_E5
+UserType,Member,AAD_PREMIUM_P2
+</code></pre>
+<ol>
+<li>Copy <code>reports\licences\setup-tables\LicenceBaseline.example.csv</code> to <code>&lt;config dir&gt;\setup-tables\LicenceBaseline.csv</code> and edit it.
+The example uses invented contoso departments; do not use it as it is. The file name with <code>.example</code> in it is refused as a
+table name on purpose, so the example is never loaded by mistake. How the folder works: <code>docs\setup-tables.md</code>.</li>
+<li>The next run loads it as the table <code>Setup_LicenceBaseline</code>. A file with only the header line is a valid empty baseline.</li>
+<li>Install the report (<code>Install-MggReport.ps1 -Report licences</code>). The report declares the table in <code>reports\licences\setup-tables.txt</code>, so the installer creates <code>Setup_LicenceBaseline</code> empty when it does not exist: with no baseline, <code>Licence_Drift</code> and the drift panels are empty, not an error. A baseline already loaded is never touched, and the first import of your file replaces the empty table.</li>
+</ol>
+<p><code>Attribute</code> is <code>Department</code> or <code>UserType</code> (case ignored; <code>(none)</code> is the value for users without a department). A rule on any
+other attribute matches nobody. <code>Licence_Drift</code> has one row per user and licence with <code>Kind</code>: <code>Missing</code> (expected by a rule, not
+held) or <code>Extra</code> (held, not expected, only for users at least one rule matches). Users no rule matches are not drift, and disabled
+accounts are left out (they are in Reclaim). More attributes: one more <code>WHEN</code> in the view, no change to the file layout.</p>
+<h3 id="money-runway-first-seen-families-error-help-action-list">Money, runway, first seen, families, error help, action list</h3>
+<p>Everything here is a mapping you fill in or a plain reading of the data. Nothing is specific to one organisation. Every view is
+readable on an empty store, and the installer creates the four new setup tables empty (<code>reports\licences\setup-tables.txt</code>), so an
+install with no files shows empty panels that say what to fill in. Examples with invented numbers are in
+<code>reports\licences\setup-tables\*.example.csv</code>; copy one to <code>&lt;config dir&gt;\setup-tables\&lt;Name&gt;.csv</code> without <code>.example</code>. The header line of
+each file must have every column the table lists (a cell may be empty).</p>
+<table>
+<thead>
+<tr>
+<th>Table (file)</th>
+<th>Columns</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LicencePrice.csv</code></td>
+<td><code>SkuPartNumber</code>, <code>YearlyPrice</code>, <code>Currency</code>, <code>ValidFrom</code></td>
+<td>Price of one seat for one year. <code>YearlyPrice</code>: digits with a decimal point, no thousands sign; a row with anything else is ignored. <code>Currency</code> is free text, kept in upper case. <code>ValidFrom</code> is a date <code>YYYY-MM-DD</code>, or empty for &quot;from the beginning&quot;; the price in force is the row with the newest <code>ValidFrom</code> that is not in the future. No usable row, or only future rows, means no price: empty, never 0.</td>
+</tr>
+<tr>
+<td><code>LicenceFamily.csv</code></td>
+<td><code>SkuPartNumber</code>, <code>Family</code></td>
+<td>Which licences belong to one family, for example <code>Suite</code> on every suite licence. Nothing is guessed: with no rows there is no overlap.</td>
+</tr>
+<tr>
+<td><code>LicenceRule.csv</code></td>
+<td><code>Rule</code>, <code>Enabled</code>, <code>Priority</code></td>
+<td>Switch an action rule off (<code>Enabled</code> 0, no, false or off) or change its priority (1 high, 2 medium, 3 low). No row means the default.</td>
+</tr>
+<tr>
+<td><code>LicenceSetting.csv</code></td>
+<td><code>Setting</code>, <code>Value</code></td>
+<td>Numbers the views use. A value that is not a number is ignored; no row means the default.</td>
+</tr>
+<tr>
+<td><code>LicenceProduct.csv</code> (<code>Setup_LicenceProduct</code>)</td>
+<td><code>SkuPartNumber</code>, <code>ProductName</code></td>
+<td>Display names of licences (part number case and spaces ignored; a row with an empty cell is ignored). Without a row the part number is the name. Example (a starter mapping of the common Microsoft 365 licences, to be kept up to date by you): <code>reports\licences\setup-tables\LicenceProduct.example.csv</code>.</td>
+</tr>
+<tr>
+<td><code>DoNotDelete.csv</code> (engine table <code>Setup_DoNotDelete</code>, read by this pack)</td>
+<td><code>Kind</code>, <code>Value</code>, <code>Scope</code>, <code>RequestedByEntity</code>, <code>Reason</code>, <code>Reference</code>, <code>DecidedBy</code>, <code>DecidedOn</code>, <code>ReviewOn</code></td>
+<td>The do-not-delete list: accounts exempt from a clean-up, <strong>an exemption, not a general protection</strong>. <code>Kind</code>: <code>UserPrincipalName</code>, <code>ObjectId</code> or <code>NamePattern</code> (<code>*</code> wildcard, case ignored; any other kind is ignored). <code>Scope</code>: <code>Inactive</code> (exempt from the inactive-account clean-up; the default when empty), <code>Licence</code> (exempt from licence reclaim) or <code>*</code> (both); any other text counts as <code>*</code>, so a typo never weakens an exemption. Only <code>Licence</code> and <code>*</code> change a reclaim row (state <code>9</code>); an <code>Inactive</code> row only shows as <code>OnDoNotDeleteList</code> on the row. <code>RequestedByEntity</code> is the unit that asked (it may differ from the account's entity today), <code>Reference</code> a ticket or request number, <code>ReviewOn</code> an optional date <code>YYYY-MM-DD</code>: a date in the past does <strong>not</strong> stop the exemption, it raises an action. Example: <code>reports\engine\setup-tables\DoNotDelete.example.csv</code>.</td>
+</tr>
+<tr>
+<td><code>LicenceKeep.csv</code></td>
+<td><code>SkuPartNumber</code>, <code>AppliesTo</code>, <code>Reason</code></td>
+<td>Licences an organisation keeps on shared mailboxes or disabled accounts on purpose (a security or compliance licence). <code>AppliesTo</code>: <code>SharedMailbox</code> (only when Exchange says the account is a shared mailbox), <code>Disabled</code> or <code>Any</code> (any disabled account; an empty cell means <code>Any</code>; anything else makes the row ignored). A matching assignment is reclaim state <code>5 Kept by policy</code> and <code>Reason</code> is shown as its explanation. Part number: case and spaces ignored. Ships empty; example in <code>reports\licences\setup-tables\LicenceKeep.example.csv</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Settings (<code>Licence_Setting</code> shows the value in force and where it came from): <code>RunwayMinDays</code> 14, <code>RunwayWarnWeeks</code> 8, <code>NewDays</code> 30,
+<code>ReclaimAlertCount</code> 10, <code>SharedMailboxGB</code> 50 (the size above which a shared mailbox needs a licence, from the Microsoft page quoted below), <code>ListStaleDays</code> 365 (the age after which a do-not-delete row without a review date, or an exempt account that has been inactive, is a finding).</p>
+<p>Three settings are lists of words, written in the same file (<code>Licence_TextSetting</code> shows the value in force; separate the words with semicolons, a row with an empty value means none): <code>ProtectNamePatterns</code> (default <strong>empty</strong>: nothing is protected by name unless you say so; patterns with <code>*</code> that keep a matching account out of licence reclaim), <code>NameHintWords</code> (default <code>archive;legal;audit;finance;donor;records</code>: a candidate whose name contains one gets a <code>NameHint</code>; it changes nothing) and <code>DeviceLicenceWords</code> (default <code>room;mtr</code>: a licence whose part number contains one is taken as a meeting-room device licence).</p>
+<p><strong>Money.</strong> <code>Licence_Price</code> has one row per licence in the pool with the price in force (empty when there is none; a price row with no currency is not used and counts as no price). <code>Licence_Cost</code> has per
+licence the purchased, consumed and unused seats (unused = purchased minus consumed, never below 0) and each times the price, per year.
+<code>Licence_Reclaim</code> has the money columns <code>YearlyPrice</code>, <code>Currency</code>, <code>FreesSeat</code> and <code>YearlyValue</code> (see the next section). <code>Licence_ReclaimCost</code> counts per
+licence the users in the candidate states and prices them as <code>SUM(YearlyValue)</code>. A view never adds across currencies: one row has one currency, and the panels show one tile or one row per currency.
+When no price is entered the money tiles say &quot;no prices entered&quot;, and the bar chart says where to enter them. A price of the same
+licence in a different currency elsewhere is a different row; the unused-spend bars then carry the currency in their name and are not
+comparable across currencies.</p>
+<h2 id="reclaim-a-disabled-account-is-not-always-a-saving">Reclaim: a disabled account is not always a saving</h2>
+<p>A disabled account that holds a licence is often a mailbox with data, and taking its licence can destroy that data: an unlicensed user mailbox is removed after the retention period, an unlicensed shared mailbox over the size limit or with an archive stops working properly, and a shared mailbox that was an archive of important records has been lost in a clean-up before. A room or equipment account is <strong>always</strong> a disabled account and a Teams Rooms account may be disabled once set up and still need its licence, so &quot;disabled&quot; says nothing for resource accounts.
+<code>Licence_Reclaim</code> therefore asks Exchange (the feeds <code>exo-mailboxes</code>, <code>exo-mailbox-statistics</code> and the mailbox usage report) and puts every row in one of three groups, in the column <code>Decision</code>:</p>
+<table>
+<thead>
+<tr>
+<th><code>Decision</code></th>
+<th>Meaning</th>
+<th>In the headline saving</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1 Certain</code></td>
+<td>The account is disabled and Exchange has <strong>no mailbox at all</strong> for it, and no size, item or usage row says that data exists.</td>
+<td><strong>yes, only these</strong></td>
+</tr>
+<tr>
+<td><code>2 Check first</code></td>
+<td>A mailbox with data, or data cannot be ruled out: an ordinary user mailbox, a shared mailbox under the limit, or not checked against mailboxes. Each row says in <code>WhatBreaks</code> what happens to the mailbox if the licence goes (with its size, item count and last activity when landed), in <code>CheckBefore</code> what to verify, and in <code>RetentionCaveat</code> that retention policy holds are not collected. The value is shown apart as &quot;possible, after checking&quot; (<code>CheckValue</code>, <code>CheckPerYear</code>) and never added to the headline.</td>
+<td>no, separate figure</td>
+</tr>
+<tr>
+<td><code>3 Attention</code></td>
+<td>A room or equipment account that holds a licence, <strong>enabled or disabled</strong>. Not a candidate, no money. The detail says which licence and that resource accounts are normally disabled; the action asks to confirm that the device or room needs it (a meeting-room device licence is expected, a full user suite on a plain room is worth a look).</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>Kept</code></td>
+<td>States 4, 5 and 9 below.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>Tidy-up</code></td>
+<td>State 7 below.</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p><code>Reason</code> is a numbered label, so the order is stable (the numbers 1 to 7 are as before, 8 and 9 are new; the texts of 2 and 3 now say &quot;Check first&quot; where they said &quot;Candidate&quot;):</p>
+<table>
+<thead>
+<tr>
+<th><code>Reason</code></th>
+<th><code>Decision</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1 Candidate: disabled, no mailbox</code></td>
+<td>Certain</td>
+<td>The mailbox feed has run and has no mailbox for the account, and the statistics and usage report have no row for its user name either. Frees a seat.</td>
+</tr>
+<tr>
+<td><code>2 Check first: disabled, ordinary mailbox</code></td>
+<td>Check first</td>
+<td>A user mailbox. Removing the licence removes the mailbox and its data after the retention period.</td>
+</tr>
+<tr>
+<td><code>3 Check first: shared mailbox under the limit</code></td>
+<td>Check first</td>
+<td>Shared mailbox, size at or under the limit, no archive, no litigation hold. It still holds data. <code>MailboxSizeGB</code> and <code>SizeSource</code> show the size.</td>
+</tr>
+<tr>
+<td><code>4 Kept: shared mailbox needs the licence</code></td>
+<td>Kept</td>
+<td>Over the limit, or has an archive, or is on litigation hold. <code>StateDetail</code> says which.</td>
+</tr>
+<tr>
+<td><code>5 Kept by policy</code></td>
+<td>Kept</td>
+<td>A row of <code>LicenceKeep.csv</code> matches the licence. Checked first among the disabled states: it wins over 1 to 4, 6 and 8.</td>
+</tr>
+<tr>
+<td><code>6 Not checked against mailboxes</code></td>
+<td>Check first</td>
+<td>The Exchange side cannot answer: the mailbox feed has landed no mailbox at all (a silent source is a warning, not a zero: everything that would be Certain lands here, the headline is 0 and <code>Licence_Totals.ReclaimWarning</code> says &quot;Mailboxes are not collected&quot;), or no mailbox row but a size, item or usage row exists for the user name, or a shared mailbox with no size from either feed, or whose archive and hold columns are not landed.</td>
+</tr>
+<tr>
+<td><code>7 Tidy-up: direct and group</code></td>
+<td>Tidy-up</td>
+<td>The user holds the licence directly and also through a group. Removing the direct assignment frees no seat.</td>
+</tr>
+<tr>
+<td><code>8 Attention: room or equipment account holds a licence</code></td>
+<td>Attention</td>
+<td><code>RecipientTypeDetails</code> is <code>RoomMailbox</code> or <code>EquipmentMailbox</code> (landed by <code>exo-mailboxes</code>). If the mailbox feed has landed nothing the type is unknown and a disabled account is state 6.</td>
+</tr>
+<tr>
+<td><code>9 Kept: on the do-not-delete list</code></td>
+<td>Kept</td>
+<td>The account matches a row of <code>DoNotDelete.csv</code> whose <code>Scope</code> is <code>Licence</code> or <code>*</code> (or a pattern of the setting <code>ProtectNamePatterns</code>). Wins over every other state. <code>StateDetail</code> gives the reason, reference, requesting entity, who decided and when, and says when the review date has passed (the protection still holds).</td>
+</tr>
+</tbody>
+</table>
+<p>Columns after <code>StateDetail</code>: <code>Decision</code>, <code>WhatBreaks</code>, <code>CheckBefore</code>, <code>RetentionCaveat</code>, <code>NameHint</code> (the words of <code>NameHintWords</code> found in the display name, user name or alias of a Certain or Check-first row: a hint, nothing more), <code>MailboxItems</code>, <code>MailboxLastActivity</code>, <code>CheckValue</code>, <code>AccountState</code>, <code>OnDoNotDeleteList</code>, <code>DoNotDeleteReason</code> (the row's list entry of any scope).</p>
+<p><strong>What Microsoft says</strong> (learn.microsoft.com, &quot;About shared mailboxes in Microsoft 365&quot;, <a href="https://learn.microsoft.com/en-us/microsoft-365/admin/email/about-shared-mailboxes">https://learn.microsoft.com/en-us/microsoft-365/admin/email/about-shared-mailboxes</a>, page dated 2026-12-15, read 2026-12-23):</p>
+<ul>
+<li>&quot;A shared mailbox can store up to 50 GB of data without assigning a license to it.&quot;</li>
+<li>&quot;Shared mailbox with more than 50 GB: Shared mailboxes are limited to 50 GB. To increase the size limit to 100 GB, the shared mailbox must be assigned an Exchange Online Plan 2 license.&quot;</li>
+<li>&quot;Shared mailbox with in-place archiving: To increase the size of the archive mailbox, an Exchange Online Plan 2 license or an Exchange Online Plan 1 license with an Exchange Online Archiving add-on license is required.&quot;</li>
+<li>&quot;Shared mailbox placed on litigation hold: To place a shared mailbox on litigation hold, the shared mailbox must have an Exchange Online Plan 2 license or an Exchange Online Plan 1 license with an Exchange Online Archiving add-on license.&quot;</li>
+<li>&quot;Advanced features: To apply advanced features such as Microsoft Defender for Office 365, Microsoft Purview eDiscovery (Premium), or retention policies, licenses might be required.&quot;</li>
+<li>&quot;All unlicensed shared mailboxes created before July 2018 have a size of 100 GB.&quot; (Not modelled: the limit is one setting for all mailboxes, <code>SharedMailboxGB</code>. Raise it if you have such mailboxes.)</li>
+<li>Also: the shared mailbox's own account should have sign-in blocked and kept blocked, which is why shared mailboxes show up as disabled accounts.</li>
+</ul>
+<p><strong>What the feeds land, and what is not used.</strong> Read: <code>Exo_Mailbox.RecipientTypeDetails</code> (SharedMailbox, UserMailbox, RoomMailbox, EquipmentMailbox), <code>ArchiveStatus</code> (an archive: <code>Active</code>), <code>LitigationHoldEnabled</code> (hold); the primary mailbox's <code>TotalItemSizeBytes</code> from <code>Exo_MailboxStatistics</code>
+(its <code>Archive = 1</code> rows also prove an archive); <code>Storage_Used__Byte_</code> from <code>Report_MailboxUsageDetail</code> as the second source of size when there is no statistics row. All of these are landed by <code>collectors\exo-mailboxes.ps1</code>,
+<code>collectors\exo-mailbox-statistics.ps1</code> and <code>collectors\graph-report-mailbox-usage.ps1</code> as they are; no collector was changed. <strong>Not landed and not seen:</strong> <code>InPlaceHolds</code>, <code>ComplianceTagHoldApplied</code> and Purview retention policies (a retention-policy or in-place hold on the mailbox); only <code>LitigationHoldEnabled</code> is landed, so every Check-first row says &quot;retention policy holds are not collected&quot; and a mailbox held that way, with no litigation hold, shows as state 3. Last activity and item counts are landed only as <code>LastLogonTime</code>, <code>LastUserActionTime</code> and <code>ItemCount</code> (statistics) and <code>Last_Activity_Date</code>, <code>Item_Count</code> (usage report); where none is landed the sentence says so. <code>RetentionHoldEnabled</code> is landed but not used: it only suspends retention-policy processing and Microsoft names no licence for it. <strong>Not checked:</strong> whether the licence the account holds actually contains
+Exchange Online Plan 2 (or Plan 1 with Archiving). A kept shared mailbox is kept whatever licence it holds; whether it is the right one is a question for the person who keeps the list. A mailbox over the limit whose size is only known from the usage report (a feed that is a few days old) is judged on that size.</p>
+<p><strong>Money.</strong> <code>FreesSeat</code> is 1 on state 1 (Certain) only; it was 1 on states 1 to 3. <code>YearlyValue</code> is the price of the licence (from <code>LicencePrice.csv</code>) on state 1, on one row per user and licence (a user holding a licence directly and through a group has two rows and one seat; the Direct row carries the value), NULL otherwise and NULL when the licence has no price (never 0). <code>CheckValue</code> is the same for Check-first rows and is never added to <code>YearlyValue</code>.
+<code>Licence_ReclaimCost.ReclaimPerYear</code> is <code>SUM(YearlyValue)</code>, the headline; a report sums that column and does no arithmetic of its own. <code>NotPriced</code> counts the Certain seats with no price. <code>KeptSeats</code> (states 4, 5 and 9), <code>NotChecked</code> (6) and <code>TidyUps</code> (7) count users per licence. New columns at the end: <code>CheckSeats</code> and <code>CheckPerYear</code> (what is possible after checking), <code>CheckNotPriced</code>, <code>AttentionSeats</code> and <code>NameHints</code>.
+<code>Candidates</code> and <code>SeatsFreed</code> are the same number (users in state 1). <code>Licence_Totals</code> has one counter per state (<code>ReclaimNoMailbox</code>, <code>ReclaimOrdinary</code>, <code>ReclaimSharedFree</code>, <code>KeptSharedNeeds</code>, <code>KeptByPolicy</code>, <code>NotChecked</code>, <code>TidyUps</code>, in assignment rows; the names are kept, 2 and 3 are Check first now), the rows of the two Exchange feeds, <code>ReclaimWarning</code>, and at the end <code>CertainRows</code>, <code>CheckFirstRows</code>, <code>AttentionRows</code>, <code>ProtectedRows</code>, <code>OnDoNotDeleteRows</code> and <code>NameHintRows</code>.
+<code>Licence_Action</code>: rule <code>disabled-paid</code> (priority 2) counts Certain rows of a paid licence and says &quot;remove the licence&quot;; rule <code>disabled-check</code> (priority 3, new) counts Check-first rows, names the possible money as &quot;not counted as saved&quot; and its <code>WhatToDo</code> starts with &quot;Check first&quot;; rule <code>resource-licence</code> (priority 3, new) counts Attention rows per licence; <code>reclaim</code> counts state 7. Kept rows are not actions.</p>
+<p><strong>The do-not-delete list.</strong> <code>Licence_Protect</code> is the normalised list (the table's rows and the patterns of the setting). <code>Licence_DoNotDelete</code> has one row per row of the table with <code>Status</code> (<code>Exists</code>, or <code>Not found</code>: the account is no longer in the directory, the row is stale), <code>Matches</code>, the matched account's name, <code>CurrentEntity</code> (from <code>Mgg_ObjectEntity</code> when the entity dimension is installed and the entity is known; empty otherwise), <code>EntityChanged</code> (1 when it differs from <code>RequestedByEntity</code>, trimmed and case ignored; 0 when the same; NULL when either is empty or unknown), <code>Expired</code> (1 when <code>ReviewOn</code> has passed), <code>DaysOnList</code> (from <code>DecidedOn</code>), <code>DaysInactive</code> (from the newest usage-report date of the matched accounts, Licence_Activity.LastActivityUtc, counted to the report's refresh date; the sign-in is not read; empty when none is landed), <code>HasReference</code>, <code>HasReviewDate</code> and <code>Signal</code>: the first of <code>Account not found</code>, <code>Past review date</code>, <code>Entity changed since request</code>, <code>No review date</code>, <code>No reference</code>, <code>Inactive for longer than &lt;ListStaleDays&gt; days</code>, else <code>OK</code>. The list tends to become a parking place; the signal is how to see it. <code>Licence_DoNotDeleteSummary</code> counts rows per <code>RequestedByEntity</code>, per <code>CurrentEntity</code> and per <code>Signal</code>. Actions (all rules can be switched off or re-prioritised in <code>LicenceRule.csv</code>): <code>protection-review</code> (past review date, priority 3: decide again; the row keeps protecting meanwhile), <code>protection-not-found</code> (priority 3: tidy up the list), <code>protection-entity</code> (priority 2: &quot;requested by A, the account now belongs to B: B should confirm or the row should be removed&quot;, filed under the account as <code>ObjectType</code> User so it can be filtered by its current entity) and <code>protection-parked</code> (priority 3: no review date for longer than <code>ListStaleDays</code>).</p>
+<p><strong>Seats.</strong> <code>Licence_Seat</code> has one row per user and licence product however many paths (direct, one or more groups) lead to it, with <code>Paths</code>, <code>HasDirectPath</code>, <code>GroupPaths</code>, <code>PathsInError</code>, <code>AccountState</code>, <code>ReclaimState</code> (the numbered Reason, NULL when the seat is not a reclaim row),
+<code>Currency</code>, <code>YearlyValue</code> and (at the end) <code>ReclaimDecision</code>. <code>Licence_Assignment</code> has one row per path, so summing it counts a seat twice. <code>SUM(YearlyValue)</code> over the seats of a licence equals <code>Licence_Cost.ConsumedPerYear</code> when the pool's consumed units equal the seats held
+(Microsoft's consumed count is its own figure and can differ, for instance for assignments in error: <code>PathsInError</code>). It does <strong>not</strong> contain seats bought and not given to anyone (<code>Licence_Cost.UnusedUnits</code> and <code>UnusedPerYear</code>), nor units in warning or suspended state (<code>Licence_Pool</code>).
+The feed lands no display name for a product: <code>ProductName</code> is the name of your <code>LicenceProduct.csv</code> when it has a row for the part number (<code>ProductNameSource</code> <code>Mapping</code>), else the part number (<code>Part number</code>). In <code>Licence_Action</code> and <code>Licence_ActionEntity</code> the <code>ObjectName</code> of a licence is the product name with the part number in brackets when they differ (<code>Microsoft Teams Phone Standard (MCOEV)</code>), the part number alone when no name is known.</p>
+<p><strong>Freshness of the feeds a pack reads.</strong> <code>Mgg_PackFreshness</code> (an engine view, in <code>src\sql\schema.sql</code>; not specific to licences) has one row per pack and feed: <code>Pack</code>, <code>Feed</code>, <code>Tables</code>, <code>State</code> (Fresh, Late, Failing, Never, Off as in <code>Home_Freshness</code>, or <code>No feed</code> when a landing table of the pack has no registered feed),
+<code>LastCompleteUtc</code>, <code>AgeMinutes</code>, <code>CadenceMinutes</code>, <code>LastLoadStatus</code>. The tables of a pack are the landing tables of its kept results (<code>landing-tables.txt</code>, stored in <code>KeptResult.Landing</code>); the feed behind a table is the one that owns it (<code>FeedTable</code>) or declares it (<code>Feed.Tables</code>),
+so no list of feed names is kept by hand. Only packs with a <code>kept.txt</code> appear. For licences: <code>SELECT * FROM Mgg_PackFreshness WHERE Pack = 'licences'</code>.</p>
+<p><strong>Runway.</strong> <code>Licence_Runway</code>, per licence from the pool at every kept complete load of <code>graph-licenses</code>: free seats now, the net change of
+consumed seats per week (consumed at the last load minus at the first, divided by the days between, times 7), weeks of runway (free
+divided by that change), and the projected run-out date (last load date plus those weeks). <code>Loads</code> and <code>HistoryDays</code> say what it rests
+on, and <code>Note</code> says it in words. Two points on a line, not a forecast: purchases and leavers are not known. With less history than
+<code>RunwayMinDays</code>, with nothing purchased, with flat or falling consumption, or with a run-out over ten years away, the figures are empty
+and <code>Note</code> gives the reason. A licence with no free seat has 0 weeks. The Overview's &quot;Needs attention&quot; lists licences that run out within
+<code>RunwayWarnWeeks</code> (default 8).</p>
+<p><strong>First seen.</strong> <code>Licence_FirstSeen</code>: per licence type, the first kept complete load it appeared in. <code>IsNew</code> is 1 when that was within
+<code>NewDays</code> days and it was not in the oldest kept load; a licence in the oldest load may have been there for years, so with one load
+kept nothing is new.</p>
+<p><strong>Families.</strong> <code>Licence_FamilyOverlap</code>: users who hold two or more licences of one family, one row per duplicate seat to take back.
+<code>KeepSkuPartNumber</code> is the licence with the highest yearly price (ties and unpriced ones by part number); <code>Basis</code> says &quot;By price&quot; when
+every licence of the user in the family has a price in one currency, else &quot;Not all priced in one currency: check which to keep&quot;. The
+duplicate's yearly price is shown when it has one.</p>
+<p><strong>Error meaning.</strong> <code>Licence_ErrorHelp</code> has the six values Microsoft documents for the <code>error</code> property of <code>licenseAssignmentState</code>
+(<code>CountViolation</code>, <code>MutuallyExclusiveViolation</code>, <code>DependencyViolation</code>, <code>ProhibitedInUsageLocationViolation</code>, <code>UniquenessViolation</code>,
+<code>Other</code>; Microsoft Graph, licenseAssignmentState resource type) with a plain title, meaning and fix. The titles follow the table
+&quot;Problems and solutions&quot; on Microsoft Learn, &quot;Identify and resolve license assignment problems for a group&quot; (checked December 2026). The
+Graph page does not say which Learn row belongs to which code; the pairing is: CountViolation = not enough licenses, MutuallyExclusiveViolation
+= conflicting service plans, DependencyViolation = other products depend on this license, ProhibitedInUsageLocationViolation = usage location
+is not allowed, UniquenessViolation = duplicate proxy addresses (neither page states the pairing; it is written from memory of Microsoft's
+older wording, which tied the code to proxy-address and mail attribute conflicts, and is the one to check first). An error value outside the list is shown as reported, with a generic advice.</p>
+<p><strong>The action list.</strong> <code>Licence_Action</code> is one row per finding, with exactly these columns: <code>Pack</code> (always <code>licences</code>), <code>Rule</code>, <code>Priority</code>
+(1 high, 2 medium, 3 low), <code>ObjectType</code> (<code>Licence</code>, <code>Group</code> or <code>Family</code>), <code>ObjectKey</code>, <code>ObjectName</code>, <code>Detail</code>, <code>WhatToDo</code> (one plain
+sentence). Other report packs give the same columns, so a list can read all of them. The rules (<code>Licence_Rule</code> shows each with its
+state and priority):</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Default priority</th>
+<th>A finding when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shortfall</code></td>
+<td>1</td>
+<td>demand is above the purchased units (<code>Licence_Demand</code>)</td>
+</tr>
+<tr>
+<td><code>runway</code></td>
+<td>2</td>
+<td>the pool runs out within <code>RunwayWarnWeeks</code> weeks (includes a pool that is used up and rising)</td>
+</tr>
+<tr>
+<td><code>nearly-full</code></td>
+<td>3</td>
+<td>95 % or more of the purchased units are consumed (and fewer than 100 %)</td>
+</tr>
+<tr>
+<td><code>assignment-errors</code></td>
+<td>2</td>
+<td>a licence has assignments with an error; the advice is the fix for its most common error</td>
+</tr>
+<tr>
+<td><code>disabled-paid</code></td>
+<td>2</td>
+<td>disabled accounts with no mailbox at all (Certain) still hold a licence of class Paid: remove it</td>
+</tr>
+<tr>
+<td><code>disabled-check</code></td>
+<td>3</td>
+<td>disabled accounts with a mailbox with data, or not checked, hold a paid licence: check first; the possible money is not counted as saved</td>
+</tr>
+<tr>
+<td><code>resource-licence</code></td>
+<td>3</td>
+<td>room or equipment accounts hold a licence (enabled or disabled): confirm the device or room needs it</td>
+</tr>
+<tr>
+<td><code>protection-review</code>, <code>protection-not-found</code>, <code>protection-parked</code></td>
+<td>3</td>
+<td>rows of the do-not-delete list past their review date, whose account is gone, or without a review date for longer than <code>ListStaleDays</code></td>
+</tr>
+<tr>
+<td><code>protection-entity</code></td>
+<td>2</td>
+<td>an exempt account now belongs to another entity than the one that asked</td>
+</tr>
+<tr>
+<td><code>reclaim</code></td>
+<td>3</td>
+<td>more than <code>ReclaimAlertCount</code> users hold a licence directly although a group gives it (disabled accounts are their own rule)</td>
+</tr>
+<tr>
+<td><code>drift</code></td>
+<td>3</td>
+<td>users differ from the baseline (needs the baseline file)</td>
+</tr>
+<tr>
+<td><code>family-overlap</code></td>
+<td>3</td>
+<td>users hold two licences of one family; the detail names the cost of the duplicates per currency</td>
+</tr>
+<tr>
+<td><code>group-errors</code></td>
+<td>2</td>
+<td>a licensing group has members whose assignment failed</td>
+</tr>
+</tbody>
+</table>
+<p>The view is not filtered by licence class; the Overview's &quot;Needs attention&quot; table filters the licence findings by the Licence
+variable and always shows group and family findings.</p>
+<h2 id="panels-and-the-views-behind-them">Panels and the views behind them</h2>
+<table>
+<thead>
+<tr>
+<th>Panel</th>
+<th>Reads</th>
+<th>Shows</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data as of</td>
+<td><code>Feed_Freshness</code></td>
+<td>End of the oldest last complete load of the four feeds. &quot;not loaded yet&quot; when one has none.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Licences</td>
+<td><code>Licence_Pool</code></td>
+<td>Number of licences (SKUs).</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Consumed units</td>
+<td><code>Licence_PoolHistory</code></td>
+<td>Sum of consumed units at the last load, with the same sum at earlier loads as a sparkline.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Licensed users</td>
+<td><code>Licence_Totals</code></td>
+<td>Distinct users who hold at least one licence.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Groups</td>
+<td><code>Licence_Group</code></td>
+<td>Groups on the list the <code>graph-licensing-groups</code> feed was given.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Direct users</td>
+<td><code>Licence_Totals</code></td>
+<td>Distinct users who hold at least one licence that no group assigned.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Errors</td>
+<td><code>Licence_AssignmentError</code></td>
+<td>Assignments whose <code>Error</code> is set and is not <code>None</code>. Red when above 0.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Shortfall</td>
+<td><code>Licence_Demand.Shortfall</code></td>
+<td>Sum over licences of demand above enabled units. Red when above 0.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Consumed units over time (lines)</td>
+<td><code>Licence_PoolHistory</code></td>
+<td>Consumed units of the 10 largest licences at each kept load.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Largest licences (bars)</td>
+<td><code>Licence_Pool</code></td>
+<td>The 15 licences with the most consumed units.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>How full they are (bars)</td>
+<td><code>Licence_Pool</code></td>
+<td>The same 15 licences in the same order: consumed as a share of purchased. Orange from 95 %.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>How licences are assigned (donut)</td>
+<td><code>Licence_PathSummary</code></td>
+<td>Assignments through a listed group, through an unlisted group, and direct.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Largest licensing groups (bars)</td>
+<td><code>Licence_Group</code></td>
+<td>The 15 listed groups with the most members.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Licences on disabled accounts (bars)</td>
+<td><code>Licence_Reclaim</code></td>
+<td>The 15 licences with the most assignments on disabled accounts, whatever their reclaim state (a fact about the account, not a saving).</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Certain reclaim candidates</td>
+<td><code>Licence_Reclaim</code></td>
+<td>Licences held by a disabled account with no mailbox at all (Decision Certain, state 1). Check-first, attention, kept, not-checked and tidy-up rows are on the Reclaim page. At most 1000 rows.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Largest departments (bars)</td>
+<td><code>Licence_Department</code></td>
+<td>The 15 departments with the most licensed users. Not filtered by the licence selection.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>By department</td>
+<td><code>Licence_Department</code></td>
+<td>Per department: licensed users, assignments, direct, on disabled accounts, errors. Department is the directory attribute as it is. Not filtered by the licence selection.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Service plans switched off by groups</td>
+<td><code>Licence_GroupPlan</code></td>
+<td>Per licensing group and licence: the service plans the group switches off.</td>
+<td></td>
+<td>Licensing groups: members and licensed</td>
+<td><code>Licence_Group</code></td>
+<td>Per group and licence: members, licensed, difference (members - licensed), in error. Groups that assign no licence appear only when all licences are selected.</td>
+</tr>
+<tr>
+<td>Licence pool</td>
+<td><code>Licence_Demand</code></td>
+<td>Per licence: purchased, consumed, free, demand and its three parts, shortfall, users in error.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Assignment paths</td>
+<td><code>Licence_PathSummary</code></td>
+<td>Per licence: assignments made directly, through a listed group, through an unlisted group; total and direct share.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Assignment errors (collapsed row)</td>
+<td><code>Licence_AssignmentError</code></td>
+<td>The failing assignments, newest first, at most 1000.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Data freshness (collapsed row)</td>
+<td><code>Feed_Freshness</code></td>
+<td>Each of the four feeds: last complete load, age, cadence, fresh or stale, last load status and error.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Unused spend per year (Overview)</td>
+<td><code>Licence_Cost</code></td>
+<td>Unused seats times the yearly price, over the selected licences; one tile per currency; &quot;no prices entered&quot; when there is no price.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Saving per year (certain only) (Overview, Reclaim)</td>
+<td><code>Licence_ReclaimCost</code>, <code>Licence_Reclaim</code></td>
+<td>Price of the Certain seats only (state 1, <code>YearlyValue</code>), one seat per user and licence; one tile per currency. Beside it on the Overview: &quot;Not savings: kept, check first, attention&quot; from <code>Licence_ReclaimCost</code>. On the Reclaim page the top row counts certain candidates, kept, tidy-ups and not checked, the second row check first, the possible value after checking (<code>CheckValue</code>, never part of the saving), attention and name hints, and a last table lists the do-not-delete list with its signals.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Needs attention (Overview)</td>
+<td><code>Licence_Action</code></td>
+<td>One row per finding, priority first (colour: 1 red, 2 amber, 3 blue), with detail and what to do.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Licence pool, Unused per year (Pool)</td>
+<td><code>Licence_Demand</code>, <code>Licence_Cost</code></td>
+<td>Currency and yearly cost of the unused seats beside the existing columns; empty when the licence has no price.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Unused spend by licence (Pool)</td>
+<td><code>Licence_Cost</code></td>
+<td>The 15 licences with the most unused spend; the currency is in the name when there is more than one.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>First seen (Pool)</td>
+<td><code>Licence_FirstSeen</code></td>
+<td>Licences by the date of the first load they appeared in, new ones first, flagged New.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Runway (Pool)</td>
+<td><code>Licence_Runway</code></td>
+<td>Free seats, change per week, weeks left, run-out date and what the figure rests on or why there is none.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Rows by department... , Reclaim rows per user (Reclaim)</td>
+<td><code>Licence_Reclaim</code></td>
+<td>Per year / price per year, currency, whether the seat is freed, the decision, what breaks and what to check before.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Do-not-delete list (Reclaim)</td>
+<td><code>Licence_DoNotDelete</code></td>
+<td>One row per row of the list with its signal, entities, review date and days on the list.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Two licences of one family (Reclaim)</td>
+<td><code>Licence_FamilyOverlap</code>, <code>Licence_FamilyRule</code></td>
+<td>The duplicate seats to take back, the licence to keep, the price; one row says so when no family file is loaded.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>What each error means (Failures)</td>
+<td><code>Licence_AssignmentError</code>, <code>Licence_ErrorHelp</code></td>
+<td>The errors that occur, with problem, meaning and what to do. The failing-assignments table carries problem and fix per row.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>There is no tile for the sum of purchased units: free and trial licences carry very large unit counts (up to a million each), so
+the sum says nothing about what was bought. Purchased units per licence are in the Licence pool table.</p>
+<p>The rules behind each figure (what counts as demand, as an error, as a member) are stated at the views in
+<code>reports\licences\views.sql</code>.</p>
+<h2 id="monitoring-group-based-licensing">Monitoring group-based licensing</h2>
+<p>The owner's rule: when a licence is given only through licensing groups, the people who hold it equal the units consumed, and every gap is the finding. The logic lives in the views, not in a report; a front end shows their columns. One fact is kept right in every text: <strong>when a pool is empty, Entra ID does not remove a licence from anyone. The people who hold it keep it; new group members get none and their assignment sits in an error state</strong> (usually <code>CountViolation</code>).</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>One row per</th>
+<th>What it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Licence_Product</code></td>
+<td>licence (SKU)</td>
+<td>The dimension: <code>ProductName</code> and <code>ProductNameSource</code> (<code>Mapping</code> or <code>Part number</code>), class, <code>Priced</code> Yes/No, price, family, number of licensing groups, first seen. Names come from <code>setup-tables\LicenceProduct.csv</code> (<code>SkuPartNumber</code>, <code>ProductName</code>); Microsoft's subscribedSkus call lands only the part number, so a name is a mapping of your own. Every per-licence view has <code>ProductName</code> as a column at the end; without a mapping it is the part number.</td>
+</tr>
+<tr>
+<td><code>Licence_Reconcile</code></td>
+<td>licence in the pool</td>
+<td>Does the licence add up? <code>ConsumedUnits</code>; people split into non-overlapping routes (<code>UsersViaGroup</code>, <code>DirectOnly</code>, <code>DirectAndGroup</code>, <code>ViaUnlistedGroup</code>); <code>Explained</code> (their sum) and <code>Unexplained</code> = consumed - explained (signed, never hidden); beside them <code>MembersWithoutLicence</code> (split <code>MembersInError</code>, <code>MembersNoAssignment</code>, <code>MemberErrorTop</code>), <code>LicensedNotMember</code>; <code>AssignmentModel</code> (<code>Group only</code>, <code>Mixed</code>, <code>Direct only</code>, <code>Not assigned</code>), <code>Finding</code> in words, <code>FindingCount</code>, <code>PoolEmpty</code>, <code>AppearedInLatestLoad</code>.</td>
+</tr>
+<tr>
+<td><code>Licence_Projection</code></td>
+<td>licence in the pool</td>
+<td>Utilisation (one decimal, rounded down, 99.96 is shown as 99.9), growth per week (least-squares slope over the loads of the last <code>ProjectionWindowDays</code>), <code>ProjectionState</code>, run-out date, run-out date after reclaiming the Certain seats and the days gained, units to buy and their cost at 13, 26 and 52 weeks. Built on <code>Licence_PoolHistory</code> and <code>Licence_ReclaimCost</code>; <code>Licence_Runway</code>'s two-point answer is carried beside it (<code>RunwayRunOutDate</code>, <code>RunwayNote</code>) and still feeds the <code>runway</code> rule.</td>
+</tr>
+<tr>
+<td><code>Licence_GroupHistory</code></td>
+<td>licensing group, licence, complete load</td>
+<td>Members, licensed, in error and without a licence at every kept load of <code>graph-licensing-groups</code> (paired with the nearest load of <code>graph-user-licenses</code>, the gap is a column). Reaches back as far as <code>runner.keepDays</code> keeps loads.</td>
+</tr>
+<tr>
+<td><code>Licence_Person</code></td>
+<td>person</td>
+<td>Every user that holds a licence, is a user member of a listed group or is matched by a do-not-delete row: <code>UserId</code> (lower-cased id, the key of the other views and of <code>Mgg_ObjectEntity</code>), <code>PersonLabel</code> (display name and user name in brackets, unique where display names are not), <code>AccountState</code> (<code>Enabled</code>, <code>Disabled</code>, <code>User record not found</code>), <code>UserType</code>, and the entity columns with a never-empty <code>EntityLabel</code>. List people from here, not by display name.</td>
+</tr>
+<tr>
+<td><code>Licence_ActionEntity</code></td>
+<td>finding</td>
+<td><code>Licence_Action</code> plus <code>Entity</code>, <code>EntityGroup</code>, <code>EntityConfidence</code>, <code>EntityScope</code>, <code>RuleTitle</code>, and at the end <code>EntityGroupLabel</code> (the group, <code>(no group)</code>, the dimension's <code>6 Unmapped</code> / <code>7 Unknown</code>, or <code>Tenant-wide</code>; never NULL). An account finding takes its entity from <code>Mgg_ObjectEntity</code>; a licence, group or list entry is <code>Tenant-wide</code>. Never NULL.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What <code>Licence_Group.Members</code> counts.</strong> Direct members whose landed type is a user, once each: enabled and disabled accounts, members and guests. Not nested groups, devices, service principals or contacts. The collector reads <code>/groups/{id}/members</code> (direct members only), so the members of a nested group are not landed, and Entra group-based licensing does not license them through the outer group either. New columns at the end: <code>MemberUsers</code> (= <code>Members</code>), <code>MemberUsersEnabled</code> (users the users feed does not list as disabled), <code>MemberOther</code>, <code>NestedGroups</code>. A listed group that gives no licence has one row with <code>GivesLicence = 0</code>, an empty <code>SkuId</code> and <code>ProductName</code> 'No licence assigned by this group'; per-licence views never contain it.</p>
+<p><strong>Entity labels.</strong> <code>Licence_Seat</code> gains <code>Entity</code>, <code>EntityGroup</code>, <code>EntityConfidence</code> and <code>EntityLabel</code>; <code>Licence_DoNotDelete</code> gains <code>EntityLabel</code>. <code>Licence_Seat</code>, <code>Licence_Person</code>, <code>Licence_ActionEntity</code> and <code>Licence_DoNotDelete</code> also gain <code>EntityGroupLabel</code> at the end: the entity group, <code>(no group)</code> for an entity without one, else the same words as <code>EntityLabel</code>; never NULL (<code>docs\entity-dimension.md</code>). <code>EntityLabel</code> is the entity, else the dimension's own label (<code>6 Unmapped</code>: a source value exists that the map does not know; <code>7 Unknown</code>: no source value), else <code>7 Unknown</code> when the dimension does not know the account. Chart on it, never on a blank.</p>
+<p><strong>Settings</strong> (<code>LicenceSetting.csv</code>, numbers; defaults in <code>Licence_Setting</code>): <code>ProjectionMinLoads</code> 4, <code>ProjectionMinDays</code> 14, <code>ProjectionWindowDays</code> 90, <code>UnlimitedUnits</code> 1000000, <code>GroupOnlyDirectPercent</code> 5 (up to this share of holders with a direct assignment a group-given licence is still <code>Group only</code>), <code>ReconcileTolerance</code> 0 (units of difference that are not a finding), <code>ActiveWithErrorHoldsSeat</code> 1 (a unit is used by state <code>ActiveWithError</code>, not by state <code>Error</code>).</p>
+<p><strong>Projection states.</strong> <code>OK</code> (growth measured and positive; the projected columns are filled), <code>History too short</code> (fewer than <code>ProjectionMinLoads</code> loads or <code>ProjectionMinDays</code> days in the window), <code>Not growing</code> (flat, or a pool that lasts more than ten years), <code>Shrinking</code>, <code>Unlimited or not counted</code> (no purchased units, or <code>UnlimitedUnits</code> and more). Every projected column is NULL unless the state is <code>OK</code>; a missing price gives NULL cost and a <code>NotPricedReason</code>, never 0. Reclaim columns count only Decision <code>1 Certain</code> seats and say what reclaim would change, not that it has been done.</p>
+<p><strong>Rules added</strong> (all in <code>LicenceRule.csv</code>, all have a <code>Title</code> in <code>Licence_Rule</code>; the old rules have one too): <code>new-licence</code> (2), <code>new-licence-no-group</code> (2), <code>group-direct</code> (3), <code>group-members-unlicensed</code> (2), <code>group-not-member</code> (3), <code>unexplained</code> (2), <code>group-plans-differ</code> (3), <code>group-plans-disabled</code> (3), <code>group-gives-nothing</code> (3). The service-plan rules read <code>Entra_LicensingGroupLicense.DisabledPlans</code>, which the collector lands per group assignment.</p>
+<p><strong>What the landed data cannot answer.</strong> Members inside nested groups; which service plans a user's own assignment switches off beyond the <code>DisabledPlans</code> text; the date a user joined a group or was given a licence (only <code>LastUpdatedDateTime</code> of the assignment); whether a group has been processed since a unit became free (only <code>LicenseProcessingState</code>); loads of the two feeds are not simultaneous, so small <code>LicensedNotMember</code> and <code>Unexplained</code> figures can be timing.</p>
+<p><strong>Suggested panels (not built; dashboards are not changed by this work).</strong> Utilisation gauge per licence (<code>Licence_Projection.UtilisationPercent</code>); run-out table (<code>RunOutDate</code>, <code>RunOutDateAfterReclaim</code>, <code>DaysGainedByReclaim</code>, <code>Cost3M/6M/12M</code>, <code>ProjectionState</code>); a reconciliation table (<code>Licence_Reconcile</code>, one column per bucket, <code>Finding</code>); stacked bar of the buckets per licence; members and licensed per group over time (<code>Licence_GroupHistory</code>); findings by <code>RuleTitle</code> and <code>EntityScope</code>; seats by <code>EntityLabel</code>.</p>
+<h2 id="kept-results">Kept results</h2>
+<p><code>reports\licences\kept.txt</code> keeps <code>Licence_Assignment</code> (with an index on licence and user), <code>Licence_AssignmentError</code>, <code>Licence_Group</code>, <code>Licence_GroupPlan</code>, <code>Licence_Demand</code>, <code>Licence_Department</code>, <code>Licence_Reclaim</code>, <code>Licence_ReclaimCost</code>, <code>Licence_UserChange</code>, <code>Licence_Reconcile</code>, <code>Licence_GroupHistory</code>, <code>Licence_Person</code> and <code>Licence_Action</code> as tables. <code>Licence_Action</code> and the licensing-group views are slow at large size, which is why they are kept. The runner rebuilds them after the feeds have loaded; <code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report licences -RefreshKept</code> does it by hand. The pack's SQL and the dashboards are unchanged. A kept view is as old as its last build (see <code>docs\reports.md</code>, &quot;Kept results&quot;).</p>
+<h2 id="what-the-dashboard-does-not-do">What the dashboard does not do</h2>
+<ul>
+<li><strong>History of the pool only.</strong> <code>Licence_PoolHistory</code> has the licence pool at every complete load of <code>graph-licenses</code> the store
+still keeps (<code>runner.keepDays</code>), so the consumed-units number carries a sparkline and the chart draws a line per licence. With
+one load there is one point and no line. Every other panel shows the last complete load. The time picker (default 30 days)
+applies to the history chart only.</li>
+<li><strong>No per-user browsing beyond errors.</strong> The only panel with user rows is the error list. Per-user questions are for
+<code>Export-MggView.ps1 -View Licence_Assignment</code>.</li>
+</ul>
+<h2 id="cost">Cost</h2>
+<p>Every panel query reads a view, so it costs what the view costs. Most panels answer quickly. The slow ones are the panels that read <code>Licence_Demand</code>, <code>Licence_Group</code>,
+<code>Licence_UserChange</code> or <code>Licence_Assignment</code> and the department panels. The newer
+views are fast except <code>Licence_Action</code>, which is slower because it contains the demand count
+(<code>Licence_Demand</code>) and the reclaim candidates; the Overview's &quot;Needs attention&quot; table reads it.
+The panels load as they are reached. No timing of a real store is published.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

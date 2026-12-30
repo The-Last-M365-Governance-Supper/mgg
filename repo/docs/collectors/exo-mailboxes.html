@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/collectors/exo-mailboxes.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="exo-mailboxes"><code>exo-mailboxes</code></h1>
+<p>Lists every mailbox of the tenant (user, shared, room, equipment), one row per mailbox, with the properties a governance report starts from.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shape</td>
+<td>sweep, daily (<code>cadenceMinutes: 1440</code>)</td>
+</tr>
+<tr>
+<td>Connector</td>
+<td><code>exo</code></td>
+</tr>
+<tr>
+<td>File</td>
+<td>collectors\exo-mailboxes.ps1</td>
+</tr>
+<tr>
+<td>Tables</td>
+<td><code>Exo_Mailbox</code></td>
+</tr>
+<tr>
+<td>Declared indexes</td>
+<td><code>Exo_Mailbox(UserPrincipalName)</code>, <code>Exo_Mailbox(PrimarySmtpAddress)</code>, <code>Exo_Mailbox(ExternalDirectoryObjectId)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="endpoints">Endpoints</h2>
+<p><code>Get-EXOMailbox -ResultSize Unlimited -Properties &lt;list&gt; | Select-Object &lt;list&gt;</code>, piped into <code>Write-MggRow -Table Exo_Mailbox</code>. The property list is in the file: identity and address fields (<code>ExternalDirectoryObjectId</code>, <code>UserPrincipalName</code>, <code>PrimarySmtpAddress</code>, <code>EmailAddresses</code>, <code>Alias</code>), state (<code>AccountDisabled</code>, <code>HiddenFromAddressListsEnabled</code>, <code>LitigationHoldEnabled</code>, <code>RetentionHoldEnabled</code>, <code>AuditEnabled</code>), forwarding, archive and quota fields, resource fields, <code>GrantSendOnBehalfTo</code>, and <code>CustomAttribute1</code> to <code>CustomAttribute15</code>.</p>
+<p>The setting <code>collectors.exo-mailboxes.properties</code> (a list) replaces the property list. <code>UserPrincipalName</code>, <code>ExternalDirectoryObjectId</code> and <code>RecipientTypeDetails</code> are always added when missing, &quot;other feeds key on them&quot;.</p>
+<h2 id="permission">Permission</h2>
+<p><code>Exchange.ManageAsApp (application) and a view-only Exchange role for the app</code>.</p>
+<h2 id="paging-and-batching">Paging and batching</h2>
+<p>None in the engine: <code>-ResultSize Unlimited</code> asks the cmdlet for everything. Rows reach the sink from the pipeline in batches of 500.</p>
+<h2 id="what-it-writes">What it writes</h2>
+<p><code>Exo_Mailbox</code>: one column per property of the list. Values that are lists (for example <code>EmailAddresses</code>) are stored as JSON text; text forms of objects such as an SMTP address become one value (<code>Write-MggRow</code> normalisation).</p>
+<h2 id="state-and-resume">State and resume</h2>
+<p>Sweep: see <a href="README.html">README.md</a>. The <code>_Current</code> view of <code>Exo_Mailbox</code> is what the visit feeds of Exchange use as their item list, so a failed load leaves the previous mailbox list in force.</p>
+<h2 id="throttling">Throttling</h2>
+<p>Exchange calls are not counted or paced. A single long call: there is no retry in the file.</p>
+<h2 id="known-limits-and-open-verify-on-tenant-marks">Known limits and open <code>VERIFY ON TENANT</code> marks</h2>
+<p>Quoted from the file: &quot;VERIFY ON TENANT: that every name is accepted by -Properties and returned by Get-EXOMailbox (an unknown name makes the cmdlet fail, which fails the load, so it is noticed at the first run). Least sure: ArchiveQuota, ArchiveWarningQuota, AutoExpandingArchiveEnabled, ResourceCapacity, ResourceCustom (set by a property set, not by default; the explicit list should be enough, but this was not seen to work).&quot;</p>
+<h2 id="tests">Tests</h2>
+<p><code>tests\Test-Exo.ps1</code> (<code>X1</code> header, <code>X4</code> only the listed and forced properties are columns), report suites over landed rows (<code>tests\Test-MailboxReport.ps1</code>, <code>tests\Test-RoomReport.ps1</code>, <code>tests\Test-HomeReport.ps1</code>, <code>tests\Test-LicenceReclaim.ps1</code>), <code>tests\Test-Setup.ps1</code>.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

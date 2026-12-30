@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/field-guide/report-copilot.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="report-pack-is-the-copilot-licence-used">Report pack: is the Copilot licence used?</h1>
+<p>MGG counts licences; it is not an HR tool. This pack says whether a Microsoft 365 Copilot seat is used, according to Microsoft's usage report, and what an unused seat costs. It does not measure people.</p>
+<p>A specification of the views in <code>reports\copilot\views.sql</code> and of how to read them. Status: built, not yet run against a tenant (the three feeds are preview, <a href="../status.html">status.md</a>). The pack stands alone: it reads no view of another pack. It needs the licence feeds <code>graph-licenses</code>, <code>graph-user-licenses</code> and <code>graph-users</code> (the same feeds the licences pack reads), the entity dimension (<code>Mgg_ObjectEntity</code>, <a href="../entity-dimension.html">../entity-dimension.md</a>) and three setup files it shares with the licences pack: <code>LicenceProduct.csv</code> (names), <code>LicencePrice.csv</code> (prices) and <code>DoNotDelete.csv</code>. A seat, a price in force and the do-not-delete list are defined as the licences pack defines them: the pack carries a copy of each definition (<code>Copilot_Seat</code>, <code>Copilot_Price</code>, <code>Copilot_Protect</code>) and <code>tests\Test-CopilotPack.ps1</code> checks on a store that has both packs that the copies agree with <code>Licence_Seat</code>, <code>Licence_Price</code> and <code>Licence_Protect</code>. The licences pack's own text setting <code>ProtectNamePatterns</code> is not read.</p>
+<h2 id="questions-the-report-answers">Questions the report answers</h2>
+<ol>
+<li>How many Copilot seats are there, and for how many does Microsoft's usage report show a use recently?</li>
+<li>How many seats have never been used, and what do the seats without recent use cost per year?</li>
+<li>Which seats should somebody ask about before they are taken back? (Always &quot;check first&quot;, never &quot;certain&quot;.)</li>
+<li>Which entities hold the seats, and how do they compare? (Never a breakdown that would name one person.)</li>
+<li>Does Microsoft's own per-app count agree with what the seats show?</li>
+<li>How old is the report the answers rest on?</li>
+</ol>
+<h2 id="inputs">Inputs</h2>
+<table>
+<thead>
+<tr>
+<th>Table or view</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Report_CopilotUsageUserDetail_Current</code></td>
+<td>One row per Copilot licence holder: the last activity date overall and per app. The prompt counts and active-day counts are in it and no view reads them.</td>
+</tr>
+<tr>
+<td><code>Report_CopilotUserCountSummary_Current</code>, <code>Report_CopilotUserCountTrend_Current</code></td>
+<td>Microsoft's own counts per app and per day.</td>
+</tr>
+<tr>
+<td><code>Entra_UserLicense_Current</code>, <code>Entra_License_Current</code>, <code>Entra_User_Current</code>, <code>Mgg_ObjectEntity</code></td>
+<td>The holders of each licence, the licences, the people, the entity of each person.</td>
+</tr>
+<tr>
+<td><code>Setup_LicenceProduct</code>, <code>Setup_LicencePrice</code>, <code>Setup_DoNotDelete</code></td>
+<td>Product names, prices, the do-not-delete list.</td>
+</tr>
+<tr>
+<td><code>Setup_CopilotSetting</code>, <code>Setup_CopilotRule</code></td>
+<td>The settings and the rules of the findings (below).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="states-the-words-describe-the-seat-not-the-person">States: the words describe the seat, not the person</h2>
+<p>Every state is measured against the report's own <strong>refresh date</strong> (<code>AsOfDate</code>), never against today.</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Used</code></td>
+<td>The last recorded use is at most <code>UnusedDays</code> (30) days before the refresh date.</td>
+</tr>
+<tr>
+<td><code>No recent use</code></td>
+<td>The last recorded use is older than that.</td>
+</tr>
+<tr>
+<td><code>Never used</code></td>
+<td>The report has the seat's holder and gives no date: no use in the report's period (<code>ReportPeriod</code>, 180 days by default). A use before the period is not in the report.</td>
+</tr>
+<tr>
+<td><code>Not known</code></td>
+<td>The holder has a seat but no row in the report, or no report was collected, or the tenant conceals names in its reports so no row can be matched. <code>StateReason</code> says which.</td>
+</tr>
+</tbody>
+</table>
+<p>A report row with no seat in the licence data (&quot;in the report, no seat found&quot;: the licence data is older or newer than the report, or the licence is not matched by the pattern) is never dropped: <code>Copilot_NoSeat</code> lists it and <code>Copilot_Totals.InReportNoSeat</code> counts it. It is not counted as a seat. Nobody is called inactive, idle or dormant anywhere: those words are not used for a person, and a test scans the pack for them.</p>
+<h2 id="why-the-refresh-date">Why the refresh date</h2>
+<p>Microsoft's usage reports are days behind: the report says on which day its figures are as of (<code>Report Refresh Date</code>). A last activity two days before the refresh date is two days before it, whatever day it is when somebody looks. Comparing with today would turn &quot;used 3 days before the report&quot; into &quot;used 17 days ago&quot; on a report collected two weeks late, and mark seats unused because of the delay. <code>DaysSinceUse</code> is the refresh date minus the last activity date; <code>Copilot_Status</code> has a topic <code>data-age</code> that says how many days passed between the report's date and its collection, and no view uses the current date.</p>
+<h2 id="why-no-counts-per-person">Why no counts per person</h2>
+<p>Prompt counts and active days per person measure people, and the first sentence of this page says the pack does not. They are landed (the founding rule is to land what Microsoft gives) and no view reads them. A person has a state, a date and the apps with a recorded use, each with its own date. The breakdown by entity shows nothing below <code>SmallGroupFloor</code> seats (5): the states of a group of two would name them, so the figures read &quot;group too small to show&quot;. <code>tests\Test-CopilotPack.ps1</code> checks that no view column is named like a count of use and that no person-level view has a number other than the days since the last use, the price, a sort key, a flag or a priority. The last sign-in date is not used anywhere in the pack.</p>
+<h2 id="views">Views</h2>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>One row per</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Copilot_Seat</code></td>
+<td>seat (person and Copilot product)</td>
+<td>Person, department, entity (from the entity dimension), product, price per year and currency, <code>AsOfDate</code>, <code>ReportPeriod</code>, <code>LastUse</code>, <code>DaysSinceUse</code>, <code>State</code>, <code>StateReason</code>, the last date of each app (<code>TeamsLastUse</code>, <code>WordLastUse</code>, ...), <code>AppsUsed</code> (which apps, as text), <code>Protected</code> (on the licences pack's do-not-delete list, scope Licence or both).</td>
+</tr>
+<tr>
+<td><code>Copilot_NoSeat</code></td>
+<td>report row with no seat</td>
+<td>&quot;In the report, no seat found&quot;.</td>
+</tr>
+<tr>
+<td><code>Copilot_Totals</code></td>
+<td>the tenant</td>
+<td>Seats in each state, <code>InReportNoSeat</code>, <code>SeatsNoPrice</code>, the report date, the settings.</td>
+</tr>
+<tr>
+<td><code>Copilot_TotalsByCurrency</code></td>
+<td>currency</td>
+<td>The yearly value of the seats in each state, one figure per state; <code>UnusedValue</code> = no recent use + never used. Never added across currencies.</td>
+</tr>
+<tr>
+<td><code>Copilot_ByEntity</code>, <code>Copilot_ByEntityValue</code></td>
+<td>entity (and currency)</td>
+<td>States and money per entity; empty and &quot;group too small to show&quot; under the floor.</td>
+</tr>
+<tr>
+<td><code>Copilot_ByApp</code></td>
+<td>app</td>
+<td>Seats with a recorded use beside Microsoft's own active-user count, whether they differ and by how much. Microsoft counts every user it knows; a difference is information about two counting methods, not a finding (the topic <code>by-app</code> is neutral). The two can differ because the seats' recorded uses are counted over the licence data's holders and Microsoft counts its own licensed population, because the report periods may differ, and because Microsoft counts an active user of an app over the period while a seat shows the last date only.</td>
+</tr>
+<tr>
+<td><code>Copilot_Trend</code></td>
+<td>day</td>
+<td>Microsoft's enabled and active users, as Microsoft counts them.</td>
+</tr>
+<tr>
+<td><code>Copilot_Status</code>, <code>Copilot_Verdict</code></td>
+<td>topic; the store</td>
+<td>The sentences and states, in the same words on every front end. See below.</td>
+</tr>
+<tr>
+<td><code>Copilot_Rule</code>, <code>Copilot_ActionAll</code>, <code>Copilot_Action</code></td>
+<td>rule; finding</td>
+<td>The findings loop of <a href="../reports.html">reports.md</a>. <code>Copilot_ActionAll</code> has every finding with its rule's <code>Mode</code> (an eight-column contract plus extras); <code>Copilot_Action</code> is the thin view over it that leaves out the rules in observe mode. The pack offers no <code>Copilot_ActionUnknown</code>: a seat the report has no row for is state &quot;Not known&quot;, shown, not a finding.</td>
+</tr>
+<tr>
+<td><code>Copilot_Setting</code>, <code>Copilot_Product</code>, <code>Copilot_Price</code>, <code>Copilot_Protect</code>, <code>Copilot_Report</code>, <code>Copilot_AsOf</code>, <code>Copilot_UseAsOf</code>, <code>Copilot_Figures</code></td>
+<td></td>
+<td>Settings, the licences that count as seats, the price in force (a price row with no currency is not used, the licence counts as not priced; the sentence of the <code>unused-cost</code> topic of <code>Copilot_Status</code> says how many rows were left out) and the do-not-delete list (copies of the licences pack's definitions), the report as dates only, what the reports say about themselves, the figures the sentences are made from.</td>
+</tr>
+</tbody>
+</table>
+<p><code>Copilot_Status</code>: <code>Pack</code>, <code>Topic</code>, <code>Title</code>, <code>Sentence</code>, <code>State</code> (<code>good</code>, <code>warn</code>, <code>crit</code>, <code>neutral</code>), <code>Figure</code>, <code>Unit</code>, <code>Note</code>, <code>Ord</code>; topics <code>seats</code>, <code>used</code>, <code>no-recent-use</code>, <code>never-used</code>, <code>unused-cost</code>, <code>not-known</code>, <code>by-app</code>, <code>data-age</code>. A figure that cannot be told (no report, concealed names, no seat) is empty, never 0. <code>Copilot_Verdict</code>: <code>Pack</code>, <code>Verdict</code> (<code>use</code>), <code>Sentence</code>, <code>State</code>, <code>Ord</code> and the figures. Example (the demo store): &quot;48 of 94 Copilot seats show a recorded use in the last 30 days, according to Microsoft's usage report as of 2026-12-20. 17 have never been used; together the seats without recent use cost 15,840 EUR per year. 2 seats are not in the report, so their use is not known.&quot; The sentence has its own words for no seat, no price (it says the cost is not known, never 0), no report, concealed names and singular and plural; <code>tests\Test-CopilotPack.ps1</code> pins them.</p>
+<h2 id="what-not-known-means">What &quot;Not known&quot; means</h2>
+<p>The seat exists in the licence data and the report cannot say anything about it: Microsoft's report has no row for the holder (a licence assigned after the report's refresh date, or a holder the report leaves out), no report has been collected, or the tenant has turned on &quot;conceal user, group and site names&quot; in the Microsoft 365 admin centre reports setting, which replaces every user name in the report by a hash so nothing can be matched. <code>Not known</code> is not a finding and not a saving: no action is raised for it and its money is shown apart (<code>NotKnownValue</code>).</p>
+<h2 id="the-findings">The findings</h2>
+<p>Two rules, both decision class &quot;2 Check first&quot; (the same label as the licences pack's reclaim rows): <code>seat-never-used</code> (&quot;Copilot seat never used&quot;, priority 2) and <code>seat-no-recent-use</code> (&quot;Copilot seat without recent use&quot;, priority 3). The person may be on leave or new, so the text says &quot;Check first ... Ask before taking the seat back&quot; and never &quot;Certain&quot;. The pack never changes a licence. A seat of a person on the do-not-delete list (scope <code>Licence</code> or <code>*</code>, <a href="report-licences.html">report-licences.md</a>) raises nothing, and the engine's exceptions (<code>Setup_Exception</code>, <a href="../reports.html">reports.md</a>) apply in <code>Mgg_Action</code> as for every pack. <code>Setup_CopilotRule</code> (<code>Rule</code>, <code>Enabled</code>, <code>Priority</code>) switches a rule off, puts it in observe mode or changes its priority.</p>
+<h2 id="settings">Settings</h2>
+<p><code>Setup_CopilotSetting</code> (file <code>CopilotSetting.csv</code>: <code>Setting</code>, <code>Value</code>; an example is in <code>reports\copilot\setup-tables\</code>). <code>Copilot_Setting</code> shows the value in force and where it came from.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UnusedDays</code></td>
+<td>30</td>
+<td>Days before the refresh date after which a last use is no longer recent.</td>
+</tr>
+<tr>
+<td><code>SmallGroupFloor</code></td>
+<td>5</td>
+<td>Seats an entity needs before a breakdown of it is shown.</td>
+</tr>
+<tr>
+<td><code>CopilotProductPattern</code></td>
+<td><code>Copilot</code></td>
+<td>Words, separated by semicolons: a licence whose product name or part number contains one is a Copilot seat. Empty: none.</td>
+</tr>
+<tr>
+<td><code>CopilotProductExclude</code></td>
+<td><code>Studio</code></td>
+<td>Words that take a licence out again (Microsoft Copilot Studio is not a Copilot seat). Empty: nothing excluded.</td>
+</tr>
+</tbody>
+</table>
+<p>A fourth setting that was asked for is <strong>not</strong> offered: a grace period for a seat assigned a few days ago. The store holds no assignment date: <code>Entra_UserLicense.LastUpdatedDateTime</code> is the last change of the assignment state, which an error or a group change moves too, so it would call old seats new. If a later feed lands the assignment date, <code>NeverUsedGraceDays</code> is the place for it.</p>
+<p>The price of a seat is the licences pack's: <code>LicencePrice.csv</code> has a row per licence part number (<code>Microsoft_365_Copilot,360,EUR,</code>), and the name of the product in <code>LicenceProduct.csv</code> is what <code>CopilotProductPattern</code> also reads.</p>
+<h2 id="pages">Pages</h2>
+<p>See <a href="../grafana-copilot.html">../grafana-copilot.md</a>: &quot;Copilot overview&quot; (the verdict as text, four tiles, by app, by entity, trend) and &quot;Copilot seats&quot; (the seats with filters, the findings).</p>
+<h2 id="traps">Traps</h2>
+<ul>
+<li>The report's period is <code>D180</code> unless <code>collectors.graph-report-copilot-usage-user-detail.period</code> says otherwise: <code>Never used</code> means &quot;no use in this period&quot;. Use the same period for the three feeds.</li>
+<li>Only holders of a Copilot licence are in Microsoft's report; a person who has Copilot through a licence the pattern does not match is &quot;in the report, no seat found&quot;.</li>
+<li>The report row of a seat is found through the index the user report feed declares on <code>User_Principal_Name</code>: the join is <code>u.User_Principal_Name = s.UserPrincipalName COLLATE NOCASE</code>. On the demo store the plan line is <code>SEARCH t USING COVERING INDEX IX_Report_CopilotUsageUserDetail_Key_User_Principal_Name (User_Principal_Name=? AND _LoadId=?)</code>.</li>
+<li>A holder with two Copilot products is two seats (two prices) with the same state.</li>
+</ul>
+<h2 id="kept-tables">Kept tables</h2>
+<p>Two views are kept as tables (<code>reports\copilot\kept.txt</code>, <a href="../reports.html">reports.md</a> &quot;Kept results&quot;): <code>Copilot_Seat</code>, the base of the totals, figures, status and findings (without it <code>Copilot_Figures</code>, <code>Copilot_Verdict</code> and <code>Copilot_Status</code> are more than 11 levels of views above a table, which a dashboard panel may not read), and <code>Copilot_ActionAll</code>, so that the Home page's one query over the findings of every pack stays within the budget of 320 cursors. They are rebuilt by <code>Install-MggReport.ps1 -Report copilot -RefreshKept</code> and by the runner after a load of one of the feeds or a change of one of the setup files the pack reads.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

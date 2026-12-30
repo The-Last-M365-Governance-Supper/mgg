@@ -1,0 +1,311 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/grafana-home.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="grafana-dashboards-home">Grafana dashboards: home</h1>
+<p><code>reports\home\grafana\</code> holds four Grafana dashboards over the views of the home pack (<code>reports\home\views.sql</code>). This is the first
+page an operator opens. It answers: what needs doing across every report pack that is installed, is the data fresh, did we collect
+everything, which kept results are stale or failed, who owns what, and who left and still owns something.</p>
+<p>The home pack knows no other pack. It reads only the engine's own views (<code>Mgg_Action</code>, <code>Mgg_Ownership</code>, <code>Mgg_Contract</code>,
+<code>Mgg_KeptResult</code>) and the ledger (<code>Feed_DataFreshness</code>, <code>VisitItem</code>). A pack joins it by offering an action list and an ownership list
+with fixed columns (<code>docs\reports.md</code>, &quot;Joining the home page&quot;). It works with no pack installed, with one, or with all of them.</p>
+<p><strong>Not rendered yet.</strong> These dashboards have not been opened in Grafana: there was no Grafana token and no Grafana to open them in.
+What was checked is the JSON (it parses, uids, tag strip, data links to the pack Overviews, the colours of the priorities, a
+description on every panel) and that every panel query runs and shows the right numbers on fixture stores
+(<code>tests\Test-HomeDashboards.ps1</code>): a store with every pack, a store with one pack, a store with a small pack of your own that follows
+and breaks the contracts, and an empty store. Nobody has looked at these pages.</p>
+<h2 id="requirements">Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Version</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grafana</td>
+<td>Tested: OSS 13.4 with frser-sqlite-datasource 4.1.3; older versions not tried</td>
+<td>Dashboard schema version 39, core panels only (stat, bar chart, table, text).</td>
+</tr>
+<tr>
+<td>SQLite data source plugin <code>frser-sqlite-datasource</code></td>
+<td>4.1 or later</td>
+<td>The only plugin needed. Data source options as in <code>docs\grafana-licences.md</code> (read-only, <code>temp_store(2)</code>).</td>
+</tr>
+<tr>
+<td>The home report in the store</td>
+<td><code>reports\home\views.sql</code></td>
+<td><code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report home</code></td>
+</tr>
+<tr>
+<td>At least one other report</td>
+<td>any</td>
+<td>Install the packs you want first or later; install the home report in any order. The unions are rebuilt after every install.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="import">Import</h2>
+<ol>
+<li><strong>Dashboards</strong> &gt; <strong>New</strong> &gt; <strong>Import</strong>, upload each <code>home-*.json</code> (or all four through a provisioning folder).</li>
+<li>Pick the SQLite data source in <strong>Data source</strong> on any page; the strip carries the choice to the other pages.</li>
+<li>The strip lists the dashboards tagged <code>mgg-home</code>. The titles start with a number to keep the pages in order.</li>
+</ol>
+<h2 id="variables">Variables</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Pages</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ds</code> Data source</td>
+<td>all</td>
+<td>Which SQLite data source the panels read.</td>
+</tr>
+<tr>
+<td><code>pack</code> Pack</td>
+<td>2</td>
+<td>The packs that have open actions. Default All.</td>
+</tr>
+<tr>
+<td><code>priority</code> Priority</td>
+<td>2</td>
+<td>High, Medium, Low. Default All.</td>
+</tr>
+<tr>
+<td><code>rule</code> Rule</td>
+<td>2</td>
+<td>The rules of the chosen packs. Default All.</td>
+</tr>
+<tr>
+<td><code>text</code> Contains</td>
+<td>2</td>
+<td>Text box: part of a name, an id, a sentence of the detail or a rule. Case is ignored.</td>
+</tr>
+<tr>
+<td><code>feed</code> Feed contains</td>
+<td>3</td>
+<td>Text box: part of a feed name.</td>
+</tr>
+<tr>
+<td><code>who</code> Person</td>
+<td>4</td>
+<td>Text box: part of a name or of the person key. When one person matches, the cards and the list of what they own are filled in.</td>
+</tr>
+</tbody>
+</table>
+<p>Choosing &quot;All&quot; is a marker value, not a list of every value.</p>
+<h2 id="the-pages">The pages</h2>
+<p>Each page has the question as its description and as a header band, and a Data as of card: the start of the oldest of the newest complete
+loads over all feeds that are switched on. The page is only as current as its oldest feed.</p>
+<table>
+<thead>
+<tr>
+<th>Page (file, uid)</th>
+<th>Question</th>
+<th>Variables</th>
+<th>Panels</th>
+<th>Views</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Home (<code>home-overview.json</code>, <code>mgg-home-overview</code>)</td>
+<td>What needs doing, and is the store in order?</td>
+<td>none</td>
+<td>Store status (In order, Look, Act, No feeds) and the verdict in one sentence; one row per pack (Apps, Groups, Identity, Licences, Retention, Rooms, Sites): its name (installed or not), open actions high, medium and low, its top rule; the Worst feeds table; the Other packs table</td>
+<td><code>Home_Verdict</code>, <code>Home_PackAction</code>, <code>Home_Freshness</code>, <code>Mgg_Contract</code></td>
+</tr>
+<tr>
+<td>2 Actions (<code>home-actions.json</code>, <code>mgg-home-actions</code>)</td>
+<td>What does every pack say needs doing?</td>
+<td>Pack, Priority, Rule, Contains</td>
+<td>Cards: high, medium, low, objects with an action; open actions by pack; open actions by rule; the Actions table</td>
+<td><code>Mgg_Action</code></td>
+</tr>
+<tr>
+<td>3 Collection (<code>home-collection.json</code>, <code>mgg-home-collection</code>)</td>
+<td>Did we collect everything, and is it fresh?</td>
+<td>Feed contains</td>
+<td>Cards: fresh, late, failing, never loaded, feeds with items to look at, kept results to check; the verdict; items collected, explained and missing per visit feed; the Feeds table; Kept results to look at; Action lists the engine did not join</td>
+<td><code>Home_Freshness</code>, <code>Home_Collection</code>, <code>Home_Verdict</code>, <code>Home_KeptProblem</code>, <code>Mgg_Contract</code></td>
+</tr>
+<tr>
+<td>4 People (<code>home-people.json</code>, <code>mgg-home-people</code>)</td>
+<td>Who owns what, and who left and still owns something?</td>
+<td>Person</td>
+<td>Cards: leavers who still own something, leavers owning something alone, people who own something, packs with owner data; the Leavers table; for the chosen person: name, state, objects owned, owned alone; owned by pack; matching people; what this person owns</td>
+<td><code>Home_Leaver</code>, <code>Home_Person</code>, <code>Home_PersonPack</code>, <code>Home_Owned</code>, <code>Mgg_Ownership</code></td>
+</tr>
+</tbody>
+</table>
+<p>The name of a pack on the Home page, and every card in its row, is a link to that pack's Overview page (<code>/d/&lt;uid&gt;</code>: <code>mgg-app-overview</code>,
+<code>mgg-grp-overview</code>, <code>mggp_identity_overview</code>, <code>mgg-lic-overview</code>, <code>mgg-ret-overview</code>, <code>mggp_rooms_overview</code>, <code>mgg-site-overview</code>). A feed in the
+Worst feeds table is a link to the Collection page, and a person in the Leavers and Matching people tables is a link to the People page
+with that person chosen. A pack of your own that offers an action list shows in the Other packs table and on the Actions page, not as a
+row of cards. The mailboxes pack offers no action list and no ownership list (a delegate is not an owner), so it has no row.</p>
+<p>Every table and bar chart says why it is empty, in its first row (&quot;No feed is registered in this store yet&quot;, &quot;No pack that offers
+owner data is installed, or no owner has been read yet&quot;, &quot;Choose a person above&quot;). The description of every panel says the same.</p>
+<h2 id="what-the-cards-mean">What the cards mean</h2>
+<p><strong>A card of a pack is 0</strong> when the pack has nothing open (its main feed was collected and no rule is Not collected) or is not installed. A card is empty and says <code>Not collected in full</code> (no <code>COALESCE</code> to 0) when the main feed of the pack was never collected, or when the count is 0 but a rule of the pack is Not collected or its main feed is only partly collected: such a 0 is not &quot;nothing open&quot;. The tiles of the other pages over views with a basis follow <code>docs\dashboard-writing.md</code>, &quot;A tile over a feed that was not read&quot;. The name card says which: <code>installed</code>, <code>not installed</code>,
+or <code>skipped</code> (its action list lacks a contract column, so the engine left it out; the Collection page names the view and the reason).</p>
+<p><strong>Store status.</strong> One word for the whole store, from <code>Home_Verdict.Level</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In order</td>
+<td>Every feed is fresh, no feed has items that need a look, no kept result failed to build.</td>
+</tr>
+<tr>
+<td>Look</td>
+<td>A feed is late or was never loaded, or some feed has items that need a look.</td>
+</tr>
+<tr>
+<td>Act</td>
+<td>A feed is failing, or a kept result failed to build.</td>
+</tr>
+<tr>
+<td>No feeds</td>
+<td>No feed is registered in the store.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Freshness.</strong> A feed that is switched off is <code>Off</code> and is left out of every count. Otherwise, first rule that fits: <code>Failing</code> (the
+newest load failed), <code>Never</code> (no complete load yet), <code>Late</code> (the newest complete load started more than twice the feed's cadence ago:
+the same rule as <code>Feed_Freshness.IsStale</code>, counted from the newest load of the store and not from the clock: <code>Feed_DataFreshness</code>), <code>Fresh</code>. A feed a pack declares that nobody registered is a row with State <code>Never</code>.</p>
+<p><strong>Did we collect everything.</strong> A feed that visits one object at a time (a visit feed) has items. An item is <em>collected</em> when its last
+successful visit is newer than twice the cadence. An item that is not collected is <em>missing with a known reason</em> when the ledger says
+why (parked after repeated errors, refused by the collector with a text, or not visited yet in a feed that is moving) and <em>missing, needs
+a look</em> when the ledger says nothing (parked or refused without a text, never visited in a feed that is not fresh, or visited once and
+now overdue). An object that no longer exists is answered by the collector (a &quot;not found&quot; row) and counts as collected. Items the
+keys query no longer returns are not counted; the table says how many there are. A feed that does not visit has no items: its card says
+how many rows its newest load wrote, and a late, failing or never loaded feed is shown by its state.</p>
+<p><strong>The sentence.</strong> For example: &quot;All 14 feeds are fresh. 3 feeds have items that need a look.&quot; or &quot;11 of 14 feeds are fresh (1 failing, 1
+never loaded, 1 late). No feed has items that need a look. 1 kept result failed to build.&quot;</p>
+<p><strong>People.</strong> A person is one person across packs, on the person key (the lower case object id of the directory user). Their state is
+the worst any pack reports, in the order Gone, Disabled, Guest, Active. A leaver is a person who is Disabled or Gone and still owns
+something; those who own something alone come first, because that object loses its only owner. A pack that cannot tell gives an empty state (the apps pack gives Disabled or Active when the owner call says,\nempty when it did not, and never Gone or Guest).</p>
+<h2 id="colours">Colours</h2>
+<p>Core panels only. The look follows the groups and licences pages.</p>
+<ul>
+<li><strong>Priority, the same on every page of every pack.</strong> High red <code>#dc3c3d</code>, medium amber <code>#fbb315</code>, low blue (<code>#338ced</code> on a card, <code>#8fb8e8</code> in a table or bar). A card is green at 0 and red (high) or amber (medium) from 1.</li>
+<li><strong>State colours.</strong> Fresh green <code>#0aac23</code>, Late amber, Failing red, Never orange <code>#c2761b</code>, Off grey. A person's state: Gone red, Disabled amber, Guest <code>#b2478c</code>, Active green. Owned alone is red, shared light blue.</li>
+<li><strong>Collected, explained, missing.</strong> Collected <code>#1f9e89</code>, missing with a known reason light blue, missing that needs a look <code>#c2761b</code>.</li>
+</ul>
+<h2 id="cost">Cost</h2>
+<p>Panel queries read the home views, which read the unions of the packs. The unions are plain <code>UNION ALL</code> views over the packs' own action
+and ownership lists, so a panel costs what those lists cost; the lists of a large store are kept tables
+(<code>docs\reports.md</code>, &quot;Kept results&quot;). See &quot;Cost ranking&quot; below.</p>
+<p><strong>Cost ranking.</strong> No timing of a real store is published. On large stores the cost was in the action and owner lists of the apps, sites and groups packs, so these three lists are kept tables:
+<code>App_Action</code> was read by 28 cards of the Home page, <code>Site_Ownership</code> by every panel of the People page, and <code>Group_Ownership</code>, joined to the directory view, took very long to build. Now <code>reports\apps\kept.txt</code> keeps <code>App_Action</code> and <code>App_Ownership</code>,
+<code>reports\sites\kept.txt</code> keeps <code>Site_Ownership</code>, and <code>reports\groups\kept.txt</code> keeps <code>Group_Ownership</code> (it joins the kept <code>Group_Inventory</code> for the name). The home pack itself keeps nothing: its views only count and group what the packs give,
+and <code>Home_Freshness</code> and <code>Home_Collection</code> must show the minute. They read the ledger (<code>VisitItem</code>), which is small.</p>
+<h2 id="views">Views</h2>
+<p>All views are in <code>reports\home\views.sql</code>; the comment above each is its rule.</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>One row per</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Home_PackAction</code></td>
+<td>pack with an open action, and a pack whose main feed was not collected (NULL counts)</td>
+<td>Open actions by priority (and Other), the rule with most actions and its count; <code>MainCollected</code> (state of the main feed) and <code>RulesNotCollected</code> (rules that give no finding because a feed is missing): a count beside <code>RulesNotCollected</code> above 0 counts the rules that could be judged, and NULL counts say not collected, never none.</td>
+</tr>
+<tr>
+<td><code>Home_Freshness</code></td>
+<td>feed</td>
+<td>State (Fresh, Late, Failing, Never, Off), age and cadence in minutes and in words, age against cadence, rows, last load and its error.</td>
+</tr>
+<tr>
+<td><code>Home_Collection</code></td>
+<td>feed that is switched on</td>
+<td>Unit (items or rows), total, collected, missing with a known reason, missing that needs a look, parked, refused, waiting, overdue, gone, percent collected, a note.</td>
+</tr>
+<tr>
+<td><code>Home_Verdict</code></td>
+<td>store (one row)</td>
+<td>The sentence, the level, and the counts behind it.</td>
+</tr>
+<tr>
+<td><code>Home_KeptProblem</code></td>
+<td>kept result that is not in order</td>
+<td>Failed, Never built or Stale, with age, rows and error.</td>
+</tr>
+<tr>
+<td><code>Home_Owned</code></td>
+<td>object and owner</td>
+<td><code>Mgg_Ownership</code> with the person key in lower case.</td>
+</tr>
+<tr>
+<td><code>Home_Person</code></td>
+<td>person</td>
+<td>Owned, owned alone, packs, the worst state.</td>
+</tr>
+<tr>
+<td><code>Home_PersonPack</code></td>
+<td>person, pack and kind of object</td>
+<td>Owned and owned alone.</td>
+</tr>
+<tr>
+<td><code>Home_Leaver</code></td>
+<td>leaver</td>
+<td>A person who is Disabled or Gone and owns something, with the order (sole owners first).</td>
+</tr>
+</tbody>
+</table>
+<p>The union views themselves (<code>Mgg_Action</code>, <code>Mgg_Ownership</code>, <code>Mgg_Contract</code>) are made by the engine, not by the pack
+(<code>docs\reports.md</code>).</p>
+<h2 id="setup-tables">Setup tables</h2>
+<p>None. The rules and the priorities of the findings are set in the setup table of each pack (<code>GroupRule</code>, <code>SiteRule</code>, <code>AppRule</code>...).</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

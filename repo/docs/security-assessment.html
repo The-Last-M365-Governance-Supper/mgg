@@ -1,0 +1,1159 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/security-assessment.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="security-assessment-guide">Security assessment guide</h1>
+<p>For a security assessor who reads the code before anyone runs it. Everything here was checked against the code in <code>src\</code>,
+<code>collectors\</code> and <code>tools\</code>. Where a claim is checked by a test, the test is named; run it yourself (last section). Where something is
+weaker than one would like, it is stated as it is, and again under &quot;Known limits&quot;.</p>
+<p>Scope: the engine (<code>src\</code>), its collectors (<code>collectors\</code>), the publisher example (<code>publishers\</code>), the two operator tools
+(<code>tools\</code>) and the report definitions (<code>reports\</code>). Line numbers refer to the files as they are in the repository at the time of
+writing; the tests do not depend on them.</p>
+<h2 id="what-the-product-is-and-is-not">1. What the product is and is not</h2>
+<p>The product collects Microsoft 365 directory, licence, application, mailbox, room and SharePoint metadata over read APIs and stores it in a
+local SQLite file. Dashboards (Grafana) and exports read that file. It is one PowerShell 7 process (the runner, <code>src\Invoke-Mgg.ps1</code>),
+an optional local web console (<code>src\Start-MggConsole.ps1</code>) and a set of collector scripts.</p>
+<p>It is not a service: nothing is installed, no scheduled task or Windows service is created (the test bans the commands that would do it,
+see section 6), and nothing listens except the console, on loopback, when you start it.</p>
+<p><strong>Does any code path write to the tenant? No. Is there a path that sends mail? Only the optional notification sender, off by default (see the last rows).</strong> Collectors only read; by default nothing is sent; the optional sender, when you configure it, can send notification mail from one mailbox you name and cannot read mail. What was searched and what was found:</p>
+<table>
+<thead>
+<tr>
+<th>Search</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST</code>, <code>PATCH</code>, <code>PUT</code>, <code>DELETE</code> and <code>-Method</code>, <code>-Body</code>, <code>-ReadPost</code> in <code>collectors\*.ps1</code></td>
+<td>two hits, one line each: <code>collectors\graph-room-schedule.ps1</code> calls <code>POST /users/{room}/calendar/getSchedule</code> and <code>collectors\powerbi-scan.ps1</code> calls <code>POST /admin/workspaces/getInfo</code> (next row). Every other collector only calls <code>Get-MggAll</code> and <code>Invoke-MggApi</code> without a method (GET).</td>
+</tr>
+<tr>
+<td><code>-SendMail</code> and <code>sendMail</code> anywhere</td>
+<td>the HTTP module (the pin <code>Test-MggSendMailCall</code>: POST <code>https://graph.microsoft.com/v1.0/users/&lt;one mailbox&gt;/sendMail</code> on the <code>mail</code> connector, nothing else; no retry) and the sender module <code>src\lib\Mgg.Deliver.psm1</code> (its one call). No collector, no tool, no definition names it (<code>tests\Test-SecurityClaims.ps1</code> D1 to D7). The <code>mail</code> connector signs in with its own app (<code>connectors.mail.auth</code>); it does not use the collector's app unless the config says so (<code>shareCollectorApp</code>). The permission is <code>Mail.Send</code> (application), granted to that separate app only; it does not read mail. It can send as any mailbox unless the tenant restricts the app to one (Exchange RBAC for Applications or an application access policy): the set-up guide in <code>docs\notifications.md</code> says how, and how to check. With <code>notify.delivery</code> unset nothing here is reachable (D7).</td>
+</tr>
+<tr>
+<td><code>-ReadPost</code> anywhere</td>
+<td>the definition of <code>Invoke-MggApi</code> (<code>src\lib\Mgg.Http.psm1</code>, parameter <code>-ReadPost</code> and the method guard in the same function) and those two lines. The product therefore contains <strong>2 read-only POST</strong>s. First, Microsoft Graph <code>calendar: getSchedule</code>, which Graph offers only as a POST. The body names up to 20 room addresses, a start, an end and an interval; the answer is the free/busy string of each room. The call creates and changes nothing in the tenant. Second, the Power BI metadata scanner (<code>powerbi-scan</code>, Admin WorkspaceInfo PostWorkspaceInfo, <code>POST /admin/workspaces/getInfo</code>): the body is a list of up to 100 workspace ids; the service prepares the read-only metadata result that two GET calls (scan status, scan result) then read. It creates and changes nothing in the tenant. The HTTP module also refuses <code>-ReadPost</code> on any method but POST. There is no Graph <code>$batch</code> and no report POST. The test keeps an allow-list with these two files and fails when the file holds a second method line, another method, or a POST to another address, and when any other file passes <code>-ReadPost</code> (W1, W3, P3).</td>
+</tr>
+<tr>
+<td><code>Invoke-RestMethod</code>, <code>Invoke-WebRequest</code> in <code>src\</code></td>
+<td><code>Get-MggToken</code> in <code>src\lib\Mgg.Http.psm1</code>, the token request to <code>login.microsoftonline.com</code> (client credentials with a certificate assertion), the only POST written in <code>src\</code>. <code>Invoke-MggApi</code> in the same file, the API call, whose method is GET unless the caller marks it <code>-ReadPost</code>; only the getSchedule line and the getInfo line do.</td>
+</tr>
+<tr>
+<td>Method guard</td>
+<td><code>Invoke-MggApi</code> in <code>Mgg.Http.psm1</code> (the method guard near the top of the function): any method but GET is refused with a terminal error before a token is requested or a byte sent, unless the caller passes <code>-ReadPost</code>. The switch is a statement by the caller, not a check of what the POST does: that is why the test pins who may pass it. Proven at run time by <code>tests\Test-Http.ps1</code> (H9).</td>
+</tr>
+<tr>
+<td><code>Set-</code>, <code>New-</code>, <code>Remove-</code>, <code>Add-</code>, <code>Enable-</code>, <code>Disable-</code> etc. on Exchange, Graph, Entra or SharePoint in <code>src\</code> and <code>collectors\</code></td>
+<td>no hit. <code>Set-Mgg*</code>, <code>Add-Mgg*</code>, <code>Remove-Mgg*</code> in <code>src\</code> are the engine's own functions on its local SQLite file. The Exchange collectors call only <code>Get-EXOMailbox</code>, <code>Get-EXOMailboxStatistics</code>, <code>Get-EXOMailboxPermission</code>, <code>Get-EXOMailboxFolderStatistics</code>, <code>Get-EXOMailboxFolderPermission</code>, <code>Get-EXORecipientPermission</code>, <code>Get-CalendarProcessing</code>.</td>
+</tr>
+<tr>
+<td>Exchange guard</td>
+<td><code>Assert-MggExoReadOnly</code> (<code>src\lib\Mgg.Exo.psm1</code>) parses an Exchange collector and refuses everything that is not <code>Get-*</code>, <code>*-Mgg*</code>, a function the file defines, or a short list of utilities. Its own comment says it guards against mistakes, not malice: .NET method calls are not inspected. The real limit is the view-only Exchange role of the app registration.</td>
+</tr>
+<tr>
+<td><code>DELETE</code>, <code>INSERT</code>, <code>UPDATE</code> strings in <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code></td>
+<td>SQL on the local SQLite file only. <code>src\lib\Mgg.Store.psm1</code>, the module the engine imports, holds no SQL: it forwards to the store provider (section 6, <code>Import-Module</code> of a provider).</td>
+</tr>
+<tr>
+<td>POSTs that are not to the tenant</td>
+<td>the console's own API (<code>src\Start-MggConsole.ps1</code>, the script blocks of the <code>Routes</code> table, local); <code>tools\Import-MggDashboards.ps1</code> (the folder creation and the dashboard upload, POST to Grafana, operator tool, section 3).</td>
+</tr>
+</tbody>
+</table>
+<p>What a collector file can do is not limited by the language: a collector is PowerShell that the runner compiles and runs in its own
+process (<code>Invoke-MggCollectorItem</code> in <code>src\lib\Mgg.Collector.psm1</code>). Collector files are code, and a modified collector can do anything the runner's account
+can do. The tests prove that the collectors shipped in this repository do not, and <code>W1</code> fails if one is changed to do so; they cannot
+prove it for a file someone adds later. Run only collector files you have read, and keep <code>paths.collectors</code> pointing at the
+repository folder (or a folder only administrators can write).</p>
+<p>Tests: <code>tests\Test-SecurityClaims.ps1</code> W1 to W4 (this section); <code>tests\Test-Http.ps1</code> H9; <code>tests\Test-Collectors.ps1</code> G2; <code>tests\Test-Exo.ps1</code>.</p>
+<h2 id="permissions">2. Permissions</h2>
+<p>One row per collector, taken from the <code>&lt;#mgg</code> header of the file. The region between the two comments is compared with the headers by
+<code>tests\Test-SecurityClaims.ps1</code> (D1): a collector that changes its permission or a new collector fails the test until this table is
+regenerated (<code>pwsh -NoProfile -File tests\Test-SecurityClaims.ps1 -PrintTable</code>).</p>
+<p>All permissions are application permissions. All are read permissions, with three cases that need explaining:</p>
+<ul>
+<li><code>Exchange.ManageAsApp</code> is the Entra permission that lets an application sign in to Exchange Online without a user. It carries no
+mailbox rights of its own. What the app may do is decided by the Exchange role given to its service principal; the header of every
+Exchange collector states a view-only role, and the test requires those words. The role itself is assigned in the tenant, not in
+this repository, so the assessor should confirm it there. Whether <code>Get-CalendarProcessing</code> is available with a view-only role is
+marked <code>VERIFY ON TENANT</code> in <code>exo-calendar-processing.ps1</code>.</li>
+<li><code>Calendars.ReadBasic.All</code> (<code>graph-room-schedule</code>) is a read permission whose name does not hold <code>.Read.</code>, so the test lists it as a
+named exception. It gives the times and the free/busy status of events in <strong>every</strong> mailbox of the tenant, without subject, body or
+attendees. The collector asks only about room mailboxes and keeps only the availability string and the working hours. A tenant
+that wants the application held to the rooms can do so with an Exchange application access policy (set in the tenant, not here).</li>
+<li><code>Team.ReadBasic.All</code> (<code>graph-teams</code>) and <code>Channel.ReadBasic.All</code> (<code>graph-team-channels</code>) are read-only permissions that Microsoft names &quot;ReadBasic&quot;: the team list (id, name, description, visibility) and the channel list of every team. The test accepts the <code>ReadBasic</code> form for them (not as a named exception, as they are narrower than the <code>.Read.All</code> permissions). <code>TeamSettings.Read.All</code> and <code>ChannelMember.Read.All</code> are <code>.Read.</code> permissions. The <code>.Read.Group</code> variants Microsoft lists as least privileged for some of these calls are resource-specific consent (per team) and cannot serve a tenant sweep; see <code>docs\field-guide\data-mapping.md</code> sections 13 to 16.</li>
+<li><code>Sites.FullControl.All</code> (six SharePoint collectors: <code>spo-site-owners</code>, <code>spo-site-propertybag</code>, <code>spo-site-web</code>, <code>spo-site-preservation-hold</code>, <code>spo-site-admin</code>, <code>spo-site-access</code>) is <strong>broader than the use</strong>. The code only sends GET to <code>/_api/</code> (the HTTP
+module refuses anything else), but the permission would allow writes to every site collection if the app's certificate were
+misused. Microsoft requires it, or <code>Sites.Selected</code> with a per-site grant, for app-only SharePoint REST with a certificate; whether
+<code>Sites.Selected</code> with read access serves these endpoints has not been verified on a tenant. See &quot;Known limits&quot;. The test lists
+this as a named exception (<code>P1</code>, <code>P2</code>) so that no other <code>FullControl</code> can appear unnoticed.</li>
+<li>Sites.FullControl.All on <strong>Microsoft Graph</strong> (graph-site-app-grants, optional, off by default) is a SEPARATE grant on a different resource from the SharePoint one above: no collector header declared a Microsoft Graph Sites.FullControl.All before, so it is a NEW grant. Learn lists it as the only permission that reads a site's permission list (which applications hold a selected-sites grant). Grant it only if you turn that feed on.</li>
+</ul>
+<p><code>graph-user-auth-methods</code> reads authentication method metadata for every enabled member and keeps only the type and the creation date of each method
+(the phone number, the e-mail address, the display name, the method id and the whole method object are in the answer and are dropped: they are not landed). It does not read secrets, and the permission is read-only, but it is a sensitive read; see section 5.</p>
+<!-- permissions-table:begin -->
+<table>
+<thead>
+<tr>
+<th>Collector</th>
+<th>API</th>
+<th>Permission(s) as declared in the header</th>
+<th>Shape</th>
+<th>Licence prerequisite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>exo-app-role-assignments</td>
+<td>Exchange Online (ExchangeOnlineManagement cmdlets)</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app (VERIFY ON TENANT which role lets Get-ManagementRoleAssignment and Get-ManagementScope run: View-Only Configuration is the first to try)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>exo-application-access-policies</td>
+<td>Exchange Online (ExchangeOnlineManagement cmdlets)</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app (VERIFY ON TENANT which role lets Get-ApplicationAccessPolicy run: View-Only Configuration is the first to try)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>exo-calendar-processing</td>
+<td>Exchange Online (ExchangeOnlineManagement cmdlets)</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>exo-distribution-groups</td>
+<td>Exchange Online (ExchangeOnlineManagement cmdlets)</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app (View-Only Recipients)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>exo-dynamic-distribution-group-members</td>
+<td>Exchange Online (ExchangeOnlineManagement cmdlets)</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app (View-Only Recipients)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>exo-dynamic-distribution-groups</td>
+<td>Exchange Online (ExchangeOnlineManagement cmdlets)</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app (View-Only Recipients)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>exo-mail-contacts</td>
+<td>Exchange Online (ExchangeOnlineManagement cmdlets)</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app (View-Only Recipients)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>exo-mailbox-folder-permissions</td>
+<td>Exchange Online (ExchangeOnlineManagement cmdlets)</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>exo-mailbox-permissions</td>
+<td>Exchange Online (ExchangeOnlineManagement cmdlets)</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>exo-mailbox-statistics</td>
+<td>Exchange Online (ExchangeOnlineManagement cmdlets)</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>exo-mailboxes</td>
+<td>Exchange Online (ExchangeOnlineManagement cmdlets)</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>exo-recipient-permissions</td>
+<td>Exchange Online (ExchangeOnlineManagement cmdlets)</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>exo-service-principals</td>
+<td>Exchange Online (ExchangeOnlineManagement cmdlets)</td>
+<td>Exchange.ManageAsApp (application) and a view-only Exchange role for the app (VERIFY ON TENANT which role lets Get-ServicePrincipal run: View-Only Configuration is the first to try)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-app-audit-entries</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph AuditLog.Read.All (application)</td>
+<td>delta</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-app-consent-requests</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph ConsentRequest.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-app-credential-signin-activity</td>
+<td>Microsoft Graph beta</td>
+<td>Microsoft Graph AuditLog.Read.All (application); needs Microsoft Entra ID P1 or P2</td>
+<td>sweep</td>
+<td>Microsoft Entra ID P1 or P2</td>
+</tr>
+<tr>
+<td>graph-app-federated-credentials</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Application.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-app-governance-settings</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Policy.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-app-management-policies</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Policy.Read.All and Application.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-app-role-assigned-to</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Application.Read.All (application)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-app-role-assignments</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Application.Read.All (application)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-app-signin-activity</td>
+<td>Microsoft Graph beta</td>
+<td>Microsoft Graph AuditLog.Read.All (application); needs Microsoft Entra ID P1 or P2</td>
+<td>sweep</td>
+<td>Microsoft Entra ID P1 or P2</td>
+</tr>
+<tr>
+<td>graph-app-token-issues</td>
+<td>Microsoft Graph beta</td>
+<td>Microsoft Graph AuditLog.Read.All (application); needs Microsoft Entra ID P1 or P2</td>
+<td>delta</td>
+<td>Microsoft Entra ID P1 or P2</td>
+</tr>
+<tr>
+<td>graph-application-owners</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Application.Read.All (application) for the owners' ids and types; add User.Read.All or Directory.Read.All to also get the name and state of user owners</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-applications</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Application.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-assigned-group-sizes</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Group.Read.All (application)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-directory-audit-licences</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph AuditLog.Read.All and Group.Read.All (application)</td>
+<td>delta</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-directory-role-assignments</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph RoleManagement.Read.Directory (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-group-owners</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Group.Read.All (application) for the owners' ids and types; add User.Read.All or Directory.Read.All to also get the name and state of user owners</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-groups</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Group.Read.All and GroupMember.Read.All, or Directory.Read.All (application)</td>
+<td>delta</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-licenses</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph LicenseAssignment.Read.All or Directory.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-licensing-groups</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Group.Read.All and User.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-oauth2-grants</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Directory.Read.All (application); Microsoft lists no narrower read-only permission for this list (DelegatedPermissionGrant.ReadWrite.All is a write permission and is not needed)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-places</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Place.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-publisher-tenants</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph CrossTenantInformation.ReadBasic.All (application)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-report-active-users</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Reports.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-report-copilot-usage-user-detail</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Reports.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-report-copilot-user-count-summary</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Reports.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-report-copilot-user-count-trend</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Reports.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-report-m365-app-user-detail</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Reports.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-report-mailbox-usage</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Reports.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-report-onedrive-usage-account</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Reports.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-report-sharepoint-activity-user</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Reports.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-report-sharepoint-site-usage</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Reports.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-report-teams-team-activity</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Reports.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-report-teams-user-activity</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Reports.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-room-schedule</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Calendars.ReadBasic.All (application)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-service-health</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph ServiceHealth.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-service-issues</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph ServiceHealth.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-service-messages</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph ServiceMessage.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-service-principal-owners</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Application.Read.All (application) for the owners' ids and types; add User.Read.All or Directory.Read.All to also get the name and state of user owners</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-service-principals</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Application.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-site-app-grants</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Sites.FullControl.All (application): a NEW grant on the Microsoft Graph resource (the spo-site-* collectors hold Sites.FullControl.All on the SharePoint resource, a different grant); the only permission Learn lists for reading site permissions; it is full control of ALL sites, even though this feed only reads</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-subscriptions</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Organization.Read.All or Directory.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-team-channel-members</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph ChannelMember.Read.All (application)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-team-channels</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Channel.ReadBasic.All (application)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-team-settings</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph TeamSettings.Read.All (application)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-teams</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Team.ReadBasic.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-user-auth-methods</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph UserAuthenticationMethod.Read.All (application)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-user-employment-dates</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph User.Read.All and User-LifeCycleInfo.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-user-licenses</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph User.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph-user-signin-activity</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph User.Read.All and AuditLog.Read.All (application); the tenant needs Microsoft Entra ID P1 or P2</td>
+<td>sweep</td>
+<td>Microsoft Entra ID P1 or P2</td>
+</tr>
+<tr>
+<td>graph-users</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph User.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>powerbi-capacities</td>
+<td>Power BI REST (admin)</td>
+<td>Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs (tenant setting, through a security group)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>powerbi-published-to-web</td>
+<td>Power BI REST (admin)</td>
+<td>Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs (tenant setting, through a security group)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>powerbi-scan</td>
+<td>Power BI REST (admin)</td>
+<td>Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs and the detailed metadata (tenant settings, through a security group)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>powerbi-shared-to-org</td>
+<td>Power BI REST (admin)</td>
+<td>Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs (tenant setting, through a security group)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>powerbi-workspaces</td>
+<td>Power BI REST (admin)</td>
+<td>Power BI Tenant.Read.All, or a service principal allowed to use the read-only admin APIs (tenant setting)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+<tr>
+<td>spo-site-access</td>
+<td>SharePoint REST (/_api)</td>
+<td>SharePoint Sites.FullControl.All (application)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>spo-site-admin</td>
+<td>SharePoint REST (/_api)</td>
+<td>SharePoint Sites.FullControl.All (application)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>spo-site-owners</td>
+<td>SharePoint REST (/_api)</td>
+<td>SharePoint Sites.FullControl.All (application)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>spo-site-preservation-hold</td>
+<td>SharePoint REST (/_api)</td>
+<td>SharePoint Sites.FullControl.All (application)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>spo-site-propertybag</td>
+<td>SharePoint REST (/_api)</td>
+<td>SharePoint Sites.FullControl.All (application)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>spo-site-web</td>
+<td>SharePoint REST (/_api)</td>
+<td>SharePoint Sites.FullControl.All (application)</td>
+<td>visit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>spo-sites</td>
+<td>Microsoft Graph v1.0</td>
+<td>Microsoft Graph Sites.Read.All (application)</td>
+<td>sweep</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<!-- permissions-table:end -->
+<p>&quot;Shape&quot;: a sweep reads one list and replaces the table; a visit reads one object per item key; a delta reads changes since the last
+run. Where a header names alternatives (&quot;or Directory.Read.All&quot;), the administrator grants one; the narrower one is listed first.
+A tenant does not need to grant a permission for a collector it does not run (a collector can be disabled, or removed from
+<code>collectors\</code>).</p>
+<p>Test: <code>tests\Test-SecurityClaims.ps1</code> P0 to P3, D1.</p>
+<h2 id="network">3. Network</h2>
+<p><strong>The engine</strong> (<code>src\</code>, <code>collectors\</code>) contacts these hosts and no others:</p>
+<table>
+<thead>
+<tr>
+<th>Host</th>
+<th>Purpose</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>login.microsoftonline.com</code></td>
+<td>token endpoint, <code>POST /&lt;tenant&gt;/oauth2/v2.0/token</code></td>
+<td><code>Get-MggToken</code> in <code>src\lib\Mgg.Http.psm1</code></td>
+</tr>
+<tr>
+<td><code>graph.microsoft.com</code></td>
+<td>Microsoft Graph, <code>/v1.0</code> base; four collectors use an absolute URL on the same host: two on <code>/beta</code> (<code>graph-app-signin-activity</code>, <code>graph-app-token-issues</code>), two on <code>/v1.0</code> (<code>graph-app-audit-entries</code>, <code>graph-app-federated-credentials</code>)</td>
+<td>the <code>graph</code> entry of the <code>$script:Connectors</code> table in <code>Mgg.Http.psm1</code>; the <code>Get-MggAll</code> calls in <code>collectors\graph-app-signin-activity.ps1</code>, <code>collectors\graph-app-token-issues.ps1</code>, <code>collectors\graph-app-audit-entries.ps1</code> and <code>collectors\graph-app-federated-credentials.ps1</code></td>
+</tr>
+<tr>
+<td><code>api.powerbi.com</code></td>
+<td>Power BI REST, <code>/v1.0/myorg</code></td>
+<td>the <code>powerbi</code> entry of the <code>$script:Connectors</code> table in <code>Mgg.Http.psm1</code></td>
+</tr>
+<tr>
+<td><code>&lt;site host&gt;.sharepoint.com</code></td>
+<td>SharePoint REST (<code>/_api/...</code>) of each site collection. The host is the host of the site URL being read; the six collectors accept only <code>https://&lt;name&gt;.sharepoint.com</code> URLs (the regex near the top of each)</td>
+<td>the <code>spo</code> entry of the <code>$script:Connectors</code> table in <code>Mgg.Http.psm1</code> (scope template <code>https://{host}/.default</code>)</td>
+</tr>
+<tr>
+<td><code>&lt;tenant&gt;-admin.sharepoint.com</code></td>
+<td>the SharePoint admin site, one GET per site (<code>/_api/SPO.Tenant/sites('&lt;id&gt;')</code>) in <code>collectors\spo-site-admin.ps1</code> only. The host is built from the site host (<code>contoso.sharepoint.com</code> and <code>contoso-my.sharepoint.com</code> give <code>contoso-admin.sharepoint.com</code>); a site host that does not fit, or that does not match the configured <code>adminHost</code>, is refused before any call. The token is requested for that host's own scope</td>
+<td><code>collectors\spo-site-admin.ps1</code> (the <code>$hm</code> match and the <code>adminHost</code> check)</td>
+</tr>
+<tr>
+<td>Exchange Online</td>
+<td>the <code>ExchangeOnlineManagement</code> PowerShell module (installed by the administrator, never by the product) connects itself. Its hosts are those of Microsoft's module, not named in this code and not verifiable here; Microsoft documents them</td>
+<td><code>Connect-MggExo</code> in <code>src\lib\Mgg.Exo.psm1</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>analysis.windows.net</code> appears in the code only as the Power BI token audience (<code>https://analysis.windows.net/powerbi/api/.default</code>,
+the <code>powerbi</code> entry of the <code>$script:Connectors</code> table in <code>Mgg.Http.psm1</code>); it is a scope string, not an address the engine connects to.</p>
+<p>The <code>login.microsoftonline.com</code> address is fixed in the code; national clouds (other login hosts) are not supported.</p>
+<p>A token is sent only to the host it was issued for: for the graph and powerbi connectors <code>Resolve-MggUrl</code> (<code>Mgg.Http.psm1</code>)
+refuses an absolute URL on any other host, so a next-link that points elsewhere is refused. <strong>The spo connector has no fixed base address</strong>
+(<code>BaseUrl = $null</code>), so it is pinned differently (fixed): <code>Resolve-MggUrl</code> refuses, before any token is requested, a URL whose host is not one of the tenant's SharePoint hosts
+(<code>Get-MggSharePointHost</code>: <code>&lt;tenantName&gt;.sharepoint.com</code>, <code>&lt;tenantName&gt;-my.sharepoint.com</code>, <code>&lt;tenantName&gt;-admin.sharepoint.com</code>, and the config's <code>spoHost</code> and <code>adminHost</code> when set).
+A config that names none of them (only a test setup) falls back to any <code>*.sharepoint.com</code> host. A next-link returned by SharePoint and followed by
+<code>collectors\spo-site-owners.ps1</code> (its paging loop) is therefore checked as well; the regex inside each SharePoint collector for the site URL remains a second check. It must still be <code>https</code>.
+Tested by <code>tests\Test-Http.ps1</code> (H3).</p>
+<p><strong>The console</strong> listens on <code>127.0.0.1:&lt;port&gt;</code> and <code>localhost:&lt;port&gt;</code> (default port 8787) and contacts nothing on its own. It does write: the store, its own log, the Set-up state file and, only when the operator confirms (Configuration, or the end of Set up), the config file with a backup; it never edits a collector. It does not call the tenant, with two exceptions that the operator starts with a button of the Set up page: the one sign-in test (step 5: for each API the chosen feeds use, a token request to <code>login.microsoftonline.com</code> and one small GET to the service, through <code>Mgg.Http.psm1</code> and so under all its rules) and, when the SQLite driver is missing, the restore tool <code>tools\Restore-Dependencies.ps1</code> (<code>api.nuget.org</code>, after a confirmation). The Set up page has one link, to <code>entra.microsoft.com</code> (the app registrations), which the operator's browser opens in a new tab with <code>rel=noopener noreferrer</code>; the console never connects to it. It never calls the tenant
+and its page loads nothing from another host (the test scans <code>src\console\index.html</code> for any other host and the page is served with a
+<code>default-src 'none'</code> content security policy, <code>Invoke-Request</code> in <code>Start-MggConsole.ps1</code>, the branch that serves the page).</p>
+<p><strong>Nothing else is contacted.</strong> There is no update check, no telemetry, no error reporting, no license server. <code>tests\Test-SecurityClaims.ps1</code>
+H1 fails when a file under <code>src\</code> or <code>collectors\</code> names a host that is not in the test's allow-list (host written with a scheme,
+or a domain name written without one), and C2 fails when an HTTP client is used outside <code>Mgg.Http.psm1</code>.</p>
+<p><strong>Operator tools</strong> (<code>tools\</code>, run by hand, not by the engine):</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Host</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tools\Restore-Dependencies.ps1</code> (the download in its fetch step)</td>
+<td><code>api.nuget.org</code></td>
+<td>downloads five pinned NuGet packages (section 7) over HTTPS into <code>lib\sqlite</code>. <strong>Needs internet access once.</strong> Each package is compared with the SHA-512 in <code>tools\dependency-hashes.json</code> before anything is extracted; a mismatch or a missing value stops the restore (fixed, section 7).</td>
+</tr>
+<tr>
+<td><code>tools\Import-MggDashboards.ps1</code> (the Grafana folder and dashboard calls)</td>
+<td><code>localhost</code> (default <code>-BaseUrl http://localhost:3000</code>)</td>
+<td>reads and writes <strong>Grafana</strong> (folders, dashboards) with a service account token read from a file and sent as a Bearer header. It does not touch the tenant. <code>-BaseUrl</code> must be <code>https://</code>, or <code>http://</code> on loopback (<code>localhost</code>, <code>127.0.0.1</code>, <code>[::1]</code>); any other address is refused before a request is made (fixed; <code>tests\Test-ImportDashboards.ps1</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>Test: <code>tests\Test-SecurityClaims.ps1</code> H1 to H4.</p>
+<h2 id="authentication-and-secrets">4. Authentication and secrets</h2>
+<p><strong>How the app signs in.</strong> Client credentials with a certificate: the engine builds a JWT client assertion signed with the certificate's
+private key (RS256) and posts it to the token endpoint (<code>Get-MggToken</code> in <code>Mgg.Http.psm1</code>). There is no user sign-in and no delegated permission. A client secret is an optional alternative (below). For Exchange, the same app id and certificate are handed to <code>Connect-ExchangeOnline</code> (<code>Connect-MggExo</code> in <code>Mgg.Exo.psm1</code>). One
+app registration for everything, or one per connector (<code>connectors.&lt;name&gt;.auth</code> overrides the top-level <code>auth</code>), is supported.</p>
+<p><strong>The certificate</strong> is given in the config as <code>auth.thumbprint</code> (searched in <code>LocalMachine\My</code> and <code>CurrentUser\My</code>, the private key must be
+there) or as <code>auth.pfxPath</code>. A PFX password is never in the config: the config names an environment variable (<code>auth.pfxPasswordEnv</code>)
+and the engine reads the variable when it loads the file (<code>Get-MggCertificate</code> in <code>Mgg.Http.psm1</code>). A PFX is loaded with <code>EphemeralKeySet</code> on Windows
+and Linux, so no key file is left on the host. For Exchange the password is converted to a <code>SecureString</code> in memory for the module call
+(<code>Connect-MggExo</code> in <code>Mgg.Exo.psm1</code>) and not stored.</p>
+<p><strong>Tokens</strong> are held in memory of the runner process only (<code>$script:Tokens</code>), for the life of the process. The module writes nothing to disk
+and nothing to the console. The <code>Authorization</code> header is set in one place (<code>Invoke-MggApi</code> in <code>Mgg.Http.psm1</code>), a caller-supplied <code>Authorization</code>
+header is ignored (<code>Invoke-MggApi</code>, where the caller's headers are copied), and the variables that held the token and the header are cleared after each call (<code>Invoke-MggApi</code>, after the response is read).</p>
+<p><strong>Where configuration lives.</strong> <code>config\mgg.json</code> (path given with <code>-ConfigPath</code>), copied from <code>config\mgg.example.json</code>. It holds the tenant
+name, tenant id, application id, certificate thumbprint or path, the name of the password variable, throttling values, and the
+database path. The console reads it too; it keeps in memory only what it needs, never the <code>auth</code> block (the start-up code of <code>Start-MggConsole.ps1</code>: <code>Initialize-Engine</code>, then the line that clears <code>$config</code>).</p>
+<p><strong>What git ignores</strong> (<code>.gitignore</code>): <code>config\*.json</code> except the two <code>.example.json</code> files, <code>config\setups\</code>, <code>config\setup-tables\</code>,
+<code>config\exports\</code>, <code>exports\</code>, <code>store\</code>, <code>logs\</code>, <code>lib\</code> (the SQLite driver), <code>*.db</code>, <code>*.db-wal</code>, <code>*.db-shm</code>, <code>*.lock</code>, <code>*.bak</code>.
+<code>*.pfx</code> files are git-ignored (fixed), and so are <code>*.p12</code>, <code>*.pem</code>, <code>*.key</code> and <code>*.cer</code>, anywhere in the tree: a certificate placed inside the working tree
+is not committed by mistake. Keeping it outside the repository is still the better place. The test checks that this sentence agrees with <code>.gitignore</code> (S1).</p>
+<p><strong>What reaches a log.</strong> The runner writes one line per event to the console and to <code>logs\mgg-&lt;yyyymmdd&gt;.log</code> (UTC date;
+<code>Write-MggLog</code> in <code>Invoke-Mgg.ps1</code>). A line is <code>&lt;utc&gt; &lt;LEVEL&gt; &lt;event&gt; key=value ...</code>; each value is cut at 600 characters. By reading the code:</p>
+<ul>
+<li><strong>Tokens, client assertions, certificate bytes and the PFX password do not reach a log.</strong> The HTTP module writes nothing itself
+(S2), the token request error text is built from the exception message plus at most 300 characters of the error answer of the token
+endpoint (<code>Get-MggToken</code> in <code>Mgg.Http.psm1</code>, its error branch). Such an answer from Entra names error codes, correlation ids and sometimes the application id or
+certificate thumbprint, never a secret.</li>
+<li><strong>The query string of a URL no longer reaches the log or the database (fixed).</strong> The error text of a failed HTTP call is <code>&lt;connector&gt; &lt;status&gt; &lt;method&gt; &lt;url&gt;: &lt;message&gt;</code> (<code>Get-MggOutcome</code> in <code>Mgg.Http.psm1</code>), where the URL keeps scheme, host and path and loses its <strong>query string</strong> and fragment
+(<code>$select</code>, <code>$filter</code>, <code>$skiptoken</code> of a next-link; <code>Remove-MggUrlQuery</code>), and the message holds up to <strong>200 characters</strong> of the server's answer. The same text
+is stored in <code>Load.Error</code> and <code>VisitItem.Error</code> and shown by the console. A server answer that quoted request content would be logged
+too; a bearer token is not in the request URL or the answer by construction of the calls, but this was not tested against a tenant.</li>
+<li>Visit feeds log the <strong>item key</strong> with each item error (<code>Invoke-MggVisitFeed</code> in <code>Invoke-Mgg.ps1</code>, the <code>item-error</code> and <code>throttle</code> log lines): that is a user object id, a service principal id, a site URL
+or a user principal name (mailbox collectors key on <code>UserPrincipalName</code>). Logs therefore hold personal data; treat them like the database.</li>
+<li>The start line records the config path, database path and tenant name (the <code>start</code> log line in the main body of <code>Invoke-Mgg.ps1</code>). An unreadable PFX is reported with its path.</li>
+</ul>
+<p>The console masks every value of the <code>auth</code> blocks (and the password read from the environment) in everything it sends
+(<code>Add-Secrets</code>, <code>Add-SecretNamedValues</code> and <code>Hide-Secrets</code> in <code>Start-MggConsole.ps1</code>), and shows settings whose name looks like a secret as <code>[hidden]</code> (<code>Hide-SettingValues</code> and <code>Hide-ConfigValues</code>). It masks values of six
+characters or more; it does not mask URLs or user names.</p>
+<p>Test: <code>tests\Test-SecurityClaims.ps1</code> S1 to S3.</p>
+<h3 id="sealed-secrets">Sealed secrets</h3>
+<p>Some connectors may need a secret that is not a certificate (a service account password, a client secret). The rule: such a value is never in
+a config file in plain text. It is sealed with the certificate the engine signs in with (<code>src\lib\Mgg.Seal.psm1</code>, tool
+<code>tools\Protect-MggSecret.ps1</code>) and only the holder of that certificate's private key on this machine can open it. Today the one secret the engine opens is the optional client secret of a sign-in block (see &quot;Sign-in with a client secret&quot; below): <code>Get-MggToken</code> in <code>src\lib\Mgg.Http.psm1</code> is the only caller of <code>Get-MggClientSecretForm</code>, and it does so for the connectors <code>graph</code> and <code>powerbi</code> and for the default block. For <code>spo</code> it throws before any secret is opened, and <code>Connect-MggExo</code> (<code>src\lib\Mgg.Exo.psm1</code>) throws for Exchange: both need a certificate. No other connector reads a sealed secret.</p>
+<p><strong>How it works.</strong> The sign-in key is usually signing-only and not exportable, so the value cannot be encrypted to the certificate. Instead the
+key is derived from a signature: an RSA PKCS#1 v1.5 SHA-256 signature is deterministic. A random 16-byte salt is signed (<code>mgg-seal-v1|&lt;thumbprint&gt;|&lt;salt&gt;</code>),
+HKDF-SHA256 turns the signature and the salt into a 256-bit key, and AES-256-GCM encrypts the value with the setting name as associated data. The
+result is one text: <code>mggseal:v1:&lt;thumbprint&gt;:&lt;salt&gt;:&lt;nonce&gt;:&lt;tag&gt;:&lt;ciphertext&gt;</code>. A sealed value does not open under another setting name,
+another certificate, or after any change of the text.</p>
+<p><strong>What it protects against.</strong> A copied config file, a backup of the config folder, a repository leak: the text is useless without the private
+key, which stays on the host.</p>
+<p><strong>What it does not protect against.</strong> An administrator on the host, or any code running as the account that can use the certificate's private
+key: such code can ask the key to sign and so open every sealed value. The engine's own sign-in has the same exposure. The secret is also in memory while a connector uses it, and this is exactly how: <code>Get-MggClientSecretForm</code> (<code>Mgg.Http.psm1</code>) opens the sealed value into a <code>SecureString</code>, copies its characters once into a <code>char[]</code>, encodes them as UTF-8 bytes and writes them percent-encoded into the form body of the token request, which is a <code>byte[]</code> (so MGG never makes a .NET string of the secret on a successful sign-in). The <code>char[]</code>, the UTF-8 bytes and the work buffer are overwritten with zeros before that function returns, and <code>Get-MggToken</code> overwrites the form bytes as soon as the request has returned (in a <code>finally</code>). What is <strong>not</strong> true and is not claimed: the plain text exists in memory for the length of one token request (seconds, repeated at each token renewal, about hourly), the unmanaged copy made by the <code>SecureString</code> conversion is freed but its release is not a guaranteed wipe by .NET, and the HTTP stack copies the request body while it sends it, copies that MGG cannot clear. On a failed token request only, to scrub a service that echoed the secret back bare, one string of the secret is made for the length of the error-text scrub (<code>Get-MggClientSecretScrubText</code>) and dropped. Code running as the same account can read the process memory anyway (see above). The secret is never written to a log, an error text, the store or the console.</p>
+<p><strong>The determinism assumption, and the check.</strong> The scheme needs the key to give the same signature for the same input. RSA PKCS#1 v1.5 does; RSA-PSS and ECDSA do not.
+Sealing and opening therefore sign twice and compare; if the two signatures differ (a provider with randomised padding) the operation is refused with
+a clear error. A certificate with an ECDSA key is refused too. A hardware key that signs differently under load would fail the check, not seal wrongly.</p>
+<p><strong>Rotation.</strong> A new sign-in certificate means sealing again: every sealed value is tied to one thumbprint. Seal with the new certificate, replace
+the texts, then retire the old certificate.</p>
+<p><strong>Config.</strong> A setting may be sealed text; <code>Resolve-MggSecretSetting</code> opens it. A plain-text value is refused unless the config says
+<code>&quot;allowPlainSecrets&quot;: true</code> (default false; for tests only).</p>
+<p>Tests: <code>tests\Test-Seal.ps1</code> (round trip, wrong name, wrong certificate, damaged text, unknown version, missing certificate, no private key, ECDSA,
+no value in any error text, the tool's three input ways); <code>tests\Test-SecurityClaims.ps1</code> Z1 and Z2 (no plain secret in a tracked example config).</p>
+<h3 id="sign-in-with-a-client-secret-alternative-to-the-certificate">Sign-in with a client secret (alternative to the certificate)</h3>
+<p>The engine can sign in with the OAuth2 client-credentials flow and a client secret instead of a certificate, for the default <code>auth</code> block
+and for a connector that has its own <code>auth</code> block (graph, spo, powerbi; Exchange Online app-only needs a certificate and refuses a secret).
+An <code>auth</code> block names exactly one method: <code>thumbprint</code> or <code>pfxPath</code> (a certificate), or <code>clientSecret</code>. Zero or two is a config error.</p>
+<ul>
+<li><strong>At rest</strong> the secret is sealed text (<code>mggseal:v1:...</code>, see Sealed secrets) under the setting name <code>auth.clientSecret</code> or
+<code>connectors.&lt;name&gt;.auth.clientSecret</code>. A plain value is refused unless <code>allowPlainSecrets</code> is true (tests only).</li>
+<li><strong>Which certificate opens it</strong> is the one the sealed text names; the optional <code>sealCert</code> must match it. That certificate stays on the
+host, opens the secret in memory, and is not sent to Microsoft.</li>
+<li><strong>In memory</strong> the opened secret exists for one token request and is then dropped; the token cache and the kept config never hold it. Error
+texts of a failed token request pass through a mask (<code>Hide-MggSecretText</code>: sealed text, <code>client_secret</code> values, the secret itself), so a
+token endpoint that echoes the request cannot put it into a log, an outcome or the console.</li>
+</ul>
+<p><strong>A certificate is still preferred, and the risk is real.</strong> A secret is a string: whoever can run code as the engine's account can open it
+(the same exposure as every sealed value), and a secret that was ever typed, pasted or shown on a screen can be copied and used from any
+machine, with no private key to protect. A certificate's private key (non-exportable) cannot be taken off the host. Use a secret only
+where a certificate cannot be used (for example an app registration that holds one low-risk read permission), give it a short lifetime
+in Entra ID, and rotate it by sealing the new value and replacing the text.</p>
+<p>Tests: <code>tests\Test-ClientSecret.ps1</code> (<code>X1</code>: Exchange refuses a secret; <code>X2</code>: SharePoint refuses an inherited secret. A secret placed in <code>connectors.spo.auth</code> itself reaches the same check in <code>Get-MggToken</code> and has no test of its own); <code>tests\Test-SecurityClaims.ps1</code> Z3 and Z4.</p>
+<h2 id="data-at-rest">5. Data at rest</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+<th>Holds</th>
+<th>Removal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The store</td>
+<td>the SQLite file named by <code>database</code> in the config (example: <code>..\data\mgg.db</code>), with <code>&lt;file&gt;-wal</code> and <code>&lt;file&gt;-shm</code> while open</td>
+<td>everything collected, the load ledger, visit item state, console settings, runner record</td>
+<td>stop the runner and the console, delete the three files</td>
+</tr>
+<tr>
+<td>HTTP record</td>
+<td>table <code>HttpMinute</code> inside the store (and the views <code>Http_*</code> over it)</td>
+<td>per minute, connector, API host name, feed and load: how many calls, how many were answered with which class of status, seconds waited by cause, time to answer, and the throttle signals the service sent (highest limit percentage, lowest remaining quota, the scope of the last throttle trimmed to two known words). <strong>No URL, no query string, no item key, no user, site or group name or id, no token, no header value other than those numbers and the trimmed words</strong> (<code>tests\Test-Throttle.ps1</code> feeds adversarial URLs and headers and searches every stored column for them). Kept for <code>runner.httpKeepDays</code> (default <code>runner.keepDays</code>)</td>
+<td>removed with the store; older rows are deleted once a day</td>
+</tr>
+<tr>
+<td>Kept results</td>
+<td>tables inside the store, and while one is being built a scratch file <code>&lt;database&gt;.kept-&lt;Name&gt;</code> next to it</td>
+<td>the result of a report view, so the same data as the store</td>
+<td>the scratch file is deleted when the build ends, also after a failure; a file left by a killed process is deleted at the next build, or delete it by hand</td>
+</tr>
+<tr>
+<td>The lock</td>
+<td><code>&lt;database&gt;.lock</code></td>
+<td>nothing (an empty file held open by the runner for single-instance control)</td>
+<td>delete with the store</td>
+</tr>
+<tr>
+<td>Logs</td>
+<td><code>paths.logs</code> (default <code>logs\</code>), <code>mgg-&lt;yyyymmdd&gt;.log</code></td>
+<td>events, counts, error texts with URLs, item keys (section 4)</td>
+<td>delete the files. <strong>The product never deletes old logs.</strong></td>
+</tr>
+<tr>
+<td>Exports</td>
+<td><code>config\exports\</code> or <code>paths.exports</code>, or the <code>-OutFile</code> given</td>
+<td>CSV of any view or table, UTF-8, plain text (<code>src\Export-MggView.ps1</code>)</td>
+<td>delete the files</td>
+</tr>
+<tr>
+<td>Publisher output</td>
+<td>the folder in the <code>publish</code> settings (reference publisher <code>publishers\csv.psm1</code>)</td>
+<td>CSV of every complete load</td>
+<td>delete the folder</td>
+</tr>
+<tr>
+<td>Customer setup files</td>
+<td><code>config\setups\</code>, <code>config\setup-tables\</code>, <code>config\dimension-rules.json</code></td>
+<td>your own CSV and rules; read by the engine, loaded into the store</td>
+<td>yours</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Personal data held.</strong> User principal names, display names, mail addresses, job titles, departments, manager, employee ids and the
+fifteen on-premises extension attributes (<code>Entra_User</code>); group membership; licence assignments; last sign-in times of users and
+applications; for every enabled member user the <strong>authentication methods</strong>: the type and creation date of each method (<code>Entra_UserAuthMethod</code>; no phone number, e-mail address or method object); mailbox properties, mailbox, folder and recipient permissions, mailbox sizes and
+last activity; site owners and administrators; <strong>the people and groups that hold a role on each site (root web): login name, display name and e-mail address of every user, guest, group and claim, one row per principal and role, and the members of each SharePoint site group (<code>Spo_SiteRoleAssignment</code>, <code>Spo_SiteGroupMember</code>)</strong>; the <strong>tenant-administration properties of each site (<code>Spo_SiteAdmin</code>), including the whole answer as JSON, which also carries the primary owner's login name and e-mail address</strong>; group owners; Power BI workspace metadata; <strong>for each item published to the web or shared by a link with the whole organisation, the owner of the link (identifier, directory id, display name, mail, principal type: <code>PowerBi_PublishedToWeb</code>, <code>PowerBi_SharedToOrg</code>), and for each scanned Power BI workspace the people and groups with a role on it (identifier, directory id, display name, mail, principal type, access right: <code>PowerBi_ScanWorkspaceUser</code>), the owner of each dataset and the sensitivity label id of reports; no list of what a person opened</strong>. For room mailboxes only: when a room was
+busy (one character per half hour) and its working hours, without subject, organiser or attendees. For the Preservation Hold library
+of each site: per held item the file extension, sizes, version, dates and retention label, <strong>never a file name, a path or a person</strong>.
+<strong>No collector reads the content of mail, files or chats, or the subject, body or attendees of a calendar event:</strong> the endpoints are
+those in the table of section 2.</p>
+<p><strong>Encryption at rest: none by the product.</strong> The SQLite file, the logs and the exports are plain files. Protection is the file system:
+put them on an encrypted volume and restrict the folder to the account that runs the product. The SQLite driver in use is the plain
+build (no SQLCipher).</p>
+<p><strong>Retention.</strong> <code>runner.keepDays</code> (default 30) deletes the rows of superseded loads that no current view shows (<code>Remove-MggOldLoads</code>,
+src\lib\providers\Mgg.Store.Sqlite.psm1); the current content of every table stays until you delete it. Ledger rows stay. The SQLite file is not
+vacuumed or overwritten on delete, so the file can still hold deleted rows until it is reused; to remove data with certainty, delete the file.</p>
+<p><strong>To delete everything:</strong> stop the runner (<code>Ctrl+C</code> or the console's stop) and the console, delete the store files, logs, exports and any
+publisher output.</p>
+<h2 id="no-telemetry-no-code-download-at-run-time">6. No telemetry, no code download at run time</h2>
+<p>Searched in <code>src\</code> and <code>collectors\</code> (comments excluded, parsed with the PowerShell language parser, not by text only):
+<code>Invoke-WebRequest</code>, <code>Invoke-RestMethod</code>, <code>HttpClient</code>, <code>WebClient</code>, <code>Install-Module</code>, <code>Save-Module</code>, <code>Install-Package</code>, <code>Install-Script</code>,
+<code>Invoke-Expression</code>, <code>iex</code>, <code>Start-BitsTransfer</code>, <code>Invoke-Command</code>, <code>DownloadString</code>/<code>DownloadFile</code>, sockets, mail clients.</p>
+<table>
+<thead>
+<tr>
+<th>Hit</th>
+<th>Classification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Invoke-RestMethod</code> in <code>Get-MggToken</code> (<code>src\lib\Mgg.Http.psm1</code>)</td>
+<td>token request, section 3</td>
+</tr>
+<tr>
+<td><code>Invoke-WebRequest</code> in <code>Invoke-MggApi</code> (<code>src\lib\Mgg.Http.psm1</code>)</td>
+<td>the one API call, GET only</td>
+</tr>
+<tr>
+<td><code>Invoke-Expression</code>, <code>iex</code> in <code>Assert-MggExoReadOnly</code> (<code>src\lib\Mgg.Exo.psm1</code>)</td>
+<td><strong>not a call</strong>: the names appear in a comment and in the list of commands the Exchange guard refuses</td>
+</tr>
+<tr>
+<td><code>Install-Module</code>, <code>Save-Module</code></td>
+<td>no hit. The Exchange module is required to be installed by the administrator (<code>Connect-MggExo</code> in <code>Mgg.Exo.psm1</code> throws if it is missing)</td>
+</tr>
+<tr>
+<td><code>[scriptblock]::Create</code> in <code>Invoke-MggCollectorItem</code> (<code>src\lib\Mgg.Collector.psm1</code>)</td>
+<td>compiles the text of a local collector file; not remote text. This is why collector files are code (section 1)</td>
+</tr>
+<tr>
+<td><code>Import-Module</code> <code>Import-MggStoreProviderModule</code> in <code>src\lib\Mgg.Store.psm1</code></td>
+<td>loads the <strong>store provider</strong> module: the built-in SQLite provider (<code>src\lib\providers\Mgg.Store.Sqlite.psm1</code>), or, when the config has <code>store.providerPath</code>, the module file named there. Like a publisher it is a local file the operator chose; it runs with the runner's rights and holds the store connection, so it may do anything, including network access (a provider for a networked database does network access by design). It is loaded with <code>-Scope Local</code> and called through its module object, so its functions are never visible to the engine and cannot shadow it; a module named like one of the engine's modules is refused; one that does not export every name of the store contract (<code>src\lib\Mgg.StoreContract.psd1</code>) stops the run with exit 2. <code>store.settings</code> is opaque to the engine and is never logged (the start line names the provider only). Nothing is configured by default: without a <code>store</code> block the engine loads its own SQLite provider. The two other <code>Import-Module</code> calls in the store (at the top of <code>Mgg.Store.psm1</code> and of <code>Mgg.Store.Sqlite.psm1</code>) load <code>src\lib\Mgg.StoreCommon.psm1</code> of the repository itself.</td>
+</tr>
+<tr>
+<td><code>Import-Module</code> <code>Import-MggProviderModule</code> in <code>src\lib\Mgg.Publish.psm1</code></td>
+<td>loads the publisher module file named in the config (<code>publish.provider</code>), a local file the operator chose; it runs with the runner's rights and may do anything, including network access. No publisher is configured by default</td>
+</tr>
+<tr>
+<td><code>Add-Type</code> <code>Initialize-MggRowStream</code> in <code>src\lib\Mgg.Publish.psm1</code>, <code>Initialize-MggRowWriter</code> in <code>src\lib\Mgg.RowWriter.psm1</code>, <code>Initialize-MggDriver</code> in <code>src\lib\providers\Mgg.Store.Sqlite.psm1</code></td>
+<td>compiles a fixed C# row-stream class and a fixed C# CSV row writer from text in the source (no binary is stored in the repository, no text from outside is ever compiled; <code>MGG_ROW_WRITER=powershell</code> turns the compiled writer off); loads the SQLite driver DLLs from <code>lib\sqlite</code></td>
+</tr>
+<tr>
+<td><code>Start-Process</code> <code>src\Start-MggConsole.ps1</code> (<code>Start-Runner</code>, <code>Start-KeptRefresh</code>, and the browser at start)</td>
+<td>starts <code>pwsh</code> with the runner script and the console's own config path (fixed arguments plus <code>-Loop</code> or not); starts <code>pwsh</code> with <code>src\Install-MggReport.ps1</code>, the console's config path, a report name that is one of the pack folders found in <code>reports\</code>, and <code>-RefreshKept</code> (one at a time; its output goes to a temporary file that is read and deleted); opens the default browser on the loopback address</td>
+</tr>
+<tr>
+<td><code>Invoke-RestMethod</code> <code>tools\Import-MggDashboards.ps1</code>, <code>Invoke-WebRequest</code> in the fetch step of <code>tools\Restore-Dependencies.ps1</code></td>
+<td>operator tools, section 3</td>
+</tr>
+</tbody>
+</table>
+<p>There is no telemetry, analytics, crash reporting or update check; none of the hosts in section 3 is an address of the authors.
+The product does not install anything: the SQLite driver is downloaded by the operator with <code>tools\Restore-Dependencies.ps1</code>
+before first use and nothing is downloaded after that.</p>
+<p>Tests: <code>tests\Test-SecurityClaims.ps1</code> C1 to C4 (banned commands, HTTP client confined to <code>Mgg.Http.psm1</code>, script blocks made from text only in
+<code>Mgg.Collector.psm1</code>).</p>
+<h2 id="dependencies">7. Dependencies</h2>
+<p>The engine uses no PowerShell module from the gallery. Third-party code:</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version</th>
+<th>Source</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>microsoft.data.sqlite.core</td>
+<td>8.0.11</td>
+<td>nuget.org</td>
+<td>SQLite access (<code>Microsoft.Data.Sqlite.dll</code>)</td>
+</tr>
+<tr>
+<td>sqlitepclraw.core</td>
+<td>2.1.10</td>
+<td>nuget.org</td>
+<td>SQLite provider core</td>
+</tr>
+<tr>
+<td>sqlitepclraw.provider.e_sqlite3</td>
+<td>2.1.10</td>
+<td>nuget.org</td>
+<td>provider</td>
+</tr>
+<tr>
+<td>sqlitepclraw.bundle_e_sqlite3</td>
+<td>2.1.10</td>
+<td>nuget.org</td>
+<td><code>SQLitePCLRaw.batteries_v2.dll</code></td>
+</tr>
+<tr>
+<td>sqlitepclraw.lib.e_sqlite3</td>
+<td>2.1.10</td>
+<td>nuget.org</td>
+<td>the native <code>e_sqlite3</code> library of the platform (<code>runtimes/&lt;rid&gt;/native</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>The versions are pinned in the <code>$files</code> table of <code>tools\Restore-Dependencies.ps1</code>; the files land in <code>lib\sqlite</code> (not committed; <code>lib\</code> is git-ignored).
+<strong>Each downloaded package is checked (fixed):</strong> <code>tools\Restore-Dependencies.ps1</code> computes the SHA-512 of every nupkg and compares it with the value stored in
+<code>tools\dependency-hashes.json</code> (key <code>&lt;id&gt;/&lt;version&gt;</code>) before it extracts anything; a different hash, or a package with no stored hash, stops the restore and writes nothing to <code>lib\sqlite</code>
+(fail closed). <code>-RecordHashes</code> downloads the pinned packages and writes the file, to be used when a version changes and the values then checked against a source you trust.
+No signature of the packages is checked. The protection is also HTTPS to <code>api.nuget.org</code> and the exact version in the URL. An assessor who needs more should compare the five files in <code>lib\sqlite</code> with the same packages
+from a source they trust (the file versions on disk are 8.0.1124 for <code>Microsoft.Data.Sqlite.dll</code> and 2.1.10 for the SQLitePCLRaw
+assemblies).</p>
+<p>Other software the product runs with and does not ship: PowerShell 7, and for the Exchange collectors the Microsoft
+<code>ExchangeOnlineManagement</code> module installed by the administrator. Grafana (dashboards in <code>reports\*\grafana\</code>) is operated by you.</p>
+<p>Test: <code>tests\Test-SecurityClaims.ps1</code> C4.</p>
+<h2 id="the-local-console">8. The local console</h2>
+<p><code>src\Start-MggConsole.ps1</code>, described for users in <code>docs\console.md</code>. It is started by hand.</p>
+<ul>
+<li><p><strong>Pipeline routes.</strong> <code>GET /api/pipeline</code>, <code>/api/pipeline/runs</code> and <code>/api/pipeline/table</code> only read the store, the files of the report packs (<code>reports\&lt;pack&gt;\views.sql</code>, <code>landing-tables.txt</code>, <code>grafana\*.json</code>) and the load ledger. They follow the same rules as every route (loopback peer, Host header, GET and POST only, secrets hidden in the answer). The Run buttons on the page use the existing token-protected <code>POST /api/feeds/&lt;name&gt;/run</code>. <code>grafana.baseUrl</code> (http or https, no credentials, query or fragment, checked at start) is only used to write links for the browser, which open with <code>rel=noopener noreferrer</code>; the console never connects to it.</p>
+</li>
+<li><p><strong>Bind address.</strong> <code>http://127.0.0.1:&lt;port&gt;/</code> and <code>http://localhost:&lt;port&gt;/</code> only (the main block of <code>Start-MggConsole.ps1</code>, where the listener prefixes are added), default port <strong>8787</strong>
+(parameter <code>-Port</code>). There is no parameter to bind another address. Test <code>L1</code> fails if a prefix other than these two is added or a
+wildcard appears.</p>
+</li>
+<li><p><strong>Who may talk to it.</strong> A request is refused (403) unless the peer address is loopback (<code>Invoke-Request</code> in <code>Start-MggConsole.ps1</code>), the <code>Host</code> header is exactly
+<code>127.0.0.1:&lt;port&gt;</code> or <code>localhost:&lt;port&gt;</code> (the Host check in <code>Invoke-Request</code>; this defeats DNS rebinding), and, if an <code>Origin</code> header is sent, it is one of
+the same two origins (the Origin check in <code>Invoke-Request</code>). Only GET and POST are used (the method check in <code>Invoke-Request</code>).</p>
+</li>
+<li><p><strong>Authentication: none for users.</strong> There are no accounts and no roles. State-changing requests are POSTs and must carry
+<code>X-Mgg-Token</code>, a random 256-bit value made at start and written into the page (the <code>$script:Token</code> assignment in the main part of <code>Start-MggConsole.ps1</code>, and the page branch and the POST check in <code>Invoke-Request</code>; compared in constant time).</p>
+</li>
+<li><p><strong>GET needs no token.</strong> Every GET answers any local process that sends the right <code>Host</code> header: status, feed state, load errors
+(with the URLs of section 4), visit item keys (user and site identifiers), setup rows, and the tail of today's log (<code>/api/log</code>, up to
+2000 lines). The page itself, <strong>which contains the POST token</strong>, is also a GET. So <strong>any process or any user logged on to the same host
+can read all of this and can then use every POST action</strong>. Loopback keeps other computers out; it does not separate users on one
+computer. <code>docs\console.md</code> says this too. Run the console only on a host where everyone who can log on may do that, or stop it when done.</p>
+</li>
+<li><p><strong>What it can do.</strong> Read: status, feeds, loads, items, setup, log tail. Change (all in the SQLite file, none in the tenant): enable or
+disable a feed, set its cadence, store feed settings, add or enable a setup row (property bag key to column name), ask for a run, cancel a
+run request, requeue failed or parked visit items, clear a delta feed's state, <strong>exclude or include a host</strong> and write its note (the <code>Host</code>
+table of the store: the runner on an excluded host collects nothing), <strong>refresh the kept results of a report pack</strong> (a child process of
+<code>Install-MggReport.ps1 -RefreshKept</code> for a pack that exists, one at a time), and <strong>start the runner</strong> (<code>pwsh -NoProfile -File src\Invoke-Mgg.ps1 -ConfigPath &lt;the console's config&gt;</code>, once or loop, <code>Start-Runner</code>) and ask it to stop. Starting the runner makes API calls to
+the tenant, read-only like any run. The only arguments a request can influence are the mode (<code>once</code> or <code>loop</code>); the feed <code>uri</code> setting may be changed for
+header-only collectors and is restricted to a relative path or an https address on the connector's own host (<code>Assert-UriSetting</code>).</p>
+</li>
+<li><p><strong>Set up (the first-start pages, <code>docs\console.md</code>, &quot;Set up&quot;).</strong> With no config (or none with a tenant and a sign-in) the console starts in Set up mode: no store is opened and every route except <code>/api/wizard/*</code> answers 409, the state-changing ones too (test <code>N1</code>). The Set up routes are POSTs with the same token, loopback, Host and Origin checks as every other route, and every value is validated on the server (GUIDs, tenant name, paths, numbers, the pack names against the packs that exist); an error text never repeats the value. <strong>What Set up can do:</strong> (1) <strong>create one self-signed certificate</strong> in <code>CurrentUser\My</code> (<code>LocalMachine\My</code> when the console runs elevated), RSA 3072, key <strong>not exportable</strong>, for signing, two years, and write its <strong>public part</strong> as a <code>.cer</code> file next to the config (<code>Export-Certificate -Type CERT</code>, then checked to hold no private key); choosing an existing certificate may also write its public part. Nothing exports a private key; the tests make a certificate of their own and remove it. (2) <strong>Write the config</strong> with <code>Save-ConfigTree</code> (the same validated, backed-up, atomic write as the Configuration page), after the engine's own checks (<code>Initialize-MggHttp</code>, <code>Resolve-MggStoreConfig</code>); it sets <code>auth.tenantId</code>, <code>auth.clientId</code>, <code>auth.thumbprint</code> and the profile and pacing of the three HTTP connectors, and sets <code>tenantName</code>, the store and the numbers only when they are absent; a config that already works needs an explicit confirmation to be written again. Like the Configuration page this lets anyone with the token repoint the engine to another application or certificate, and Set up adds the tenant id and, on a config that has none, the tenant name and the store path to what the console can write (the remaining risk is the one named above, no different in kind). (3) <strong>One sign-in test</strong>, only when the button is pressed: no write, GET only, <code>Invoke-MggApi</code> of <code>Mgg.Http.psm1</code> (test <code>N2</code>); Exchange is never called (the page says whether the module is installed). (4) <strong>Run the restore tool</strong> <code>tools\Restore-Dependencies.ps1</code> as a child process, only after a confirmation (section 3 and 7 describe what it downloads and that it checks no signature). (5) <strong>Install the chosen report packs</strong> (<code>Install-MggReport.ps1 -Report &lt;pack&gt;</code>, views only) and <strong>start the runner once</strong> with <code>-Feed &lt;chosen feeds&gt; -MaxItems &lt;n&gt;</code> on request; the arguments the request can influence are only the item limit (1 to 1000). (6) <strong>Write a small state file</strong> <code>&lt;config&gt;.setup-state.json</code> (names, ids, choices: no password, secret, token or private key). The tenant id, application id and every thumbprint reach the page masked, are added to the values <code>Hide-Secrets</code> hides as soon as they are given, and are never logged unmasked (tests <code>N4</code> and <code>C1</code> of <code>tests\Test-Setup.ps1</code>).</p>
+</li>
+<li><p><strong>What Set up cannot do.</strong> It cannot write to the tenant, create or change the Entra application, upload the certificate, grant consent or assign an Exchange role (the page tells the operator to do each in Entra); cannot export or show a private key or a full thumbprint, application id or tenant id; cannot make a certificate that can be exported; cannot send anything but the sign-in test and the restore download; cannot change the tenant name, the store or the numbers of a config that already works (it sets them only when absent); cannot create a scheduled task or a service; cannot run before the token is presented, and while no config exists no other state-changing route answers.</p>
+</li>
+<li><p><strong>What it can do to the config (Configuration page).</strong> Change a short list of keys of the config file (<code>Resolve-ConfigEdit</code> in <code>Start-MggConsole.ps1</code>
+is the list: runner numbers, <code>console.hungAfterHours</code>, <code>hosts.allowed</code>, <code>grafana.baseUrl</code>, the application id and thumbprint of the default sign-in and
+of a connector, <code>store.provider</code>, <code>store.providerPath</code>, <code>store.settings.&lt;name&gt;</code>) and <strong>seal a secret</strong> (<code>POST /api/config/seal</code>). <strong>This is a change from what the
+console could do before, and it matters:</strong> the application id, the certificate and the store provider are the engine's identity and its data. Anyone who
+reaches the loopback port and has the token (the page contains it) can repoint the engine to another application registration, to another certificate that is
+installed on the machine, or to another store provider module (a local <code>.psm1</code> file, which the runner then loads and runs with its rights), and can seal a
+value of their choosing under a secret-named setting. The next runner start uses the new settings. <strong>Protections:</strong> every such request is a POST with the token,
+loopback peer, Host and Origin checks as for all routes; the keys are an explicit list and everything else is refused; values are validated (GUID, 40 hex digits,
+number ranges, a host name pattern, the <code>grafana.baseUrl</code> rule); a thumbprint is accepted only if the certificate is in <code>LocalMachine\My</code> or
+<code>CurrentUser\My</code> and has a private key, a provider path only if the file exists and ends in <code>.psm1</code> (it is not loaded by the console), a store setting that
+is named like a secret or that looks like a connection string with a password is refused (it has to be sealed); sign-in and store changes need an explicit
+confirmation and a list <code>hosts.allowed</code> that leaves out the console's own host does too; the store part is also checked as a whole with the engine's own
+rule (<code>Resolve-MggStoreConfig</code>); every change keeps a timestamped backup of the config next to it (the newest 10) and is written atomically (temporary file,
+rename); keys it does not know are kept; every change is one line in the console log and today's log file (identifiers masked, never a secret or the
+token). <strong>The remaining risk is the one above:</strong> the token is not a user. There is no confirmation that a human sat there, and the backups only help
+afterwards. Run the console where everyone who can log on may change the engine's settings, or stop it when done.</p>
+</li>
+<li><p><strong>What the page and the API never show.</strong> Application ids, tenant ids and thumbprints only masked to their last 4 characters; secret values, sealed
+text and pfx paths never. <code>Hide-Secrets</code> hides every value of the <code>auth</code> blocks, every value under a key named like a secret anywhere in the config, a
+password from the environment, every value the console wrote into the config after it started, sealed text, and any run of 40 hexadecimal characters,
+in every answer, log line and error text. The secret form is posted once, sealed with <code>Protect-MggSecret</code> (the sign-in certificate), the config gets
+the sealed text; the value is held in a <code>SecureString</code> that is disposed, is not logged and is not returned. Whether a sealed value opens is tested with
+<code>Unprotect-MggSecret</code> and the result is discarded at once (only yes or no is returned).</p>
+</li>
+<li><p><strong>What it cannot do.</strong> Edit a collector, delete data, drop tables, create tasks or services, change <code>database</code>, <code>paths</code>, the tenant name or any key not in the list (Set up writes them once, when the config has none).</p>
+</li>
+<li><p><strong>Cross-site request forgery.</strong> A web page in the user's browser cannot POST without the token (it cannot read the token: the
+<code>Origin</code> and <code>Host</code> checks, no CORS headers, and <code>connect-src 'self'</code> and <code>frame-ancestors 'none'</code> in the content security policy,
+<code>X-Frame-Options: DENY</code>, <code>Referrer-Policy: no-referrer</code>, <code>Cache-Control: no-store</code>).</p>
+</li>
+<li><p><strong>Weaknesses.</strong> The token travels over plain HTTP on the loopback interface; if another local process already holds the port, the
+console fails to start (exit code 2), and a user who opens the address anyway would reach that process;
+the error path writes the exception message of unexpected failures to the console's standard error (<code>Invoke-Request</code>, the <code>catch</code> branch). The console writes one line
+per POST or error on its standard output, and one line <strong>per change</strong> (<code>INFO console &lt;what&gt; key=value</code>, names and facts, never a secret or a
+token; the line passes through <code>Hide-Secrets</code>) to its standard output and to today's log file, so that the Log page shows what was changed from the console.</p>
+</li>
+<li><p><strong>Hosts.</strong> The exclusion of a host is an operator setting held in the store, like a feed's <code>Enabled</code>: it stops collection on that host but protects
+nothing (a process on the host can still read the store, and anyone with the config can remove the exclusion with SQL). <code>hosts.allowed</code> in the config
+is a plain list of names that the runner checks against its own machine name at start (exit 4); the machine name is not a credential, and the list
+is a guard against starting the runner on the wrong machine, not an access control.</p>
+</li>
+<li><p><strong>Test-only start parameters.</strong> <code>-RunnerScript</code> (a script started instead of the runner), <code>-RestoreScript</code> (a script started instead of the restore tool) and <code>-HttpFake</code> (a script that is dot-sourced into the console at start, so it runs with all of the console's rights) exist for tests and screenshots. The console <strong>refuses to start (exit 2) when any of them is given unless <code>-TestHooks</code> is given too or the environment variable <code>MGG_CONSOLE_TEST_HOOKS</code> is <code>1</code></strong>; the check is the first thing the script does after its parameters, before any of them is used. They are parameters of the process, read once at start: no route, header or request body reads or changes them (<code>$TestHooks</code>, <code>$RunnerScript</code>, <code>$RestoreScript</code> and <code>$HttpFake</code> are used in no request handler except the two that start the runner and the restore tool). Whoever can start the process with those parameters can already run any script as the same user. Test <code>T1</code> to <code>T4</code> of <code>tests\Test-SecurityClaims.ps1</code> check the refusal (it starts the console with <code>-HttpFake</code> and no switch: exit 2, the script is not run), its position before the first use, and that nothing assigns them.</p>
+</li>
+</ul>
+<p>Tests: <code>tests\Test-SecurityClaims.ps1</code> L1, L2 (static); <code>tests\Test-Console.ps1</code> runs the console on a free loopback port and checks
+the peer, Host, Origin and token behaviour.</p>
+<h2 id="known-limits-and-open-items">9. Known limits and open items</h2>
+<ol>
+<li><strong><code>Sites.FullControl.All</code></strong> is declared by <code>spo-site-owners</code>, <code>spo-site-propertybag</code>, <code>spo-site-web</code>, <code>spo-site-preservation-hold</code>, <code>spo-site-admin</code> and <code>spo-site-access</code> (the last two are the exposure feeds). It is broader than the use (GET
+only). <strong>By design, an accepted risk:</strong> reading owners, roles and permissions of a site through SharePoint REST as an app requires full
+control according to Microsoft's documentation, and the author's own test with <code>Sites.Manage.All</code> confirmed that the narrower
+permission is not enough. A tenant that does not accept the risk leaves these six feeds out; nothing else in the product depends on
+them, and no other collector asks for more than read access.</li>
+<li><strong>Console GET without a token</strong> (section 8). <strong>By design in this version:</strong> the console is a convenience for a single operator on
+a host only that operator uses. On a shared host, do not start it; the runner, the report installer and the exports work without it.
+A possible later change: require the token for GET <code>/api/*</code> and serve the page without embedding the POST token.</li>
+<li><strong>Log lines and <code>Error</code> columns hold item keys</strong> (section 4). The query string of request URLs is <strong>fixed</strong>: it is removed from the error text (host and path stay). Still open, proposed:
+log item keys only as a count unless a flag asks for them.</li>
+<li><strong>The spo connector did not pin a host: fixed.</strong> <code>Resolve-MggUrl</code> now requires the host to be one of the tenant's SharePoint hosts (section 3, <code>Get-MggSharePointHost</code>).</li>
+<li><strong><code>Restore-Dependencies.ps1</code> did not verify what it downloads: fixed.</strong> It compares a SHA-512 of each nupkg with <code>tools\dependency-hashes.json</code> before extracting and refuses on a mismatch or a missing value (section 7). <code>-RecordHashes</code> writes the file.</li>
+<li><strong><code>*.pfx</code>, <code>*.p12</code>, <code>*.pem</code>, <code>*.key</code> were not git-ignored: fixed.</strong> <code>.gitignore</code> now has <code>*.pfx</code>, <code>*.p12</code>, <code>*.pem</code>, <code>*.key</code> and <code>*.cer</code>.</li>
+<li><strong><code>Import-MggDashboards.ps1 -BaseUrl</code> accepted <code>http://</code> to a remote host: fixed.</strong> It refuses anything but <code>https://</code> or <code>http://</code> on loopback, before a request is made.</li>
+<li><strong>No encryption at rest</strong> (section 5).</li>
+<li><strong>Beta endpoints are used</strong>: <code>graph-app-signin-activity</code> calls <code>https://graph.microsoft.com/beta/reports/servicePrincipalSignInActivities</code> and <code>graph-app-token-issues</code> calls <code>https://graph.microsoft.com/beta/auditLogs/signIns</code> (service principal and managed identity events only, aggregated per day; no user, IP address or location is requested). Microsoft does not support beta
+for production; property names and behaviour can change without notice. It is a read call. The collector can be disabled or removed.</li>
+<li><strong>Entra ID P1 or P2</strong> is needed for the sign-in collectors (<code>graph-app-signin-activity</code>, <code>graph-app-token-issues</code>, <code>graph-user-signin-activity</code>) (table in section 2); without it Graph is expected to refuse the call and the feed to fail (not verified on a tenant).</li>
+<li><strong>Sovereign clouds are not supported</strong> (the token endpoint host is fixed).</li>
+<li><strong>Collector files, publisher modules and store provider modules are code</strong> run with the runner's rights (sections 1 and 6). Protect <code>collectors\</code>, the publisher file, the store provider file (<code>store.providerPath</code>) and the config with file
+permissions; there is no signature check. A store provider also sees every row the engine writes and every setting in <code>store.settings</code>: keep a secret out of the config file (a provider reads a password from an environment variable) and out of <code>store.settings</code>.</li>
+<li><strong><code>VERIFY ON TENANT</code> markers.</strong> The collectors were written from Microsoft documentation and checked offline against faked answers, not against a tenant. The markers
+are about the shape of answers (property names, status codes for missing objects, paging), not about permissions. The ones with a security flavour: <code>exo-calendar-processing.ps1</code> (the <code>VERIFY ON TENANT</code> comment above the <code>Get-CalendarProcessing</code> call)
+(is <code>Get-CalendarProcessing</code> available to an app with only the view-only role), <code>graph-user-auth-methods.ps1</code> (its two <code>VERIFY ON TENANT</code> comments) (what a guest or a deleted user answers),
+<code>graph-application-owners.ps1</code> (its <code>VERIFY ON TENANT</code> comment) and <code>graph-service-principal-owners.ps1</code> (its <code>VERIFY ON TENANT</code> comment) (<code>$select</code> on a mixed owner collection), <code>Get-MggAll</code> in <code>Mgg.Http.psm1</code> (its <code>VERIFY ON TENANT</code> comment; delta link placement). Run each
+collector once on a test tenant before relying on it in production.</li>
+<li><strong>Two optional feeds read audit logs</strong> (<code>graph-app-token-issues</code>, <code>graph-app-audit-entries</code>; both need <code>AuditLog.Read.All</code>, read-only). <code>graph-app-token-issues</code> keeps no single sign-in event, no user name, no IP address and no location: it aggregates service principal and managed identity sign-ins per day while reading (docs\collectors\graph-app-token-issues.md). <code>graph-app-audit-entries</code> lands what was done to which application and the kind of actor (person, application or none; for an application, which one), never the person who acted: no id, name, sign-in name, IP address, browser or location of an initiator (test <code>A5b</code> to <code>A5d</code> of <code>tests\Test-AppFeedCollectors.ps1</code>). Its tables <code>Entra_AppAuditEntry</code> and <code>Entra_AppAuditProperty</code> still hold old and new values of application properties and the names of the targets (an owner who was added is a target): they belong under the same access rules as the store itself (docs\collectors\graph-app-audit-entries.md). Property values whose name looks like a key or secret are replaced by <code>[not stored]</code>; the audit log is not expected to hold a credential value, the guard is a second line.</li>
+<li>The working tree of a development machine may hold a real deployment (<code>config\*.json</code>, <code>store\</code>, <code>logs\</code>); all are git-ignored. Review <code>git status</code> before publishing.</li>
+</ol>
+<h2 id="verify-these-claims-yourself">10. Verify these claims yourself</h2>
+<pre><code>pwsh -NoProfile -File tests\Test-SecurityClaims.ps1          # every claim above that can be checked statically; exit code = failures
+pwsh -NoProfile -File tests\Test-SecurityClaims.ps1 -PrintTable   # the permissions table as the headers produce it
+pwsh -NoProfile -File tests\Test-Http.ps1                     # a non-GET call is refused with zero HTTP calls (H9); host pin (H3), token handling
+pwsh -NoProfile -File tests\Test-Collectors.ps1               # G2: collectors use no -Method, -Body, -ReadPost (but the getSchedule and the getInfo call)
+pwsh -NoProfile -File tests\Test-Exo.ps1                      # the Exchange read-only guard
+pwsh -NoProfile -File tests\Test-Console.ps1                  # the console against a temporary deployment on loopback
+</code></pre>
+<p>None of these tests contacts a tenant or the internet. <code>Test-SecurityClaims.ps1</code> fails when: a collector header names a permission that is not a
+read permission (other than the three named exceptions), or names a permission that reads the content of mail, calendar events, chats, channel messages, notes, contacts, meetings or files (<code>P4</code>; <code>Calendars.ReadBasic.All</code> is the named exception); a file under <code>src\</code> or <code>collectors\</code> names a host outside the allow-list kept in the test;
+<code>Invoke-Expression</code>, <code>iex</code>, <code>Install-Module</code>, <code>Save-Module</code> or another download or install command appears; a collector calls anything but
+<code>Get-*</code>, <code>*-Mgg*</code>, its own functions and a few utilities, or uses a method, a body or a write verb (other than the two allow-listed read-only POSTs); the console is made to bind to anything but loopback;
+or this document's permissions table differs from the collector headers.</p>
+<p>Greps for your own check (run in the repository root; PowerShell shown):</p>
+<pre><code>Select-String -Path src\*,src\lib\*,collectors\* -Pattern 'Invoke-WebRequest|Invoke-RestMethod|HttpClient|WebClient|Start-BitsTransfer'
+Select-String -Path src\*,src\lib\*,collectors\* -Pattern 'Invoke-Expression|\biex\b|Install-Module|Save-Module|Install-Package'
+Select-String -Path collectors\* -Pattern '-Method|-Body|-ReadPost|\b(POST|PATCH|PUT|DELETE)\b|\b(Set|New|Remove|Add)-(EXO|Mg[^g]|Mailbox)'
+Select-String -Path src\*,src\lib\*,collectors\* -Pattern 'https?://'
+Select-String -Path src\Start-MggConsole.ps1 -Pattern 'Prefixes\.Add|IsLoopback|X-Mgg-Token'
+Select-String -Path collectors\* -Pattern '^permissions:'
+</code></pre>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

@@ -1,0 +1,477 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/field-guide/report-apps.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="report-pack-app-registrations-and-service-principals">Report pack: app registrations and service principals</h1>
+<p>The views are in <code>reports\apps\views.sql</code>; the dashboards are described in <a href="../grafana-apps.html">../grafana-apps.md</a>. Install with
+<code>pwsh -NoProfile -File src\Install-MggReport.ps1 -Report apps</code>. Field sources: <a href="data-mapping.html">data-mapping.md</a>; techniques: <a href="patterns.html">patterns.md</a>.</p>
+<h2 id="questions-the-report-answers">Questions the report answers</h2>
+<ol>
+<li>Which applications does the tenant have: own app registrations, enterprise apps of other tenants, Microsoft's own apps, managed identities?</li>
+<li>Whose are they? Which have no owner, or only owners whose account is disabled?</li>
+<li>What can they do: application and delegated permissions granted, high-privilege ones, directory roles held?</li>
+<li>Which credentials (secrets, certificates) end soon, have ended, or live too long?</li>
+<li>Is anybody still using them: when did each last sign in?</li>
+<li>What changed since the previous load?</li>
+</ol>
+<h2 id="feeds-and-permissions">Feeds and permissions</h2>
+<p>Microsoft Graph application permissions, read-only, least privilege as documented on Microsoft Learn in December 2026. The feeds of this pack have completed a read-only run on a tenant (see <a href="../status.html">../status.md</a>); the report views over them have not been checked against a tenant by a person.</p>
+<table>
+<thead>
+<tr>
+<th>Feed</th>
+<th>Shape</th>
+<th>Call</th>
+<th>Permission</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>graph-applications</code></td>
+<td>sweep, daily</td>
+<td><code>GET /applications</code></td>
+<td>Application.Read.All</td>
+<td>Tables <code>Entra_Application</code>, <code>…Password</code>, <code>…Key</code>, <code>…Permission</code> (requested), <code>…RedirectUri</code> (platform web, spa, publicClient). No secret or key value is selected.</td>
+</tr>
+<tr>
+<td><code>graph-application-owners</code></td>
+<td>visit, weekly</td>
+<td><code>GET /applications/{id}/owners</code></td>
+<td>Application.Read.All; add User.Read.All or Directory.Read.All for the name and enabled state of user owners</td>
+<td>A visit, not <code>$expand=owners</code>. A 404 is a NotFound row.</td>
+</tr>
+<tr>
+<td><code>graph-service-principals</code></td>
+<td>sweep, daily</td>
+<td><code>GET /servicePrincipals</code> (100 per page)</td>
+<td>Application.Read.All</td>
+<td>Tables <code>Entra_ServicePrincipal</code>, <code>…Password</code>, <code>…Key</code>, <code>…AppRole</code>, <code>…Scope</code> (what it exposes: this turns permission ids into names).</td>
+</tr>
+<tr>
+<td><code>graph-service-principal-owners</code></td>
+<td>visit, weekly</td>
+<td><code>GET /servicePrincipals/{id}/owners</code></td>
+<td>as for application owners</td>
+<td>One call per service principal: use the visit budget.</td>
+</tr>
+<tr>
+<td><code>graph-app-role-assignments</code></td>
+<td>visit, weekly</td>
+<td><code>GET /servicePrincipals/{id}/appRoleAssignments</code></td>
+<td>Application.Read.All</td>
+<td>Application permissions granted to a service principal. 2 resource units a call.</td>
+</tr>
+<tr>
+<td><code>graph-oauth2-grants</code></td>
+<td>sweep, daily</td>
+<td><code>GET /oauth2PermissionGrants</code></td>
+<td>Directory.Read.All (the only read-only permission Microsoft lists)</td>
+<td><code>scope</code> is a space-separated list.</td>
+</tr>
+<tr>
+<td><code>graph-directory-role-assignments</code></td>
+<td>sweep, daily</td>
+<td><code>GET /roleManagement/directory/roleDefinitions</code> and <code>/roleAssignments?$expand=principal</code></td>
+<td>RoleManagement.Read.Directory</td>
+<td>All principal types are landed; the report keeps service principals. Eligible (PIM) assignments are not read.</td>
+</tr>
+<tr>
+<td><code>graph-app-signin-activity</code></td>
+<td>sweep, daily</td>
+<td><strong>Beta:</strong> <code>GET /beta/reports/servicePrincipalSignInActivities</code></td>
+<td>AuditLog.Read.All; Entra ID P1 or P2</td>
+<td>Optional.</td>
+</tr>
+</tbody>
+</table>
+<p>Volume, for example for N service principals and M applications: about M/999 pages for the application sweep and N/100 pages for the service principal sweep (Microsoft documents a page size of 100 for that list); N calls for each service principal visit and M for the application owner visit. The large-tenant read quota is 8,000 resource units per 10 seconds. Use a throttling policy and <code>visitBudgetMinutes</code> (<a href="../examples/graph-throttling.html">../examples/graph-throttling.md</a>); each item's state is saved with its rows.</p>
+<h2 id="setup-tables-data-mapping">Setup tables (data mapping)</h2>
+<p>Declared in <code>reports\apps\setup-tables.txt</code>, created empty by the installer, loaded from <code>&lt;config dir&gt;\setup-tables\&lt;Name&gt;.csv</code> (<a href="../setup-tables.html">../setup-tables.md</a>). Examples: <code>reports\apps\setup-tables\*.example.csv</code>.</p>
+<ul>
+<li><strong>AppSetting</strong> (Setting, Value): <code>LongLivedDays</code> (365), <code>UnusedDays</code> (90), <code>FarFutureYears</code> (10: a credential with no end date or ending later than this is CREDNOEND), <code>GrantNotRequestedDelegated</code> (<code>none</code> default, <code>admin</code> or <code>all</code>: which delegated permissions GRANTNOTREQUESTED looks at besides application permissions), <code>TenantId</code> (only when the origin rule cannot find this tenant's id). Empty or not a number: the default applies.
+Added by the report asks: AgeBoundary1 to AgeBoundary4 (30, 90, 365, 1095), UsageRecentDays (30), SignInMemoryDays (empty: not applied), WideOwnershipPeople (20), OwnerExpandDepth (5, at most 10), NoBusinessOwnerMode (off, observe, on; default off), ShowNotesText (0), NotesMaxChars (2000), TenantChangerRoles (Application Administrator, Cloud Application Administrator, Global Administrator).</li>
+<li><strong>AppExpected</strong> (AppId, ObjectId, Rule, Reason, DecidedBy, DecidedOn): the expected list. A finding whose application id is AppId (or whose application or service principal id is ObjectId) and whose rule is Rule (empty or <code>*</code> = every rule) is not in <code>App_Action</code>; it is listed in <code>App_Accepted</code> with who decided and when. Example: <code>reports\apps\setup-tables\AppExpected.example.csv</code>.</li>
+<li><strong>Control</strong> (ControlKey, Title, Requirement, Reference, DecidedByRule, DecidedByMeasure, Pack): the controls App_Control measures; no clause number of any framework is shipped, you write your own Reference. See What the report asks of the engine.</li>
+<li><strong>NotesRule</strong> (Seq, Enabled, Extract, Label, Pattern, ValueKind, MatchAgainst, Sensitive, LinkTemplate) and <strong>NotesLookup</strong> (Value, Account): how the notes of an object are read, if at all (see Business owner). Examples with rows that are switched off:
+eports\apps\setup-tables\NotesRule.example.csv, NotesLookup.example.csv.</li>
+<li><strong>MicrosoftTenant</strong> (TenantId, Name): owner tenant ids of Microsoft's own apps. Microsoft documents two (<code>f8cdef31-a31e-4b4a-93e4-5f571e91255a</code> Microsoft Services, <code>72f988bf-86f1-41af-91ab-2d7cd011db47</code> Microsoft) and no complete list, so the list is yours.</li>
+<li><strong>PermissionClass</strong> (Resource, Permission, Class, Tier, WhatItAllows, Kind), also the list of permissions that let an application give itself more: rows with Resource <code>Escalation</code> (see below). The file:  your risk class and your tier per permission. <strong>The file needs all six columns in its header</strong> (the cells may be empty): a view that reads a column the loaded table lacks cannot be read, and the installer says which column. Tier is <code>Tier 0</code>, <code>Tier 1</code> or <code>Tier 2</code> (or 0, 1, 2); WhatItAllows is one plain sentence (&quot;Read every mailbox in the organisation&quot;) shown in findings; Kind says which grants the Tier applies to: empty or <code>Application</code> (application permissions only), <code>Delegated</code>, or <code>Both</code>. The Class column has no effect on the tier. Example with about fifty commonly granted Microsoft Graph, SharePoint and Exchange application permissions and directory roles: <code>reports\apps\setup-tables\PermissionClass.example.csv</code>. The risk class is as before: your risk class per permission. Resource is the resource's application id (Microsoft Graph is <code>00000003-0000-0000-c000-000000000000</code>) or its display name; Permission is the name (<code>Mail.Read</code>); case is ignored; the id wins over the name. Resource <code>Directory role</code> classes a directory role by name. Class is free text.</li>
+</ul>
+<p>Default tier when there is no Tier in the file (<code>TierSource</code> says <code>Default</code>; it is a name pattern, not a security assessment): application permissions named <code>RoleManagement.ReadWrite.*</code>, <code>PrivilegedAccess.ReadWrite.*</code>, <code>*.FullControl.All</code>, <code>AppRoleAssignment.ReadWrite.All</code>, <code>Application.ReadWrite.All</code>, <code>Directory.ReadWrite.All</code>, <code>Mail.ReadWrite</code>, <code>Files.ReadWrite.All</code>, <code>Sites.ReadWrite.All</code>, <code>Exchange.ManageAsApp</code>, <code>full_access_as_app</code> are Tier 0; other <code>*.ReadWrite.All</code>, the application permissions of the mail, calendar, contact, file, site, note, chat and meeting families (not <code>*.Selected</code>) and <code>Directory.Read.All</code>, <code>User.Read.All</code>, <code>Group.Read.All</code>, <code>Application.Read.All</code>, <code>AuditLog.Read.All</code> are Tier 1; the rest Tier 2; a name not known is <code>Unresolved</code>. A delegated permission is Tier 1 only with admin consent for everyone and a <code>*.ReadWrite.All</code>, <code>*.FullControl.All</code> or <code>Directory.AccessAsUser.All</code> name, else Tier 2. A directory role marked privileged at scope <code>/</code> is Tier 0, privileged at a narrower scope Tier 1, any other Tier 2.</p>
+<p>Default risk class when there is no row: <code>High</code> when the name ends in <code>ReadWrite.All</code>, <code>FullControl.All</code> or <code>ReadWrite.Directory</code>; <code>Unresolved</code> when the name is not known; otherwise <code>Standard</code>. This is a pattern, not an assessment. A directory role is <code>High</code> when Microsoft marks it privileged.</p>
+<h2 id="views">Views</h2>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>What it gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>App_Setting</code></td>
+<td>The thresholds in use.</td>
+</tr>
+<tr>
+<td><code>App_Inventory</code></td>
+<td>One row per application and/or service principal, with Origin and the rule that decided it, and AppType (Application, Managed identity, Microsoft app, Enterprise app (other tenant), Legacy, Agent identity, Social identity provider, Unknown), and the report asks' columns IdentityType, IsPublicClient, ImplicitAccessToken, ImplicitIdToken, RedirectCount, RedirectWildcard, RedirectHttp, RedirectLocalhost, CreatedMonth, AgeDays, AgeBucket, AgeBucketOrd, and the three sign-in settings in words (last columns): ImplicitAccessTokenLabel, ImplicitIdTokenLabel, IsPublicClientLabel, each exactly <code>Allowed</code>, <code>Not allowed</code> or <code>Not known</code> (the setting cannot be read: the application has no registration in this tenant; a setting that is not known never reads as no). <code>App_SignInSetting</code> counts them: one row per setting (Flag, Title, Allowed, NotAllowed, NotKnown, Total, Ord) so that a page shows &quot;not known&quot; as a figure. <strong><code>AppLabel</code></strong> is the name to show, <strong><code>AppKey</code></strong> the key to join and filter on (see below).</td>
+</tr>
+<tr>
+<td><code>App_Credential</code></td>
+<td>One row per secret or certificate: DaysToExpiry, Expired, ExpiresIn30/14/7 (cumulative), Tier, LifetimeDays, LongLived; NoEnd, NoEndOrFarFuture, HolderValidCredentials and OtherValidCredential (1 = the holder has another valid credential, so an expired one is tidy-up, not an outage).</td>
+</tr>
+<tr>
+<td><code>App_OwnerStatus</code></td>
+<td>Owners, UserOwners, DisabledOwners and OwnerStatus: Has owner, No owner, All owners disabled, Not collected, Not found.</td>
+</tr>
+<tr>
+<td><code>App_PermissionDef</code></td>
+<td>The id-to-name lookup for permissions.</td>
+</tr>
+<tr>
+<td><code>App_PermissionGrant</code>, <code>App_Permission</code></td>
+<td>Granted permissions, application and delegated, one row per scope; <code>App_Permission</code> adds Class and ClassSource, and Tier, TierSource (Mapping or Default) and WhatItAllows.</td>
+</tr>
+<tr>
+<td><code>App_PermissionRequested</code></td>
+<td>Requested permissions with GrantStatus: Granted, Not granted, No service principal here.</td>
+</tr>
+<tr>
+<td><code>App_DirectoryRole</code></td>
+<td>Directory roles held by service principals, with Class and Tier, TierSource, WhatItAllows.</td>
+</tr>
+<tr>
+<td><code>App_Tier</code></td>
+<td>One row per service principal of this tenant or another tenant: highest Tier (Tier 0, Tier 1, Tier 2, Unresolved, None), counts per tier, split application / delegated / directory role, and the worst item with its WhatItAllows. <code>TierLabel</code> (last column) is never empty: the tier, or for None the reason, <code>Not rated: holds no permission or role</code> (the permission visit read it and found nothing) or <code>Not rated: permissions not collected</code> (the visit has not read it). Kept.</td>
+</tr>
+<tr>
+<td><code>App_Finding</code>, <code>App_Action</code>, <code>App_Accepted</code></td>
+<td>Every finding with the expected-list outcome; <code>App_Action</code> is the open ones (the home contract, eight columns), <code>App_Accepted</code> the ones on <code>Setup_AppExpected</code> with Reason, DecidedBy, DecidedOn. <code>App_Finding</code> is kept.</td>
+</tr>
+<tr>
+<td><code>App_Rule</code></td>
+<td>The rules with default priority, the effect of <code>Setup_AppRule</code>, Kind (Plain, Combined), Scope, and the report asks' columns: Category, DueMeaning, DecisionClass, DataState. <code>App_RuleBase</code> is the same without DataState.</td>
+</tr>
+<tr>
+<td><code>App_Person</code>, <code>App_Consent</code>, <code>App_ConsentByApp</code>, <code>App_ConsentByUser</code>, <code>App_Redirect</code>, <code>App_Usage</code>, <code>App_ChangeField</code>, <code>App_Status</code>, <code>App_StatusCore</code>, <code>App_PackStatus</code> (one row: how current the data is, the columns of <code>Licence_PackStatus</code> without the money: <code>OldestCompleteUtc</code>, <code>OldestFeed</code>, <code>NewestCompleteUtc</code>, <code>FeedCount</code>, <code>FeedsNotFresh</code>, <code>FeedsNeverCompleted</code>, <code>DataAsOfSentence</code>, then <code>ControlCount</code>, <code>HasControl</code> and <code>ControlNote</code>: whether any control is set up, so that a page can say &quot;not set up&quot; without reading <code>App_Control</code>), <code>App_Verdict</code>, <code>App_Control</code>, <code>App_SignInSetting</code></td>
+<td>The views of the report asks, described in What the report asks of the engine below.</td>
+</tr>
+<tr>
+<td><code>App_Coverage</code></td>
+<td>One row per input the rules need (owners of applications, owners of service principals, application permissions held, delegated grants, directory roles, sign-in activity, permission names): Collected, Partly (Done of Expected) or Not collected, with the feed's freshness from <code>Mgg_PackFreshness</code>. Read it before reading a 0.</td>
+</tr>
+<tr>
+<td><code>App_HighPrivilege</code></td>
+<td>Per service principal: counts of High application permissions, delegated permissions and directory roles.</td>
+</tr>
+<tr>
+<td><code>App_Unused</code>, <code>App_UnusedCounter</code></td>
+<td>Last sign-in and status: Active, Unused, New, No service principal, No data.</td>
+</tr>
+<tr>
+<td><code>App_Change</code></td>
+<td>Differences between the two newest complete loads of each feed; no rows with one load. Last columns <code>ChangeWord</code> (added, removed, changed, filled, emptied) and <code>ShowValues</code> (0 for customer free text, whose values are then empty).</td>
+</tr>
+<tr>
+<td><code>App_AuditChange</code></td>
+<td>What was done to which application and when, from the directory audit entries (feed <code>graph-app-audit-entries</code>, optional evidence: <code>App_EvidenceState</code> says <code>application audit data as of ...</code> or <code>not collected</code>; with no feed the view has no rows and that means not collected, not that nothing happened). One row per entry and target that is an application or service principal: <code>Day</code>, <code>ActivityUtc</code>, <code>Activity</code>, <code>Category</code>, <code>Result</code>, <code>ActorKind</code> (the kind only: person, application, none; never a name or an id), <code>ChangeKind</code> (Credential, Owner, Consent, Permission, Role member, Registration, Other), <code>TargetKind</code>, <code>TargetId</code>, <code>TargetName</code>, <code>AppKey</code>, <code>AppLabel</code>, <code>InInventory</code>, <code>PropertyCount</code>, <code>PropertyNames</code> (the names of the changed properties, never their values), <code>EntryId</code>, <code>TargetIndex</code>.</td>
+</tr>
+<tr>
+<td><code>App_SignInSetting</code></td>
+<td>The three sign-in settings (implicit grant of access tokens and of ID tokens, public client flows) counted as <code>Allowed</code>, <code>NotAllowed</code> and <code>NotKnown</code>, one row per setting AND per kind of app (<code>AppType</code>) and <code>Origin</code> (the last two columns), so that a page filter reaches it; the whole-tenant figure of a setting is the SUM of its rows. A registration landed with the setting empty is <code>Not known</code>, never <code>Not allowed</code>.</td>
+</tr>
+<tr>
+<td><code>App_Counter</code>, <code>App_CounterHistory</code></td>
+<td>Headline numbers now, and per load for charts. Credentials are counted for this tenant.</td>
+</tr>
+<tr>
+<td><code>App_ThirdParty</code></td>
+<td>Service principals of other tenants with their consents and permissions.</td>
+</tr>
+<tr>
+<td><code>App_Client</code></td>
+<td><strong>The app dimension for reports</strong>: exactly one row per <code>AppKey</code>, and every <code>AppKey</code> that any other view carries is in it. The inventory, plus the principals that a permission, a directory role, a credential or a change row names but the inventory does not hold (<code>ClientKnown</code> 0, AppType <code>Not in the inventory</code>).</td>
+</tr>
+<tr>
+<td><code>App_ActionDetail</code></td>
+<td>The rows of <code>App_Action</code> (same count, same keys) plus AppId, RuleTitle, ObjectKind (the inventory Kind), Origin, AppType, Tier, Entity, EntityGroup, EntityLabel, EntityConfidence, AppLabel, AppKey, and at the end TierLabel and EntityGroupLabel. <code>Tier</code> is empty for an object that is not rated; <code>TierLabel</code> is never empty and says why (<code>Not rated: holds no permission or role</code>, <code>Not rated: permissions not collected</code>, <code>Not rated: no service principal here</code>, <code>Not rated: Microsoft first-party application</code>, <code>Not rated: not in the inventory</code>); <code>EntityGroupLabel</code> is the entity group or the words of <code>EntityLabel</code> (<code>docs\entity-dimension.md</code>, &quot;Words for no entity&quot;). A report that lists findings reads this, not <code>App_Action</code>.</td>
+</tr>
+<tr>
+<td><code>App_Owner</code></td>
+<td>(<code>OwnerLabel</code>, last column, is never empty: the owner's name, with the sign-in name in brackets when two owners share a display name, <code>Name (application)</code> for a service principal, the short id and <code>(name not readable)</code> for an owner known by id only, and on the row without an owner the words <code>No owner</code>, <code>Owners not collected</code> or <code>Object not found (owners not read)</code>. Filter and show on <code>OwnerLabel</code>, not <code>OwnerName</code>.) One row per object and owner, people and service principals, with OwnerState (Active, Disabled, Not known), OwnerCount, IsSoleOwner and the object's OwnerStatus. An object with no owner row still has one row (OwnerId empty) so that <code>Not collected</code> is never shown as <code>No owner</code>.</td>
+</tr>
+<tr>
+<td><code>App_ObjectEntity</code>, <code>App_Entity</code></td>
+<td>The entity of each application and service principal (the contract view of <code>Mgg_ObjectEntity</code>; kept), and one row per app with EntityLabel for a report. See below.</td>
+</tr>
+<tr>
+<td><code>App_CoverageRule</code></td>
+<td><code>App_Coverage.Affects</code> as rows: Input, Rule, RuleTitle. <code>App_Coverage.AffectsTitles</code> is the same list as rule titles.</td>
+</tr>
+<tr>
+<td><code>App_EntitySetting</code>, <code>App_UserEntity</code></td>
+<td>The entity settings as this pack reads them, and the entity of every directory user (a copy of the identity pack's rules: a pack cannot read another pack's views).</td>
+</tr>
+</tbody>
+</table>
+<p>Origin in <code>App_Inventory</code> is the first rule that fits: registered here, This tenant; owner tenant equals this tenant, This tenant; owner tenant on the Microsoft list, Microsoft first-party; managed identity, legacy or agent identity, This tenant; another owner tenant, Other tenant; otherwise Unknown.</p>
+<h2 id="keys-and-labels-for-a-report">Keys and labels for a report</h2>
+<ul>
+<li><strong>Key on <code>AppKey</code>, show <code>AppLabel</code>.</strong> <code>AppKey</code> is the application id in lower case; an app with no application id has <code>sp:</code> plus its service principal object id, else <code>app:</code> plus its application object id (also lower case). A principal that a grant or a role names but the inventory does not hold is <code>sp:&lt;its object id&gt;</code>. It is never empty, and <code>App_Client</code> has exactly one row per key, so a report that starts from <code>App_Client</code> loses no row of any other view. <code>AppId</code> can be empty (for such principals) and is not unique across views, so do not key on it.</li>
+<li><code>AppLabel</code> is the display name when no other app in the inventory has it; otherwise the display name with the first 8 characters of the AppId in brackets (<code>Contoso Portal (a1b2c3d4)</code>; of the object id when there is no AppId); an app with no name shows its kind and the short id (<code>Application only (11223344)</code>). It is unique in <code>App_Inventory</code>, and an application and its own service principal, which share the AppId, share one label. Display names are not unique in a tenant: a report keyed or grouped on the name merges two apps.</li>
+<li><code>App_Permission</code> and <code>App_DirectoryRole</code> carry <code>ClientKnown</code>, <code>ClientLabel</code> and <code>AppKey</code> at the end. A grant or role assignment of a service principal that is not in the data (deleted since, or not readable) has ClientKnown 0 and the label <code>Not in the inventory (deleted or not readable)</code> plus the first 8 characters of its object id. Three cases exist in the code path: an application permission (<code>Entra_AppRoleAssignment</code>) of a service principal that left the service principal data since the visit, a delegated grant (<code>Entra_OAuth2Grant</code>) of a client that is not in it (an orphaned grant of a deleted application is the usual one), and a directory role assignment whose principal type is service principal and whose id is not in it. Rule <code>UNKNOWNCLIENT</code> (priority 3) reports each such principal once, with the count: it may be a leftover grant, so review it and remove it.</li>
+</ul>
+<h2 id="the-entity-of-an-application">The entity of an application</h2>
+<p><code>App_ObjectEntity</code> fills the entity contract (<code>docs\entity-dimension.md</code>, &quot;Applications&quot;) for the applications and service principals of this tenant; <code>Mgg_ObjectEntity</code> unions it. The first step that answers wins: an exception in <code>Setup_EntityException</code> (ObjectType <code>Application</code>, <code>ServicePrincipal</code> or <code>App</code> for both; ObjectKey the object id or the application id), a name rule in <code>Setup_EntityMap</code> (Kind <code>AppNamePrefix</code> or <code>AppNameContains</code>), then the owners (the entity of the owning people, by majority). Labels: <code>1 Set explicitly</code>, <code>5 By name</code>, <code>3 Inherited</code> (one counted owner; Detail starts &quot;one owner only: verify&quot;), <code>4 By majority</code> (several), <code>6 Unmapped</code> (owners have entities but no majority: Detail says tie, share or minimum), <code>7 Unknown</code> with Source <code>Owners not collected</code>, <code>No owner</code>, <code>No owner with an entity</code> or <code>Entity dimension not installed</code>. <code>App_Entity</code> gives the same per app with <code>EntityLabel</code> (the entity, <code>Unmapped</code>, <code>Unknown (owners not collected)</code>, <code>entity dimension not installed</code>, <code>Not in scope (other tenant or Microsoft app)</code>). The entity of the owners needs the users feed (<code>graph-users</code>) landed; without it the owner step says so.</p>
+<h2 id="what-the-report-asks-of-the-engine">What the report asks of the engine</h2>
+<p>A front end of the apps pack is meant to derive nothing: the engine delivers words, classes and states, and the front end maps and lays them out. The columns below are the ones added for that. All are appended at the end of the existing views, or are new views; no column was renamed or moved.</p>
+<p><strong>People behind an owner.</strong> <code>App_Owner</code> has, beside <code>OwnerState</code>: <code>OwnerDepartment</code>, <code>OwnerOffice</code>, <code>OwnerManager</code> (the manager's display name, else the manager's user principal name), <code>OwnerEntity</code>, <code>OwnerNameAmbiguous</code> and <code>OwnerNameAmbiguousBasis</code>, <code>OwnerAttributeState</code>, <code>OwnerManagerState</code>, <code>OwnerIsGuest</code>. They come from the users feed (<code>graph-users</code>) through <code>App_Person</code> (kept). The manager <strong>is</strong> collected: <code>graph-users</code> expands <code>manager</code> for every user (ManagerId, ManagerUserPrincipalName, ManagerDisplayName, ManagerMail). A cell that is not there is NULL, never an empty text, and the state says why: <code>Collected</code> (the owner is in the users feed; a NULL department then means the user has none, and <code>OwnerManagerState</code> says <code>No manager recorded</code>), <code>Not applicable (owner is an application)</code>, <code>Not collected (users feed has no rows)</code> or <code>Not in the users feed</code>. <code>OwnerNameAmbiguous</code> is 1 when more than one account carries the same display name (case and spaces at the ends ignored): it is decided on <strong>all directory users</strong> of the users feed when the owner is in it (<code>Directory users</code>), otherwise on the owners of applications only (<code>Owners of apps only</code>), which is the only data then.</p>
+<p><strong>Who consented.</strong> <code>App_Consent</code> has one row per delegated permission granted: <code>ConsentKind</code> (<code>Admin consent for the whole organisation</code>, <code>Consent by one user</code>), the consenting user's <code>ConsentPrincipalLabel</code>, <code>ConsentPrincipalUpn</code>, <code>ConsentPrincipalDepartment</code>, <code>ConsentPrincipalEntity</code> and <code>ConsentPrincipalState</code>, <code>Tier</code> and <code>Class</code>, and <code>FirstSeenUtc</code>: the end of the first stored load of <code>graph-oauth2-grants</code> in which the grant (client, resource, consent type, user, scope name) was seen. The store keeps the rows of every load until the engine's retention removes old loads, so the history answers; <code>FirstSeenKind</code> says <code>First load in the store</code> when the grant was already there when the stored history begins (it may be older) and <code>Seen first at this load</code> otherwise. <code>App_ConsentByApp</code> (admin-consent grants, user-consent grants, consenters, permissions, Tier 0 or 1 grants per application) and <code>App_ConsentByUser</code> (applications and grants per consenting user) are the two small counting views. The consent columns are on a view of their own and not on <code>App_Permission</code>, which every kept view of the pack reads: adding the users feed there would have made the kept builds heavier for every page.</p>
+<p><strong>Identity type, age, flags.</strong> <code>App_Inventory</code> has <code>IdentityType</code>: <code>Application</code> (registered here), <code>Service principal (enterprise application)</code>, <code>Managed identity</code>, <code>Agent identity</code>, <code>Agent identity blueprint</code>. Microsoft documents <code>servicePrincipalType</code> <code>ServiceIdentity</code> for <strong>all</strong> agent identities and the <code>@odata.type</code> <code>#microsoft.graph.agentIdentity</code> (blueprints: <code>agentIdentityBlueprint</code> and its principal); both are landed, so agents are told apart. A Copilot agent is <strong>not</strong> told apart from other applications: nothing landed says that an application is a Copilot agent; that would need a property of the object (for example an agreed tag or a naming rule of yours) or a feed from the product. <code>AppType</code> shows <code>Agent identity</code> for such a principal too (it used to say <code>Legacy</code> for it, which Microsoft's <code>Legacy</code> value does not mean). <code>CreatedMonth</code> (<code>yyyy-mm</code>), <code>AgeDays</code>, <code>AgeBucket</code> and <code>AgeBucketOrd</code>: <code>under 30 days</code> (1), <code>30 to 90 days</code> (2), <code>90 days to 1 year</code> (3), <code>1 to 3 years</code> (4), <code>over 3 years</code> (5), <code>Not known</code> (6: a service principal has no creation date). The edges are the settings <code>AgeBoundary1</code> to <code>AgeBoundary4</code> (30, 90, 365, 1095; they must rise, else the four defaults are used); the words follow the numbers (a whole number of years is written in years); a day exactly on an edge belongs to the older class. <code>IsPublicClient</code>, <code>ImplicitAccessToken</code>, <code>ImplicitIdToken</code>, <code>RedirectCount</code>, <code>RedirectWildcard</code>, <code>RedirectHttp</code> (http, not https, and not localhost), <code>RedirectLocalhost</code>: from the application object (NULL for a service principal with no registration here). <code>App_Redirect</code> has one row per redirect address: <code>RedirectKind</code> (<code>web</code>, <code>spa</code>, <code>public client</code>), <code>Scheme</code>, <code>IsWildcard</code>, <code>IsHttp</code>, <code>IsLocalhost</code>, <code>IsCustomScheme</code>. These properties were already landed (<code>web</code>, <code>spa</code>, <code>publicClient</code>, <code>isFallbackPublicClient</code>, the implicit grant flags of <code>web</code>): no collector change.</p>
+<p><strong>Usage: the wording rule.</strong> An application is not &quot;signed in&quot;: a <strong>token is issued</strong> for it. The usage columns say &quot;token issued&quot;, never &quot;sign-in&quot;, and never &quot;unused&quot; as a certainty: every sentence names the record it comes from. <code>App_Usage</code> (kept; one row per inventory row) reads the activity report the pack already reads (<code>graph-app-signin-activity</code>, beta); no feed was added.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LastTokenAsApplicationUtc</code>, <code>LastTokenOnBehalfOfUserUtc</code>, <code>LastTokenAsResourceForUserUtc</code>, <code>LastTokenAsResourceForApplicationUtc</code>, <code>LastTokenAsClientUtc</code></td>
+<td>one date per kind of the report (the app asked for a token as itself; as client for a signed-in user; was the API others called, for a user or for an app), and the newer of the first two</td>
+</tr>
+<tr>
+<td><code>AsApplicationClass</code>, <code>OnBehalfOfUserClass</code>, <code>AsClientClass</code>, <code>AsResourceForUserClass</code>, <code>AsResourceForApplicationClass</code></td>
+<td>one class per kind</td>
+</tr>
+<tr>
+<td><code>UsageClass</code>, <code>UsageClassOrd</code></td>
+<td>the overall class, from the most recent client date (as application or on behalf of a user): 1 <code>Token issued within 30 days</code>, 2 <code>31 to 90 days ago</code>, 3 <code>Not within 90 days</code>, 4 <code>None on record</code>, 5 <code>Not known</code>. The numbers 30 and 90 are the settings <code>UsageRecentDays</code> and <code>UnusedDays</code></td>
+</tr>
+<tr>
+<td><code>UsageSentence</code></td>
+<td>for example <code>No token issued for 212 days, according to Microsoft's record as of 2026-12-20</code></td>
+</tr>
+<tr>
+<td><code>UsageNotKnownReason</code>, <code>UsageDataAsOf</code></td>
+<td>why a class is <code>Not known</code>, and the end of the newest complete load of the activity feed</td>
+</tr>
+<tr>
+<td><code>TokenNotWithinLimit</code>, <code>UnusedWithOwner</code>, <code>UnusedNoOwner</code>, <code>NoActiveOwner</code>, <code>NoAppOnlyToken30</code>, <code>NoAppOnlyToken90</code>, <code>CredentialExpired</code>, <code>CredentialEnding30</code>, <code>ExpiredButUsed</code></td>
+<td>combined conditions, 1 / 0, or NULL when they cannot be said (the source was not collected); 0 for objects that are not this tenant's (<code>InScope</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What &quot;Not known&quot; means.</strong> The activity report was not collected (no rows at all); or the object has no service principal here (nothing can be issued a token); or the only dates are as a resource (it is only ever the API that others call, so its own use is not shown); or there is no date and the setting <code>SignInMemoryDays</code> (empty by default: Microsoft does not document how far back the report remembers) says the record reaches back less than the unused limit. <code>None on record</code> is a different statement: the report was read and the object is not in it.</p>
+<p><strong>Rules: category, due, data state, decision class.</strong> <code>App_Rule</code> has <code>Category</code> (closed list: <code>ownership</code>, <code>credentials</code>, <code>permissions</code>, <code>usage</code>, <code>publisher</code>, <code>hygiene</code>), <code>DueMeaning</code> (one sentence: what the due or age figure of the rule's findings counts from), <code>DecisionClass</code> (<code>Fact</code> or <code>Check first</code>; every action built on usage is <code>Check first</code>) and <code>DataState</code> (<code>Collected</code>, <code>Partly</code>, <code>Not collected</code>: from <code>App_Coverage</code> through <code>App_CoverageRule</code>, over the inputs the rule needs beyond the two lists). <code>App_RuleBase</code> is the same without <code>DataState</code>; the pack's own views read it, so that reading the rules does not read the coverage.</p>
+<p><strong>Changes between loads.</strong> <code>App_Change</code> has <code>Field</code>, <code>OldValue</code>, <code>NewValue</code> after <code>AppKey</code>, then <code>ChangeWord</code> and <code>ShowValues</code> (the same last columns in <code>App_ChangeBase</code>, <code>App_ChangeField</code> and <code>App_ChangeRow</code>). <code>ChangeWord</code>: <code>added</code> and <code>removed</code> for the Added and Removed rows, and for a Changed row <code>filled</code> (the old value was empty), <code>emptied</code> (the new value is) or <code>changed</code>. <code>ShowValues</code> is 1 normally and 0 for a field that is customer free text (today <code>Notes</code>): then <code>OldValue</code> and <code>NewValue</code> are empty and <code>Detail</code> says only <code>Notes: filled</code> or <code>Notes: emptied</code>; the text is never shown, and the field is judged only when both loads collected it (a load from before the field was collected is not a change). The sign-in audience is shown in words (<code>This organisation only</code>, <code>Any organisation</code>, <code>Any organisation and personal Microsoft accounts</code>, <code>Personal Microsoft accounts only</code>; a code the pack does not know as reported; <code>Not known</code> when none is landed), never as the raw code. <code>Added</code> and <code>Removed</code> rows have no field. <code>Changed</code> rows (<code>App_ChangeField</code>) exist for a declared list of fields: display name, publisher, sign-in audience, credentials count, permissions the registration asks for (applications), notes (filled or emptied only), owners (by name; only for objects whose owners were visited in both of the two newest loads). They are possible because the store keeps the rows of every load. Permissions held (roles, consents) stay as <code>Added</code> and <code>Removed</code> rows.</p>
+<p><strong>Compliance as data.</strong> <code>Setup_Control</code> (<code>ControlKey</code>, <code>Title</code>, <code>Requirement</code>, <code>Reference</code>, <code>DecidedByRule</code>, <code>DecidedByMeasure</code>, <code>Pack</code>; example <code>reports\apps\setup-tables\Control.example.csv</code>, three invented generic controls with no clause number of any framework: you write your own references; the column is <code>Reference</code>, not <code>References</code>, which is a reserved word in SQL). <code>App_Control</code> has one row per control of the pack (<code>Pack</code> <code>apps</code> or empty): <code>DecidedBy</code>, <code>State</code> (<code>Measured</code>, <code>Rule switched off</code>, <code>Not collected</code>, <code>Unknown rule or measure</code>), <code>Compliant</code>, <code>Total</code>, <code>NotCompliant</code>, <code>Accepted</code>, <code>NotAssessed</code>, <code>CompliantSharePercent</code> (cut, not rounded, to one decimal: it is 100 only when everything complies), <code>DataAsOf</code> and <code>Note</code>, always <code>indicative, not an audit attestation</code>. A control decided by a rule counts the objects of this tenant with an open finding of the rule as not compliant and counts an accepted finding as complying (and in <code>Accepted</code>); a control decided by a measure uses one of the flag columns of <code>App_Usage</code>. When the input was not collected nothing is claimed. <code>App_PackStatus.HasControl</code> (with <code>ControlCount</code> and the sentence <code>ControlNote</code>) says whether any such row exists; <code>App_Control</code> itself is read once per panel (it opens fewer than 320 cursors, with or without controls).</p>
+<p><strong>Counters.</strong> <code>App_Counter</code> credential figures are of this tenant's own applications (Origin <code>This tenant</code>), by design; a front end that counted the rows of <code>App_Credential</code> got a bigger number (on the demo 138 against 174: the 36 others are credentials of third-party service principals). The cause was the unstated scope, not a wrong count. Three columns now give the figures over every row: <code>CredentialsAllOrigins</code>, <code>CredentialsExpiredAllOrigins</code>, <code>Expiring30AllOrigins</code>, and <code>tests\Test-AppAsks.ps1</code> checks every counter against a count over its view (on the fixture, and on the demo with <code>-DemoDb</code>). <code>App_Counter</code> also has <code>OpenFindings</code>, <code>OpenPriority1</code>, <code>Tier0OpenPriority1</code>, <code>Tier01OpenFindings</code>.</p>
+<p><strong>Status and verdict.</strong> <code>App_Status</code> (house contract, the same columns in every pack: <code>Pack</code>, <code>Topic</code>, <code>Title</code>, <code>Sentence</code>, <code>State</code>, <code>Figure</code>, <code>Unit</code>, <code>Note</code>, <code>Ord</code>) has one row per topic; the sentences and states are described at the view in <code>views.sql</code> and pinned by <code>tests\Test-AppAsks.ps1</code>: <code>actions</code> (<code>{n} open findings, {p} priority 1</code>; crit when p &gt; 0, warn when n &gt; 0, else good), <code>summary</code>, <code>tier</code>, <code>credentials</code>, <code>ownership</code>, <code>accepted</code>, <code>changes</code>, <code>indicators</code>, <code>data-age</code>. <code>App_StatusCore</code> is the kept part, <code>App_Status</code> adds <code>data-age</code> live. <code>App_Verdict</code> has the row <code>first-look</code>: the first of these that applies, in this fixed order: a <code>crit</code> topic (tier, then credentials, then actions), then a <code>warn</code> topic (tier, ownership, credentials, actions, indicators, data-age), else <code>Nothing needs attention first</code> with the open findings sentence. Its sentence is <code>Most urgent: &lt;sentence&gt; (&lt;title&gt;)</code> or <code>Next to look at: &lt;sentence&gt; (&lt;title&gt;)</code>, with <code>Topic</code>, <code>Figure</code> and <code>Unit</code> beside it.</p>
+<h2 id="one-vocabulary">One vocabulary</h2>
+<p>The same thing is counted the same way on every page. These definitions are the ones the views use; <code>tests\Test-AppAsks.ps1</code> checks them on a fixture and, with <code>-DemoDb</code>, on the demo.</p>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Application</strong></td>
+<td>The unit a reader means: a registration, an enterprise application (service principal), or the pair joined on the application id. One row of <code>App_Inventory</code> and of <code>App_Usage</code>; <code>HasRegistration</code> and <code>HasEnterpriseApplication</code> say which of the two exist.</td>
+</tr>
+<tr>
+<td><strong>Origin</strong></td>
+<td><code>This tenant</code>, <code>Another tenant</code>, <code>Microsoft</code> (<code>App_Usage.HomeTenantKind</code>; <code>App_Inventory.Origin</code> keeps its older words <code>Other tenant</code>, <code>Microsoft first-party</code>, <code>Unknown</code>). Decided from the registration here, the landed owner-tenant id and the Microsoft tenant ids (<code>Setup_MicrosoftTenant</code>; <code>f8cdef31-a31e-4b4a-93e4-5f571e91255a</code> is documented by Microsoft as the Microsoft Services tenant and <code>72f988bf-86f1-41af-91ab-2d7cd011db47</code> as the Microsoft tenant, on Learn &quot;Verify first-party Microsoft applications in sign-in reports&quot;).</td>
+</tr>
+<tr>
+<td><strong>RegistrationOwnerState</strong>, <strong>EnterpriseOwnerState</strong></td>
+<td>Per object, one of <code>Has an active owner</code>, <code>Only disabled owners</code>, <code>No owner</code>, <code>Owners not collected</code>, <code>No such object</code>. An owner of the registration and an owner of the enterprise application can do different things, so both are shown.</td>
+</tr>
+<tr>
+<td><strong>OwnerState</strong></td>
+<td>Per application, in this order: <code>Has an active owner</code> when at least one existing object (registration or enterprise application) has one; otherwise <code>Owners not collected</code> when the owners of any existing object were not read; <code>Only disabled owners</code> and <code>No owner</code> only when every existing object's owners were read (<code>Only disabled owners</code> when owners exist and all are disabled, else <code>No owner</code>). Never &quot;the worst of its objects&quot;.</td>
+</tr>
+<tr>
+<td><strong>ActiveOwners</strong>, <strong>ActiveHumanOwners</strong></td>
+<td>Distinct principals (people or service principals), and the people among them, across both objects. NULL, not 0, when the state is <code>Owners not collected</code>. A service principal that owns the object is an owner and counts as active when it is enabled (or its state is not known).</td>
+</tr>
+<tr>
+<td><strong>NoActiveOwner</strong></td>
+<td>1 exactly when <code>OwnerState</code> is <code>Only disabled owners</code> or <code>No owner</code>; 0 with an active owner; NULL for <code>Owners not collected</code>.</td>
+</tr>
+<tr>
+<td><strong>SoleOwner</strong></td>
+<td>The application has exactly one active owner (one distinct principal across both objects), not &quot;an object with one owner entry&quot;. <code>App_OwnerPerson.SoleOwnerApplications</code> counts, per person, the applications they are the sole active owner of.</td>
+</tr>
+<tr>
+<td><strong>OwnedOnlyByApplications</strong></td>
+<td>Active owners exist and none is a person.</td>
+</tr>
+<tr>
+<td><strong>Owners not collected</strong></td>
+<td>The owner feed should have read this object's owners and did not. The population is the same in App_OwnerStatus and App_Coverage: every application (registration) and EVERY service principal of any origin, because graph-service-principal-owners asks for every service principal in the landed list (one call each; Microsoft Learn: <code>owners</code> of a service principal are 'a set of nonadmin users or servicePrincipals who are allowed to modify this object', and the service principal of a foreign or Microsoft application is a local object of this tenant that can be given owners here). So an enterprise application of another tenant or of Microsoft is Owners not collected until the feed has been to it, never Not applicable. App_Coverage says it in words (ReachedSentence:</td>
+</tr>
+<tr>
+<td>eached 136 of 150 that should be read); a test checks that the two views agree. On the demo before the change, App_Coverage expected only the 160 service principals of this tenant while App_OwnerStatus also counted the 74 of other tenants and the 25 of Microsoft the demo's feed had not reached: two populations, no defect in the count. The collector has no gap; the cost of reading every service principal is one call each (N calls for N service principals, spread over passes by the visit budget). Where one object of an application was not read, SoleOwner is NULL (one known owner is a floor, not a fact).</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Flag</strong> (<code>NoActiveOwner</code>, <code>NoAppOnlyToken30</code>, <code>CredentialExpired</code>, ...)</td>
+<td>A FACT about the application, computed for every origin, not changed when a finding is accepted. A tile that counts a flag counts facts for the origins it filters (<code>Origin</code>, <code>InScope</code>).</td>
+</tr>
+<tr>
+<td><strong>Rule</strong>, <strong>open finding</strong></td>
+<td>A DECISION: scoped (<code>App_Rule.AppliesToOrigin</code>: <code>This tenant</code>, <code>Another tenant</code>, <code>Any origin</code>) and reduced by accepted exceptions. <code>OpenFindings</code> and <code>AcceptedFindings</code> per application; for the combined conditions the matching <code>...Open</code> column: <code>NoActiveOwnerOpen</code>, <code>TokenNotWithinLimitOpen</code>, <code>CredentialExpiredOpen</code>, <code>CredentialEnding30Open</code>, <code>SoleOwnerOpen</code>. A tile that counts open findings follows the rule's scope and leaves accepted ones out.</td>
+</tr>
+<tr>
+<td><strong>HasHighClassGrant</strong>, <strong>HasTierPermission</strong></td>
+<td>Two different things. A grant of the class <code>High</code> (a name pattern or your class mapping, <code>App_HighPrivilege</code>) is not the same as Tier 0 or Tier 1 permissions or roles (<code>App_Tier</code>). The bare word &quot;high&quot; is used for neither in new columns.</td>
+</tr>
+<tr>
+<td><strong>Token issued</strong></td>
+<td>The word for what happens to an application (never &quot;sign-in&quot;). <code>LastTokenIssuedUtc</code>, <code>DaysSinceTokenIssued</code> on <code>App_Unused</code> are the old <code>LastSignIn</code> and <code>DaysSinceSignIn</code> (kept for the dashboards <code>apps-lookup.json</code> and <code>apps-unused.json</code>, which read the old names).</td>
+</tr>
+<tr>
+<td><strong>Day counts</strong></td>
+<td>Credential days (<code>DaysToExpiry</code>, <code>ExpiresIn7/14/30</code>) and ages are counted to the time the view is read; the kept results (<code>App_Usage</code>, <code>App_Finding</code>, <code>App_Counter</code>, <code>App_StatusCore</code>) carry the day counts of the time they were built; days since a token was issued are counted to the activity feed's own as-of (never to today). <code>App_Status.AsOfUtc</code> and <code>DayCountSentence</code> say so; not every count is as of one single time, because a kept result cannot be re-counted without being rebuilt.</td>
+</tr>
+<tr>
+<td><strong>Demonstration data</strong></td>
+<td><code>App_Status.IsDemo</code> is 1 when the store's <code>Meta</code> table carries the demo marker (read in SQL), with <code>DemoSentence</code> <code>Demonstration data: every name is invented.</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="who-can-change-an-application-as-people">Who can change an application, as people</h2>
+<p>A very large owner group is a security risk, so the report counts the people behind every owner entry and every scoped role, not the entries. Paths, confirmed against Microsoft's documentation and against what is landed:</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What the platform allows</th>
+<th>In the store</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>a. Owner entries of the object</strong></td>
+<td>An application's owners &quot;can be individual users, the associated service principal, or another service principal&quot;; a service principal's owners &quot;can be users or other service principals&quot; (<a href="https://learn.microsoft.com/en-us/graph/api/application-post-owners?view=graph-rest-1.0">application: add owner</a>, <a href="https://learn.microsoft.com/en-us/graph/api/resources/serviceprincipal?view=graph-rest-1.0">servicePrincipal</a>); an agent identity's owners are users or agent identities (<a href="https://learn.microsoft.com/en-us/graph/api/resources/agentidentity?view=graph-rest-beta">agentIdentity</a>). <strong>A group cannot be an owner.</strong></td>
+<td><code>Entra_ApplicationOwner</code>, <code>Entra_ServicePrincipalOwner</code> (<code>OwnerType</code> as the call says: user or servicePrincipal; a <code>group</code> would be carried if it ever occurred)</td>
+<td>covered from collected data</td>
+</tr>
+<tr>
+<td><strong>b. A service principal that owns the object</strong></td>
+<td>The owner service principal has owners of its own.</td>
+<td>the same owner tables, one step further (transitive up to the depth setting, cycle-safe)</td>
+<td>covered from collected data</td>
+</tr>
+<tr>
+<td><strong>c. A directory role assignment scoped to the single object</strong></td>
+<td>The assignee can be a user, a service principal or a role-assignable group; a group is expanded to its members, nested groups too. Tenant-wide holders of Application Administrator and Cloud Application Administrator can change every application.</td>
+<td><code>Entra_DirectoryRoleAssignment</code> (<code>DirectoryScopeId</code>, <code>AppScopeId</code>, <code>PrincipalType</code>) and <code>Entra_DirectoryRoleDefinition</code>; groups from <code>graph-groups</code> (<code>Entra_Group</code>, <code>Entra_GroupMember</code>). Active assignments only</td>
+<td>covered from collected data; eligible (PIM) assignments are not collected: they would need <code>/roleManagement/directory/roleEligibilitySchedules</code> with <code>RoleEligibilitySchedule.Read.Directory</code></td>
+</tr>
+<tr>
+<td><strong>d. Anything else</strong></td>
+<td>Sponsors of agent identities (people accountable for an agent), <code>managerApplications</code> of an agent identity, Azure RBAC on a managed identity, application management policies, applications holding <code>Application.ReadWrite.All</code> (an application, not a person: see <code>App_SelfEscalation</code>).</td>
+<td>not landed</td>
+<td>not collected: sponsors would need <code>/agentIdentities/{id}/sponsors</code> (beta, Agent ID permissions); the others are not people paths of the directory</td>
+</tr>
+</tbody>
+</table>
+<p>Views: <code>App_OwnerStart</code> (where the question starts), <code>App_OwnerClosure</code> (kept: the expansion of the groups and service principals that start something; the only place membership rows are read), <code>App_OwnerNodeGap</code> (what could not be expanded), <code>App_EffectiveOwner</code> (one row per object and person: <code>PathKind</code>, <code>Path</code> in words, <code>Depth</code>, <code>PersonState</code>, <code>IsGuest</code>), <code>App_OwnerEffective</code> (kept, one row per object: <code>DirectOwners</code>, <code>EffectiveOwners</code>, <code>EffectiveDisabled</code>, <code>EffectiveGuests</code>, <code>EffectiveUnknownState</code>, <code>EffectiveState</code>, <code>EffectiveStateReason</code>, <code>TopVia*</code>), <code>App_OwnerGroup</code> (per group or service principal that starts something: <code>People</code>, <code>Objects</code>, <code>Tier01Objects</code>, <code>MembersCollected</code>, <code>MembershipKind</code>), <code>App_TenantChanger</code> (tenant-wide holders of the roles in the setting <code>TenantChangerRoles</code>). <code>App_Owner.OwnerPrincipalKind</code> names every kind met.</p>
+<p><code>EffectiveState</code> is <code>Collected</code> or <code>Not collected</code>: <code>Not collected</code> whenever any part of the expansion could not be done (owners of the object not read, no role assignments landed, a group that is not in the groups feed, an owning service principal whose owners were not read, the depth limit); <code>EffectiveStateReason</code> says which. <code>EffectiveOwners</code> is the number of distinct people found (at least that many when <code>Not collected</code>) and NULL when it is 0 only because nothing could be read; <code>EffectiveDisabled</code> and <code>EffectiveGuests</code> are NULL, not 0, when a person's state is not known. A group is expanded only when it appears as an owner or as the holder of a scoped role: the other groups of the tenant are never read. The expansion follows <code>OwnerExpandDepth</code> steps (default 5, at most 10).</p>
+<p>The rule <strong>WIDEOWNERSHIP</strong> (category ownership, <code>Check first</code>, priority 2, one step higher on a Tier 0 or Tier 1 object) fires when more people than <code>WideOwnershipPeople</code> (default 20) can change an object. Sentences: <code>Owned through group Finance Team: 28 people can change this application</code>, <code>The role Application Administrator scoped to it is held through group Finance Team: 28 people can change this application</code>; with <code>At least this many people can change it, the expansion is not complete (&lt;reason&gt;): </code> in front when the state is <code>Not collected</code>.</p>
+<h2 id="business-owner">Business owner</h2>
+<p>The person to ask before touching an application is recorded, where a customer records one at all, in the free-text field <code>notes</code> of the application or of the service principal (Microsoft Learn: both carry <code>notes</code>, &quot;free text field to capture information ... typically used for operational purposes&quot;, up to 1,024 characters; the collectors already hold <code>Application.Read.All</code>, which returns it). The engine does <strong>not</strong> guess what the text means: with no row in <code>Setup_NotesRule</code> it publishes only <code>NotesState</code> (<code>Filled</code>, <code>Empty</code>, <code>Not collected</code>).</p>
+<p><code>Setup_NotesRule</code> (<code>Seq</code>, <code>Enabled</code>, <code>Extract</code>, <code>Label</code>, <code>Pattern</code>, <code>ValueKind</code>, <code>MatchAgainst</code>, <code>Sensitive</code>, <code>LinkTemplate</code>; example <code>reports\apps\setup-tables\NotesRule.example.csv</code>, invented rows that are not loaded unless you copy the file) and <code>Setup_NotesLookup</code> (<code>Value</code>, <code>Account</code>) say how to read it: <code>Extract</code> is <code>WholeField</code>, <code>AfterLabel</code> (the text after <code>Label</code> to the end of the line; several values separated by <code>;</code>, <code>,</code>, <code>&amp;</code> or <code>and</code>) or <code>Glob</code> (every word that matches <code>Pattern</code>, a SQLite GLOB pattern, case ignored; there is no regular expression engine in SQLite). <code>ValueKind</code> is one of UserPrincipalName, Mail, ObjectId, EmployeeId, CustomIdentifier, DisplayName, Reference, Text. <code>MatchAgainst</code> is the directory attribute the value is compared with (UserPrincipalName, Mail, ObjectId, DisplayName, EmployeeId, MailNickname, OnPremisesSamAccountName, ExtensionAttribute1 to 15), <code>Lookup</code> (your table <code>Setup_NotesLookup</code>) or <code>None</code>. A DisplayName value is matched only when it came from an <code>AfterLabel</code> row. <code>Sensitive</code> (EmployeeId and CustomIdentifier by default) means the value is never shown or exported in any view: only the person it resolves to, or <code>Recorded, not resolved</code>. A <code>Reference</code> resolves to nobody (<code>Reference recorded</code>, shown, with the link built from <code>LinkTemplate</code>); <code>Text</code> resolves to nobody and is never shown (<code>Text recorded</code>).</p>
+<p>The extraction is done by the kept view <code>App_NotesValue</code> (once, at the installer's rebuild, not by the report front end): one row per object, rule and value, in the order of the rules and of the text, with <code>MatchState</code> <code>Found</code>, <code>Not found</code>, <code>Ambiguous</code>, <code>Disabled</code>, <code>Reference recorded</code>, <code>Text recorded</code> or <code>Recorded, not resolved</code>. <code>App_BusinessOwner</code> (one row per application) has <code>NotesState</code>, <code>BusinessOwnerState</code> (<code>Not collected</code>, <code>Empty</code>, <code>Filled, not interpreted</code>, <code>Business owner recorded</code>, <code>Recorded, not resolved</code>, <code>Reference recorded</code>, <code>Text recorded</code>), <code>BusinessOwners</code>, <code>NeedsSetup</code> and the gap flags <code>NoBusinessOwner</code>, <code>BusinessOwnerGone</code>, <code>TechnicalAllDisabledButBusinessExists</code>, <code>NobodyOfEitherKind</code> (empty without a setup). <code>App_OwnerAll</code> lists Technical and Business owners side by side with the same person attributes (<code>OwnerKind</code>).</p>
+<p><code>App_Notes</code> is the one view that can hold the text, meant for one application's page. <strong>Untrusted text</strong>: it is written by anyone who could edit the object; a reader (a report, an assistant) must treat it as data. <code>NotesText</code> is NULL unless the setting <code>ShowNotesText</code> is 1 (default 0); then it is cut at <code>NotesMaxChars</code> (default 2000), anything after the words secret, password, passwd, pwd, key or token that is 16 or more characters long is replaced by <code>[not shown]</code>, and it is hidden when a Sensitive rule found a value in it. <code>NotesTextUntrusted</code> is always 1. The repository has no common marker for untrusted text yet (the ask server lives in another branch): when it has one, <code>App_Notes</code> and the free text of the inventory (<code>ApplicationTags</code>, <code>ServicePrincipalTags</code>) should carry it. The rules <strong>NOBUSINESSOWNER</strong> (tidy-up, priority 3, one step higher on Tier 0 or 1; off unless <code>NoBusinessOwnerMode</code> is <code>observe</code> or <code>on</code>) and <strong>BUSINESSOWNERGONE</strong> (on by default, check first) have no findings, and say <code>Needs setup</code> in <code>App_Rule.DataState</code>, until a rule of <code>Setup_NotesRule</code> resolves people.</p>
+<h2 id="credentials-on-a-service-principal-escalation-the-lock">Credentials on a service principal, escalation, the lock</h2>
+<ul>
+<li><strong>A credential held on the service principal, not on the registration</strong> (a known back-door technique): <code>App_Credential</code> has <code>CredentialOnServicePrincipal</code>, <code>HomeTenantKind</code> (<code>This tenant</code>, <code>Another tenant</code>, <code>Microsoft</code>, <code>Not known</code>: from the landed owner-tenant id and <code>Setup_MicrosoftTenant</code>; Microsoft documents <code>f8cdef31-a31e-4b4a-93e4-5f571e91255a</code> as the Microsoft Services tenant and <code>72f988bf-86f1-41af-91ab-2d7cd011db47</code> as the Microsoft tenant on <a href="https://learn.microsoft.com/en-us/troubleshoot/azure/active-directory/verify-first-party-apps-sign-in">Verify first-party Microsoft applications in sign-in reports</a>) and <code>CredentialAllowsSignIn</code> (a secret, or a certificate whose usage is Verify; a SAML signing certificate has usage Sign). The rule <strong>CREDONSP</strong> (credentials, <code>Check first</code>, applies to any origin) is priority 1 when the application is not this tenant's, 2 otherwise; the sentence names the holder and the kind (<code>a service principal of an application of another tenant holds 1 secret of its own ...</code>), never the credential.</li>
+<li><strong>Applications that can give themselves more</strong>: the permissions are a list of yours in <code>Setup_PermissionClass</code>: rows with <code>Resource</code> <code>Escalation</code> and the permission name (<code>WhatItAllows</code> = the sentence; <code>Class</code>, <code>Tier</code>, <code>Kind</code> empty). The example file lists AppRoleAssignment.ReadWrite.All, RoleManagement.ReadWrite.Directory, Application.ReadWrite.All, Application.ReadWrite.OwnedBy, DelegatedPermissionGrant.ReadWrite.All and Directory.ReadWrite.All (the first, second, third and last are Tier 0 by default, <code>App_Permission.Tier</code>, which is unchanged). <code>App_SelfEscalation</code> has one row per such application permission held; <code>App_SelfEscalationPerson</code> the people who can change the application (item above) with the sentence <code>&lt;person&gt; can make &lt;app&gt; an administrator: it holds &lt;permissions&gt; (&lt;path&gt;)</code>. With no row the views are empty: nothing is hard-coded.</li>
+<li><strong>The lock on credential changes</strong> (<code>servicePrincipalLockConfiguration</code> of the application, <a href="https://learn.microsoft.com/en-us/graph/api/resources/serviceprincipallockconfiguration?view=graph-rest-1.0">Microsoft Learn</a>): <code>graph-applications</code> selects it (a property of the application object, no new permission) and lands <code>SpLockEnabled</code>, <code>SpLockAllProperties</code>, <code>SpLockCredentialsVerify</code>, <code>SpLockCredentialsSign</code>, <code>SpLockTokenEncryptionKey</code>; <code>App_Inventory.LockState</code> is <code>All locked</code>, <code>Partly</code>, <code>Off</code> or <code>Not collected</code> (an older load). The tidy-up rule <strong>NOSPLOCK</strong> (multi-tenant applications of this tenant with the lock off) is OFF by default; switch it on in <code>Setup_AppRule</code>.</li>
+</ul>
+<h2 id="credentials-ending-owners-you-can-reach-saml-notifications-combined-conditions">Credentials ending, owners you can reach, SAML notifications, combined conditions</h2>
+<ul>
+<li><strong>SAML signing certificates are not a way in.</strong> <code>App_Credential.CredentialKind</code> is <code>Secret</code>, <code>Certificate</code>, <code>SAML signing certificate</code> (a key credential of usage Sign) or <code>SAML signing secret</code> (the password credential Microsoft keeps beside the signing certificate of a service principal in SAML mode). Both SAML kinds have <code>CredentialAllowsSignIn</code> 0, so <code>CREDONSP</code> (a credential held on the service principal) stays silent on them; the Detail of <code>CREDEXPIRING</code> says when some of the ending credentials are of that kind and why they are not a way to authenticate.</li>
+<li><strong>The expiry window is a setting</strong>: <code>ExpiryWindowDays</code> in <code>Setup_AppSetting</code> (default 30) drives the rule <code>CREDEXPIRING</code>, the view <code>App_ExpiringReachable</code> and the flag <code>CredentialEnding30</code> of <code>App_Usage</code> (the name stays, the window is the setting, the same one as <code>EndingInWindow</code>); the columns <code>ExpiresIn30/14/7</code> stay as they are, and <code>ExpiresInWindow</code> is the flag for the setting. All day counts, flags and ages are counted to the collection time of the last complete load of the applications and service principals feeds (<code>App_Status.AsOfUtc</code>), never to the clock when the view is read; a store read weeks later does not age. The reader is told so in <code>DayCountSentence</code>, and the topic <code>data-age</code> says when a source is late.</li>
+<li><strong>Owners you can reach.</strong> An owner of a state that is not known (the call did not say if the account is enabled) is never counted as active: <code>App_UsageFlag.NotKnownOwners</code> counts them apart, an application whose only owners are of unknown state is <code>Owners not collected</code>, and <code>SoleOwner</code> says nothing when an owner of unknown state could be a second one. <code>App_ExpiringReachable</code> has one row per credential of this tenant ending within the window: application, holder, <code>CredentialKind</code>, <code>DaysToExpiry</code>, <code>OnlyValidCredential</code> (the holder has no other valid credential), <code>ReachableOwners</code>, <code>ReachableOwnerNames</code>, <code>OwnersNotKnown</code> and <code>ReachClass</code> (<code>Owner reachable</code>, <code>No reachable owner</code>, <code>Owners not collected</code>). The status topic <code>ending-unreachable</code> counts the credentials with no reachable owner (crit when above 0) and the verdict ranks it above the credentials topic, below the tiers.</li>
+<li><strong>A disabled service principal that still holds grants</strong> (rule <code>DISABLEDSPGRANTS</code>, priority 3, decision class Fact): application permissions, or delegated grants for everyone. The grants remain and take effect again if the principal is enabled; this is clean-up, not an outage.</li>
+<li><strong>Notification addresses of SAML applications</strong>: <code>App_NotifyAddress</code> lists every address of <code>notificationEmailAddresses</code> with <code>AddressState</code> <code>Matches an enabled account</code>, <code>Matches a group mail</code>, <code>Matches a disabled account</code> or <code>Not found in the directory</code> (never &quot;invalid&quot;: the address may be an external mailbox the directory does not show), compared without regard to case on mail and user principal name and on the mail of groups. <code>App_NotifyApp</code> has one row per service principal with a signing certificate or addresses. The rule <code>NOTIFYGONE</code> fires when a signing certificate ends within the window and every address is a disabled account or not found.</li>
+<li><strong>Combined conditions</strong> (<code>App_ConditionFlag</code>, one row per row of <code>App_Usage</code>; <code>App_Condition</code> lists them): nine 0/1 flags with the definitions of the rules (credential expired or ending and no reachable owner; disabled and still holds grants; registration open to other organisations; Tier 0 or Tier 1 with a secret; another tenant's application holding a High class permission an administrator granted; shows no use, valid credential and no reachable owner; Tier 0 or Tier 1 application permission and shows no use; a redirect address with a wildcard together with a credential that has not expired (<code>WildcardRedirectLiveCredential</code>); the implicit grant of access tokens on a registration open to other organisations (<code>ImplicitTokenOpenToOtherOrganisations</code>, NULL when the implicit setting is not known)). The last two are the last columns of <code>App_ConditionFlag</code> and Ord 8 and 9 of <code>App_Condition</code>; they count in <code>ConditionCount</code>. Microsoft first-party applications are 0 on all. A flag is NULL, not 0, when an input was not collected, and <code>ConditionNotJudged</code> counts them; the status topic <code>conditions</code> gives the union and the two-or-more figures and how many could not be judged.</li>
+<li><strong>Two counts of owners not collected, kept apart</strong>: <code>App_Counter.OwnersNotCollectedByState</code> (the <code>OwnerState</code> of the application is <code>Owners not collected</code>: nobody active or disabled is known and an object was not read) and <code>ApplicationsWithAnObjectNotCollected</code> (at least one of its two objects was not read, whatever the other says); the second is never the smaller. The ownership status sentence counts registrations (the unit it names), not either of these.</li>
+<li><strong>One definition of a delegated grant</strong>: client, resource, consent type and consenting user (<code>App_Grant.GrantKey</code>). Graph can hold two grant objects with the same four values; they are one grant (<code>GrantObjects</code> 2). The coverage row <code>Delegated grants</code> and the counter history count grants; the history of changes names permissions (one scope of a grant).</li>
+<li><strong>Words</strong>: a token is issued for an application; nothing the pack delivers says &quot;sign-in&quot; for an application, &quot;unused&quot; or &quot;inactive&quot;. <code>App_Unused.UsageStatus</code> says <code>Shows no use</code> where <code>Status</code> says <code>Unused</code> (the old column keeps its value for the dashboards that read it). The coverage input once called &quot;Sign-in activity&quot; is now &quot;Token activity&quot;.</li>
+</ul>
+<h2 id="rules-worth-knowing">Rules worth knowing</h2>
+<ul>
+<li><strong>Tier first.</strong> HIGHPRIV, and every combined rule, work on Tier 0 and Tier 1 (<code>App_Tier</code>), not on the old class. The class views stay (dashboards read them). Combined rules (HIGHNOOWNER, HIGHUNUSED, SOLEOWNERHIGH, UNUSEDLIVECRED, SECRETONHIGH, THIRDPARTYHIGH, GRANTNOTREQUESTED) are the ones that matter; an object reported by one is not also reported by the weaker rule it contains: HIGHNOOWNER replaces NOOWNER, OWNERSDISABLED and HIGHPRIV; HIGHUNUSED replaces HIGHPRIV, UNUSED and UNUSEDLIVECRED; UNUSEDLIVECRED replaces UNUSED; SOLEOWNERHIGH replaces HIGHPRIV; CREDNOEND replaces LONGLIVED. A rule switched off replaces nothing; an accepted finding still replaces the weaker ones.</li>
+<li><strong>THIRDPARTYHIGH is the one rule outside &quot;this tenant only&quot;</strong>: a service principal of another tenant that holds Tier 0 or Tier 1 application permissions here (Detail says whether the publisher is verified). Every other rule looks at this tenant's objects.</li>
+<li><strong>Silence is not clean.</strong> The unused rules say nothing without sign-in data; the owner rules say nothing for an object the owner visit has not read; a permission whose name is not known is <code>Unresolved</code>, never Tier 2. <code>App_Coverage</code> says which inputs are Not collected or Partly.</li>
+<li><strong>Not derivable from landed data (gaps).</strong> An agent identity cannot be told apart from other service principals: the collector selects <code>servicePrincipalType</code> and <code>tags</code>, and no value for agents is documented or landed, so <code>AppType</code> has no Agent value. Dynamic delegated consent is invisible to GRANTNOTREQUESTED (hence the <code>GrantNotRequestedDelegated</code> setting). The sign-in report has no per-credential use, so SECRETONHIGH cannot tell a secret in use from one forgotten. Which Microsoft apps are first-party is your list (<code>MicrosoftTenant</code>).</li>
+<li><strong>Owners.</strong> A deleted owner is no longer returned, so &quot;no owner&quot; includes it. With Application.Read.All alone a user owner comes back as an id only, so its disabled state is unknown; give the collector's app User.Read.All or Directory.Read.All. The owner views do not read the users feed; only the entity views do (<code>App_UserEntity</code>, <code>App_ObjectEntity</code>), to give owners an entity.</li>
+<li><strong>Unused</strong> needs the beta report, keyed by application id; an application not in it counts as &quot;no sign-in on record&quot;.</li>
+<li><strong>Expiry</strong> is measured against now, not against the load date.</li>
+<li><strong>Application permission changes</strong> compare two loads only for service principals visited in both.</li>
+</ul>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li>The sign-in report is beta (documented only on beta in December 2026, not supported for production). Its timestamps can include partial sign-ins. It needs P1 or P2 and AuditLog.Read.All. Its retention, and whether applications that never signed in are listed, are not documented. Everything except <code>App_Unused</code> and <code>App_UnusedCounter</code> works without it.</li>
+<li>A landing table exists only after its feed has written a row, and SQLite cannot test for a missing table. The report therefore declares every landing table and column its views read in <code>reports\apps\landing-tables.txt</code>, and the installer creates each one that does not exist yet as an empty table (with its <code>_Current</code> view). Every view is readable on a store where none, some or all feeds have run: <code>App_Unused</code> and <code>App_UnusedCounter</code> say &quot;No data&quot; while the sign-in feed has never landed, and <code>App_Credential</code> works in a tenant with no certificates (no <code>Entra_ApplicationKey</code>). The first real load of a feed replaces its empty table by the table it would have made on a store that never had it. A table that exists is never changed, so the file only helps on a table no feed has written yet; a column a view reads that is missing from a table already landed (a feed that has run with fewer columns) still makes that view &quot;not readable yet&quot;. Keep the file in step with <code>views.sql</code>: <code>tests\Test-AppReport.ps1</code> installs on an empty store and reads every view.</li>
+<li>A service principal has no documented v1.0 <code>createdDateTime</code>; only <code>verifiedPublisher</code> is collected as publisher information.</li>
+<li>Not collected: eligible (PIM) role assignments, federated credentials, consent operations.</li>
+</ul>
+<h2 id="unverified">Unverified</h2>
+<p>Written from Microsoft Learn, not from a tenant. Marked <code>VERIFY ON TENANT</code> in the collectors:</p>
+<ul>
+<li>credentials returned on the list with the <code>$select</code>;</li>
+<li>the nested names under <code>requiredResourceAccess</code>, <code>web</code>, <code>spa</code> and <code>publicClient</code>;</li>
+<li><code>$select</code> on the mixed-type owners collection;</li>
+<li>the principal <code>@odata.type</code> in role assignments;</li>
+<li>paging of the role and sign-in endpoints;</li>
+<li>the page size of 100 for <code>/servicePrincipals</code>;</li>
+<li>the beta property names.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

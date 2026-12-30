@@ -1,0 +1,381 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/field-guide/report-rooms.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../../The-Book.html">Contents</a></li>
+<li><a href="../../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="report-pack-room-and-equipment-mailboxes">Report pack: room and equipment mailboxes</h1>
+<p>A specification you can implement as views on the landing tables. Field sources are in <a href="data-mapping.html">data-mapping.md</a>; the techniques are in <a href="patterns.html">patterns.md</a>. Grouping rooms by building, department or other unit is a dimension: see <a href="../dimension-rules.html">docs\dimension-rules.md</a>.</p>
+<h2 id="questions-the-report-answers">Questions the report answers</h2>
+<ol>
+<li>Which rooms and equipment mailboxes exist, with capacity and location data?</li>
+<li>How can each one be booked: automatically, by approval, by a restricted group, not at all?</li>
+<li>Which rooms need approval but have no approver?</li>
+<li>Which rooms are used, and how much?</li>
+<li>Which rooms were never booked, or not for 90 days?</li>
+<li>Which rooms have a meeting-room device, and does the device sign in with the matching account?</li>
+<li>Is the location data of each room complete?</li>
+</ol>
+<h2 id="inputs">Inputs</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Exo_Mailbox_Current</code></td>
+<td>The list. <code>RecipientTypeDetails</code> is <code>RoomMailbox</code> or <code>EquipmentMailbox</code>. <code>ResourceCapacity</code>, <code>ResourceCustom</code>, <code>Office</code>.</td>
+</tr>
+<tr>
+<td><code>Exo_CalendarProcessing_Current</code>, <code>Exo_CalendarProcessingVisit_Current</code></td>
+<td>Booking settings.</td>
+</tr>
+<tr>
+<td><code>Entra_User_Current</code></td>
+<td>Resolving approvers and booking groups; fallback city and country.</td>
+</tr>
+<tr>
+<td>Room usage per day (not collected yet)</td>
+<td>Booked minutes per day. See below.</td>
+</tr>
+<tr>
+<td>Room device list (not collected yet)</td>
+<td>Device, health and the account the device uses. See below.</td>
+</tr>
+<tr>
+<td>Room place data (not collected yet)</td>
+<td>Building, floor, city, country, label, tags.</td>
+</tr>
+<tr>
+<td><code>Report_MailboxUsageDetail_Current</code></td>
+<td>Only if your tenant includes resource mailboxes in it. Check on your tenant.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="optional-data-you-add">Optional data you add</h3>
+<p>Names below are suggestions. Write a collector for each (<a href="../writing-a-collector.html">docs\writing-a-collector.md</a>).</p>
+<p><code>Exo_RoomUsageDaily</code> (one row per room and day): <code>Room</code> (primary address, lower-case), <code>UsageDate</code>, <code>IsWorkday</code>, <code>WorkMinutes</code>, <code>BusyMinutes</code>, <code>BusyMinutesWorkHours</code>, <code>TentativeMinutes</code>, <code>ScheduleError</code>, <code>TimeZone</code>, <code>TimeZoneIsFallback</code>. Free/busy data tells you when a room is busy, not who booked it. If a day could not be read, store the error and leave the numbers out; do not store zeros.</p>
+<p><code>Teams_RoomDevice</code> (one row per device): <code>DeviceId</code>, <code>DeviceType</code>, <code>HealthStatus</code>, <code>AccountObjectId</code>, <code>AccountUpn</code>, <code>Manufacturer</code>, <code>Model</code>. The account is the one the device signs in with.</p>
+<h2 id="pages">Pages</h2>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rooms</td>
+<td>One row per room: capacity, location, booking mode, approver count, room lists.</td>
+</tr>
+<tr>
+<td>Booking setup</td>
+<td>Counts by booking mode; the action list.</td>
+</tr>
+<tr>
+<td>Utilisation</td>
+<td>Band chart and the never-booked and unused lists.</td>
+</tr>
+<tr>
+<td>Devices</td>
+<td>Match state per room and per device.</td>
+</tr>
+<tr>
+<td>Location quality</td>
+<td>Completeness score per room.</td>
+</tr>
+<tr>
+<td>Data dates</td>
+<td>One row per source (<a href="patterns.html">patterns.md</a>, section 5).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="computed-columns">Computed columns</h2>
+<h3 id="booking-mode">Booking mode</h3>
+<p>Decide in this order; the first match wins. Values are <code>Exo_CalendarProcessing</code> columns. Write the order on the page and implement it once.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Condition</th>
+<th>Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>AutomateProcessing</code> is empty (row missing or not read)</td>
+<td>Unknown</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>AutomateProcessing = 'None'</code></td>
+<td>Not processed</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>AutomateProcessing = 'AutoUpdate'</code></td>
+<td>Manual (tentative)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>AllBookInPolicy = 1</code></td>
+<td>Auto-accept</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>BookInPolicy</code> list is not empty</td>
+<td>Restricted</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>AllRequestInPolicy = 1</code> or <code>RequestInPolicy</code> list is not empty</td>
+<td>Approval required</td>
+</tr>
+<tr>
+<td>7</td>
+<td>none of the above</td>
+<td>Blocked</td>
+</tr>
+</tbody>
+</table>
+<p>Notes: <code>AutomateProcessing = 'AutoAccept'</code> is not tested on its own; the policy fields decide what auto-accept means. An empty list is <code>[]</code>: test <code>json_array_length(...) &gt; 0</code>. For equipment mailboxes the same properties may not all be meaningful; check on your tenant before you report <code>Blocked</code> for equipment.</p>
+<h3 id="capacity-and-counts">Capacity and counts</h3>
+<ul>
+<li><code>Capacity</code> = <code>ResourceCapacity</code> cast to integer; invalid or empty gives NULL. If you also collect place data, choose one capacity source and name it.</li>
+<li><code>ApproverCount</code> = number of entries in <code>ResourceDelegates</code> after trimming blanks (<code>json_array_length</code> of the list). If you resolve the entries (<a href="patterns.html">patterns.md</a>, section 1), also show how many are <code>Unresolved</code>.</li>
+<li>Prices (<code>Room_LicencePrice</code>): a price row with no currency is not used, the licence counts as not priced; <code>Room_Counter.PriceRowsNoCurrency</code> and <code>PriceRowsNote</code> (last columns) say how many rows were left out.</li>
+<li><code>EveryoneCanBook</code> = <code>AllBookInPolicy</code>, <code>EveryoneCanRequest</code> = <code>AllRequestInPolicy</code>.</li>
+</ul>
+<h3 id="location">Location</h3>
+<p>City and country come from the place data when you collect it, otherwise from the resource's directory account (<code>Entra_User.City</code>, <code>Country</code>). Keep a <code>LocationSource</code> column. Empty strings count as missing.</p>
+<p>Location quality score (suggested default, one point each): has city, has country, has capacity above 0, has building, has floor, belongs to a room list. A suggestion column that parses building or floor out of the <code>Office</code> text is only worth building if your naming is regular; label it a suggestion.</p>
+<h3 id="activity-and-utilisation-from-freebusy">Activity and utilisation (from free/busy)</h3>
+<p>Measure over the window covered by <code>Exo_RoomUsageDaily</code>: first date to last date of the data, <code>WindowDays = last - first + 1</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DaysCovered</code></td>
+<td>number of day rows with no schedule error</td>
+</tr>
+<tr>
+<td><code>BookedDays</code></td>
+<td>days with <code>BusyMinutes &gt; 0</code></td>
+</tr>
+<tr>
+<td><code>LastBookedDate</code></td>
+<td>latest <code>UsageDate</code> with <code>BusyMinutes &gt; 0</code></td>
+</tr>
+<tr>
+<td><code>PctWorkHoursBusy</code></td>
+<td>sum of <code>BusyMinutesWorkHours</code> divided by sum of <code>WorkMinutes</code>, as a decimal; NULL when <code>WorkMinutes</code> is 0</td>
+</tr>
+<tr>
+<td><code>BusyHoursPerWorkday</code></td>
+<td>sum of <code>BusyMinutesWorkHours</code> / 60.0 / number of workdays</td>
+</tr>
+<tr>
+<td><code>DaysSinceLastBooking</code></td>
+<td>window end minus <code>LastBookedDate</code></td>
+</tr>
+<tr>
+<td><code>ScheduleError</code></td>
+<td>any day with an error</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Never booked:</strong> <code>LastBookedDate IS NULL</code> and no day with a schedule error. A room whose days could not be read is not &quot;never booked&quot;; it is &quot;no data&quot;.</p>
+<p><strong>Unused for 90 days:</strong> NULL (not evaluated) when the window is shorter than 90 days or any day had an error. Otherwise 1 when <code>LastBookedDate IS NULL</code> or <code>LastBookedDate</code> is 90 or more days before the window end, else 0. State the boundary (here: exactly 90 days counts as unused) on the page.</p>
+<p><strong>Utilisation band (suggested default):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Rule, first match wins</th>
+<th>Band</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Any schedule error</td>
+<td>No data</td>
+</tr>
+<tr>
+<td><code>LastBookedDate IS NULL</code></td>
+<td>Never booked in window</td>
+</tr>
+<tr>
+<td><code>PctWorkHoursBusy</code> is NULL</td>
+<td>No working time defined</td>
+</tr>
+<tr>
+<td>below 5 percent</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>below 25 percent</td>
+<td>Moderate</td>
+</tr>
+<tr>
+<td>otherwise</td>
+<td>High</td>
+</tr>
+</tbody>
+</table>
+<p>Test for NULL before the comparisons; a NULL percentage otherwise falls through to the last branch. The 5 and 25 percent bounds are setup data.</p>
+<p>If the time zone of a room could not be found and a default was used, store that fact (<code>TimeZoneIsFallback</code>) and leave metrics that depend on local working hours out for that room.</p>
+<h3 id="activity-from-the-usage-report">Activity from the usage report</h3>
+<p>If the usage report contains your resource mailboxes (check on your tenant by counting them), <code>Last_Activity_Date</code> can feed an activity band like the one in <a href="report-shared-mailboxes.html">report-shared-mailboxes.md</a>. If it does not, use free/busy. Do not show an &quot;inactive&quot; band for rooms that are simply missing from the report: use a separate value <code>Not in report</code>.</p>
+<h3 id="device-to-room-match">Device to room match</h3>
+<p>Only when you collect a device list. Build thin key lists first (address, UPN, object id per room and equipment mailbox); matching on the wide report view is slow.</p>
+<p>Match order for each device, first hit wins:</p>
+<table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>Device account</th>
+<th>Resource</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>object id</td>
+<td><code>Exo_Mailbox.ExternalDirectoryObjectId</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>UPN</td>
+<td><code>Exo_Mailbox.UserPrincipalName</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>UPN</td>
+<td><code>Exo_Mailbox.PrimarySmtpAddress</code></td>
+</tr>
+</tbody>
+</table>
+<p>All comparisons lower-cased. Assign each device to one resource only: if several resources match, take the room before the equipment mailbox, then the lowest address, so the result is stable. Record <code>MatchType</code> (<code>ObjectId</code> or <code>UPN</code>). A device with no resource becomes its own row so it is not lost.</p>
+<p>Match state per resource (first match wins; adjust to your licence rule):</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resource, device unknown</td>
+<td>the device list has no account for any device (the feed is not usable)</td>
+</tr>
+<tr>
+<td>Equipment mailbox with a device</td>
+<td>resource is equipment and has at least one device</td>
+</tr>
+<tr>
+<td>Paired (several devices)</td>
+<td>more than one device</td>
+</tr>
+<tr>
+<td>Paired</td>
+<td>exactly one device</td>
+</tr>
+<tr>
+<td>Room, no device</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>For a device row without a resource: <code>Device, no room mailbox</code> when it has an account that matches nothing, <code>Device, account unknown</code> when it has no account at all.</p>
+<p>If you define a room-licence rule (for example &quot;the room account holds a Teams Rooms licence&quot;, looked up through <code>Entra_UserLicense</code> and <code>Entra_License</code> by equality on the part number), the states <code>Licensed, no device</code> and <code>Device, no licence</code> follow; each needs that definition first (<a href="patterns.html">patterns.md</a>, section 4).</p>
+<h3 id="action-list-optional">Action list (optional)</h3>
+<p>A short list of rooms that need attention, each with an issue, an instruction and a priority. Typical rows: approval required with no approver; no one can book; processing off; device without a room account; licensed room without a device. Keep the texts in setup data.</p>
+<h2 id="setup-data">Setup data</h2>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Booking mode order</td>
+<td>If you change the order or add modes.</td>
+</tr>
+<tr>
+<td>Utilisation band bounds</td>
+<td>5 and 25 percent, or yours.</td>
+</tr>
+<tr>
+<td>Activity windows</td>
+<td>30 and 90 days, or yours.</td>
+</tr>
+<tr>
+<td>Window rules</td>
+<td>Minimum days for the unused test (default 90).</td>
+</tr>
+<tr>
+<td>Counted licence codes</td>
+<td>For the room-licence rule.</td>
+</tr>
+<tr>
+<td>Action texts and priorities</td>
+<td>For the action list.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="known-traps">Known traps</h2>
+<ul>
+<li>Exchange may leave properties empty on equipment mailboxes that it fills on rooms; a mode derived from them can read <code>Blocked</code> for the wrong reason.</li>
+<li>Resource mailboxes may be missing from the Microsoft mailbox usage report; then every room would read &quot;not in report&quot;. Check before you build on it.</li>
+<li><code>ResourceDelegates</code> and the booking lists contain identity strings, not UPNs. Resolve them; some will be unresolved.</li>
+<li>A room list is a distribution-type recipient. Its members are mailbox addresses; match on the primary address, lower-cased. Room lists are not collected yet.</li>
+<li>Free/busy shows busy time, not who booked it and not whether anyone came.</li>
+<li>Two rooms with the same primary address (after a rename) double rows in any join on that address.</li>
+<li>Day-of-week names depend on the database language in some systems; in SQLite use <code>strftime('%w', ...)</code> and your own list of names.</li>
+</ul>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>

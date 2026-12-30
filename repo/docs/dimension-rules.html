@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>docs/dimension-rules.md</title><style>:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",sans-serif;display:flex}
+nav{width:260px;flex:none;height:100vh;position:sticky;top:0;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;padding:0;margin:4px 0 16px}nav li{padding:3px 0}
+main{flex:1;min-width:0;max-width:1000px;margin:0 auto;padding:28px 36px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a.here{font-weight:700;color:var(--fg)}
+h1,h2{border-bottom:1px solid var(--line);padding-bottom:.3em}img{max-width:100%;height:auto;border-radius:6px}
+blockquote{margin:0;padding:0 1em;color:var(--mut);border-left:4px solid var(--line)}
+code{background:var(--soft);padding:.15em .35em;border-radius:5px;font:13.5px Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px;overflow:auto;border-radius:6px}pre code{padding:0;overflow-wrap:normal}
+table{display:block;overflow:auto;border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}</style></head><body><nav><p><strong><a href="../../Home.html">Home</a></strong></p>
+<p><strong>Start</strong></p>
+<ul>
+<li><a href="../../Appendix-A-Demo-Store.html">Demo store</a></li>
+<li><a href="../../Appendix-B-Installing.html">Installing</a></li>
+<li><a href="../../Appendix-C-Permissions.html">Permissions</a></li>
+</ul>
+<p><strong>Documentation</strong></p>
+<ul>
+<li><a href="../../Chapter-I-The-Gathering-of-the-Data.html">I · What you get</a></li>
+<li><a href="../../Chapter-II-The-Covenant-of-the-One-File.html">II · Architecture</a></li>
+<li><a href="../../Chapter-III-The-Law-of-Collection.html">III · Collectors</a></li>
+<li><a href="../../Chapter-IV-The-Revelation-of-Reports.html">IV · Reports</a></li>
+<li><a href="../../Chapter-V-The-Book-of-Authentication.html">V · Security</a></li>
+<li><a href="../../Chapter-VI-Psalm-429.html">VI · Throttling</a></li>
+<li><a href="../../Chapter-VII-The-Book-of-Leases-and-Loads.html">VII · Loads</a></li>
+<li><a href="../../Chapter-VIII-The-False-Green-Checkmark.html">VIII · Tests</a></li>
+<li><a href="../../Chapter-IX-The-Revelation-of-the-Untried.html">IX · Status</a></li>
+<li><a href="../../Chapter-X-The-Gospel-According-to-Saint-GPT.html">X · All documents</a></li>
+</ul>
+<p><strong>The Book</strong></p>
+<ul>
+<li><a href="../../The-Book.html">Contents</a></li>
+<li><a href="../../AI-Involvement.html">AI Involvement</a></li>
+</ul>
+</nav><main><h1 id="dimension-rules">Dimension rules</h1>
+<p>A report often has to say which department, company, cost centre or country an object belongs to. Which column carries that, and how its values map to a name, is different for every customer, so the engine does not know any of it. You describe it in a file; the engine turns it into one view per table. Nothing here is built into the product: you choose how many dimensions there are and what they are called.</p>
+<p>The file is <code>config\dimension-rules.json</code> (not committed). Copy <code>config\dimension-rules.example.json</code> and change it. The path can be set with <code>paths.dimensionRules</code> in <code>config\mgg.json</code> (relative to the config file). <strong>If the file does not exist the feature is off and nothing is created.</strong></p>
+<h2 id="what-you-get">What you get</h2>
+<p>For an object with <code>&quot;table&quot;: &quot;Exo_Mailbox&quot;</code> the runner creates the view <code>Exo_Mailbox_Dim</code> at the end of every pass: every row of <code>Exo_Mailbox_Current</code>, plus for each dimension you define two columns:</p>
+<ul>
+<li><code>&lt;Name&gt;</code>: the result (for a dimension called <code>Entity</code>, the column <code>Entity</code>);</li>
+<li><code>&lt;Name&gt;Rule</code>: which rule gave it, for example <code>2: Department like FIN%</code>, so a report can show how sure the assignment is. NULL when no rule matched and the default was used.</li>
+</ul>
+<h2 id="the-file">The file</h2>
+<pre><code class="language-json">{
+  &quot;objects&quot;: [
+    {
+      &quot;name&quot;: &quot;mailbox&quot;,
+      &quot;table&quot;: &quot;Exo_Mailbox&quot;,
+      &quot;dimensions&quot;: [
+        {
+          &quot;name&quot;: &quot;Entity&quot;,
+          &quot;rules&quot;: [
+            { &quot;column&quot;: &quot;CustomAttribute5&quot;, &quot;lookup&quot;: &quot;costcodes&quot; },
+            { &quot;column&quot;: &quot;Department&quot;, &quot;like&quot;: &quot;FIN%&quot;, &quot;value&quot;: &quot;Contoso Finance&quot; },
+            { &quot;column&quot;: &quot;Company&quot;, &quot;equals&quot;: &quot;Contoso Retail&quot;, &quot;value&quot;: &quot;Contoso Retail&quot; },
+            { &quot;column&quot;: &quot;Department&quot;, &quot;asIs&quot;: true }
+          ]
+        },
+        {
+          &quot;name&quot;: &quot;Country&quot;,
+          &quot;default&quot;: &quot;Unknown&quot;,
+          &quot;rules&quot;: [ { &quot;column&quot;: &quot;CountryOrRegion&quot;, &quot;lookup&quot;: &quot;countries&quot; } ]
+        }
+      ]
+    }
+  ],
+  &quot;lookups&quot;: {
+    &quot;costcodes&quot;: [
+      { &quot;key&quot;: &quot;CC-1001&quot;, &quot;value&quot;: &quot;Contoso Finance&quot; },
+      { &quot;key&quot;: &quot;CC-2001&quot;, &quot;value&quot;: &quot;Contoso Retail&quot; }
+    ],
+    &quot;countries&quot;: [
+      { &quot;key&quot;: &quot;Netherlands&quot;, &quot;value&quot;: &quot;NL&quot; },
+      { &quot;key&quot;: &quot;Germany&quot;, &quot;value&quot;: &quot;DE&quot; }
+    ]
+  }
+}
+</code></pre>
+<ul>
+<li><strong>object</strong>: <code>name</code> (your label), <code>table</code> (a landing table such as <code>Exo_Mailbox</code>; one object per table) and <code>dimensions</code>.</li>
+<li><strong>dimension</strong>: <code>name</code> (letters, digits and <code>_</code>, starting with a letter; it becomes the column name, and <code>&lt;name&gt;Rule</code> becomes the second column), <code>rules</code> and an optional <code>default</code>. The default is the result when no rule matches (text; if you leave it out it is <code>Unassigned</code>; <code>&quot;default&quot;: null</code> gives NULL).</li>
+<li><strong>rules</strong>: in order, <strong>the first rule that matches wins</strong>. &quot;Try CustomAttribute5, else Department&quot; is two rules in that order. Each rule has <code>column</code> and exactly one of:
+<ul>
+<li><code>like</code> with <code>value</code>: a SQL LIKE pattern (<code>%</code> any text, <code>_</code> one character). Not case-sensitive for plain letters.</li>
+<li><code>equals</code> with <code>value</code>: the whole column value must be equal. Case does not matter.</li>
+<li><code>lookup</code>: the name of a list under <code>lookups</code>. The column value is searched in the list's <code>key</code>s (case does not matter); the result is that entry's <code>value</code>. No entry, no match: the next rule is tried.</li>
+<li><code>asIs: true</code>: the column value itself, trimmed, is the result. Empty or blank values do not match.</li>
+</ul>
+</li>
+<li><strong>lookups</strong>: named lists of <code>{ &quot;key&quot;: ..., &quot;value&quot;: ... }</code>. A key may appear once per list.</li>
+</ul>
+<p>A NULL or blank column never matches <code>like</code>, <code>equals</code>, <code>lookup</code> or <code>asIs</code>. Dimensions do not depend on each other: two dimensions may read the same column, each through its own lookup (a cost code to an entity, and the same cost code to a group).</p>
+<h2 id="what-happens-when-something-is-missing">What happens when something is missing</h2>
+<p>The rules are read again at every pass, so the view follows both the file and the data.</p>
+<ul>
+<li>The table has not landed yet: no view, one <code>WARN dimension</code> line. It appears when the table does.</li>
+<li>A rule's column is not in the table (yet): that rule is skipped, one <code>WARN</code> line; the other rules still work and keep their numbers.</li>
+<li>A dimension is called like a column the table already has (or <code>&lt;name&gt;Rule</code> is): that dimension is skipped with a <code>WARN</code>. Rename it.</li>
+<li>A table that you take out of the file: its <code>_Dim</code> view is dropped.</li>
+</ul>
+<h2 id="mistakes-in-the-file">Mistakes in the file</h2>
+<p>A file that is not valid is refused as a whole with a message that says where, for example <code>objects[1] (mailbox), dimension Entity, rules[2]: exactly one of like, equals, lookup, asIs is needed (found none)</code>. The run logs <code>ERROR dimension</code>, the exit code is 1, and the previous rules and views stay as they were. Checked: JSON syntax, unknown keys, one kind per rule, lookups that are not defined, duplicate names, and that every object, table, column, dimension and lookup name is a plain name. Values (patterns, results, keys) can hold any text; they are stored as data.</p>
+<h2 id="where-the-rules-are-kept">Where the rules are kept</h2>
+<p>Every load copies the file into the tables <code>DimObject</code>, <code>DimDimension</code>, <code>DimRule</code> and <code>DimLookup</code> of the database (a full replace), so the setup can be inspected with SQL. Edit the file, not the tables: the next pass overwrites them.</p>
+<footer><p><em>Scripture is allegory; the engineering truth is in the documentation and the tests. Illuminations by Saint GPT. Visuals generated using Microsoft Copilot.</em></p>
+</footer></main></body></html>
