@@ -1,0 +1,25 @@
+# Views of this pack kept as tables (docs\reports.md, "Kept results"), in build order: a kept view may read the ones above it.
+# Format: <ViewName>: (ColA, ColB); (ColC)   each parenthesis is an index; indexes are optional.
+# Group_Inventory, Group_Flag, Group_Action, Group_Counter and Group_GuestSummary are slow at large size (every membership row is looked up among all users), and the Overview, Hygiene and Growth panels read them.
+# Group_Person is the person lookup of the pack and of the notifier (Notify_Person): every owner of every finding is joined to it by PersonKey, and as a view over the directory
+# users (PersonKey is lower(Id), an expression) each join looked the whole directory through again for every row: time grew with the square of the store.
+Group_Person: (PersonKey)
+# Group_NestDepth is a recursive walk over the nesting edges; kept so that no page repeats it.
+Group_NestDepth: (GroupKey)
+# Group_ObjectEntity reads the directory, the links and the setup tables only (not the inventory); it comes early because Group_Inventory and Group_Flag carry its two entity labels.
+Group_ObjectEntity: (ObjectKey); (Entity)
+Group_Inventory: (GroupKey); (GroupId)
+Group_Flag: (GroupKey)
+Group_UsedFor: (GroupKey)
+Group_ActionAll: (ObjectKey)
+Group_Guest: (GroupKey, GroupName); (GuestKey)
+Group_GuestSummary: (GuestKey)
+Group_Owner
+Group_OwnerSummary: (OwnerKey)
+Group_Ownership: (PersonKey); (ObjectKey)
+Group_Counter
+# Group_ObjectEntity reads every group on every read (more with CountNestedGroupMembers=1), and a lookup of one group costs the same; tests\Bench-Entity.ps1 measures it on an invented store.
+# The pack status, status and verdict views are read by the side rail of every dashboard page, so they are kept tables, one cursor each (the same rule as the licences pack). They read the kept tables above, so they come last, in this order (Group_Status reads Group_PackStatus, Group_Verdict reads Group_Status). The data age they carry is the age at the build, which the runner refreshes after every pass.
+Group_PackStatus
+Group_Status
+Group_Verdict

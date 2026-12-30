@@ -1,0 +1,2652 @@
+{
+  "id": null,
+  "uid": "mggp_identity_privileged",
+  "title": "Identity: Privileged accounts",
+  "description": "Who holds a privileged role, and how strong is their method",
+  "tags": [
+    "mgg",
+    "mgg-generated"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "2000-01-01T00:00:00.000Z",
+    "to": "2100-01-01T00:00:00.000Z"
+  },
+  "timepicker": {
+    "hidden": true
+  },
+  "timezone": "utc",
+  "links": [],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "selected": true,
+          "text": "MGG",
+          "value": "mgg"
+        }
+      },
+      {
+        "type": "query",
+        "name": "department",
+        "label": "Department",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"Department\" AS __value, COALESCE(\"Department\", \"Department\") AS __text FROM \"Identity_TierCount\" WHERE \"Department\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"Department\" AS __value, COALESCE(\"Department\", \"Department\") AS __text FROM \"Identity_TierCount\" WHERE \"Department\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "sourcedomain",
+        "label": "Source domain",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"SourceDomain\" AS __value, COALESCE(\"SourceDomain\", \"SourceDomain\") AS __text FROM \"Identity_Guest\" WHERE \"SourceDomain\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"SourceDomain\" AS __value, COALESCE(\"SourceDomain\", \"SourceDomain\") AS __text FROM \"Identity_Guest\" WHERE \"SourceDomain\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "usertype",
+        "label": "Account type",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"UserType\" AS __value, COALESCE(\"UserType\", \"UserType\") AS __text FROM \"Identity_User\" WHERE \"UserType\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"UserType\" AS __value, COALESCE(\"UserType\", \"UserType\") AS __text FROM \"Identity_User\" WHERE \"UserType\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "entitygroup",
+        "label": "Entity group",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"EntityGroupLabel\" AS __value, COALESCE(\"EntityGroupLabel\", \"EntityGroupLabel\") AS __text FROM \"Identity_ObjectEntity\" WHERE \"EntityGroupLabel\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"EntityGroupLabel\" AS __value, COALESCE(\"EntityGroupLabel\", \"EntityGroupLabel\") AS __text FROM \"Identity_ObjectEntity\" WHERE \"EntityGroupLabel\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "entity",
+        "label": "Entity",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"EntityLabel\" AS __value, COALESCE(\"EntityLabel\", \"EntityLabel\") AS __text FROM \"Identity_ObjectEntity\" WHERE \"EntityLabel\" IS NOT NULL AND ('*' IN (${entitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${entitygroup:sqlstring})) ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"EntityLabel\" AS __value, COALESCE(\"EntityLabel\", \"EntityLabel\") AS __text FROM \"Identity_ObjectEntity\" WHERE \"EntityLabel\" IS NOT NULL AND ('*' IN (${entitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${entitygroup:sqlstring})) ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "person",
+        "label": "Person",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"UserId\" AS __value, COALESCE(\"UserPrincipalName\", \"UserId\") AS __text FROM \"Identity_User\" WHERE \"UserId\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"UserId\" AS __value, COALESCE(\"UserPrincipalName\", \"UserId\") AS __text FROM \"Identity_User\" WHERE \"UserId\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasisstate1",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT CASE \"State\" WHEN 'good' THEN '🟢 ' WHEN 'warn' THEN '🟡 ' WHEN 'crit' THEN '🔴 ' WHEN 'neutral' THEN '🔵 ' END FROM \"Identity_Status\" WHERE \"Topic\" = 'privileged'), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT CASE \"State\" WHEN 'good' THEN '🟢 ' WHEN 'warn' THEN '🟡 ' WHEN 'crit' THEN '🔴 ' WHEN 'neutral' THEN '🔵 ' END FROM \"Identity_Status\" WHERE \"Topic\" = 'privileged'), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasis2",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-report-active-users' AND NOT (\"Collected\" = 'complete')) THEN ' · partly collected' END, '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-report-active-users' AND NOT (\"Collected\" = 'complete')) THEN ' · partly collected' END, '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "table",
+      "title": "",
+      "description": "[rail] the pages of the pack; the colour and the sentence come from the status view",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 34,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH p(Ord, Name, Topic, Uid, Hint) AS (VALUES (1, 'Overview', 'overview', 'mggp_identity_overview', NULL), (2, 'Action list', 'actions', 'mggp_identity_actions', NULL), (3, 'Sign-in strength', 'strength', 'mggp_identity_strength', NULL), (4, 'No protection', 'no-protection', 'mggp_identity_no-protection', NULL), (5, 'Weak methods', NULL, 'mggp_identity_weak-methods', 'Phone, and one method only'), (6, 'Privileged accounts', 'privileged', 'mggp_identity_privileged', NULL), (7, 'Roles', NULL, 'mggp_identity_roles', 'Who holds which role'), (8, 'Methods', 'methods', 'mggp_identity_methods', NULL), (9, 'Guests', 'guests', 'mggp_identity_guests', NULL), (10, 'Guest domains', 'guest-domains', 'mggp_identity_guest-domains', NULL), (11, 'Use by workload', 'use', 'mggp_identity_use', NULL), (12, 'Changes', 'changes', 'mggp_identity_changes', NULL), (13, 'Entities', NULL, 'mggp_identity_entities', 'The entity of each account'), (14, 'Indicators', NULL, 'mggp_identity_indicators', 'The rules and their settings'), (15, 'About', 'data-age', 'mggp_identity_data-age', NULL), (16, 'Export', NULL, 'mggp_identity_export', 'One row per account')), m(Uid, k) AS (VALUES ('mggp_identity_changes', 'Identity_CounterHistory.LoadedUtc')), r(k, a, b) AS (SELECT 'Identity_CounterHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Identity_CounterHistory\"), t(Uid, a, b) AS (SELECT m.Uid, MIN(r.a), MAX(r.b) FROM m JOIN r ON r.k = m.k GROUP BY m.Uid), d(Uid, a, b) AS (SELECT p.Uid, COALESCE(t.a, MIN(t.a) OVER ()), COALESCE(t.b, MAX(t.b) OVER ()) FROM p LEFT JOIN t ON t.Uid = p.Uid) SELECT COALESCE(CASE s.State WHEN 'good' THEN '🟢' WHEN 'warn' THEN '🟡' WHEN 'crit' THEN '🔴' WHEN 'neutral' THEN '🔵' END, ' ') AS \"Dot\", p.Name AS \"Page\", CASE WHEN length(COALESCE(s.Sentence, p.Hint)) > 70 THEN substr(COALESCE(s.Sentence, p.Hint), 1, 69) || '…' ELSE COALESCE(s.Sentence, p.Hint) END AS \"Sentence\", COALESCE(s.Sentence, p.Hint) AS \"Full\", p.Uid AS \"Uid\", CAST(strftime('%s', d.a) AS INTEGER) * 1000 AS \"FromMs\", CAST(strftime('%s', d.b) AS INTEGER) * 1000 AS \"ToMs\", CAST(CASE WHEN d.a IS NULL OR d.b IS NULL THEN '' ELSE '&from=' || (CAST(strftime('%s', d.a) AS INTEGER) * 1000) || '&to=' || (CAST(strftime('%s', d.b) AS INTEGER) * 1000) END AS TEXT) AS \"Range\" FROM p LEFT JOIN \"Identity_Status\" s ON s.Topic = p.Topic LEFT JOIN d ON d.Uid = p.Uid ORDER BY p.Ord",
+          "queryText": "WITH p(Ord, Name, Topic, Uid, Hint) AS (VALUES (1, 'Overview', 'overview', 'mggp_identity_overview', NULL), (2, 'Action list', 'actions', 'mggp_identity_actions', NULL), (3, 'Sign-in strength', 'strength', 'mggp_identity_strength', NULL), (4, 'No protection', 'no-protection', 'mggp_identity_no-protection', NULL), (5, 'Weak methods', NULL, 'mggp_identity_weak-methods', 'Phone, and one method only'), (6, 'Privileged accounts', 'privileged', 'mggp_identity_privileged', NULL), (7, 'Roles', NULL, 'mggp_identity_roles', 'Who holds which role'), (8, 'Methods', 'methods', 'mggp_identity_methods', NULL), (9, 'Guests', 'guests', 'mggp_identity_guests', NULL), (10, 'Guest domains', 'guest-domains', 'mggp_identity_guest-domains', NULL), (11, 'Use by workload', 'use', 'mggp_identity_use', NULL), (12, 'Changes', 'changes', 'mggp_identity_changes', NULL), (13, 'Entities', NULL, 'mggp_identity_entities', 'The entity of each account'), (14, 'Indicators', NULL, 'mggp_identity_indicators', 'The rules and their settings'), (15, 'About', 'data-age', 'mggp_identity_data-age', NULL), (16, 'Export', NULL, 'mggp_identity_export', 'One row per account')), m(Uid, k) AS (VALUES ('mggp_identity_changes', 'Identity_CounterHistory.LoadedUtc')), r(k, a, b) AS (SELECT 'Identity_CounterHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Identity_CounterHistory\"), t(Uid, a, b) AS (SELECT m.Uid, MIN(r.a), MAX(r.b) FROM m JOIN r ON r.k = m.k GROUP BY m.Uid), d(Uid, a, b) AS (SELECT p.Uid, COALESCE(t.a, MIN(t.a) OVER ()), COALESCE(t.b, MAX(t.b) OVER ()) FROM p LEFT JOIN t ON t.Uid = p.Uid) SELECT COALESCE(CASE s.State WHEN 'good' THEN '🟢' WHEN 'warn' THEN '🟡' WHEN 'crit' THEN '🔴' WHEN 'neutral' THEN '🔵' END, ' ') AS \"Dot\", p.Name AS \"Page\", CASE WHEN length(COALESCE(s.Sentence, p.Hint)) > 70 THEN substr(COALESCE(s.Sentence, p.Hint), 1, 69) || '…' ELSE COALESCE(s.Sentence, p.Hint) END AS \"Sentence\", COALESCE(s.Sentence, p.Hint) AS \"Full\", p.Uid AS \"Uid\", CAST(strftime('%s', d.a) AS INTEGER) * 1000 AS \"FromMs\", CAST(strftime('%s', d.b) AS INTEGER) * 1000 AS \"ToMs\", CAST(CASE WHEN d.a IS NULL OR d.b IS NULL THEN '' ELSE '&from=' || (CAST(strftime('%s', d.a) AS INTEGER) * 1000) || '&to=' || (CAST(strftime('%s', d.b) AS INTEGER) * 1000) END AS TEXT) AS \"Range\" FROM p LEFT JOIN \"Identity_Status\" s ON s.Topic = p.Topic LEFT JOIN d ON d.Uid = p.Uid ORDER BY p.Ord",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dot"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": " "
+              },
+              {
+                "id": "custom.width",
+                "value": 50
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Page"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open the page",
+                    "url": "/d/${__data.fields.Uid}?orgId=1${__data.fields.Range:raw}&var-ds=${ds}&${department:queryparam}&${sourcedomain:queryparam}&${usertype:queryparam}&${entitygroup:queryparam}&${entity:queryparam}&${person:queryparam}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sentence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "noValue",
+                "value": " "
+              },
+              {
+                "id": "custom.inspect",
+                "value": true
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true,
+                  "tooltip": {
+                    "field": "Full"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Full"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uid"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FromMs"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ToMs"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Range"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "noValue",
+                "value": ""
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "lg",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 1
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[head]",
+      "transparent": true,
+      "gridPos": {
+        "h": 3,
+        "w": 18,
+        "x": 6,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Identity** &nbsp; Privileged accounts\n\nWho holds a privileged role, and how strong is their method"
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "[head] The oldest last-complete END time among the feeds this page reads that have loaded (the list is derived from the views its queries read, never typed in the definition), the newest, the feed that sets the oldest, and on a line of its own the feeds that never loaded. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 18,
+        "x": 6,
+        "y": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('exo-mailbox-statistics'),('exo-mailboxes'),('graph-directory-role-assignments'),('graph-groups'),('graph-licenses'),('graph-report-active-users'),('graph-report-mailbox-usage'),('graph-report-teams-user-activity'),('graph-user-auth-methods'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN \"Feed_DataFreshness\" ff ON ff.Feed = x.Feed), g AS (SELECT Feed, E, CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END AS nl, SUM(CASE WHEN typeof(L) = 'null' THEN length(Feed) + 2 ELSE 0 END) OVER (ORDER BY Feed) AS cum, SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) OVER (ORDER BY Feed) AS rn FROM f) SELECT CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MIN(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MAX(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE substr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), instr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), '|') + 1) END AS \"Oldest source\", CASE WHEN SUM(nl) = 0 THEN 'none' ELSE group_concat(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN Feed END, ', ') || CASE WHEN SUM(nl) > SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END) THEN ' and ' || (SUM(nl) - SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END)) || ' more' ELSE '' END END AS \"Not loaded yet\" FROM g",
+          "queryText": "WITH x(Feed) AS (VALUES ('exo-mailbox-statistics'),('exo-mailboxes'),('graph-directory-role-assignments'),('graph-groups'),('graph-licenses'),('graph-report-active-users'),('graph-report-mailbox-usage'),('graph-report-teams-user-activity'),('graph-user-auth-methods'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN \"Feed_DataFreshness\" ff ON ff.Feed = x.Feed), g AS (SELECT Feed, E, CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END AS nl, SUM(CASE WHEN typeof(L) = 'null' THEN length(Feed) + 2 ELSE 0 END) OVER (ORDER BY Feed) AS cum, SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) OVER (ORDER BY Feed) AS rn FROM f) SELECT CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MIN(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MAX(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE substr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), instr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), '|') + 1) END AS \"Oldest source\", CASE WHEN SUM(nl) = 0 THEN 'none' ELSE group_concat(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN Feed END, ', ') || CASE WHEN SUM(nl) > SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END) THEN ' and ' || (SUM(nl) - SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END)) || ' more' ELSE '' END END AS \"Not loaded yet\" FROM g",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14,
+          "titleSize": 12
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[signals] fixed line of every page that lists findings or reclaim candidates",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 7
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Signals, not proof."
+      },
+      "id": 4
+    },
+    {
+      "type": "table",
+      "title": "",
+      "description": "[IPA.0] Source: Identity_Status",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"State\", \"Sentence\" FROM \"Identity_Status\" WHERE \"Topic\" = 'privileged'",
+          "queryText": "SELECT \"State\", \"Sentence\" FROM \"Identity_Status\" WHERE \"Topic\" = 'privileged'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": " "
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "good": {
+                        "text": "●",
+                        "color": "#0aac23",
+                        "index": 0
+                      },
+                      "warn": {
+                        "text": "●",
+                        "color": "#fbb315",
+                        "index": 1
+                      },
+                      "crit": {
+                        "text": "●",
+                        "color": "#dc3c3d",
+                        "index": 2
+                      },
+                      "neutral": {
+                        "text": "●",
+                        "color": "#2370cd",
+                        "index": 3
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "-",
+                        "color": "#a3a3a3",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 50
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sentence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "md",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 5
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[IPA.0n]",
+      "transparent": true,
+      "gridPos": {
+        "h": 4,
+        "w": 18,
+        "x": 6,
+        "y": 11
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Accounts that hold a directory role, directly or through a group that holds the role, with the strength of their strongest method. Privileged is the role definition's own flag. Only active assignments are collected: eligible ones are not. A disabled account that still holds a role is listed and is never priority one."
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IPA.1] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 6,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Enabled accounts that hold a privileged role' AS \"Note\"",
+          "queryText": "SELECT 'Enabled accounts that hold a privileged role' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Privileged accounts, enabled",
+      "description": "[IPA.1] Source: Identity_Privileged",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 6,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), COUNT(*)) AS \"Value\" FROM \"Identity_Privileged\" WHERE \"IsPrivileged\" = 1 AND \"Enabled\" = 1",
+          "queryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), COUNT(*)) AS \"Value\" FROM \"Identity_Privileged\" WHERE \"IsPrivileged\" = 1 AND \"Enabled\" = 1",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IPA.2] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 15,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Enabled, privileged, not phishing-resistant or not read' AS \"Note\"",
+          "queryText": "SELECT 'Enabled, privileged, not phishing-resistant or not read' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasisstate1}Below the strongest tier",
+      "description": "[IPA.2] Source: Identity_Privileged, Mgg_RuleState; the circle before the title is the state of topic 'privileged' in the status view",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 15,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH st AS (SELECT Sentence FROM \"Identity_Status\" WHERE \"Topic\" = 'privileged') SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Mgg_RuleState\" WHERE \"Pack\" = 'identity' AND \"Rule\" = 'PRIV-WEAK' AND \"State\" <> 'Not collected') THEN 'not evaluated' ELSE COALESCE(COUNT(*), (SELECT Sentence FROM st)) END) AS \"Value\" FROM \"Identity_Privileged\" WHERE \"Priority1\" = 1",
+          "queryText": "WITH st AS (SELECT Sentence FROM \"Identity_Status\" WHERE \"Topic\" = 'privileged') SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Mgg_RuleState\" WHERE \"Pack\" = 'identity' AND \"Rule\" = 'PRIV-WEAK' AND \"State\" <> 'Not collected') THEN 'not evaluated' ELSE COALESCE(COUNT(*), (SELECT Sentence FROM st)) END) AS \"Value\" FROM \"Identity_Privileged\" WHERE \"Priority1\" = 1",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 10
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IPA.3] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 6,
+        "y": 19
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Part of the privileged accounts' AS \"Note\"",
+          "queryText": "SELECT 'Part of the privileged accounts' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 11
+    },
+    {
+      "type": "stat",
+      "title": "Methods not read yet",
+      "description": "[IPA.3] Source: Identity_Privileged",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 6,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), COUNT(*)) AS \"Value\" FROM \"Identity_Privileged\" WHERE \"IsPrivileged\" = 1 AND \"Enabled\" = 1 AND \"TierRank\" = 5",
+          "queryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), COUNT(*)) AS \"Value\" FROM \"Identity_Privileged\" WHERE \"IsPrivileged\" = 1 AND \"Enabled\" = 1 AND \"TierRank\" = 5",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 12
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IPA.4] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 15,
+        "y": 19
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Kept on purpose or forgotten: the page does not say which' AS \"Note\"",
+          "queryText": "SELECT 'Kept on purpose or forgotten: the page does not say which' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 13
+    },
+    {
+      "type": "stat",
+      "title": "Disabled, still hold a role",
+      "description": "[IPA.4] Source: Identity_Privileged",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 15,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), COUNT(*)) AS \"Value\" FROM \"Identity_Privileged\" WHERE \"Enabled\" = 0",
+          "queryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), COUNT(*)) AS \"Value\" FROM \"Identity_Privileged\" WHERE \"Enabled\" = 0",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 14
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IPA.9] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 9,
+        "x": 6,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Enabled privileged accounts whose sign-in methods were not read: the rule on weak methods leaves them out' AS \"Note\"",
+          "queryText": "SELECT 'Enabled privileged accounts whose sign-in methods were not read: the rule on weak methods leaves them out' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 15
+    },
+    {
+      "type": "stat",
+      "title": "Privileged accounts no rule judges, methods not read",
+      "description": "[IPA.9] Source: Identity_Counter",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 6,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), MAX(\"PrivilegedNotRead\")) AS \"Value\" FROM \"Identity_Counter\"",
+          "queryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), MAX(\"PrivilegedNotRead\")) AS \"Value\" FROM \"Identity_Counter\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 16
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[IPA.9n]",
+      "transparent": true,
+      "gridPos": {
+        "h": 4,
+        "w": 9,
+        "x": 15,
+        "y": 23
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "An account whose sign-in methods were not read is not a finding: nobody knows how strong its method is. It is counted here so that it is not mistaken for a safe account."
+      },
+      "id": 17
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IPA.5] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 9,
+        "x": 6,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Enabled accounts that hold a privileged role.' AS \"Note\"",
+          "queryText": "SELECT 'Enabled accounts that hold a privileged role.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 18
+    },
+    {
+      "type": "barchart",
+      "title": "Privileged accounts, by strongest method",
+      "description": "[IPA.5] Source: Identity_Privileged",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 6,
+        "y": 30
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"Tier\" AS \"Tier\", COUNT(*) AS \"Accounts\" FROM \"Identity_Privileged\" WHERE \"IsPrivileged\" = 1 AND \"Enabled\" = 1 AND COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) IS NULL GROUP BY \"Tier\" ORDER BY \"Accounts\" DESC, \"Tier\" ASC",
+          "queryText": "SELECT \"Tier\" AS \"Tier\", COUNT(*) AS \"Accounts\" FROM \"Identity_Privileged\" WHERE \"IsPrivileged\" = 1 AND \"Enabled\" = 1 AND COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) IS NULL GROUP BY \"Tier\" ORDER BY \"Accounts\" DESC, \"Tier\" ASC",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "nothing to show",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2370cd"
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 1,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tier"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Tier",
+        "showValue": "auto",
+        "stacking": "none",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "xTickLabelRotation": 0,
+        "fullHighlight": false,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 19
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IPA.5] words of the basis of the chart above",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 6,
+        "y": 38
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT (SELECT CASE WHEN t IS NULL OR instr(t, '. ') = 0 THEN t ELSE substr(t, 1, instr(t, '. ')) || ' (and ' || ((length(t) - length(replace(t, '. ', ''))) / 2) || ' more: all in the info mark)' END FROM (SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) AS t)) AS \"Unit\"",
+          "queryText": "SELECT (SELECT CASE WHEN t IS NULL OR instr(t, '. ') = 0 THEN t ELSE substr(t, 1, instr(t, '. ')) || ' (and ' || ((length(t) - length(replace(t, '. ', ''))) / 2) || ' more: all in the info mark)' END FROM (SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) AS t)) AS \"Unit\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 20
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IPA.6] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 9,
+        "x": 15,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Enabled accounts that hold a privileged role: one bar per number of such roles.' AS \"Note\"",
+          "queryText": "SELECT 'Enabled accounts that hold a privileged role: one bar per number of such roles.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 21
+    },
+    {
+      "type": "barchart",
+      "title": "Privileged accounts, by number of privileged roles",
+      "description": "[IPA.6] Source: Identity_Privileged",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 15,
+        "y": 30
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"PrivRoleCount\" AS \"PrivRoleCount\", COUNT(*) AS \"Accounts\" FROM \"Identity_Privileged\" WHERE \"IsPrivileged\" = 1 AND \"Enabled\" = 1 AND COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) IS NULL GROUP BY \"PrivRoleCount\" ORDER BY \"Accounts\" DESC, \"PrivRoleCount\" ASC",
+          "queryText": "SELECT \"PrivRoleCount\" AS \"PrivRoleCount\", COUNT(*) AS \"Accounts\" FROM \"Identity_Privileged\" WHERE \"IsPrivileged\" = 1 AND \"Enabled\" = 1 AND COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) IS NULL GROUP BY \"PrivRoleCount\" ORDER BY \"Accounts\" DESC, \"PrivRoleCount\" ASC",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "nothing to show",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2370cd"
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 1,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PrivRoleCount"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "PrivRoleCount",
+        "showValue": "auto",
+        "stacking": "none",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "xTickLabelRotation": 0,
+        "fullHighlight": false,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 22
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IPA.6] words of the basis of the chart above",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 15,
+        "y": 38
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT (SELECT CASE WHEN t IS NULL OR instr(t, '. ') = 0 THEN t ELSE substr(t, 1, instr(t, '. ')) || ' (and ' || ((length(t) - length(replace(t, '. ', ''))) / 2) || ' more: all in the info mark)' END FROM (SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) AS t)) AS \"Unit\"",
+          "queryText": "SELECT (SELECT CASE WHEN t IS NULL OR instr(t, '. ') = 0 THEN t ELSE substr(t, 1, instr(t, '. ')) || ' (and ' || ((length(t) - length(replace(t, '. ', ''))) / 2) || ' more: all in the info mark)' END FROM (SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) AS t)) AS \"Unit\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 23
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IPA.7] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 18,
+        "x": 6,
+        "y": 39
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'One row per account that holds a privileged role. The weakest method comes first; not read comes before none. Open an account for its file.' AS \"Note\"",
+          "queryText": "SELECT 'One row per account that holds a privileged role. The weakest method comes first; not read comes before none. Open an account for its file.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 24
+    },
+    {
+      "type": "table",
+      "title": "Enabled privileged accounts, weakest first${mggbasis2}",
+      "description": "[IPA.7] Source: Identity_Privileged",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 18,
+        "x": 6,
+        "y": 40
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"DisplayName\" AS \"Account\", \"UserPrincipalName\" AS \"User name\", \"Department\" AS \"Department\", \"RoleNames\" AS \"Roles\", \"PrivRoleCount\" AS \"Privileged roles\", \"Tier\" AS \"Strongest method\", \"MethodCount\" AS \"Methods that count\", \"FlagCount\" AS \"Findings\", \"UserId\" AS \"Drill key\" FROM \"Identity_Privileged\" WHERE \"IsPrivileged\" = 1 AND \"Enabled\" = 1 AND COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-report-mailbox-usage' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) IS NULL ORDER BY \"TierRank\" DESC, \"DisplayName\" ASC, \"DisplayName\" ASC LIMIT 50",
+          "queryText": "SELECT \"DisplayName\" AS \"Account\", \"UserPrincipalName\" AS \"User name\", \"Department\" AS \"Department\", \"RoleNames\" AS \"Roles\", \"PrivRoleCount\" AS \"Privileged roles\", \"Tier\" AS \"Strongest method\", \"MethodCount\" AS \"Methods that count\", \"FlagCount\" AS \"Findings\", \"UserId\" AS \"Drill key\" FROM \"Identity_Privileged\" WHERE \"IsPrivileged\" = 1 AND \"Enabled\" = 1 AND COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-report-mailbox-usage' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) IS NULL ORDER BY \"TierRank\" DESC, \"DisplayName\" ASC, \"DisplayName\" ASC LIMIT 50",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no rows",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Account"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Person file",
+                    "url": "/d/mggp_identity_person-file?orgId=1&${__url_time_range}&var-ds=${ds}&var-person=${__data.fields[\"Drill key\"]}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Drill key"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 25
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 54
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-report-mailbox-usage' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) || CASE WHEN CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 12 THEN M || ' ' || 'rows in all, scroll for the rest' END IS NULL THEN '' ELSE ' | ' END, '') || COALESCE(CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 12 THEN M || ' ' || 'rows in all, scroll for the rest' END, '') AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Identity_Privileged\" WHERE \"IsPrivileged\" = 1 AND \"Enabled\" = 1) WHERE M > 12 OR COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-report-mailbox-usage' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) IS NOT NULL",
+          "queryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-report-mailbox-usage' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) || CASE WHEN CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 12 THEN M || ' ' || 'rows in all, scroll for the rest' END IS NULL THEN '' ELSE ' | ' END, '') || COALESCE(CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 12 THEN M || ' ' || 'rows in all, scroll for the rest' END, '') AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Identity_Privileged\" WHERE \"IsPrivileged\" = 1 AND \"Enabled\" = 1) WHERE M > 12 OR COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-report-mailbox-usage' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Method' AND \"Feed\" = 'graph-user-auth-methods' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) IS NOT NULL",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 26
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IPA.8] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 18,
+        "x": 6,
+        "y": 56
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'One row per disabled account. A disabled account is not a finding by itself.' AS \"Note\"",
+          "queryText": "SELECT 'One row per disabled account. A disabled account is not a finding by itself.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 27
+    },
+    {
+      "type": "table",
+      "title": "Disabled accounts that still hold a role",
+      "description": "[IPA.8] Source: Identity_Privileged",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 18,
+        "x": 6,
+        "y": 57
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"DisplayName\" AS \"Account\", \"UserPrincipalName\" AS \"User name\", \"Department\" AS \"Department\", \"RoleNames\" AS \"Roles\", \"RoleCount\" AS \"Role count\", \"Tier\" AS \"Strongest method\", \"UserId\" AS \"Drill key\" FROM \"Identity_Privileged\" WHERE \"Enabled\" = 0 AND COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) IS NULL ORDER BY \"DisplayName\" ASC, \"DisplayName\" ASC LIMIT 50",
+          "queryText": "SELECT \"DisplayName\" AS \"Account\", \"UserPrincipalName\" AS \"User name\", \"Department\" AS \"Department\", \"RoleNames\" AS \"Roles\", \"RoleCount\" AS \"Role count\", \"Tier\" AS \"Strongest method\", \"UserId\" AS \"Drill key\" FROM \"Identity_Privileged\" WHERE \"Enabled\" = 0 AND COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) IS NULL ORDER BY \"DisplayName\" ASC, \"DisplayName\" ASC LIMIT 50",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no rows",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Account"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Person file",
+                    "url": "/d/mggp_identity_person-file?orgId=1&${__url_time_range}&var-ds=${ds}&var-person=${__data.fields[\"Drill key\"]}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Drill key"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 28
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 61
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) || CASE WHEN CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 1 THEN M || ' ' || 'rows in all, scroll for the rest' END IS NULL THEN '' ELSE ' | ' END, '') || COALESCE(CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 1 THEN M || ' ' || 'rows in all, scroll for the rest' END, '') AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Identity_Privileged\" WHERE \"Enabled\" = 0) WHERE M > 1 OR COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) IS NOT NULL",
+          "queryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) || CASE WHEN CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 1 THEN M || ' ' || 'rows in all, scroll for the rest' END IS NULL THEN '' ELSE ' | ' END, '') || COALESCE(CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 1 THEN M || ' ' || 'rows in all, scroll for the rest' END, '') AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Identity_Privileged\" WHERE \"Enabled\" = 0) WHERE M > 1 OR COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-directory-role-assignments' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-groups' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))) IS NOT NULL",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 29
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 63
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting"
+      },
+      "id": 30
+    }
+  ]
+}

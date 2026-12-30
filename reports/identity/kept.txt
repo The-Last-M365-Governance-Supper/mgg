@@ -1,0 +1,27 @@
+# Views of this pack kept as tables (docs\reports.md, "Kept results"), in build order: a kept view may read the ones above it.
+# Format: <ViewName>: (ColA, ColB); (ColC)   each parenthesis is an index; indexes are optional.
+# Identity_Action, Identity_Counter and Identity_User (read by most of the others) are slow at large size, so the Overview panels were slow.
+# Identity_User, Identity_Guest, Identity_NoUse and the other views over it are cheap once Identity_User is a table, so only these are kept.
+# Identity_ObjectEntity reads the directory users and the setup tables only; it comes first because the views below carry its two entity labels.
+Identity_ObjectEntity: (ObjectKey); (Entity)
+Identity_Method: (UserId)
+Identity_Role: (UserId)
+Identity_Tier
+Identity_Activity: (DirectoryId); (ObjectKey)
+Identity_User: (UserKey); (UserPrincipalName NOCASE); (UserId)
+# Identity_Guest and Identity_ActivityStatus (the guests with their use, and the usage report match) were live views over the kept tables above and counted the report tables on every read.
+Identity_Guest: (UserKey); (UserId)
+Identity_ActivityStatus
+Identity_ActionAll: (ObjectKey)
+Identity_Counter
+Identity_GuestDomain
+Identity_TierPair
+Identity_TierChange
+Identity_TierMatrix
+Identity_UserChange
+Identity_CounterHistory
+# Identity_ObjectEntity: one pass over all users, kept so that Mgg_ObjectEntity can be filtered by key and by entity cheaply.
+# The pack status, status and verdict views are read by the side rail of every dashboard page, so they are kept tables, one cursor each (the same rule as the licences pack). They read the kept tables above, so they come last, in this order (Identity_Status reads Identity_PackStatus, Identity_Verdict reads Identity_Status). The data age they carry is the age at the build, which the runner refreshes after every pass.
+Identity_PackStatus
+Identity_Status
+Identity_Verdict

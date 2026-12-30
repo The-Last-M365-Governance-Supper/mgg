@@ -1,0 +1,2781 @@
+{
+ "__requires": [
+  {
+   "type": "grafana",
+   "id": "grafana",
+   "name": "Grafana",
+   "version": "11.0.0"
+  },
+  {
+   "type": "datasource",
+   "id": "frser-sqlite-datasource",
+   "name": "SQLite",
+   "version": "4.1.0"
+  },
+  {
+   "type": "panel",
+   "id": "bargauge",
+   "name": "Bar gauge",
+   "version": ""
+  },
+  {
+   "type": "panel",
+   "id": "stat",
+   "name": "Stat",
+   "version": ""
+  },
+  {
+   "type": "panel",
+   "id": "table",
+   "name": "Table",
+   "version": ""
+  },
+  {
+   "type": "panel",
+   "id": "text",
+   "name": "Text",
+   "version": ""
+  }
+ ],
+ "uid": "mgg-lic-failures",
+ "title": "6 Failures",
+ "description": "Which assignments did not work, and why?",
+ "tags": [
+  "mgg",
+  "mgg-licences"
+ ],
+ "editable": true,
+ "graphTooltip": 0,
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "",
+ "time": {
+  "from": "now-30d",
+  "to": "now"
+ },
+ "timepicker": {
+  "hidden": false
+ },
+ "timezone": "utc",
+ "links": [
+  {
+   "type": "dashboards",
+   "title": "Licence pages",
+   "tags": [
+    "mgg-licences"
+   ],
+   "asDropdown": false,
+   "includeVars": true,
+   "keepTime": true,
+   "icon": "external link",
+   "tooltip": "",
+   "url": "",
+   "targetBlank": false
+  }
+ ],
+ "annotations": {
+  "list": []
+ },
+ "templating": {
+  "list": [
+   {
+    "type": "datasource",
+    "name": "ds",
+    "label": "Data source",
+    "query": "frser-sqlite-datasource",
+    "refresh": 1,
+    "regex": "",
+    "hide": 0,
+    "current": {}
+   },
+   {
+    "type": "query",
+    "name": "licence_class",
+    "label": "Licence class",
+    "datasource": {
+     "type": "frser-sqlite-datasource",
+     "uid": "${ds}"
+    },
+    "query": "SELECT DISTINCT Class FROM Licence_Class ORDER BY Class",
+    "definition": "SELECT DISTINCT Class FROM Licence_Class ORDER BY Class",
+    "multi": true,
+    "includeAll": true,
+    "refresh": 1,
+    "sort": 0,
+    "regex": "",
+    "hide": 0,
+    "current": {
+     "text": [
+      "Paid"
+     ],
+     "value": [
+      "Paid"
+     ]
+    },
+    "options": []
+   },
+   {
+    "type": "query",
+    "name": "licence",
+    "label": "Licence",
+    "datasource": {
+     "type": "frser-sqlite-datasource",
+     "uid": "${ds}"
+    },
+    "query": "SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber",
+    "definition": "SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber",
+    "multi": true,
+    "includeAll": true,
+    "refresh": 1,
+    "sort": 0,
+    "regex": "",
+    "hide": 0,
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "options": []
+   },
+   {
+    "type": "query",
+    "name": "error",
+    "label": "Error type",
+    "datasource": {
+     "type": "frser-sqlite-datasource",
+     "uid": "${ds}"
+    },
+    "query": "SELECT DISTINCT Error FROM Licence_AssignmentError ORDER BY Error",
+    "definition": "SELECT DISTINCT Error FROM Licence_AssignmentError ORDER BY Error",
+    "multi": true,
+    "includeAll": true,
+    "refresh": 1,
+    "sort": 0,
+    "regex": "",
+    "hide": 0,
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "options": []
+   }
+  ]
+ },
+ "panels": [
+  {
+   "type": "text",
+   "title": "",
+   "transparent": true,
+   "gridPos": {
+    "h": 5,
+    "w": 24,
+    "x": 0,
+    "y": 0
+   },
+   "options": {
+    "mode": "markdown",
+    "content": "**Failures** &nbsp; Which assignments did not work, and why?",
+    "code": {
+     "language": "plaintext",
+     "showLineNumbers": false,
+     "showMiniMap": false
+    }
+   },
+   "id": 1
+  },
+  {
+   "type": "stat",
+   "title": "Assignments in error",
+   "description": "Assignments whose Error is set and is not None (Licence_AssignmentError). Red when above 0.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 3,
+    "w": 8,
+    "x": 0,
+    "y": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Assignments in error\" = 0 THEN 'Partly collected' ELSE q.\"Assignments in error\" END AS \"Assignments in error\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"Assignments in error\" FROM Licence_AssignmentError WHERE (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) AND Error IN (${error:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Error FROM Licence_AssignmentError ORDER BY Error) WHERE \"Error\" IN (${error:sqlstring})) AND EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Assignments in error\" = 0 THEN 'Partly collected' ELSE q.\"Assignments in error\" END AS \"Assignments in error\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"Assignments in error\" FROM Licence_AssignmentError WHERE (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) AND Error IN (${error:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Error FROM Licence_AssignmentError ORDER BY Error) WHERE \"Error\" IN (${error:sqlstring})) AND EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 1
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true
+   },
+   "id": 2
+  },
+  {
+   "type": "stat",
+   "title": "Licences affected",
+   "description": "Distinct licences with an assignment in error.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 3,
+    "w": 8,
+    "x": 8,
+    "y": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Licences affected\" = 0 THEN 'Partly collected' ELSE q.\"Licences affected\" END AS \"Licences affected\" FROM (SELECT * FROM (SELECT COUNT(DISTINCT SkuId) AS \"Licences affected\" FROM Licence_AssignmentError WHERE (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) AND Error IN (${error:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Error FROM Licence_AssignmentError ORDER BY Error) WHERE \"Error\" IN (${error:sqlstring})) AND EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Licences affected\" = 0 THEN 'Partly collected' ELSE q.\"Licences affected\" END AS \"Licences affected\" FROM (SELECT * FROM (SELECT COUNT(DISTINCT SkuId) AS \"Licences affected\" FROM Licence_AssignmentError WHERE (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) AND Error IN (${error:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Error FROM Licence_AssignmentError ORDER BY Error) WHERE \"Error\" IN (${error:sqlstring})) AND EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 1
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true
+   },
+   "id": 3
+  },
+  {
+   "type": "stat",
+   "title": "Groups in error",
+   "description": "Distinct groups that assigned a licence that failed.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 3,
+    "w": 8,
+    "x": 16,
+    "y": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Groups in error\" = 0 THEN 'Partly collected' ELSE q.\"Groups in error\" END AS \"Groups in error\" FROM (SELECT * FROM (SELECT COUNT(DISTINCT AssignedByGroupId) AS \"Groups in error\" FROM Licence_AssignmentError WHERE (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) AND Error IN (${error:sqlstring}) AND AssignedByGroupId IS NOT NULL AND AssignedByGroupId <> '') WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Error FROM Licence_AssignmentError ORDER BY Error) WHERE \"Error\" IN (${error:sqlstring})) AND EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Groups in error\" = 0 THEN 'Partly collected' ELSE q.\"Groups in error\" END AS \"Groups in error\" FROM (SELECT * FROM (SELECT COUNT(DISTINCT AssignedByGroupId) AS \"Groups in error\" FROM Licence_AssignmentError WHERE (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) AND Error IN (${error:sqlstring}) AND AssignedByGroupId IS NOT NULL AND AssignedByGroupId <> '') WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Error FROM Licence_AssignmentError ORDER BY Error) WHERE \"Error\" IN (${error:sqlstring})) AND EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 1
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true
+   },
+   "id": 4
+  },
+  {
+   "type": "stat",
+   "title": "Departments affected",
+   "description": "Distinct departments with a user whose assignment failed.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 3,
+    "w": 8,
+    "x": 0,
+    "y": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Departments affected\" = 0 THEN 'Partly collected' ELSE q.\"Departments affected\" END AS \"Departments affected\" FROM (SELECT * FROM (SELECT COUNT(DISTINCT COALESCE(NULLIF(Department, ''), '(none)')) AS \"Departments affected\" FROM Licence_AssignmentError WHERE (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) AND Error IN (${error:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Error FROM Licence_AssignmentError ORDER BY Error) WHERE \"Error\" IN (${error:sqlstring})) AND EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Departments affected\" = 0 THEN 'Partly collected' ELSE q.\"Departments affected\" END AS \"Departments affected\" FROM (SELECT * FROM (SELECT COUNT(DISTINCT COALESCE(NULLIF(Department, ''), '(none)')) AS \"Departments affected\" FROM Licence_AssignmentError WHERE (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) AND Error IN (${error:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Error FROM Licence_AssignmentError ORDER BY Error) WHERE \"Error\" IN (${error:sqlstring})) AND EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true
+   },
+   "id": 5
+  },
+  {
+   "type": "stat",
+   "title": "Not active, no error",
+   "description": "Assignments in a state other than Active that carry no error (Licence_AssignmentState): the licence is not working and nothing says why. Orange when above 0.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 3,
+    "w": 8,
+    "x": 8,
+    "y": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Not active, no error\" = 0 THEN 'Partly collected' ELSE q.\"Not active, no error\" END AS \"Not active, no error\" FROM (SELECT * FROM (SELECT COALESCE(SUM(NoError), 0) AS \"Not active, no error\" FROM Licence_AssignmentState WHERE State <> 'Active' AND (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL)) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentState', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Not active, no error\" = 0 THEN 'Partly collected' ELSE q.\"Not active, no error\" END AS \"Not active, no error\" FROM (SELECT * FROM (SELECT COALESCE(SUM(NoError), 0) AS \"Not active, no error\" FROM Licence_AssignmentState WHERE State <> 'Active' AND (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL)) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentState', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 1
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true
+   },
+   "id": 6
+  },
+  {
+   "type": "stat",
+   "title": "Data as of",
+   "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 8,
+    "x": 16,
+    "y": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-licenses'),('graph-licensing-groups'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+     "queryText": "WITH x(Feed) AS (VALUES ('graph-licenses'),('graph-licensing-groups'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "string",
+     "decimals": 0,
+     "noValue": "not loaded yet",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "not loaded yet",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "/.*/",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "vertical",
+    "textMode": "value_and_name",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true,
+    "text": {
+     "valueSize": 20,
+     "titleSize": 14
+    }
+   },
+   "id": 7
+  },
+  {
+   "type": "bargauge",
+   "title": "Errors by type",
+   "description": "Assignments in error by the error Microsoft reports.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 10,
+    "w": 8,
+    "x": 0,
+    "y": 11
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Error AS \"Error\", COUNT(*) AS \"Assignments\"\nFROM Licence_AssignmentError\nWHERE (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) AND Error IN (${error:sqlstring})\nGROUP BY Error\nORDER BY COUNT(*) DESC, Error\nLIMIT 15\n)\nSELECT * FROM r WHERE (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError')) = 0 OR ((SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError')) = 1 AND r.\"Assignments\" <> 0)\nUNION ALL\nSELECT 'No assignment errors reported', 0\nWHERE NOT EXISTS (SELECT 1 FROM r) AND (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError')) = 0 /* mgg-basis-guard */",
+     "queryText": "WITH r AS MATERIALIZED (\nSELECT Error AS \"Error\", COUNT(*) AS \"Assignments\"\nFROM Licence_AssignmentError\nWHERE (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) AND Error IN (${error:sqlstring})\nGROUP BY Error\nORDER BY COUNT(*) DESC, Error\nLIMIT 15\n)\nSELECT * FROM r WHERE (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError')) = 0 OR ((SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError')) = 1 AND r.\"Assignments\" <> 0)\nUNION ALL\nSELECT 'No assignment errors reported', 0\nWHERE NOT EXISTS (SELECT 1 FROM r) AND (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError')) = 0 /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "red"
+     },
+     "min": 0,
+     "unit": "locale",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "Not collected",
+         "color": "text"
+        }
+       }
+      }
+     ],
+     "noValue": "Not collected"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Error"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "PendingAcceptance": {
+            "text": "Invitation pending",
+            "index": 0
+           },
+           "HiddenMembership": {
+            "text": "Hidden membership",
+            "index": 1
+           },
+           "AzureADMyOrg": {
+            "text": "This organisation only",
+            "index": 2
+           },
+           "AzureADMultipleOrgs": {
+            "text": "Any organisation",
+            "index": 3
+           },
+           "AzureADandPersonalMicrosoftAccount": {
+            "text": "Any organisation and personal accounts",
+            "index": 4
+           },
+           "PersonalMicrosoftAccount": {
+            "text": "Personal accounts only",
+            "index": 5
+           },
+           "ManagedIdentity": {
+            "text": "Managed identity",
+            "index": 6
+           },
+           "AllPrincipals": {
+            "text": "All users",
+            "index": 7
+           },
+           "publicClient": {
+            "text": "Public client",
+            "index": 8
+           },
+           "ProcessingComplete": {
+            "text": "Processing complete",
+            "index": 9
+           },
+           "ActiveWithError": {
+            "text": "Active, with an error",
+            "index": 10
+           },
+           "CountViolation": {
+            "text": "Not enough licences (count violation)",
+            "index": 11
+           },
+           "ProhibitedInUsageLocationViolation": {
+            "text": "Not allowed in the usage location",
+            "index": 12
+           },
+           "MutuallyExclusiveViolation": {
+            "text": "Licences that exclude each other",
+            "index": 13
+           },
+           "DependencyViolation": {
+            "text": "A required licence is missing",
+            "index": 14
+           },
+           "UniquenessViolation": {
+            "text": "Duplicate assignment (uniqueness violation)",
+            "index": 15
+           },
+           "EquipmentMailbox": {
+            "text": "Equipment mailbox",
+            "index": 16
+           },
+           "RoomMailbox": {
+            "text": "Room mailbox",
+            "index": 17
+           },
+           "SharedMailbox": {
+            "text": "Shared mailbox",
+            "index": 18
+           },
+           "UserMailbox": {
+            "text": "User mailbox",
+            "index": 19
+           },
+           "SchedulingMailbox": {
+            "text": "Scheduling mailbox",
+            "index": 20
+           },
+           "serviceInterruption": {
+            "text": "Service interruption",
+            "index": 21
+           },
+           "serviceDegradation": {
+            "text": "Service degradation",
+            "index": 22
+           },
+           "restoringService": {
+            "text": "Restoring service",
+            "index": 23
+           },
+           "extendedRecovery": {
+            "text": "Extended recovery",
+            "index": 24
+           },
+           "serviceOperational": {
+            "text": "Operational",
+            "index": 25
+           },
+           "falsePositive": {
+            "text": "False positive",
+            "index": 26
+           },
+           "postIncidentReviewPublished": {
+            "text": "Post-incident review published",
+            "index": 27
+           },
+           "GROUP#0": {
+            "text": "Microsoft 365 group site",
+            "index": 28
+           },
+           "STS#3": {
+            "text": "Team site (no group)",
+            "index": 29
+           },
+           "STS#0": {
+            "text": "Team site (classic)",
+            "index": 30
+           },
+           "SITEPAGEPUBLISHING#0": {
+            "text": "Communication site",
+            "index": 31
+           },
+           "TEAMCHANNEL#0": {
+            "text": "Teams channel site",
+            "index": 32
+           },
+           "TEAMCHANNEL#1": {
+            "text": "Teams private channel site",
+            "index": 33
+           },
+           "OwnersGroup": {
+            "text": "Site owners group",
+            "index": 34
+           },
+           "UserPrincipalName": {
+            "text": "User principal name",
+            "index": 35
+           },
+           "microsoftAuthenticatorAuthenticationMethod": {
+            "text": "Microsoft Authenticator",
+            "index": 36
+           },
+           "fido2AuthenticationMethod": {
+            "text": "Security key (FIDO2)",
+            "index": 37
+           },
+           "windowsHelloForBusinessAuthenticationMethod": {
+            "text": "Windows Hello for Business",
+            "index": 38
+           },
+           "emailAuthenticationMethod": {
+            "text": "Email",
+            "index": 39
+           },
+           "phoneAuthenticationMethod": {
+            "text": "Phone (SMS or voice)",
+            "index": 40
+           },
+           "passwordAuthenticationMethod": {
+            "text": "Password",
+            "index": 41
+           },
+           "softwareOathAuthenticationMethod": {
+            "text": "Authenticator app code (OATH)",
+            "index": 42
+           },
+           "temporaryAccessPassAuthenticationMethod": {
+            "text": "Temporary access pass",
+            "index": 43
+           },
+           "hardwareOathAuthenticationMethod": {
+            "text": "Hardware token (OATH)",
+            "index": 44
+           },
+           "platformCredentialAuthenticationMethod": {
+            "text": "Platform credential",
+            "index": 45
+           },
+           "Group": {
+            "text": "Microsoft 365 group site",
+            "index": 46
+           },
+           "Communication Site": {
+            "text": "Communication site",
+            "index": 47
+           },
+           "Team Site": {
+            "text": "Team site (no group)",
+            "index": 48
+           },
+           "ExternalSharing": {
+            "text": "External sharing",
+            "index": 49
+           },
+           "GroupGone": {
+            "text": "Group deleted",
+            "index": 50
+           },
+           "OwnersGone": {
+            "text": "Owners gone",
+            "index": 51
+           },
+           "Label": {
+            "text": "Sensitivity label",
+            "index": 52
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "valueMode": "text",
+    "reduceOptions": {
+     "fields": "",
+     "values": true,
+     "calcs": [
+      "lastNotNull"
+     ],
+     "limit": 15
+    },
+    "namePlacement": "left",
+    "orientation": "horizontal",
+    "legend": {
+     "placement": "bottom",
+     "displayMode": "list",
+     "calcs": [],
+     "showLegend": false
+    },
+    "minVizWidth": 8,
+    "sizing": "auto",
+    "showUnfilled": true,
+    "maxVizHeight": 300,
+    "minVizHeight": 16,
+    "displayMode": "gradient"
+   },
+   "id": 8
+  },
+  {
+   "type": "table",
+   "title": "Errors by group and licence",
+   "description": "Groups and licences with at least one member in error (Licence_Group).",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 10,
+    "w": 16,
+    "x": 8,
+    "y": 13
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT GroupName AS \"Group\", COALESCE((SELECT pr.ProductName FROM (SELECT SkuPartNumber AS K, ProductName FROM Licence_Product) pr WHERE pr.K = SkuPartNumber), SkuPartNumber) AS \"Licence\", Members AS \"Members\", Licensed AS \"Licensed\", InError AS \"In error\",\n       LicenseProcessingState AS \"Processing state\"\nFROM Licence_Group\nWHERE InError > 0 AND SkuPartNumber IN (${licence:sqlstring})\nORDER BY InError DESC, GroupName\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No assignment errors reported', NULL, NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+     "queryText": "WITH r AS MATERIALIZED (\nSELECT GroupName AS \"Group\", COALESCE((SELECT pr.ProductName FROM (SELECT SkuPartNumber AS K, ProductName FROM Licence_Product) pr WHERE pr.K = SkuPartNumber), SkuPartNumber) AS \"Licence\", Members AS \"Members\", Licensed AS \"Licensed\", InError AS \"In error\",\n       LicenseProcessingState AS \"Processing state\"\nFROM Licence_Group\nWHERE InError > 0 AND SkuPartNumber IN (${licence:sqlstring})\nORDER BY InError DESC, GroupName\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No assignment errors reported', NULL, NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "-",
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "cellOptions": {
+       "type": "auto"
+      },
+      "minWidth": 60
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Group"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "custom.width",
+        "value": 260
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Licence"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "custom.width",
+        "value": 220
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Processing state"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "PendingAcceptance": {
+            "text": "Invitation pending",
+            "index": 0
+           },
+           "HiddenMembership": {
+            "text": "Hidden membership",
+            "index": 1
+           },
+           "AzureADMyOrg": {
+            "text": "This organisation only",
+            "index": 2
+           },
+           "AzureADMultipleOrgs": {
+            "text": "Any organisation",
+            "index": 3
+           },
+           "AzureADandPersonalMicrosoftAccount": {
+            "text": "Any organisation and personal accounts",
+            "index": 4
+           },
+           "PersonalMicrosoftAccount": {
+            "text": "Personal accounts only",
+            "index": 5
+           },
+           "ManagedIdentity": {
+            "text": "Managed identity",
+            "index": 6
+           },
+           "AllPrincipals": {
+            "text": "All users",
+            "index": 7
+           },
+           "publicClient": {
+            "text": "Public client",
+            "index": 8
+           },
+           "ProcessingComplete": {
+            "text": "Processing complete",
+            "index": 9
+           },
+           "ActiveWithError": {
+            "text": "Active, with an error",
+            "index": 10
+           },
+           "CountViolation": {
+            "text": "Not enough licences (count violation)",
+            "index": 11
+           },
+           "ProhibitedInUsageLocationViolation": {
+            "text": "Not allowed in the usage location",
+            "index": 12
+           },
+           "MutuallyExclusiveViolation": {
+            "text": "Licences that exclude each other",
+            "index": 13
+           },
+           "DependencyViolation": {
+            "text": "A required licence is missing",
+            "index": 14
+           },
+           "UniquenessViolation": {
+            "text": "Duplicate assignment (uniqueness violation)",
+            "index": 15
+           },
+           "EquipmentMailbox": {
+            "text": "Equipment mailbox",
+            "index": 16
+           },
+           "RoomMailbox": {
+            "text": "Room mailbox",
+            "index": 17
+           },
+           "SharedMailbox": {
+            "text": "Shared mailbox",
+            "index": 18
+           },
+           "UserMailbox": {
+            "text": "User mailbox",
+            "index": 19
+           },
+           "SchedulingMailbox": {
+            "text": "Scheduling mailbox",
+            "index": 20
+           },
+           "serviceInterruption": {
+            "text": "Service interruption",
+            "index": 21
+           },
+           "serviceDegradation": {
+            "text": "Service degradation",
+            "index": 22
+           },
+           "restoringService": {
+            "text": "Restoring service",
+            "index": 23
+           },
+           "extendedRecovery": {
+            "text": "Extended recovery",
+            "index": 24
+           },
+           "serviceOperational": {
+            "text": "Operational",
+            "index": 25
+           },
+           "falsePositive": {
+            "text": "False positive",
+            "index": 26
+           },
+           "postIncidentReviewPublished": {
+            "text": "Post-incident review published",
+            "index": 27
+           },
+           "GROUP#0": {
+            "text": "Microsoft 365 group site",
+            "index": 28
+           },
+           "STS#3": {
+            "text": "Team site (no group)",
+            "index": 29
+           },
+           "STS#0": {
+            "text": "Team site (classic)",
+            "index": 30
+           },
+           "SITEPAGEPUBLISHING#0": {
+            "text": "Communication site",
+            "index": 31
+           },
+           "TEAMCHANNEL#0": {
+            "text": "Teams channel site",
+            "index": 32
+           },
+           "TEAMCHANNEL#1": {
+            "text": "Teams private channel site",
+            "index": 33
+           },
+           "OwnersGroup": {
+            "text": "Site owners group",
+            "index": 34
+           },
+           "UserPrincipalName": {
+            "text": "User principal name",
+            "index": 35
+           },
+           "microsoftAuthenticatorAuthenticationMethod": {
+            "text": "Microsoft Authenticator",
+            "index": 36
+           },
+           "fido2AuthenticationMethod": {
+            "text": "Security key (FIDO2)",
+            "index": 37
+           },
+           "windowsHelloForBusinessAuthenticationMethod": {
+            "text": "Windows Hello for Business",
+            "index": 38
+           },
+           "emailAuthenticationMethod": {
+            "text": "Email",
+            "index": 39
+           },
+           "phoneAuthenticationMethod": {
+            "text": "Phone (SMS or voice)",
+            "index": 40
+           },
+           "passwordAuthenticationMethod": {
+            "text": "Password",
+            "index": 41
+           },
+           "softwareOathAuthenticationMethod": {
+            "text": "Authenticator app code (OATH)",
+            "index": 42
+           },
+           "temporaryAccessPassAuthenticationMethod": {
+            "text": "Temporary access pass",
+            "index": 43
+           },
+           "hardwareOathAuthenticationMethod": {
+            "text": "Hardware token (OATH)",
+            "index": 44
+           },
+           "platformCredentialAuthenticationMethod": {
+            "text": "Platform credential",
+            "index": 45
+           },
+           "Group": {
+            "text": "Microsoft 365 group site",
+            "index": 46
+           },
+           "Communication Site": {
+            "text": "Communication site",
+            "index": 47
+           },
+           "Team Site": {
+            "text": "Team site (no group)",
+            "index": 48
+           },
+           "ExternalSharing": {
+            "text": "External sharing",
+            "index": 49
+           },
+           "GroupGone": {
+            "text": "Group deleted",
+            "index": 50
+           },
+           "OwnersGone": {
+            "text": "Owners gone",
+            "index": 51
+           },
+           "Label": {
+            "text": "Sensitivity label",
+            "index": 52
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "In error"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       },
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "text",
+           "value": null
+          },
+          {
+           "color": "red",
+           "value": 1
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false,
+     "reducer": [
+      "sum"
+     ],
+     "fields": ""
+    },
+    "sortBy": []
+   },
+   "id": 9
+  },
+  {
+   "type": "table",
+   "title": "Not active, no error: by state and licence",
+   "description": "Assignments whose state is not Active although Microsoft reports no error, per state and licence (Licence_AssignmentState). The documented states are Active, ActiveWithError, Disabled and Error; other values are shown as reported.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 7,
+    "w": 24,
+    "x": 0,
+    "y": 23
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT State AS \"State\", COALESCE((SELECT pr.ProductName FROM (SELECT SkuPartNumber AS K, ProductName FROM Licence_Product) pr WHERE pr.K = SkuPartNumber), SkuPartNumber, SkuId) AS \"Licence\", NoError AS \"Assignments, no error\", WithError AS \"With an error\", Assignments AS \"All in this state\"\nFROM Licence_AssignmentState\nWHERE State <> 'Active' AND NoError > 0 AND (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL)\nORDER BY NoError DESC, State, SkuPartNumber\nLIMIT 500\n) SELECT * FROM r UNION ALL SELECT 'No assignment is in a state other than Active without an error', NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+     "queryText": "WITH r AS MATERIALIZED (\nSELECT State AS \"State\", COALESCE((SELECT pr.ProductName FROM (SELECT SkuPartNumber AS K, ProductName FROM Licence_Product) pr WHERE pr.K = SkuPartNumber), SkuPartNumber, SkuId) AS \"Licence\", NoError AS \"Assignments, no error\", WithError AS \"With an error\", Assignments AS \"All in this state\"\nFROM Licence_AssignmentState\nWHERE State <> 'Active' AND NoError > 0 AND (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL)\nORDER BY NoError DESC, State, SkuPartNumber\nLIMIT 500\n) SELECT * FROM r UNION ALL SELECT 'No assignment is in a state other than Active without an error', NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "-",
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "cellOptions": {
+       "type": "auto"
+      },
+      "minWidth": 60
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "State"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "custom.width",
+        "value": 180
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Licence"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "custom.width",
+        "value": 300
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false,
+     "reducer": [
+      "sum"
+     ],
+     "fields": ""
+    },
+    "sortBy": []
+   },
+   "id": 10
+  },
+  {
+   "type": "table",
+   "title": "What each error means",
+   "description": "The errors that occur in the selection, with what Microsoft's error value means in plain words and what usually fixes it (Licence_ErrorHelp, written from the documented values of licenseAssignmentState and the Microsoft Learn page on resolving group licensing problems). A value that is not documented is shown as reported.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 24,
+    "x": 0,
+    "y": 30
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "WITH r AS MATERIALIZED (\nWITH e AS (SELECT Error, COUNT(*) AS N FROM Licence_AssignmentError WHERE (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) AND Error IN (${error:sqlstring}) GROUP BY Error)\nSELECT e.Error AS \"Error\", e.N AS \"Assignments\", COALESCE(h.Title, 'Not a documented value') AS \"Problem\",\n       COALESCE(h.Meaning, 'Shown as Microsoft reports it; the report has no explanation for it.') AS \"Meaning\",\n       COALESCE(h.Fix, 'Open the user in the admin centre and read the detail there.') AS \"What to do\"\nFROM e LEFT JOIN Licence_ErrorHelp h ON h.Error = e.Error COLLATE NOCASE\nORDER BY e.N DESC, e.Error\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No assignment errors reported', NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+     "queryText": "WITH r AS MATERIALIZED (\nWITH e AS (SELECT Error, COUNT(*) AS N FROM Licence_AssignmentError WHERE (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) AND Error IN (${error:sqlstring}) GROUP BY Error)\nSELECT e.Error AS \"Error\", e.N AS \"Assignments\", COALESCE(h.Title, 'Not a documented value') AS \"Problem\",\n       COALESCE(h.Meaning, 'Shown as Microsoft reports it; the report has no explanation for it.') AS \"Meaning\",\n       COALESCE(h.Fix, 'Open the user in the admin centre and read the detail there.') AS \"What to do\"\nFROM e LEFT JOIN Licence_ErrorHelp h ON h.Error = e.Error COLLATE NOCASE\nORDER BY e.N DESC, e.Error\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No assignment errors reported', NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "-",
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "cellOptions": {
+       "type": "auto"
+      },
+      "minWidth": 60
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Error"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "custom.width",
+        "value": 250
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "PendingAcceptance": {
+            "text": "Invitation pending",
+            "index": 0
+           },
+           "HiddenMembership": {
+            "text": "Hidden membership",
+            "index": 1
+           },
+           "AzureADMyOrg": {
+            "text": "This organisation only",
+            "index": 2
+           },
+           "AzureADMultipleOrgs": {
+            "text": "Any organisation",
+            "index": 3
+           },
+           "AzureADandPersonalMicrosoftAccount": {
+            "text": "Any organisation and personal accounts",
+            "index": 4
+           },
+           "PersonalMicrosoftAccount": {
+            "text": "Personal accounts only",
+            "index": 5
+           },
+           "ManagedIdentity": {
+            "text": "Managed identity",
+            "index": 6
+           },
+           "AllPrincipals": {
+            "text": "All users",
+            "index": 7
+           },
+           "publicClient": {
+            "text": "Public client",
+            "index": 8
+           },
+           "ProcessingComplete": {
+            "text": "Processing complete",
+            "index": 9
+           },
+           "ActiveWithError": {
+            "text": "Active, with an error",
+            "index": 10
+           },
+           "CountViolation": {
+            "text": "Not enough licences (count violation)",
+            "index": 11
+           },
+           "ProhibitedInUsageLocationViolation": {
+            "text": "Not allowed in the usage location",
+            "index": 12
+           },
+           "MutuallyExclusiveViolation": {
+            "text": "Licences that exclude each other",
+            "index": 13
+           },
+           "DependencyViolation": {
+            "text": "A required licence is missing",
+            "index": 14
+           },
+           "UniquenessViolation": {
+            "text": "Duplicate assignment (uniqueness violation)",
+            "index": 15
+           },
+           "EquipmentMailbox": {
+            "text": "Equipment mailbox",
+            "index": 16
+           },
+           "RoomMailbox": {
+            "text": "Room mailbox",
+            "index": 17
+           },
+           "SharedMailbox": {
+            "text": "Shared mailbox",
+            "index": 18
+           },
+           "UserMailbox": {
+            "text": "User mailbox",
+            "index": 19
+           },
+           "SchedulingMailbox": {
+            "text": "Scheduling mailbox",
+            "index": 20
+           },
+           "serviceInterruption": {
+            "text": "Service interruption",
+            "index": 21
+           },
+           "serviceDegradation": {
+            "text": "Service degradation",
+            "index": 22
+           },
+           "restoringService": {
+            "text": "Restoring service",
+            "index": 23
+           },
+           "extendedRecovery": {
+            "text": "Extended recovery",
+            "index": 24
+           },
+           "serviceOperational": {
+            "text": "Operational",
+            "index": 25
+           },
+           "falsePositive": {
+            "text": "False positive",
+            "index": 26
+           },
+           "postIncidentReviewPublished": {
+            "text": "Post-incident review published",
+            "index": 27
+           },
+           "GROUP#0": {
+            "text": "Microsoft 365 group site",
+            "index": 28
+           },
+           "STS#3": {
+            "text": "Team site (no group)",
+            "index": 29
+           },
+           "STS#0": {
+            "text": "Team site (classic)",
+            "index": 30
+           },
+           "SITEPAGEPUBLISHING#0": {
+            "text": "Communication site",
+            "index": 31
+           },
+           "TEAMCHANNEL#0": {
+            "text": "Teams channel site",
+            "index": 32
+           },
+           "TEAMCHANNEL#1": {
+            "text": "Teams private channel site",
+            "index": 33
+           },
+           "OwnersGroup": {
+            "text": "Site owners group",
+            "index": 34
+           },
+           "UserPrincipalName": {
+            "text": "User principal name",
+            "index": 35
+           },
+           "microsoftAuthenticatorAuthenticationMethod": {
+            "text": "Microsoft Authenticator",
+            "index": 36
+           },
+           "fido2AuthenticationMethod": {
+            "text": "Security key (FIDO2)",
+            "index": 37
+           },
+           "windowsHelloForBusinessAuthenticationMethod": {
+            "text": "Windows Hello for Business",
+            "index": 38
+           },
+           "emailAuthenticationMethod": {
+            "text": "Email",
+            "index": 39
+           },
+           "phoneAuthenticationMethod": {
+            "text": "Phone (SMS or voice)",
+            "index": 40
+           },
+           "passwordAuthenticationMethod": {
+            "text": "Password",
+            "index": 41
+           },
+           "softwareOathAuthenticationMethod": {
+            "text": "Authenticator app code (OATH)",
+            "index": 42
+           },
+           "temporaryAccessPassAuthenticationMethod": {
+            "text": "Temporary access pass",
+            "index": 43
+           },
+           "hardwareOathAuthenticationMethod": {
+            "text": "Hardware token (OATH)",
+            "index": 44
+           },
+           "platformCredentialAuthenticationMethod": {
+            "text": "Platform credential",
+            "index": 45
+           },
+           "Group": {
+            "text": "Microsoft 365 group site",
+            "index": 46
+           },
+           "Communication Site": {
+            "text": "Communication site",
+            "index": 47
+           },
+           "Team Site": {
+            "text": "Team site (no group)",
+            "index": 48
+           },
+           "ExternalSharing": {
+            "text": "External sharing",
+            "index": 49
+           },
+           "GroupGone": {
+            "text": "Group deleted",
+            "index": 50
+           },
+           "OwnersGone": {
+            "text": "Owners gone",
+            "index": 51
+           },
+           "Label": {
+            "text": "Sensitivity label",
+            "index": 52
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Problem"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "custom.width",
+        "value": 230
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Meaning"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "custom.width",
+        "value": 420
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "What to do"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Assignments"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 110
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false,
+     "reducer": [
+      "sum"
+     ],
+     "fields": ""
+    },
+    "sortBy": []
+   },
+   "id": 11
+  },
+  {
+   "type": "text",
+   "title": "What fixes it",
+   "gridPos": {
+    "h": 8,
+    "w": 24,
+    "x": 0,
+    "y": 38
+   },
+   "options": {
+    "mode": "markdown",
+    "content": "**CountViolation**: the group has more members than there are free units. Buy units or reduce the group.\n\n**MutuallyExclusiveViolation**: two licences that cannot be held together. Remove one of them.\n\n**ProhibitedInUsageLocationViolation**: the user has no usage location, or one where the licence is not sold. Set it on the user.\n\nThe error is the text Microsoft reports; the report does not interpret it.\n\n**States** (what Microsoft documents for an assignment): **Active**: in effect. **ActiveWithError**: in effect, but a problem is recorded against it. **Disabled**: the assignment exists and is switched off. **Error**: the assignment failed and is not in effect. A state outside this list, such as Suspended, is shown as reported; it usually follows the subscription (expired, suspended or locked out units), so look at the licence on the Pool page before the user. A state other than Active with no error has no error text to act on: check the licence and the user in the admin centre.",
+    "code": {
+     "language": "plaintext",
+     "showLineNumbers": false,
+     "showMiniMap": false
+    }
+   },
+   "id": 12
+  },
+  {
+   "type": "table",
+   "title": "Failing assignments",
+   "description": "One row per failing assignment, newest first. At most 1000 rows. Problem and What to do come from Licence_ErrorHelp (see the table above).",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 17,
+    "w": 24,
+    "x": 0,
+    "y": 46
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "WITH r AS MATERIALIZED (\nWITH f AS (SELECT * FROM Licence_AssignmentError WHERE (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) AND Error IN (${error:sqlstring}) ORDER BY LastUpdatedDateTime DESC, UserPrincipalName LIMIT 1000)\nSELECT f.UserPrincipalName AS \"User\", f.DisplayName AS \"Name\", COALESCE((SELECT pr.ProductName FROM (SELECT SkuPartNumber AS K, ProductName FROM Licence_Product) pr WHERE pr.K = f.SkuPartNumber), f.SkuPartNumber) AS \"Licence\", f.AssignmentPath AS \"Path\",\n       COALESCE(f.AssignedByGroupName, f.AssignedByGroupId) AS \"Group\", f.State AS \"State\", f.Error AS \"Error\", h.Title AS \"Problem\", h.Fix AS \"What to do\", f.LastUpdatedDateTime AS \"Last updated\"\nFROM f LEFT JOIN Licence_ErrorHelp h ON h.Error = f.Error COLLATE NOCASE\nORDER BY f.LastUpdatedDateTime DESC, f.UserPrincipalName\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No assignment errors reported', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+     "queryText": "WITH r AS MATERIALIZED (\nWITH f AS (SELECT * FROM Licence_AssignmentError WHERE (SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) AND Error IN (${error:sqlstring}) ORDER BY LastUpdatedDateTime DESC, UserPrincipalName LIMIT 1000)\nSELECT f.UserPrincipalName AS \"User\", f.DisplayName AS \"Name\", COALESCE((SELECT pr.ProductName FROM (SELECT SkuPartNumber AS K, ProductName FROM Licence_Product) pr WHERE pr.K = f.SkuPartNumber), f.SkuPartNumber) AS \"Licence\", f.AssignmentPath AS \"Path\",\n       COALESCE(f.AssignedByGroupName, f.AssignedByGroupId) AS \"Group\", f.State AS \"State\", f.Error AS \"Error\", h.Title AS \"Problem\", h.Fix AS \"What to do\", f.LastUpdatedDateTime AS \"Last updated\"\nFROM f LEFT JOIN Licence_ErrorHelp h ON h.Error = f.Error COLLATE NOCASE\nORDER BY f.LastUpdatedDateTime DESC, f.UserPrincipalName\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No assignment errors reported', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "-",
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "cellOptions": {
+       "type": "auto"
+      },
+      "minWidth": 60
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "User"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "custom.width",
+        "value": 260
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Name"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Licence"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "custom.width",
+        "value": 220
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Path"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "PendingAcceptance": {
+            "text": "Invitation pending",
+            "index": 0
+           },
+           "HiddenMembership": {
+            "text": "Hidden membership",
+            "index": 1
+           },
+           "AzureADMyOrg": {
+            "text": "This organisation only",
+            "index": 2
+           },
+           "AzureADMultipleOrgs": {
+            "text": "Any organisation",
+            "index": 3
+           },
+           "AzureADandPersonalMicrosoftAccount": {
+            "text": "Any organisation and personal accounts",
+            "index": 4
+           },
+           "PersonalMicrosoftAccount": {
+            "text": "Personal accounts only",
+            "index": 5
+           },
+           "ManagedIdentity": {
+            "text": "Managed identity",
+            "index": 6
+           },
+           "AllPrincipals": {
+            "text": "All users",
+            "index": 7
+           },
+           "publicClient": {
+            "text": "Public client",
+            "index": 8
+           },
+           "ProcessingComplete": {
+            "text": "Processing complete",
+            "index": 9
+           },
+           "ActiveWithError": {
+            "text": "Active, with an error",
+            "index": 10
+           },
+           "CountViolation": {
+            "text": "Not enough licences (count violation)",
+            "index": 11
+           },
+           "ProhibitedInUsageLocationViolation": {
+            "text": "Not allowed in the usage location",
+            "index": 12
+           },
+           "MutuallyExclusiveViolation": {
+            "text": "Licences that exclude each other",
+            "index": 13
+           },
+           "DependencyViolation": {
+            "text": "A required licence is missing",
+            "index": 14
+           },
+           "UniquenessViolation": {
+            "text": "Duplicate assignment (uniqueness violation)",
+            "index": 15
+           },
+           "EquipmentMailbox": {
+            "text": "Equipment mailbox",
+            "index": 16
+           },
+           "RoomMailbox": {
+            "text": "Room mailbox",
+            "index": 17
+           },
+           "SharedMailbox": {
+            "text": "Shared mailbox",
+            "index": 18
+           },
+           "UserMailbox": {
+            "text": "User mailbox",
+            "index": 19
+           },
+           "SchedulingMailbox": {
+            "text": "Scheduling mailbox",
+            "index": 20
+           },
+           "serviceInterruption": {
+            "text": "Service interruption",
+            "index": 21
+           },
+           "serviceDegradation": {
+            "text": "Service degradation",
+            "index": 22
+           },
+           "restoringService": {
+            "text": "Restoring service",
+            "index": 23
+           },
+           "extendedRecovery": {
+            "text": "Extended recovery",
+            "index": 24
+           },
+           "serviceOperational": {
+            "text": "Operational",
+            "index": 25
+           },
+           "falsePositive": {
+            "text": "False positive",
+            "index": 26
+           },
+           "postIncidentReviewPublished": {
+            "text": "Post-incident review published",
+            "index": 27
+           },
+           "GROUP#0": {
+            "text": "Microsoft 365 group site",
+            "index": 28
+           },
+           "STS#3": {
+            "text": "Team site (no group)",
+            "index": 29
+           },
+           "STS#0": {
+            "text": "Team site (classic)",
+            "index": 30
+           },
+           "SITEPAGEPUBLISHING#0": {
+            "text": "Communication site",
+            "index": 31
+           },
+           "TEAMCHANNEL#0": {
+            "text": "Teams channel site",
+            "index": 32
+           },
+           "TEAMCHANNEL#1": {
+            "text": "Teams private channel site",
+            "index": 33
+           },
+           "OwnersGroup": {
+            "text": "Site owners group",
+            "index": 34
+           },
+           "UserPrincipalName": {
+            "text": "User principal name",
+            "index": 35
+           },
+           "microsoftAuthenticatorAuthenticationMethod": {
+            "text": "Microsoft Authenticator",
+            "index": 36
+           },
+           "fido2AuthenticationMethod": {
+            "text": "Security key (FIDO2)",
+            "index": 37
+           },
+           "windowsHelloForBusinessAuthenticationMethod": {
+            "text": "Windows Hello for Business",
+            "index": 38
+           },
+           "emailAuthenticationMethod": {
+            "text": "Email",
+            "index": 39
+           },
+           "phoneAuthenticationMethod": {
+            "text": "Phone (SMS or voice)",
+            "index": 40
+           },
+           "passwordAuthenticationMethod": {
+            "text": "Password",
+            "index": 41
+           },
+           "softwareOathAuthenticationMethod": {
+            "text": "Authenticator app code (OATH)",
+            "index": 42
+           },
+           "temporaryAccessPassAuthenticationMethod": {
+            "text": "Temporary access pass",
+            "index": 43
+           },
+           "hardwareOathAuthenticationMethod": {
+            "text": "Hardware token (OATH)",
+            "index": 44
+           },
+           "platformCredentialAuthenticationMethod": {
+            "text": "Platform credential",
+            "index": 45
+           },
+           "Group": {
+            "text": "Microsoft 365 group site",
+            "index": 46
+           },
+           "Communication Site": {
+            "text": "Communication site",
+            "index": 47
+           },
+           "Team Site": {
+            "text": "Team site (no group)",
+            "index": 48
+           },
+           "ExternalSharing": {
+            "text": "External sharing",
+            "index": 49
+           },
+           "GroupGone": {
+            "text": "Group deleted",
+            "index": 50
+           },
+           "OwnersGone": {
+            "text": "Owners gone",
+            "index": 51
+           },
+           "Label": {
+            "text": "Sensitivity label",
+            "index": 52
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Group"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "State"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "PendingAcceptance": {
+            "text": "Invitation pending",
+            "index": 0
+           },
+           "HiddenMembership": {
+            "text": "Hidden membership",
+            "index": 1
+           },
+           "AzureADMyOrg": {
+            "text": "This organisation only",
+            "index": 2
+           },
+           "AzureADMultipleOrgs": {
+            "text": "Any organisation",
+            "index": 3
+           },
+           "AzureADandPersonalMicrosoftAccount": {
+            "text": "Any organisation and personal accounts",
+            "index": 4
+           },
+           "PersonalMicrosoftAccount": {
+            "text": "Personal accounts only",
+            "index": 5
+           },
+           "ManagedIdentity": {
+            "text": "Managed identity",
+            "index": 6
+           },
+           "AllPrincipals": {
+            "text": "All users",
+            "index": 7
+           },
+           "publicClient": {
+            "text": "Public client",
+            "index": 8
+           },
+           "ProcessingComplete": {
+            "text": "Processing complete",
+            "index": 9
+           },
+           "ActiveWithError": {
+            "text": "Active, with an error",
+            "index": 10
+           },
+           "CountViolation": {
+            "text": "Not enough licences (count violation)",
+            "index": 11
+           },
+           "ProhibitedInUsageLocationViolation": {
+            "text": "Not allowed in the usage location",
+            "index": 12
+           },
+           "MutuallyExclusiveViolation": {
+            "text": "Licences that exclude each other",
+            "index": 13
+           },
+           "DependencyViolation": {
+            "text": "A required licence is missing",
+            "index": 14
+           },
+           "UniquenessViolation": {
+            "text": "Duplicate assignment (uniqueness violation)",
+            "index": 15
+           },
+           "EquipmentMailbox": {
+            "text": "Equipment mailbox",
+            "index": 16
+           },
+           "RoomMailbox": {
+            "text": "Room mailbox",
+            "index": 17
+           },
+           "SharedMailbox": {
+            "text": "Shared mailbox",
+            "index": 18
+           },
+           "UserMailbox": {
+            "text": "User mailbox",
+            "index": 19
+           },
+           "SchedulingMailbox": {
+            "text": "Scheduling mailbox",
+            "index": 20
+           },
+           "serviceInterruption": {
+            "text": "Service interruption",
+            "index": 21
+           },
+           "serviceDegradation": {
+            "text": "Service degradation",
+            "index": 22
+           },
+           "restoringService": {
+            "text": "Restoring service",
+            "index": 23
+           },
+           "extendedRecovery": {
+            "text": "Extended recovery",
+            "index": 24
+           },
+           "serviceOperational": {
+            "text": "Operational",
+            "index": 25
+           },
+           "falsePositive": {
+            "text": "False positive",
+            "index": 26
+           },
+           "postIncidentReviewPublished": {
+            "text": "Post-incident review published",
+            "index": 27
+           },
+           "GROUP#0": {
+            "text": "Microsoft 365 group site",
+            "index": 28
+           },
+           "STS#3": {
+            "text": "Team site (no group)",
+            "index": 29
+           },
+           "STS#0": {
+            "text": "Team site (classic)",
+            "index": 30
+           },
+           "SITEPAGEPUBLISHING#0": {
+            "text": "Communication site",
+            "index": 31
+           },
+           "TEAMCHANNEL#0": {
+            "text": "Teams channel site",
+            "index": 32
+           },
+           "TEAMCHANNEL#1": {
+            "text": "Teams private channel site",
+            "index": 33
+           },
+           "OwnersGroup": {
+            "text": "Site owners group",
+            "index": 34
+           },
+           "UserPrincipalName": {
+            "text": "User principal name",
+            "index": 35
+           },
+           "microsoftAuthenticatorAuthenticationMethod": {
+            "text": "Microsoft Authenticator",
+            "index": 36
+           },
+           "fido2AuthenticationMethod": {
+            "text": "Security key (FIDO2)",
+            "index": 37
+           },
+           "windowsHelloForBusinessAuthenticationMethod": {
+            "text": "Windows Hello for Business",
+            "index": 38
+           },
+           "emailAuthenticationMethod": {
+            "text": "Email",
+            "index": 39
+           },
+           "phoneAuthenticationMethod": {
+            "text": "Phone (SMS or voice)",
+            "index": 40
+           },
+           "passwordAuthenticationMethod": {
+            "text": "Password",
+            "index": 41
+           },
+           "softwareOathAuthenticationMethod": {
+            "text": "Authenticator app code (OATH)",
+            "index": 42
+           },
+           "temporaryAccessPassAuthenticationMethod": {
+            "text": "Temporary access pass",
+            "index": 43
+           },
+           "hardwareOathAuthenticationMethod": {
+            "text": "Hardware token (OATH)",
+            "index": 44
+           },
+           "platformCredentialAuthenticationMethod": {
+            "text": "Platform credential",
+            "index": 45
+           },
+           "Group": {
+            "text": "Microsoft 365 group site",
+            "index": 46
+           },
+           "Communication Site": {
+            "text": "Communication site",
+            "index": 47
+           },
+           "Team Site": {
+            "text": "Team site (no group)",
+            "index": 48
+           },
+           "ExternalSharing": {
+            "text": "External sharing",
+            "index": 49
+           },
+           "GroupGone": {
+            "text": "Group deleted",
+            "index": 50
+           },
+           "OwnersGone": {
+            "text": "Owners gone",
+            "index": 51
+           },
+           "Label": {
+            "text": "Sensitivity label",
+            "index": 52
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Error"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "PendingAcceptance": {
+            "text": "Invitation pending",
+            "index": 0
+           },
+           "HiddenMembership": {
+            "text": "Hidden membership",
+            "index": 1
+           },
+           "AzureADMyOrg": {
+            "text": "This organisation only",
+            "index": 2
+           },
+           "AzureADMultipleOrgs": {
+            "text": "Any organisation",
+            "index": 3
+           },
+           "AzureADandPersonalMicrosoftAccount": {
+            "text": "Any organisation and personal accounts",
+            "index": 4
+           },
+           "PersonalMicrosoftAccount": {
+            "text": "Personal accounts only",
+            "index": 5
+           },
+           "ManagedIdentity": {
+            "text": "Managed identity",
+            "index": 6
+           },
+           "AllPrincipals": {
+            "text": "All users",
+            "index": 7
+           },
+           "publicClient": {
+            "text": "Public client",
+            "index": 8
+           },
+           "ProcessingComplete": {
+            "text": "Processing complete",
+            "index": 9
+           },
+           "ActiveWithError": {
+            "text": "Active, with an error",
+            "index": 10
+           },
+           "CountViolation": {
+            "text": "Not enough licences (count violation)",
+            "index": 11
+           },
+           "ProhibitedInUsageLocationViolation": {
+            "text": "Not allowed in the usage location",
+            "index": 12
+           },
+           "MutuallyExclusiveViolation": {
+            "text": "Licences that exclude each other",
+            "index": 13
+           },
+           "DependencyViolation": {
+            "text": "A required licence is missing",
+            "index": 14
+           },
+           "UniquenessViolation": {
+            "text": "Duplicate assignment (uniqueness violation)",
+            "index": 15
+           },
+           "EquipmentMailbox": {
+            "text": "Equipment mailbox",
+            "index": 16
+           },
+           "RoomMailbox": {
+            "text": "Room mailbox",
+            "index": 17
+           },
+           "SharedMailbox": {
+            "text": "Shared mailbox",
+            "index": 18
+           },
+           "UserMailbox": {
+            "text": "User mailbox",
+            "index": 19
+           },
+           "SchedulingMailbox": {
+            "text": "Scheduling mailbox",
+            "index": 20
+           },
+           "serviceInterruption": {
+            "text": "Service interruption",
+            "index": 21
+           },
+           "serviceDegradation": {
+            "text": "Service degradation",
+            "index": 22
+           },
+           "restoringService": {
+            "text": "Restoring service",
+            "index": 23
+           },
+           "extendedRecovery": {
+            "text": "Extended recovery",
+            "index": 24
+           },
+           "serviceOperational": {
+            "text": "Operational",
+            "index": 25
+           },
+           "falsePositive": {
+            "text": "False positive",
+            "index": 26
+           },
+           "postIncidentReviewPublished": {
+            "text": "Post-incident review published",
+            "index": 27
+           },
+           "GROUP#0": {
+            "text": "Microsoft 365 group site",
+            "index": 28
+           },
+           "STS#3": {
+            "text": "Team site (no group)",
+            "index": 29
+           },
+           "STS#0": {
+            "text": "Team site (classic)",
+            "index": 30
+           },
+           "SITEPAGEPUBLISHING#0": {
+            "text": "Communication site",
+            "index": 31
+           },
+           "TEAMCHANNEL#0": {
+            "text": "Teams channel site",
+            "index": 32
+           },
+           "TEAMCHANNEL#1": {
+            "text": "Teams private channel site",
+            "index": 33
+           },
+           "OwnersGroup": {
+            "text": "Site owners group",
+            "index": 34
+           },
+           "UserPrincipalName": {
+            "text": "User principal name",
+            "index": 35
+           },
+           "microsoftAuthenticatorAuthenticationMethod": {
+            "text": "Microsoft Authenticator",
+            "index": 36
+           },
+           "fido2AuthenticationMethod": {
+            "text": "Security key (FIDO2)",
+            "index": 37
+           },
+           "windowsHelloForBusinessAuthenticationMethod": {
+            "text": "Windows Hello for Business",
+            "index": 38
+           },
+           "emailAuthenticationMethod": {
+            "text": "Email",
+            "index": 39
+           },
+           "phoneAuthenticationMethod": {
+            "text": "Phone (SMS or voice)",
+            "index": 40
+           },
+           "passwordAuthenticationMethod": {
+            "text": "Password",
+            "index": 41
+           },
+           "softwareOathAuthenticationMethod": {
+            "text": "Authenticator app code (OATH)",
+            "index": 42
+           },
+           "temporaryAccessPassAuthenticationMethod": {
+            "text": "Temporary access pass",
+            "index": 43
+           },
+           "hardwareOathAuthenticationMethod": {
+            "text": "Hardware token (OATH)",
+            "index": 44
+           },
+           "platformCredentialAuthenticationMethod": {
+            "text": "Platform credential",
+            "index": 45
+           },
+           "Group": {
+            "text": "Microsoft 365 group site",
+            "index": 46
+           },
+           "Communication Site": {
+            "text": "Communication site",
+            "index": 47
+           },
+           "Team Site": {
+            "text": "Team site (no group)",
+            "index": 48
+           },
+           "ExternalSharing": {
+            "text": "External sharing",
+            "index": 49
+           },
+           "GroupGone": {
+            "text": "Group deleted",
+            "index": 50
+           },
+           "OwnersGone": {
+            "text": "Owners gone",
+            "index": 51
+           },
+           "Label": {
+            "text": "Sensitivity label",
+            "index": 52
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Problem"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "What to do"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "custom.width",
+        "value": 420
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Last updated"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false,
+     "reducer": [
+      "sum"
+     ],
+     "fields": ""
+    },
+    "sortBy": []
+   },
+   "id": 13
+  },
+  {
+   "id": 14,
+   "type": "text",
+   "title": "",
+   "description": "mgg-footer",
+   "transparent": true,
+   "gridPos": {
+    "h": 2,
+    "w": 24,
+    "x": 0,
+    "y": 63
+   },
+   "options": {
+    "mode": "markdown",
+    "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+    "code": {
+     "language": "plaintext",
+     "showLineNumbers": false,
+     "showMiniMap": false
+    }
+   }
+  }
+ ]
+}

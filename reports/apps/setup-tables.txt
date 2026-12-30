@@ -1,0 +1,17 @@
+# Setup tables the apps report reads. Each is made empty as Setup_<Name> when it does not exist yet; a loaded one is never touched.
+# Format: <Name>: <Column>, <Column>, ... (docs\setup-tables.md)
+AppSetting: Setting, Value
+MicrosoftTenant: TenantId, Name
+PermissionClass: Resource, Permission, Class, Tier, WhatItAllows, Kind
+AppRule: Rule, Enabled, Priority
+AppExpected: AppId, ObjectId, Rule, Reason, DecidedBy, DecidedOn
+# The entity dimension (docs\entity-dimension.md): engine tables, declared again here so the kept tables of this pack go stale when they change.
+Entity: Entity, EntityGroup
+EntityMap: Kind, Value, Entity
+EntityException: ObjectType, ObjectKey, Entity, DecidedBy, DecidedOn, Note
+EntitySetting: Name, Value
+Control: ControlKey, Title, Requirement, Reference, DecidedByRule, DecidedByMeasure, Pack
+NotesRule: Seq, Enabled, Extract, Label, Pattern, ValueKind, MatchAgainst, Sensitive, LinkTemplate
+NotesLookup: Value, Account
+# The exception list of the findings loop (engine table, docs\reports.md): the findings an active exception accepts are not to do, so what counts them goes stale when it changes (round 16).
+Exception: Pack, Rule, Kind, ObjectKey, Reason, ApprovedBy, DecidedOn, EndsOn, Cost, Currency, Note

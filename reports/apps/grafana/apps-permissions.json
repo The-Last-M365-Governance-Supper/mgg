@@ -1,0 +1,1662 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "barchart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "piechart",
+      "name": "piechart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-app-permissions",
+  "title": "4 Permissions",
+  "description": "What can the applications do: which permissions do they hold, how risky are they, and what is asked for but not granted? Permission class is your mapping (Setup_PermissionClass) or the default rule.",
+  "tags": [
+    "mgg",
+    "mgg-apps"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Application pages",
+      "tags": [
+        "mgg-apps"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "query",
+        "name": "origin",
+        "label": "Origin",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT Origin FROM App_Inventory ORDER BY Origin",
+        "definition": "SELECT DISTINCT Origin FROM App_Inventory ORDER BY Origin",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "This tenant"
+          ],
+          "value": [
+            "This tenant"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "class",
+        "label": "Permission class",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT Class FROM App_Permission UNION SELECT Class FROM App_PermissionRequested UNION SELECT Class FROM App_DirectoryRole ORDER BY Class",
+        "definition": "SELECT Class FROM App_Permission UNION SELECT Class FROM App_PermissionRequested UNION SELECT Class FROM App_DirectoryRole ORDER BY Class",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "application",
+        "label": "Application",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT AppId AS __value, DisplayName AS __text FROM App_Inventory WHERE AppId IS NOT NULL AND Origin IN (${origin:sqlstring}) ORDER BY DisplayName LIMIT 1000",
+        "definition": "SELECT AppId AS __value, DisplayName AS __text FROM App_Inventory WHERE AppId IS NOT NULL AND Origin IN (${origin:sqlstring}) ORDER BY DisplayName LIMIT 1000",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "allValue": "'*'"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Permissions\nWhat can the applications do? Granted application and delegated permissions by class, the applications with the most high-privilege access, directory roles, and what is requested but not granted. Class is your mapping (PermissionClass), else the default rule in the report.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-app-role-assignments'),('graph-applications'),('graph-directory-role-assignments'),('graph-oauth2-grants'),('graph-service-principals')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH x(Feed) AS (VALUES ('graph-app-role-assignments'),('graph-applications'),('graph-directory-role-assignments'),('graph-oauth2-grants'),('graph-service-principals')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Application permissions granted",
+      "description": "Application permissions (app roles) held by service principals of the selected origin and class.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Application\" = 0 THEN 'Partly collected' ELSE q.\"Application\" END AS \"Application\" FROM (SELECT * FROM (SELECT COUNT(CASE WHEN ClientOrigin IN (${origin:sqlstring}) AND Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR ClientAppId IN (${application:sqlstring})) AND GrantKind = 'Application' THEN 1 END) AS \"Application\" FROM (SELECT *, MAX(Class IN (${class:sqlstring})) OVER () AS gc FROM App_Permission) HAVING MAX(gc) = 1 OR EXISTS (SELECT 1 FROM (SELECT Class FROM App_PermissionRequested UNION SELECT Class FROM App_DirectoryRole) WHERE \"Class\" IN (${class:sqlstring}))) WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_DirectoryRole', 'App_Inventory', 'App_Permission', 'App_PermissionRequested')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Application\" = 0 THEN 'Partly collected' ELSE q.\"Application\" END AS \"Application\" FROM (SELECT * FROM (SELECT COUNT(CASE WHEN ClientOrigin IN (${origin:sqlstring}) AND Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR ClientAppId IN (${application:sqlstring})) AND GrantKind = 'Application' THEN 1 END) AS \"Application\" FROM (SELECT *, MAX(Class IN (${class:sqlstring})) OVER () AS gc FROM App_Permission) HAVING MAX(gc) = 1 OR EXISTS (SELECT 1 FROM (SELECT Class FROM App_PermissionRequested UNION SELECT Class FROM App_DirectoryRole) WHERE \"Class\" IN (${class:sqlstring}))) WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_DirectoryRole', 'App_Inventory', 'App_Permission', 'App_PermissionRequested')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#1757ac"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 56,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Delegated permissions granted",
+      "description": "Delegated permissions (one per scope of each oauth2 grant) of the selection.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 8,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Delegated\" = 0 THEN 'Partly collected' ELSE q.\"Delegated\" END AS \"Delegated\" FROM (SELECT * FROM (SELECT COUNT(CASE WHEN ClientOrigin IN (${origin:sqlstring}) AND Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR ClientAppId IN (${application:sqlstring})) AND GrantKind = 'Delegated' THEN 1 END) AS \"Delegated\" FROM (SELECT *, MAX(Class IN (${class:sqlstring})) OVER () AS gc FROM App_Permission) HAVING MAX(gc) = 1 OR EXISTS (SELECT 1 FROM (SELECT Class FROM App_PermissionRequested UNION SELECT Class FROM App_DirectoryRole) WHERE \"Class\" IN (${class:sqlstring}))) WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_DirectoryRole', 'App_Inventory', 'App_Permission', 'App_PermissionRequested')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Delegated\" = 0 THEN 'Partly collected' ELSE q.\"Delegated\" END AS \"Delegated\" FROM (SELECT * FROM (SELECT COUNT(CASE WHEN ClientOrigin IN (${origin:sqlstring}) AND Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR ClientAppId IN (${application:sqlstring})) AND GrantKind = 'Delegated' THEN 1 END) AS \"Delegated\" FROM (SELECT *, MAX(Class IN (${class:sqlstring})) OVER () AS gc FROM App_Permission) HAVING MAX(gc) = 1 OR EXISTS (SELECT 1 FROM (SELECT Class FROM App_PermissionRequested UNION SELECT Class FROM App_DirectoryRole) WHERE \"Class\" IN (${class:sqlstring}))) WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_DirectoryRole', 'App_Inventory', 'App_Permission', 'App_PermissionRequested')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#1b64be"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 56,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Class High",
+      "description": "Granted permissions of class High in the selection (not a status: a measure of exposure).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 16,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"High\" = 0 THEN 'Partly collected' ELSE q.\"High\" END AS \"High\" FROM (SELECT * FROM (SELECT COUNT(CASE WHEN ClientOrigin IN (${origin:sqlstring}) AND Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR ClientAppId IN (${application:sqlstring})) AND Class = 'High' THEN 1 END) AS \"High\" FROM (SELECT *, MAX(Class IN (${class:sqlstring})) OVER () AS gc FROM App_Permission) HAVING MAX(gc) = 1 OR EXISTS (SELECT 1 FROM (SELECT Class FROM App_PermissionRequested UNION SELECT Class FROM App_DirectoryRole) WHERE \"Class\" IN (${class:sqlstring}))) WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_DirectoryRole', 'App_Inventory', 'App_Permission', 'App_PermissionRequested')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"High\" = 0 THEN 'Partly collected' ELSE q.\"High\" END AS \"High\" FROM (SELECT * FROM (SELECT COUNT(CASE WHEN ClientOrigin IN (${origin:sqlstring}) AND Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR ClientAppId IN (${application:sqlstring})) AND Class = 'High' THEN 1 END) AS \"High\" FROM (SELECT *, MAX(Class IN (${class:sqlstring})) OVER () AS gc FROM App_Permission) HAVING MAX(gc) = 1 OR EXISTS (SELECT 1 FROM (SELECT Class FROM App_PermissionRequested UNION SELECT Class FROM App_DirectoryRole) WHERE \"Class\" IN (${class:sqlstring}))) WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_DirectoryRole', 'App_Inventory', 'App_Permission', 'App_PermissionRequested')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e24d8b"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Requested, not granted",
+      "description": "Permissions an application registration asks for that its service principal does not hold (App_PermissionRequested).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 0,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Not granted\" = 0 THEN 'Partly collected' ELSE q.\"Not granted\" END AS \"Not granted\" FROM (SELECT * FROM (SELECT COUNT(CASE WHEN Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND GrantStatus = 'Not granted' THEN 1 END) AS \"Not granted\" FROM (SELECT *, MAX(Class IN (${class:sqlstring})) OVER () AS gc FROM App_PermissionRequested) HAVING MAX(gc) = 1 OR EXISTS (SELECT 1 FROM (SELECT Class FROM App_Permission UNION SELECT Class FROM App_DirectoryRole) WHERE \"Class\" IN (${class:sqlstring}))) WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_DirectoryRole', 'App_Inventory', 'App_Permission', 'App_PermissionRequested')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Not granted\" = 0 THEN 'Partly collected' ELSE q.\"Not granted\" END AS \"Not granted\" FROM (SELECT * FROM (SELECT COUNT(CASE WHEN Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND GrantStatus = 'Not granted' THEN 1 END) AS \"Not granted\" FROM (SELECT *, MAX(Class IN (${class:sqlstring})) OVER () AS gc FROM App_PermissionRequested) HAVING MAX(gc) = 1 OR EXISTS (SELECT 1 FROM (SELECT Class FROM App_Permission UNION SELECT Class FROM App_DirectoryRole) WHERE \"Class\" IN (${class:sqlstring}))) WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_DirectoryRole', 'App_Inventory', 'App_Permission', 'App_PermissionRequested')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#1b64be"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "High directory roles",
+      "description": "Service principals of the selected origin that hold a directory role of class High (App_DirectoryRole). Active assignments only.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 8,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"High roles\" = 0 THEN 'Partly collected' ELSE q.\"High roles\" END AS \"High roles\" FROM (SELECT * FROM (SELECT COUNT(DISTINCT ServicePrincipalId) AS \"High roles\" FROM App_DirectoryRole WHERE Origin IN (${origin:sqlstring}) AND Class = 'High' AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring}))) WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_DirectoryRole', 'App_Inventory')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"High roles\" = 0 THEN 'Partly collected' ELSE q.\"High roles\" END AS \"High roles\" FROM (SELECT * FROM (SELECT COUNT(DISTINCT ServicePrincipalId) AS \"High roles\" FROM App_DirectoryRole WHERE Origin IN (${origin:sqlstring}) AND Class = 'High' AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring}))) WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_DirectoryRole', 'App_Inventory')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e24d8b"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "Names not found",
+      "description": "Granted permissions whose name could not be resolved because the resource's roles or scopes are not in the data (class Unresolved).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 16,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Unresolved\" = 0 THEN 'Partly collected' ELSE q.\"Unresolved\" END AS \"Unresolved\" FROM (SELECT * FROM (SELECT COUNT(CASE WHEN ClientOrigin IN (${origin:sqlstring}) AND Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR ClientAppId IN (${application:sqlstring})) AND Class = 'Unresolved' THEN 1 END) AS \"Unresolved\" FROM (SELECT *, MAX(Class IN (${class:sqlstring})) OVER () AS gc FROM App_Permission) HAVING MAX(gc) = 1 OR EXISTS (SELECT 1 FROM (SELECT Class FROM App_PermissionRequested UNION SELECT Class FROM App_DirectoryRole) WHERE \"Class\" IN (${class:sqlstring}))) WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_DirectoryRole', 'App_Inventory', 'App_Permission', 'App_PermissionRequested')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Unresolved\" = 0 THEN 'Partly collected' ELSE q.\"Unresolved\" END AS \"Unresolved\" FROM (SELECT * FROM (SELECT COUNT(CASE WHEN ClientOrigin IN (${origin:sqlstring}) AND Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR ClientAppId IN (${application:sqlstring})) AND Class = 'Unresolved' THEN 1 END) AS \"Unresolved\" FROM (SELECT *, MAX(Class IN (${class:sqlstring})) OVER () AS gc FROM App_Permission) HAVING MAX(gc) = 1 OR EXISTS (SELECT 1 FROM (SELECT Class FROM App_PermissionRequested UNION SELECT Class FROM App_DirectoryRole) WHERE \"Class\" IN (${class:sqlstring}))) WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_DirectoryRole', 'App_Inventory', 'App_Permission', 'App_PermissionRequested')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4b5563"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "piechart",
+      "title": "Application permissions by class",
+      "description": "Granted application permissions by class.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 6,
+        "x": 0,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT Class, COUNT(*) AS Permissions FROM App_Permission WHERE ClientOrigin IN (${origin:sqlstring}) AND Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR ClientAppId IN (${application:sqlstring})) AND GrantKind = 'Application' GROUP BY Class ORDER BY Class",
+          "queryText": "SELECT Class, COUNT(*) AS Permissions FROM App_Permission WHERE ClientOrigin IN (${origin:sqlstring}) AND Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR ClientAppId IN (${application:sqlstring})) AND GrantKind = 'Application' GROUP BY Class ORDER BY Class",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "locale",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "High"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e24d8b"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Medium"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4cb9c9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Standard"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a9b4c2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unresolved"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6b6b6b"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "displayLabels": [
+          "name"
+        ],
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "fields": "",
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "legend": {
+          "placement": "bottom",
+          "displayMode": "table",
+          "values": [
+            "value"
+          ],
+          "showLegend": true
+        }
+      },
+      "id": 10
+    },
+    {
+      "type": "piechart",
+      "title": "Delegated permissions by class",
+      "description": "Granted delegated permissions by class.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 6,
+        "x": 6,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT Class, COUNT(*) AS Permissions FROM App_Permission WHERE ClientOrigin IN (${origin:sqlstring}) AND Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR ClientAppId IN (${application:sqlstring})) AND GrantKind = 'Delegated' GROUP BY Class ORDER BY Class",
+          "queryText": "SELECT Class, COUNT(*) AS Permissions FROM App_Permission WHERE ClientOrigin IN (${origin:sqlstring}) AND Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR ClientAppId IN (${application:sqlstring})) AND GrantKind = 'Delegated' GROUP BY Class ORDER BY Class",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "locale",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "High"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e24d8b"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Medium"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4cb9c9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Standard"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a9b4c2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unresolved"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6b6b6b"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "displayLabels": [
+          "name"
+        ],
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "fields": "",
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "legend": {
+          "placement": "bottom",
+          "displayMode": "table",
+          "values": [
+            "value"
+          ],
+          "showLegend": true
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "barchart",
+      "title": "Applications with the most high-privilege access",
+      "description": "The 15 applications or service principals with the most items of class High (application, delegated, directory roles). Click for the Look-up.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Name, AppId, HighApplicationPermissions AS \"Application permissions\", HighDelegatedPermissions AS \"Delegated permissions\", HighDirectoryRoles AS \"Directory roles\" FROM App_HighPrivilege WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) ORDER BY HighTotal DESC, Name LIMIT 15\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No high-privilege permission or role in the selection', NULL, 0, 0, 0\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT Name, AppId, HighApplicationPermissions AS \"Application permissions\", HighDelegatedPermissions AS \"Delegated permissions\", HighDirectoryRoles AS \"Directory roles\" FROM App_HighPrivilege WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) ORDER BY HighTotal DESC, Name LIMIT 15\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No high-privilege permission or role in the selection', NULL, 0, 0, 0\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "links": [
+            {
+              "title": "Look-up for this application",
+              "url": "/d/mgg-app-lookup?var-app=${__data.fields.AppId:percentencode}&${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Application permissions"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e24d8b"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Delegated permissions"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f28bb5"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Directory roles"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a8386a"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Name",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 12
+    },
+    {
+      "type": "barchart",
+      "title": "Directory roles held by service principals",
+      "description": "Active directory role assignments of service principals, by role; roles Microsoft marks as privileged (or you map as High) in the High series.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT RoleName AS Role, SUM(CASE WHEN Class = 'High' THEN 1 ELSE 0 END) AS \"High\", SUM(CASE WHEN Class <> 'High' THEN 1 ELSE 0 END) AS \"Other\" FROM App_DirectoryRole WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) GROUP BY RoleName ORDER BY COUNT(*) DESC, RoleName LIMIT 15\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No directory role held by a service principal in the selection', 0, 0\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT RoleName AS Role, SUM(CASE WHEN Class = 'High' THEN 1 ELSE 0 END) AS \"High\", SUM(CASE WHEN Class <> 'High' THEN 1 ELSE 0 END) AS \"Other\" FROM App_DirectoryRole WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) GROUP BY RoleName ORDER BY COUNT(*) DESC, RoleName LIMIT 15\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No directory role held by a service principal in the selection', 0, 0\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "High"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e24d8b"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Other"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a9b4c2"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Role",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 13
+    },
+    {
+      "type": "barchart",
+      "title": "Most granted permissions",
+      "description": "The 15 permissions held most often in the selection (application and delegated together).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT COALESCE(ResourceName, '?') || ': ' || COALESCE(Permission, PermissionId, '?') AS Permission, COUNT(*) AS \"Grants\" FROM App_Permission WHERE ClientOrigin IN (${origin:sqlstring}) AND Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR ClientAppId IN (${application:sqlstring})) GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 15\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No granted permission in the selection', 0\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT COALESCE(ResourceName, '?') || ': ' || COALESCE(Permission, PermissionId, '?') AS Permission, COUNT(*) AS \"Grants\" FROM App_Permission WHERE ClientOrigin IN (${origin:sqlstring}) AND Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR ClientAppId IN (${application:sqlstring})) GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 15\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No granted permission in the selection', 0\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Permission",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "none",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 14
+    },
+    {
+      "type": "table",
+      "title": "Requested but not granted",
+      "description": "Permissions an application asks for that nobody has granted yet, at most 300: usually an unfinished consent, or a permission that was removed. Click the name for the Look-up.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 24,
+        "w": 24,
+        "x": 0,
+        "y": 33
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT ApplicationName AS Name, AppId, ResourceName AS Resource, COALESCE(Permission, PermissionId) AS Permission, PermissionKind AS Kind, Class FROM App_PermissionRequested WHERE Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND GrantStatus = 'Not granted' ORDER BY Class, ApplicationName LIMIT 300\n) SELECT * FROM r UNION ALL SELECT 'Everything requested in the selection is granted', NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT ApplicationName AS Name, AppId, ResourceName AS Resource, COALESCE(Permission, PermissionId) AS Permission, PermissionKind AS Kind, Class FROM App_PermissionRequested WHERE Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND GrantStatus = 'Not granted' ORDER BY Class, ApplicationName LIMIT 300\n) SELECT * FROM r UNION ALL SELECT 'Everything requested in the selection is granted', NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Name"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Resource"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Permission"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Class"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Name"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 320
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AppId"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Name"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Look-up for this application",
+                    "url": "/d/mgg-app-lookup?var-app=${__data.fields.AppId:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Class"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "High": {
+                        "color": "#e24d8b",
+                        "index": 0
+                      },
+                      "Medium": {
+                        "color": "#4cb9c9",
+                        "index": 1
+                      },
+                      "Standard": {
+                        "color": "#a9b4c2",
+                        "index": 2
+                      },
+                      "Unresolved": {
+                        "color": "#6b6b6b",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 15
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 57
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "table",
+          "timeColumns": [],
+          "rawQueryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT ApplicationName AS Name, AppId, ResourceName AS Resource, COALESCE(Permission, PermissionId) AS Permission, PermissionKind AS Kind, Class FROM App_PermissionRequested WHERE Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND GrantStatus = 'Not granted')) SELECT CASE WHEN M > 300 THEN 'Showing the first 300 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20",
+          "queryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT ApplicationName AS Name, AppId, ResourceName AS Resource, COALESCE(Permission, PermissionId) AS Permission, PermissionKind AS Kind, Class FROM App_PermissionRequested WHERE Class IN (${class:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND GrantStatus = 'Not granted')) SELECT CASE WHEN M > 300 THEN 'Showing the first 300 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20"
+        }
+      ],
+      "transparent": true
+    },
+    {
+      "id": 16,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 59
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

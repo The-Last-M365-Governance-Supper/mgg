@@ -1,0 +1,1596 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "barchart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "piechart",
+      "name": "piechart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-grp-person",
+  "title": "4 Person",
+  "description": "Which groups is a person in, why (the path of nested groups), and which groups do they own?",
+  "tags": [
+    "mgg",
+    "mgg-groups"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Group pages",
+      "tags": [
+        "mgg-groups"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "textbox",
+        "name": "who",
+        "label": "Person",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Person\nWhy is this person in this group? Type a person (user principal name, mail address, name as written, or id) in Person: every group they are a member of, directly or through nested groups, with the path, and the groups they own.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-group-owners'),('graph-groups'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH x(Feed) AS (VALUES ('graph-group-owners'),('graph-groups'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Person",
+      "description": "The person you chose, or how many people match the text.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Person\" = 0 THEN 'Partly collected' ELSE q.\"Person\" END AS \"Person\" FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${who:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' people match' END AS \"Person\" FROM p) WHERE '' NOT IN (${who:sqlstring})) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Person')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Person\" = 0 THEN 'Partly collected' ELSE q.\"Person\" END AS \"Person\" FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${who:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' people match' END AS \"Person\" FROM p) WHERE '' NOT IN (${who:sqlstring})) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Person')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "choose a person above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#a9b4c2"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a person above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 26,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Department",
+      "description": "The department the directory holds for the person, as it is.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 8,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Department\" = 0 THEN 'Partly collected' ELSE q.\"Department\" END AS \"Department\" FROM (SELECT * FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(MIN(NULLIF(Department, '')), '-') AS \"Department\" FROM p) WHERE '' NOT IN (${who:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${who:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' people match' END AS \"Person\" FROM p) WHERE '' NOT IN (${who:sqlstring})) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%') /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Person')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Department\" = 0 THEN 'Partly collected' ELSE q.\"Department\" END AS \"Department\" FROM (SELECT * FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(MIN(NULLIF(Department, '')), '-') AS \"Department\" FROM p) WHERE '' NOT IN (${who:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${who:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' people match' END AS \"Person\" FROM p) WHERE '' NOT IN (${who:sqlstring})) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%') /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Person')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "choose a person above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#a9b4c2"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a person above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 26,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Groups",
+      "description": "Groups the person is a member of, directly or through nested groups.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 16,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Groups\" = 0 THEN 'Partly collected' ELSE q.\"Groups\" END AS \"Groups\" FROM (SELECT * FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE)),\nup(PersonId, GroupId, GroupKey, Depth, Path, Ids) AS (\n  SELECT PersonId, PersonId, NULL, 0, NULL, '|' FROM p\n  UNION ALL\n  SELECT up.PersonId, l.GroupId, l.GroupKey, up.Depth + 1, CASE WHEN up.Depth = 0 THEN COALESCE(d.DisplayName, l.GroupKey) ELSE COALESCE(d.DisplayName, l.GroupKey) || ' > ' || up.Path END, up.Ids || l.GroupKey || '|'\n  FROM up JOIN Group_Link l ON l.MemberId = up.GroupId COLLATE NOCASE AND l.MemberType = CASE WHEN up.Depth = 0 THEN 'User' ELSE 'Group' END\n  JOIN Group_Directory d ON d.GroupId = l.GroupId COLLATE NOCASE\n  WHERE up.Depth < 10 AND instr(up.Ids, '|' || l.GroupKey || '|') = 0)\nSELECT COUNT(DISTINCT GroupId) AS \"Groups\" FROM up WHERE Depth > 0) WHERE '' NOT IN (${who:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${who:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' people match' END AS \"Person\" FROM p) WHERE '' NOT IN (${who:sqlstring})) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%') /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Link', 'Group_Person')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Groups\" = 0 THEN 'Partly collected' ELSE q.\"Groups\" END AS \"Groups\" FROM (SELECT * FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE)),\nup(PersonId, GroupId, GroupKey, Depth, Path, Ids) AS (\n  SELECT PersonId, PersonId, NULL, 0, NULL, '|' FROM p\n  UNION ALL\n  SELECT up.PersonId, l.GroupId, l.GroupKey, up.Depth + 1, CASE WHEN up.Depth = 0 THEN COALESCE(d.DisplayName, l.GroupKey) ELSE COALESCE(d.DisplayName, l.GroupKey) || ' > ' || up.Path END, up.Ids || l.GroupKey || '|'\n  FROM up JOIN Group_Link l ON l.MemberId = up.GroupId COLLATE NOCASE AND l.MemberType = CASE WHEN up.Depth = 0 THEN 'User' ELSE 'Group' END\n  JOIN Group_Directory d ON d.GroupId = l.GroupId COLLATE NOCASE\n  WHERE up.Depth < 10 AND instr(up.Ids, '|' || l.GroupKey || '|') = 0)\nSELECT COUNT(DISTINCT GroupId) AS \"Groups\" FROM up WHERE Depth > 0) WHERE '' NOT IN (${who:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${who:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' people match' END AS \"Person\" FROM p) WHERE '' NOT IN (${who:sqlstring})) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%') /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Link', 'Group_Person')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "choose a person above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#1757ac"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a person above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Direct",
+      "description": "Groups the person is written in.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 0,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Direct\" = 0 THEN 'Partly collected' ELSE q.\"Direct\" END AS \"Direct\" FROM (SELECT * FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE)),\nup(PersonId, GroupId, GroupKey, Depth, Path, Ids) AS (\n  SELECT PersonId, PersonId, NULL, 0, NULL, '|' FROM p\n  UNION ALL\n  SELECT up.PersonId, l.GroupId, l.GroupKey, up.Depth + 1, CASE WHEN up.Depth = 0 THEN COALESCE(d.DisplayName, l.GroupKey) ELSE COALESCE(d.DisplayName, l.GroupKey) || ' > ' || up.Path END, up.Ids || l.GroupKey || '|'\n  FROM up JOIN Group_Link l ON l.MemberId = up.GroupId COLLATE NOCASE AND l.MemberType = CASE WHEN up.Depth = 0 THEN 'User' ELSE 'Group' END\n  JOIN Group_Directory d ON d.GroupId = l.GroupId COLLATE NOCASE\n  WHERE up.Depth < 10 AND instr(up.Ids, '|' || l.GroupKey || '|') = 0)\nSELECT COUNT(DISTINCT GroupId) AS \"Direct\" FROM up WHERE Depth = 1) WHERE '' NOT IN (${who:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${who:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' people match' END AS \"Person\" FROM p) WHERE '' NOT IN (${who:sqlstring})) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%') /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Link', 'Group_Person')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Direct\" = 0 THEN 'Partly collected' ELSE q.\"Direct\" END AS \"Direct\" FROM (SELECT * FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE)),\nup(PersonId, GroupId, GroupKey, Depth, Path, Ids) AS (\n  SELECT PersonId, PersonId, NULL, 0, NULL, '|' FROM p\n  UNION ALL\n  SELECT up.PersonId, l.GroupId, l.GroupKey, up.Depth + 1, CASE WHEN up.Depth = 0 THEN COALESCE(d.DisplayName, l.GroupKey) ELSE COALESCE(d.DisplayName, l.GroupKey) || ' > ' || up.Path END, up.Ids || l.GroupKey || '|'\n  FROM up JOIN Group_Link l ON l.MemberId = up.GroupId COLLATE NOCASE AND l.MemberType = CASE WHEN up.Depth = 0 THEN 'User' ELSE 'Group' END\n  JOIN Group_Directory d ON d.GroupId = l.GroupId COLLATE NOCASE\n  WHERE up.Depth < 10 AND instr(up.Ids, '|' || l.GroupKey || '|') = 0)\nSELECT COUNT(DISTINCT GroupId) AS \"Direct\" FROM up WHERE Depth = 1) WHERE '' NOT IN (${who:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${who:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' people match' END AS \"Person\" FROM p) WHERE '' NOT IN (${who:sqlstring})) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%') /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Link', 'Group_Person')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "choose a person above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a person above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Only through nesting",
+      "description": "Groups the person is in only because a group they are in is itself a member (no direct membership).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 8,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Only through nesting\" = 0 THEN 'Partly collected' ELSE q.\"Only through nesting\" END AS \"Only through nesting\" FROM (SELECT * FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE)),\nup(PersonId, GroupId, GroupKey, Depth, Path, Ids) AS (\n  SELECT PersonId, PersonId, NULL, 0, NULL, '|' FROM p\n  UNION ALL\n  SELECT up.PersonId, l.GroupId, l.GroupKey, up.Depth + 1, CASE WHEN up.Depth = 0 THEN COALESCE(d.DisplayName, l.GroupKey) ELSE COALESCE(d.DisplayName, l.GroupKey) || ' > ' || up.Path END, up.Ids || l.GroupKey || '|'\n  FROM up JOIN Group_Link l ON l.MemberId = up.GroupId COLLATE NOCASE AND l.MemberType = CASE WHEN up.Depth = 0 THEN 'User' ELSE 'Group' END\n  JOIN Group_Directory d ON d.GroupId = l.GroupId COLLATE NOCASE\n  WHERE up.Depth < 10 AND instr(up.Ids, '|' || l.GroupKey || '|') = 0)\nSELECT COUNT(*) AS \"Only through nesting\" FROM (SELECT GroupId FROM up WHERE Depth > 0 GROUP BY GroupId HAVING MIN(Depth) > 1)) WHERE '' NOT IN (${who:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${who:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' people match' END AS \"Person\" FROM p) WHERE '' NOT IN (${who:sqlstring})) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%') /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Link', 'Group_Person')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Only through nesting\" = 0 THEN 'Partly collected' ELSE q.\"Only through nesting\" END AS \"Only through nesting\" FROM (SELECT * FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE)),\nup(PersonId, GroupId, GroupKey, Depth, Path, Ids) AS (\n  SELECT PersonId, PersonId, NULL, 0, NULL, '|' FROM p\n  UNION ALL\n  SELECT up.PersonId, l.GroupId, l.GroupKey, up.Depth + 1, CASE WHEN up.Depth = 0 THEN COALESCE(d.DisplayName, l.GroupKey) ELSE COALESCE(d.DisplayName, l.GroupKey) || ' > ' || up.Path END, up.Ids || l.GroupKey || '|'\n  FROM up JOIN Group_Link l ON l.MemberId = up.GroupId COLLATE NOCASE AND l.MemberType = CASE WHEN up.Depth = 0 THEN 'User' ELSE 'Group' END\n  JOIN Group_Directory d ON d.GroupId = l.GroupId COLLATE NOCASE\n  WHERE up.Depth < 10 AND instr(up.Ids, '|' || l.GroupKey || '|') = 0)\nSELECT COUNT(*) AS \"Only through nesting\" FROM (SELECT GroupId FROM up WHERE Depth > 0 GROUP BY GroupId HAVING MIN(Depth) > 1)) WHERE '' NOT IN (${who:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${who:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' people match' END AS \"Person\" FROM p) WHERE '' NOT IN (${who:sqlstring})) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%') /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Link', 'Group_Person')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "choose a person above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#c2761b"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a person above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "Owner of",
+      "description": "Groups the person owns (the owner feed).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 16,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Owner of\" = 0 THEN 'Partly collected' ELSE q.\"Owner of\" END AS \"Owner of\" FROM (SELECT * FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT COUNT(*) AS \"Owner of\" FROM p CROSS JOIN Group_OwnerLink o ON o.OwnerId = p.PersonId COLLATE NOCASE) WHERE '' NOT IN (${who:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${who:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' people match' END AS \"Person\" FROM p) WHERE '' NOT IN (${who:sqlstring})) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%') /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_OwnerLink', 'Group_Person')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Owner of\" = 0 THEN 'Partly collected' ELSE q.\"Owner of\" END AS \"Owner of\" FROM (SELECT * FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT COUNT(*) AS \"Owner of\" FROM p CROSS JOIN Group_OwnerLink o ON o.OwnerId = p.PersonId COLLATE NOCASE) WHERE '' NOT IN (${who:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT * FROM (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${who:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' people match' END AS \"Person\" FROM p) WHERE '' NOT IN (${who:sqlstring})) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%') /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_OwnerLink', 'Group_Person')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "choose a person above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a person above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "piechart",
+      "title": "Groups by kind",
+      "description": "The groups the person is in, by kind.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT Kind, Groups FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a person' ELSE x.Kind END AS Kind, x.Groups AS Groups, ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.Groups DESC, x.Kind DESC) AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE)),\nup(PersonId, GroupId, GroupKey, Depth, Path, Ids, Kind) AS (\n  SELECT PersonId, PersonId, NULL, 0, NULL, '|', NULL FROM p\n  UNION ALL\n  SELECT up.PersonId, l.GroupId, l.GroupKey, up.Depth + 1, CASE WHEN up.Depth = 0 THEN COALESCE(d.DisplayName, l.GroupKey) ELSE COALESCE(d.DisplayName, l.GroupKey) || ' > ' || up.Path END, up.Ids || l.GroupKey || '|', d.Kind\n  FROM up JOIN Group_Link l ON l.MemberId = up.GroupId COLLATE NOCASE AND l.MemberType = CASE WHEN up.Depth = 0 THEN 'User' ELSE 'Group' END\n  JOIN Group_Directory d ON d.GroupId = l.GroupId COLLATE NOCASE\n  WHERE up.Depth < 10 AND instr(up.Ids, '|' || l.GroupKey || '|') = 0)\nSELECT Kind AS Kind, COUNT(DISTINCT GroupId) AS Groups, 1 AS isr FROM up WHERE Depth > 0 GROUP BY Kind) x ON 1) ORDER BY rn",
+          "queryText": "SELECT Kind, Groups FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a person' ELSE x.Kind END AS Kind, x.Groups AS Groups, ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.Groups DESC, x.Kind DESC) AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE)),\nup(PersonId, GroupId, GroupKey, Depth, Path, Ids, Kind) AS (\n  SELECT PersonId, PersonId, NULL, 0, NULL, '|', NULL FROM p\n  UNION ALL\n  SELECT up.PersonId, l.GroupId, l.GroupKey, up.Depth + 1, CASE WHEN up.Depth = 0 THEN COALESCE(d.DisplayName, l.GroupKey) ELSE COALESCE(d.DisplayName, l.GroupKey) || ' > ' || up.Path END, up.Ids || l.GroupKey || '|', d.Kind\n  FROM up JOIN Group_Link l ON l.MemberId = up.GroupId COLLATE NOCASE AND l.MemberType = CASE WHEN up.Depth = 0 THEN 'User' ELSE 'Group' END\n  JOIN Group_Directory d ON d.GroupId = l.GroupId COLLATE NOCASE\n  WHERE up.Depth < 10 AND instr(up.Ids, '|' || l.GroupKey || '|') = 0)\nSELECT Kind AS Kind, COUNT(DISTINCT GroupId) AS Groups, 1 AS isr FROM up WHERE Depth > 0 GROUP BY Kind) x ON 1) ORDER BY rn",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Microsoft 365"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Security"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5b7083"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mail-enabled security"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Distribution"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4c8fd6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Other"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a3a3a3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "displayLabels": [
+          "name"
+        ],
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "fields": "",
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "legend": {
+          "placement": "bottom",
+          "displayMode": "table",
+          "values": [
+            "value"
+          ],
+          "showLegend": true
+        }
+      },
+      "id": 10
+    },
+    {
+      "type": "barchart",
+      "title": "Groups by how the person is in them",
+      "description": "Groups by the shortest way in: written in the group (Direct), or through one, two, ... nested groups (Level 2, 3, ...).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 8,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT How, Groups FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a person' ELSE x.How END AS How, x.Groups AS Groups, ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.od) AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE)),\nup(PersonId, GroupId, GroupKey, Depth, Path, Ids) AS (\n  SELECT PersonId, PersonId, NULL, 0, NULL, '|' FROM p\n  UNION ALL\n  SELECT up.PersonId, l.GroupId, l.GroupKey, up.Depth + 1, CASE WHEN up.Depth = 0 THEN COALESCE(d.DisplayName, l.GroupKey) ELSE COALESCE(d.DisplayName, l.GroupKey) || ' > ' || up.Path END, up.Ids || l.GroupKey || '|'\n  FROM up JOIN Group_Link l ON l.MemberId = up.GroupId COLLATE NOCASE AND l.MemberType = CASE WHEN up.Depth = 0 THEN 'User' ELSE 'Group' END\n  JOIN Group_Directory d ON d.GroupId = l.GroupId COLLATE NOCASE\n  WHERE up.Depth < 10 AND instr(up.Ids, '|' || l.GroupKey || '|') = 0)\nSELECT CASE WHEN Depth = 1 THEN 'Direct' ELSE 'Level ' || Depth END AS How, COUNT(DISTINCT GroupId) AS Groups, MIN(Depth) AS od, 1 AS isr FROM (SELECT GroupId, MIN(Depth) AS Depth FROM up WHERE Depth > 0 GROUP BY GroupId) GROUP BY 1) x ON 1) ORDER BY rn",
+          "queryText": "SELECT How, Groups FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a person' ELSE x.How END AS How, x.Groups AS Groups, ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.od) AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE)),\nup(PersonId, GroupId, GroupKey, Depth, Path, Ids) AS (\n  SELECT PersonId, PersonId, NULL, 0, NULL, '|' FROM p\n  UNION ALL\n  SELECT up.PersonId, l.GroupId, l.GroupKey, up.Depth + 1, CASE WHEN up.Depth = 0 THEN COALESCE(d.DisplayName, l.GroupKey) ELSE COALESCE(d.DisplayName, l.GroupKey) || ' > ' || up.Path END, up.Ids || l.GroupKey || '|'\n  FROM up JOIN Group_Link l ON l.MemberId = up.GroupId COLLATE NOCASE AND l.MemberType = CASE WHEN up.Depth = 0 THEN 'User' ELSE 'Group' END\n  JOIN Group_Directory d ON d.GroupId = l.GroupId COLLATE NOCASE\n  WHERE up.Depth < 10 AND instr(up.Ids, '|' || l.GroupKey || '|') = 0)\nSELECT CASE WHEN Depth = 1 THEN 'Direct' ELSE 'Level ' || Depth END AS How, COUNT(DISTINCT GroupId) AS Groups, MIN(Depth) AS od, 1 AS isr FROM (SELECT GroupId, MIN(Depth) AS Depth FROM up WHERE Depth > 0 GROUP BY GroupId) GROUP BY 1) x ON 1) ORDER BY rn",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "How",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "piechart",
+      "title": "Groups by visibility",
+      "description": "The groups the person is in, by visibility: public, private, hidden membership, not set (not a Microsoft 365 group).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT Visibility, Groups FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a person' ELSE x.Visibility END AS Visibility, x.Groups AS Groups, ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.Groups DESC, x.Visibility DESC) AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE)),\nup(PersonId, GroupId, GroupKey, Depth, Path, Ids, Visibility) AS (\n  SELECT PersonId, PersonId, NULL, 0, NULL, '|', NULL FROM p\n  UNION ALL\n  SELECT up.PersonId, l.GroupId, l.GroupKey, up.Depth + 1, CASE WHEN up.Depth = 0 THEN COALESCE(d.DisplayName, l.GroupKey) ELSE COALESCE(d.DisplayName, l.GroupKey) || ' > ' || up.Path END, up.Ids || l.GroupKey || '|', d.Visibility\n  FROM up JOIN Group_Link l ON l.MemberId = up.GroupId COLLATE NOCASE AND l.MemberType = CASE WHEN up.Depth = 0 THEN 'User' ELSE 'Group' END\n  JOIN Group_Directory d ON d.GroupId = l.GroupId COLLATE NOCASE\n  WHERE up.Depth < 10 AND instr(up.Ids, '|' || l.GroupKey || '|') = 0)\nSELECT Visibility AS Visibility, COUNT(DISTINCT GroupId) AS Groups, 1 AS isr FROM up WHERE Depth > 0 GROUP BY Visibility) x ON 1) ORDER BY rn",
+          "queryText": "SELECT Visibility, Groups FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a person' ELSE x.Visibility END AS Visibility, x.Groups AS Groups, ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.Groups DESC, x.Visibility DESC) AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE)),\nup(PersonId, GroupId, GroupKey, Depth, Path, Ids, Visibility) AS (\n  SELECT PersonId, PersonId, NULL, 0, NULL, '|', NULL FROM p\n  UNION ALL\n  SELECT up.PersonId, l.GroupId, l.GroupKey, up.Depth + 1, CASE WHEN up.Depth = 0 THEN COALESCE(d.DisplayName, l.GroupKey) ELSE COALESCE(d.DisplayName, l.GroupKey) || ' > ' || up.Path END, up.Ids || l.GroupKey || '|', d.Visibility\n  FROM up JOIN Group_Link l ON l.MemberId = up.GroupId COLLATE NOCASE AND l.MemberType = CASE WHEN up.Depth = 0 THEN 'User' ELSE 'Group' END\n  JOIN Group_Directory d ON d.GroupId = l.GroupId COLLATE NOCASE\n  WHERE up.Depth < 10 AND instr(up.Ids, '|' || l.GroupKey || '|') = 0)\nSELECT Visibility AS Visibility, COUNT(DISTINCT GroupId) AS Groups, 1 AS isr FROM up WHERE Depth > 0 GROUP BY Visibility) x ON 1) ORDER BY rn",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Public"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Private"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1f9e89"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "HiddenMembership"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7e57c2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Not set"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a3a3a3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "displayLabels": [
+          "name"
+        ],
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "fields": "",
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "legend": {
+          "placement": "bottom",
+          "displayMode": "table",
+          "values": [
+            "value"
+          ],
+          "showLegend": true
+        }
+      },
+      "id": 12
+    },
+    {
+      "type": "table",
+      "title": "Why is this person in these groups",
+      "description": "Every group the person is a member of or owns (up to 2000 rows): the role, whether the person is written in the group (Direct) or reached it through nested groups (Nested, with the level), and the path of groups that explains it, from the outermost group to the person. Click the group for the Look-up.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"Group\", GroupKey, \"Kind\", \"Visibility\", \"Role\", \"How\", \"Why the person is in it\" FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a person: type a user principal name, a mail address, a name as written or an id in Person above' ELSE x.\"Group\" END AS \"Group\", x.GroupKey AS GroupKey, x.\"Kind\" AS \"Kind\", x.\"Visibility\" AS \"Visibility\", x.\"Role\" AS \"Role\", x.\"How\" AS \"How\", x.\"Why the person is in it\" AS \"Why the person is in it\", ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.\"Role\" DESC, x.\"How\", x.\"Group\") AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE)),\nup(PersonId, GroupId, GroupKey, Depth, Path, Ids, Src, DName, GKey, Kind, Vis) AS (\n  SELECT PersonId, PersonId, NULL, 0, NULL, '|', 'P', NULL, NULL, NULL, NULL FROM p\n  UNION ALL\n  SELECT p.PersonId, o.GroupId, NULL, 0, NULL, '|', 'O0', NULL, NULL, NULL, NULL FROM p CROSS JOIN Group_OwnerLink o ON o.OwnerId = p.PersonId COLLATE NOCASE\n  UNION ALL\n  SELECT up.PersonId, CASE WHEN up.Src = 'O0' THEN up.GroupId ELSE l.GroupId END, CASE WHEN up.Src = 'O0' THEN d.GroupKey ELSE l.GroupKey END, up.Depth + CASE WHEN up.Src = 'O0' THEN 0 ELSE 1 END,\n         CASE WHEN up.Src = 'O0' THEN NULL WHEN up.Depth = 0 THEN COALESCE(d.DisplayName, l.GroupKey) ELSE COALESCE(d.DisplayName, l.GroupKey) || ' > ' || up.Path END,\n         CASE WHEN up.Src = 'O0' THEN '|' ELSE up.Ids || l.GroupKey || '|' END, CASE WHEN up.Src = 'O0' THEN 'O' ELSE 'P' END, d.DisplayName, d.GroupKey, d.Kind, d.Visibility\n  FROM up LEFT JOIN Group_Link l ON up.Src = 'P' AND l.MemberId = up.GroupId COLLATE NOCASE AND l.MemberType = CASE WHEN up.Depth = 0 THEN 'User' ELSE 'Group' END\n  JOIN Group_Directory d ON d.GroupId = CASE WHEN up.Src = 'O0' THEN up.GroupId ELSE l.GroupId END COLLATE NOCASE\n  WHERE up.Src = 'O0' OR (up.Src = 'P' AND up.Depth < 10 AND instr(up.Ids, '|' || l.GroupKey || '|') = 0))\nSELECT DName AS \"Group\", GKey AS GroupKey, Kind AS \"Kind\", Vis AS \"Visibility\", CASE Src WHEN 'O' THEN 'Owner' ELSE 'Member' END AS \"Role\", CASE WHEN Src = 'O' THEN 'Owner' WHEN Depth = 1 THEN 'Direct' ELSE 'Nested, level ' || Depth END AS \"How\",\n       CASE WHEN Src = 'O' THEN 'Owner of ' || DName ELSE Path || ' > ' || (SELECT MIN(DisplayName) FROM p) END AS \"Why the person is in it\", 1 AS isr\nFROM up WHERE Src = 'O' OR (Src = 'P' AND Depth > 0)) x ON 1) WHERE rn <= 2000 ORDER BY rn",
+          "queryText": "SELECT \"Group\", GroupKey, \"Kind\", \"Visibility\", \"Role\", \"How\", \"Why the person is in it\" FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a person: type a user principal name, a mail address, a name as written or an id in Person above' ELSE x.\"Group\" END AS \"Group\", x.GroupKey AS GroupKey, x.\"Kind\" AS \"Kind\", x.\"Visibility\" AS \"Visibility\", x.\"Role\" AS \"Role\", x.\"How\" AS \"How\", x.\"Why the person is in it\" AS \"Why the person is in it\", ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.\"Role\" DESC, x.\"How\", x.\"Group\") AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE p AS (SELECT PersonId, PersonKey, DisplayName, UserPrincipalName, Department, UserType FROM Group_Person\n       WHERE ${who:sqlstring} <> '' AND (PersonId = ${who:sqlstring} COLLATE NOCASE OR UserPrincipalName = ${who:sqlstring} COLLATE NOCASE OR Mail = ${who:sqlstring} COLLATE NOCASE OR DisplayName = ${who:sqlstring} COLLATE NOCASE)),\nup(PersonId, GroupId, GroupKey, Depth, Path, Ids, Src, DName, GKey, Kind, Vis) AS (\n  SELECT PersonId, PersonId, NULL, 0, NULL, '|', 'P', NULL, NULL, NULL, NULL FROM p\n  UNION ALL\n  SELECT p.PersonId, o.GroupId, NULL, 0, NULL, '|', 'O0', NULL, NULL, NULL, NULL FROM p CROSS JOIN Group_OwnerLink o ON o.OwnerId = p.PersonId COLLATE NOCASE\n  UNION ALL\n  SELECT up.PersonId, CASE WHEN up.Src = 'O0' THEN up.GroupId ELSE l.GroupId END, CASE WHEN up.Src = 'O0' THEN d.GroupKey ELSE l.GroupKey END, up.Depth + CASE WHEN up.Src = 'O0' THEN 0 ELSE 1 END,\n         CASE WHEN up.Src = 'O0' THEN NULL WHEN up.Depth = 0 THEN COALESCE(d.DisplayName, l.GroupKey) ELSE COALESCE(d.DisplayName, l.GroupKey) || ' > ' || up.Path END,\n         CASE WHEN up.Src = 'O0' THEN '|' ELSE up.Ids || l.GroupKey || '|' END, CASE WHEN up.Src = 'O0' THEN 'O' ELSE 'P' END, d.DisplayName, d.GroupKey, d.Kind, d.Visibility\n  FROM up LEFT JOIN Group_Link l ON up.Src = 'P' AND l.MemberId = up.GroupId COLLATE NOCASE AND l.MemberType = CASE WHEN up.Depth = 0 THEN 'User' ELSE 'Group' END\n  JOIN Group_Directory d ON d.GroupId = CASE WHEN up.Src = 'O0' THEN up.GroupId ELSE l.GroupId END COLLATE NOCASE\n  WHERE up.Src = 'O0' OR (up.Src = 'P' AND up.Depth < 10 AND instr(up.Ids, '|' || l.GroupKey || '|') = 0))\nSELECT DName AS \"Group\", GKey AS GroupKey, Kind AS \"Kind\", Vis AS \"Visibility\", CASE Src WHEN 'O' THEN 'Owner' ELSE 'Member' END AS \"Role\", CASE WHEN Src = 'O' THEN 'Owner' WHEN Depth = 1 THEN 'Direct' ELSE 'Nested, level ' || Depth END AS \"How\",\n       CASE WHEN Src = 'O' THEN 'Owner of ' || DName ELSE Path || ' > ' || (SELECT MIN(DisplayName) FROM p) END AS \"Why the person is in it\", 1 AS isr\nFROM up WHERE Src = 'O' OR (Src = 'P' AND Depth > 0)) x ON 1) WHERE rn <= 2000 ORDER BY rn",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Visibility"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Role"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "How"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Why the person is in it"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 280
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Why the person is in it"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 520
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "How"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GroupKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Look-up for this group",
+                    "url": "/d/mgg-grp-lookup?var-group=${__data.fields.GroupKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Microsoft 365": {
+                        "color": "#338ced",
+                        "index": 0
+                      },
+                      "Security": {
+                        "color": "#5b7083",
+                        "index": 1
+                      },
+                      "Mail-enabled security": {
+                        "color": "#9887ef",
+                        "index": 2
+                      },
+                      "Distribution": {
+                        "color": "#4c8fd6",
+                        "index": 3
+                      },
+                      "Other": {
+                        "color": "#a3a3a3",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Visibility"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Public": {
+                        "color": "#e76624",
+                        "index": 0
+                      },
+                      "Private": {
+                        "color": "#1f9e89",
+                        "index": 1
+                      },
+                      "HiddenMembership": {
+                        "color": "#7e57c2",
+                        "index": 2
+                      },
+                      "Not set": {
+                        "color": "#a3a3a3",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 13
+    },
+    {
+      "type": "table",
+      "title": "Matching people",
+      "description": "People whose name or address contains the text (up to 20). Click a name to choose that person.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT DisplayName AS \"Person\", PersonKey, UserPrincipalName AS \"User principal name\", COALESCE(Department, '') AS \"Department\", UserType AS \"Type\" FROM Group_Person\nWHERE ${who:sqlstring} <> '' AND (instr(lower(DisplayName), lower(${who:sqlstring})) > 0 OR instr(lower(UserPrincipalName), lower(${who:sqlstring})) > 0 OR instr(lower(COALESCE(Mail, '')), lower(${who:sqlstring})) > 0) ORDER BY DisplayName LIMIT 20\n) SELECT * FROM r UNION ALL SELECT 'Type part of a name or address in Person above', NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT DisplayName AS \"Person\", PersonKey, UserPrincipalName AS \"User principal name\", COALESCE(Department, '') AS \"Department\", UserType AS \"Type\" FROM Group_Person\nWHERE ${who:sqlstring} <> '' AND (instr(lower(DisplayName), lower(${who:sqlstring})) > 0 OR instr(lower(UserPrincipalName), lower(${who:sqlstring})) > 0 OR instr(lower(COALESCE(Mail, '')), lower(${who:sqlstring})) > 0) ORDER BY DisplayName LIMIT 20\n) SELECT * FROM r UNION ALL SELECT 'Type part of a name or address in Person above', NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Person"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User principal name"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Department"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Type"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Person"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 280
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User principal name"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 360
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PersonKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Person"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Groups of this person",
+                    "url": "/d/mgg-grp-person?var-who=${__data.fields.PersonKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 14
+    },
+    {
+      "id": 15,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 40
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# Views of this pack kept as tables (docs\reports.md, "Kept results"), in build order: a kept view may read the ones above it.
+# Format: <ViewName>: (ColA, ColB); (ColC)   each parenthesis is an index; indexes are optional.
+# Retention_SiteDay is the aggregate every page reads (per scenario, site and release day): it is built from the held items once, and every view after it
+# reads that table, not the items. The views below are slow at a large item count.
+Retention_SiteDay: (Scenario, SiteId, ReleaseMonth); (Scenario, Kind, ReleaseDate)
+Retention_Site: (SiteId)
+Retention_OwnerState: (ObjectKey)
+Retention_Ownership: (PersonKey); (ObjectKey)
+Retention_Release
+Retention_WhatIf: (Scenario)
+Retention_WhatIfTotal
+Retention_WhatIfSite: (Scenario, SiteId)
+Retention_Projection
+Retention_Extension
+Retention_AgeBucket
+Retention_LabelSummary
+Retention_VersionBucket
+Retention_Counter
+Retention_CounterHistory
+Retention_ActionAll
+Retention_PolicyReach
+Retention_ScopeHeld
+Retention_Change
+# The pack status, status and verdict views are read by the side rail of every dashboard page, so they are kept tables, one cursor each (the same rule as the licences pack). They read the kept tables above, so they come last, in this order (Retention_Status reads Retention_PackStatus, Retention_Verdict reads Retention_Status). The data age they carry is the age at the build, which the runner refreshes after every pass.
+Retention_PackStatus
+Retention_Status
+Retention_Verdict

@@ -1,0 +1,30 @@
+# Views of this pack kept as tables (docs\reports.md, "Kept results"), in build order: a kept view may read the ones above it.
+# Format: <ViewName>: (ColA, ColB); (ColC)   each parenthesis is an index; indexes are optional.
+# Room_Utilisation, Room_Cleanup, Room_Action and Room_Counter are slow at a large room count, and so is every Overview panel that reads them.
+# Room_Name and Room_Approver are kept because the views above them stack too deep for some SQLite builds (the Grafana plugin refuses the approver panels otherwise).
+# Room_DemandSlot (rooms x days x 48 half hours), Room_Duplicate (pairs of names within a site and floor) and Room_UtilHistory (the strings of the newest 12 loads) are the heavy additions of the 2.0 report.
+Room_Name
+Room_Approver
+Room_Inventory: (RoomKey)
+Room_Booking: (RoomKey)
+Room_Change
+Room_Utilisation: (RoomKey)
+Room_UsageByDay
+Room_UsageByWeekday
+Room_UsageByBuilding
+Room_UsageByBand
+Room_LicenceSeat: (RoomKey)
+Room_LicenceNeed
+Room_LicenceCost
+Room_LicenceSummary
+Room_DemandSlot: (Site)
+Room_Duplicate
+Room_UtilHistory
+Room_Cleanup: (RoomKey)
+Room_ActionAll: (ObjectKey); (Priority)
+Room_ActionUnknown
+Room_Counter
+# The pack status, status and verdict views are read by the side rail of every dashboard page, so they are kept tables, one cursor each (the same rule as the licences pack). They read the kept tables above, so they come last, in this order (Room_Status reads Room_PackStatus, Room_Verdict reads Room_Status). The data age they carry is the age at the build, which the runner refreshes after every pass.
+Room_PackStatus
+Room_Status
+Room_Verdict

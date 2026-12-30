@@ -1,0 +1,2379 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "barchart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-home-actions",
+  "title": "2 Actions",
+  "description": "What needs doing, from every installed pack, in one list. Filter by pack, priority, rule or a piece of text.",
+  "tags": [
+    "mgg",
+    "mgg-home"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Home pages",
+      "tags": [
+        "mgg-home"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "query",
+        "name": "pack",
+        "label": "Pack",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT Pack FROM Home_OpenActions ORDER BY 1",
+        "definition": "SELECT DISTINCT Pack FROM Home_OpenActions ORDER BY 1",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "allValue": "'*'"
+      },
+      {
+        "type": "query",
+        "name": "priority",
+        "label": "Priority",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT 'High' UNION ALL SELECT 'Medium' UNION ALL SELECT 'Low'",
+        "definition": "SELECT 'High' UNION ALL SELECT 'Medium' UNION ALL SELECT 'Low'",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "allValue": "'*'"
+      },
+      {
+        "type": "query",
+        "name": "rule",
+        "label": "Rule",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT Rule AS __value, COALESCE(MIN((SELECT MIN(t.Title) FROM Mgg_RuleTitle t WHERE t.Pack = Home_OpenActions.Pack AND t.Rule = Home_OpenActions.Rule)), Rule) AS __text FROM Home_OpenActions WHERE '*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring}) GROUP BY Rule ORDER BY 2",
+        "definition": "SELECT Rule AS __value, COALESCE(MIN((SELECT MIN(t.Title) FROM Mgg_RuleTitle t WHERE t.Pack = Home_OpenActions.Pack AND t.Rule = Home_OpenActions.Rule)), Rule) AS __text FROM Home_OpenActions WHERE '*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring}) GROUP BY Rule ORDER BY 2",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "allValue": "'*'"
+      },
+      {
+        "type": "textbox",
+        "name": "text",
+        "label": "Contains",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Actions\nEverything every installed pack says needs doing, in one list. Narrow it by pack, priority and rule, or type part of a name, an id or a sentence in Contains. Priority 1 (high) is red, 2 (medium) amber, 3 (low) blue, in every pack.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH f AS (SELECT Feed, LastCompleteEndedUtc AS E, LastCompleteLoadId AS L FROM Feed_DataFreshness WHERE Enabled = 1) SELECT CASE WHEN COUNT(*) = 0 THEN 'no feed yet' WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'some feeds not loaded yet' ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE (SELECT Feed FROM f WHERE L IS NOT NULL ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH f AS (SELECT Feed, LastCompleteEndedUtc AS E, LastCompleteLoadId AS L FROM Feed_DataFreshness WHERE Enabled = 1) SELECT CASE WHEN COUNT(*) = 0 THEN 'no feed yet' WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'some feeds not loaded yet' ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE (SELECT Feed FROM f WHERE L IS NOT NULL ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no feed yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "High priority",
+      "description": "Open actions of high priority (1) that match the filters above (Home_OpenActions). Red from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"High priority\" = 0 THEN 'Partly collected' ELSE q.\"High priority\" END AS \"High priority\" FROM (SELECT * FROM (SELECT COALESCE(SUM(Priority = 1), 0) AS \"High priority\" FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0 HAVING COUNT(*) > 0) WHERE EXISTS (SELECT 1 FROM (SELECT 'High' UNION ALL SELECT 'Medium' UNION ALL SELECT 'Low') WHERE \"'High'\" IN (${priority:sqlstring}) OR '*' IN (${priority:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_OpenActions')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"High priority\" = 0 THEN 'Partly collected' ELSE q.\"High priority\" END AS \"High priority\" FROM (SELECT * FROM (SELECT COALESCE(SUM(Priority = 1), 0) AS \"High priority\" FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0 HAVING COUNT(*) > 0) WHERE EXISTS (SELECT 1 FROM (SELECT 'High' UNION ALL SELECT 'Medium' UNION ALL SELECT 'Low') WHERE \"'High'\" IN (${priority:sqlstring}) OR '*' IN (${priority:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_OpenActions')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Medium priority",
+      "description": "Open actions of medium priority (2) that match the filters above (Home_OpenActions). Amber from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Medium priority\" = 0 THEN 'Partly collected' ELSE q.\"Medium priority\" END AS \"Medium priority\" FROM (SELECT * FROM (SELECT COALESCE(SUM(Priority = 2), 0) AS \"Medium priority\" FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0 HAVING COUNT(*) > 0) WHERE EXISTS (SELECT 1 FROM (SELECT 'High' UNION ALL SELECT 'Medium' UNION ALL SELECT 'Low') WHERE \"'High'\" IN (${priority:sqlstring}) OR '*' IN (${priority:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_OpenActions')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Medium priority\" = 0 THEN 'Partly collected' ELSE q.\"Medium priority\" END AS \"Medium priority\" FROM (SELECT * FROM (SELECT COALESCE(SUM(Priority = 2), 0) AS \"Medium priority\" FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0 HAVING COUNT(*) > 0) WHERE EXISTS (SELECT 1 FROM (SELECT 'High' UNION ALL SELECT 'Medium' UNION ALL SELECT 'Low') WHERE \"'High'\" IN (${priority:sqlstring}) OR '*' IN (${priority:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_OpenActions')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Low priority",
+      "description": "Open actions of low priority (3) that match the filters above (Home_OpenActions). Blue.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Low priority\" = 0 THEN 'Partly collected' ELSE q.\"Low priority\" END AS \"Low priority\" FROM (SELECT * FROM (SELECT COALESCE(SUM(Priority = 3), 0) AS \"Low priority\" FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0 HAVING COUNT(*) > 0) WHERE EXISTS (SELECT 1 FROM (SELECT 'High' UNION ALL SELECT 'Medium' UNION ALL SELECT 'Low') WHERE \"'High'\" IN (${priority:sqlstring}) OR '*' IN (${priority:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_OpenActions')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Low priority\" = 0 THEN 'Partly collected' ELSE q.\"Low priority\" END AS \"Low priority\" FROM (SELECT * FROM (SELECT COALESCE(SUM(Priority = 3), 0) AS \"Low priority\" FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0 HAVING COUNT(*) > 0) WHERE EXISTS (SELECT 1 FROM (SELECT 'High' UNION ALL SELECT 'Medium' UNION ALL SELECT 'Low') WHERE \"'High'\" IN (${priority:sqlstring}) OR '*' IN (${priority:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_OpenActions')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Objects with an action",
+      "description": "How many different objects (a group, a site, an application...) have at least one open action that matches the filters above. One object can have several actions.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Objects with an action\" = 0 THEN 'Partly collected' ELSE q.\"Objects with an action\" END AS \"Objects with an action\" FROM (SELECT * FROM (SELECT COALESCE(COUNT(DISTINCT Pack || ObjectType || ObjectKey), 0) AS \"Objects with an action\" FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0 HAVING COUNT(*) > 0) WHERE EXISTS (SELECT 1 FROM (SELECT 'High' UNION ALL SELECT 'Medium' UNION ALL SELECT 'Low') WHERE \"'High'\" IN (${priority:sqlstring}) OR '*' IN (${priority:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_OpenActions')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Objects with an action\" = 0 THEN 'Partly collected' ELSE q.\"Objects with an action\" END AS \"Objects with an action\" FROM (SELECT * FROM (SELECT COALESCE(COUNT(DISTINCT Pack || ObjectType || ObjectKey), 0) AS \"Objects with an action\" FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0 HAVING COUNT(*) > 0) WHERE EXISTS (SELECT 1 FROM (SELECT 'High' UNION ALL SELECT 'Medium' UNION ALL SELECT 'Low') WHERE \"'High'\" IN (${priority:sqlstring}) OR '*' IN (${priority:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_OpenActions')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "barchart",
+      "title": "Open actions by pack",
+      "description": "Open actions per pack, split by priority, for the filters above (Home_OpenActions). Empty: no installed pack offers an action list, or nothing matches the filters (the bar says 'No action is open').",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Pack, COALESCE(SUM(Priority = 1), 0) AS High, COALESCE(SUM(Priority = 2), 0) AS Medium, COALESCE(SUM(Priority = 3), 0) AS Low FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0 GROUP BY Pack ORDER BY Pack\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No action is open', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT Pack, COALESCE(SUM(Priority = 1), 0) AS High, COALESCE(SUM(Priority = 2), 0) AS Medium, COALESCE(SUM(Priority = 3), 0) AS Low FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0 GROUP BY Pack ORDER BY Pack\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No action is open', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "High"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#dc3c3d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Medium"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#fbb315"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Low"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8fb8e8"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Pack",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "barchart",
+      "title": "Open actions by rule",
+      "description": "The twelve rules with most open actions for the filters above, split by priority (Home_OpenActions). The pack is in front of the rule. Empty: nothing matches the filters.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Pack || ': ' || COALESCE((SELECT MIN(t.Title) FROM Mgg_RuleTitle t WHERE t.Pack = Home_OpenActions.Pack AND t.Rule = Home_OpenActions.Rule), Rule) AS Rule, COALESCE(SUM(Priority = 1), 0) AS High, COALESCE(SUM(Priority = 2), 0) AS Medium, COALESCE(SUM(Priority = 3), 0) AS Low FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0 GROUP BY Pack, Rule ORDER BY COUNT(*) DESC, Pack, Rule LIMIT 12\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No action is open', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT Pack || ': ' || COALESCE((SELECT MIN(t.Title) FROM Mgg_RuleTitle t WHERE t.Pack = Home_OpenActions.Pack AND t.Rule = Home_OpenActions.Rule), Rule) AS Rule, COALESCE(SUM(Priority = 1), 0) AS High, COALESCE(SUM(Priority = 2), 0) AS Medium, COALESCE(SUM(Priority = 3), 0) AS Low FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0 GROUP BY Pack, Rule ORDER BY COUNT(*) DESC, Pack, Rule LIMIT 12\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No action is open', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "High"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#dc3c3d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Medium"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#fbb315"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Low"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8fb8e8"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Rule",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "table",
+      "title": "Actions",
+      "description": "The open actions that match the filters, most urgent first (Home_OpenActions): priority (1 before 2 before 3), pack, rule, then name. The first 1000 are shown. Empty: no installed pack offers an action list, nothing is open, or the filters match nothing (the first row says which). The pack's own page has the Look-up for an object (its key is in the hidden column).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 24,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END AS \"Priority\", Pack AS \"Pack\", COALESCE((SELECT MIN(t.Title) FROM Mgg_RuleTitle t WHERE t.Pack = Home_OpenActions.Pack AND t.Rule = Home_OpenActions.Rule), Rule) AS \"Rule\", ObjectType AS \"Type\", COALESCE(ObjectName, ObjectKey) AS \"Object\", Detail AS \"Detail\", WhatToDo AS \"What to do\", ObjectKey AS ObjectKey, Rule AS \"Rule key\" FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0 ORDER BY Home_OpenActions.Priority, Pack, Rule, ObjectName LIMIT 1000\n) SELECT * FROM r UNION ALL SELECT CASE WHEN (SELECT COUNT(*) FROM Home_OpenActions) = 0 THEN 'No pack that offers an action list is installed, or nothing is open' ELSE 'No action matches the filters' END, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END AS \"Priority\", Pack AS \"Pack\", COALESCE((SELECT MIN(t.Title) FROM Mgg_RuleTitle t WHERE t.Pack = Home_OpenActions.Pack AND t.Rule = Home_OpenActions.Rule), Rule) AS \"Rule\", ObjectType AS \"Type\", COALESCE(ObjectName, ObjectKey) AS \"Object\", Detail AS \"Detail\", WhatToDo AS \"What to do\", ObjectKey AS ObjectKey, Rule AS \"Rule key\" FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0 ORDER BY Home_OpenActions.Priority, Pack, Rule, ObjectName LIMIT 1000\n) SELECT * FROM r UNION ALL SELECT CASE WHEN (SELECT COUNT(*) FROM Home_OpenActions) = 0 THEN 'No pack that offers an action list is installed, or nothing is open' ELSE 'No action matches the filters' END, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Priority"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pack"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rule"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PendingAcceptance": {
+                        "text": "Invitation pending",
+                        "index": 0
+                      },
+                      "HiddenMembership": {
+                        "text": "Hidden membership",
+                        "index": 1
+                      },
+                      "AzureADMyOrg": {
+                        "text": "This organisation only",
+                        "index": 2
+                      },
+                      "AzureADMultipleOrgs": {
+                        "text": "Any organisation",
+                        "index": 3
+                      },
+                      "AzureADandPersonalMicrosoftAccount": {
+                        "text": "Any organisation and personal accounts",
+                        "index": 4
+                      },
+                      "PersonalMicrosoftAccount": {
+                        "text": "Personal accounts only",
+                        "index": 5
+                      },
+                      "ManagedIdentity": {
+                        "text": "Managed identity",
+                        "index": 6
+                      },
+                      "AllPrincipals": {
+                        "text": "All users",
+                        "index": 7
+                      },
+                      "publicClient": {
+                        "text": "Public client",
+                        "index": 8
+                      },
+                      "ProcessingComplete": {
+                        "text": "Processing complete",
+                        "index": 9
+                      },
+                      "ActiveWithError": {
+                        "text": "Active, with an error",
+                        "index": 10
+                      },
+                      "CountViolation": {
+                        "text": "Not enough licences (count violation)",
+                        "index": 11
+                      },
+                      "ProhibitedInUsageLocationViolation": {
+                        "text": "Not allowed in the usage location",
+                        "index": 12
+                      },
+                      "MutuallyExclusiveViolation": {
+                        "text": "Licences that exclude each other",
+                        "index": 13
+                      },
+                      "DependencyViolation": {
+                        "text": "A required licence is missing",
+                        "index": 14
+                      },
+                      "UniquenessViolation": {
+                        "text": "Duplicate assignment (uniqueness violation)",
+                        "index": 15
+                      },
+                      "EquipmentMailbox": {
+                        "text": "Equipment mailbox",
+                        "index": 16
+                      },
+                      "RoomMailbox": {
+                        "text": "Room mailbox",
+                        "index": 17
+                      },
+                      "SharedMailbox": {
+                        "text": "Shared mailbox",
+                        "index": 18
+                      },
+                      "UserMailbox": {
+                        "text": "User mailbox",
+                        "index": 19
+                      },
+                      "SchedulingMailbox": {
+                        "text": "Scheduling mailbox",
+                        "index": 20
+                      },
+                      "serviceInterruption": {
+                        "text": "Service interruption",
+                        "index": 21
+                      },
+                      "serviceDegradation": {
+                        "text": "Service degradation",
+                        "index": 22
+                      },
+                      "restoringService": {
+                        "text": "Restoring service",
+                        "index": 23
+                      },
+                      "extendedRecovery": {
+                        "text": "Extended recovery",
+                        "index": 24
+                      },
+                      "serviceOperational": {
+                        "text": "Operational",
+                        "index": 25
+                      },
+                      "falsePositive": {
+                        "text": "False positive",
+                        "index": 26
+                      },
+                      "postIncidentReviewPublished": {
+                        "text": "Post-incident review published",
+                        "index": 27
+                      },
+                      "GROUP#0": {
+                        "text": "Microsoft 365 group site",
+                        "index": 28
+                      },
+                      "STS#3": {
+                        "text": "Team site (no group)",
+                        "index": 29
+                      },
+                      "STS#0": {
+                        "text": "Team site (classic)",
+                        "index": 30
+                      },
+                      "SITEPAGEPUBLISHING#0": {
+                        "text": "Communication site",
+                        "index": 31
+                      },
+                      "TEAMCHANNEL#0": {
+                        "text": "Teams channel site",
+                        "index": 32
+                      },
+                      "TEAMCHANNEL#1": {
+                        "text": "Teams private channel site",
+                        "index": 33
+                      },
+                      "OwnersGroup": {
+                        "text": "Site owners group",
+                        "index": 34
+                      },
+                      "UserPrincipalName": {
+                        "text": "User principal name",
+                        "index": 35
+                      },
+                      "microsoftAuthenticatorAuthenticationMethod": {
+                        "text": "Microsoft Authenticator",
+                        "index": 36
+                      },
+                      "fido2AuthenticationMethod": {
+                        "text": "Security key (FIDO2)",
+                        "index": 37
+                      },
+                      "windowsHelloForBusinessAuthenticationMethod": {
+                        "text": "Windows Hello for Business",
+                        "index": 38
+                      },
+                      "emailAuthenticationMethod": {
+                        "text": "Email",
+                        "index": 39
+                      },
+                      "phoneAuthenticationMethod": {
+                        "text": "Phone (SMS or voice)",
+                        "index": 40
+                      },
+                      "passwordAuthenticationMethod": {
+                        "text": "Password",
+                        "index": 41
+                      },
+                      "softwareOathAuthenticationMethod": {
+                        "text": "Authenticator app code (OATH)",
+                        "index": 42
+                      },
+                      "temporaryAccessPassAuthenticationMethod": {
+                        "text": "Temporary access pass",
+                        "index": 43
+                      },
+                      "hardwareOathAuthenticationMethod": {
+                        "text": "Hardware token (OATH)",
+                        "index": 44
+                      },
+                      "platformCredentialAuthenticationMethod": {
+                        "text": "Platform credential",
+                        "index": 45
+                      },
+                      "Group": {
+                        "text": "Microsoft 365 group site",
+                        "index": 46
+                      },
+                      "Communication Site": {
+                        "text": "Communication site",
+                        "index": 47
+                      },
+                      "Team Site": {
+                        "text": "Team site (no group)",
+                        "index": 48
+                      },
+                      "ExternalSharing": {
+                        "text": "External sharing",
+                        "index": 49
+                      },
+                      "GroupGone": {
+                        "text": "Group deleted",
+                        "index": 50
+                      },
+                      "OwnersGone": {
+                        "text": "Owners gone",
+                        "index": 51
+                      },
+                      "Label": {
+                        "text": "Sensitivity label",
+                        "index": 52
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Type"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PendingAcceptance": {
+                        "text": "Invitation pending",
+                        "index": 0
+                      },
+                      "HiddenMembership": {
+                        "text": "Hidden membership",
+                        "index": 1
+                      },
+                      "AzureADMyOrg": {
+                        "text": "This organisation only",
+                        "index": 2
+                      },
+                      "AzureADMultipleOrgs": {
+                        "text": "Any organisation",
+                        "index": 3
+                      },
+                      "AzureADandPersonalMicrosoftAccount": {
+                        "text": "Any organisation and personal accounts",
+                        "index": 4
+                      },
+                      "PersonalMicrosoftAccount": {
+                        "text": "Personal accounts only",
+                        "index": 5
+                      },
+                      "ManagedIdentity": {
+                        "text": "Managed identity",
+                        "index": 6
+                      },
+                      "AllPrincipals": {
+                        "text": "All users",
+                        "index": 7
+                      },
+                      "publicClient": {
+                        "text": "Public client",
+                        "index": 8
+                      },
+                      "ProcessingComplete": {
+                        "text": "Processing complete",
+                        "index": 9
+                      },
+                      "ActiveWithError": {
+                        "text": "Active, with an error",
+                        "index": 10
+                      },
+                      "CountViolation": {
+                        "text": "Not enough licences (count violation)",
+                        "index": 11
+                      },
+                      "ProhibitedInUsageLocationViolation": {
+                        "text": "Not allowed in the usage location",
+                        "index": 12
+                      },
+                      "MutuallyExclusiveViolation": {
+                        "text": "Licences that exclude each other",
+                        "index": 13
+                      },
+                      "DependencyViolation": {
+                        "text": "A required licence is missing",
+                        "index": 14
+                      },
+                      "UniquenessViolation": {
+                        "text": "Duplicate assignment (uniqueness violation)",
+                        "index": 15
+                      },
+                      "EquipmentMailbox": {
+                        "text": "Equipment mailbox",
+                        "index": 16
+                      },
+                      "RoomMailbox": {
+                        "text": "Room mailbox",
+                        "index": 17
+                      },
+                      "SharedMailbox": {
+                        "text": "Shared mailbox",
+                        "index": 18
+                      },
+                      "UserMailbox": {
+                        "text": "User mailbox",
+                        "index": 19
+                      },
+                      "SchedulingMailbox": {
+                        "text": "Scheduling mailbox",
+                        "index": 20
+                      },
+                      "serviceInterruption": {
+                        "text": "Service interruption",
+                        "index": 21
+                      },
+                      "serviceDegradation": {
+                        "text": "Service degradation",
+                        "index": 22
+                      },
+                      "restoringService": {
+                        "text": "Restoring service",
+                        "index": 23
+                      },
+                      "extendedRecovery": {
+                        "text": "Extended recovery",
+                        "index": 24
+                      },
+                      "serviceOperational": {
+                        "text": "Operational",
+                        "index": 25
+                      },
+                      "falsePositive": {
+                        "text": "False positive",
+                        "index": 26
+                      },
+                      "postIncidentReviewPublished": {
+                        "text": "Post-incident review published",
+                        "index": 27
+                      },
+                      "GROUP#0": {
+                        "text": "Microsoft 365 group site",
+                        "index": 28
+                      },
+                      "STS#3": {
+                        "text": "Team site (no group)",
+                        "index": 29
+                      },
+                      "STS#0": {
+                        "text": "Team site (classic)",
+                        "index": 30
+                      },
+                      "SITEPAGEPUBLISHING#0": {
+                        "text": "Communication site",
+                        "index": 31
+                      },
+                      "TEAMCHANNEL#0": {
+                        "text": "Teams channel site",
+                        "index": 32
+                      },
+                      "TEAMCHANNEL#1": {
+                        "text": "Teams private channel site",
+                        "index": 33
+                      },
+                      "OwnersGroup": {
+                        "text": "Site owners group",
+                        "index": 34
+                      },
+                      "UserPrincipalName": {
+                        "text": "User principal name",
+                        "index": 35
+                      },
+                      "microsoftAuthenticatorAuthenticationMethod": {
+                        "text": "Microsoft Authenticator",
+                        "index": 36
+                      },
+                      "fido2AuthenticationMethod": {
+                        "text": "Security key (FIDO2)",
+                        "index": 37
+                      },
+                      "windowsHelloForBusinessAuthenticationMethod": {
+                        "text": "Windows Hello for Business",
+                        "index": 38
+                      },
+                      "emailAuthenticationMethod": {
+                        "text": "Email",
+                        "index": 39
+                      },
+                      "phoneAuthenticationMethod": {
+                        "text": "Phone (SMS or voice)",
+                        "index": 40
+                      },
+                      "passwordAuthenticationMethod": {
+                        "text": "Password",
+                        "index": 41
+                      },
+                      "softwareOathAuthenticationMethod": {
+                        "text": "Authenticator app code (OATH)",
+                        "index": 42
+                      },
+                      "temporaryAccessPassAuthenticationMethod": {
+                        "text": "Temporary access pass",
+                        "index": 43
+                      },
+                      "hardwareOathAuthenticationMethod": {
+                        "text": "Hardware token (OATH)",
+                        "index": 44
+                      },
+                      "platformCredentialAuthenticationMethod": {
+                        "text": "Platform credential",
+                        "index": 45
+                      },
+                      "Group": {
+                        "text": "Microsoft 365 group site",
+                        "index": 46
+                      },
+                      "Communication Site": {
+                        "text": "Communication site",
+                        "index": 47
+                      },
+                      "Team Site": {
+                        "text": "Team site (no group)",
+                        "index": 48
+                      },
+                      "ExternalSharing": {
+                        "text": "External sharing",
+                        "index": 49
+                      },
+                      "GroupGone": {
+                        "text": "Group deleted",
+                        "index": 50
+                      },
+                      "OwnersGone": {
+                        "text": "Owners gone",
+                        "index": 51
+                      },
+                      "Label": {
+                        "text": "Sensitivity label",
+                        "index": 52
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Object"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PendingAcceptance": {
+                        "text": "Invitation pending",
+                        "index": 0
+                      },
+                      "HiddenMembership": {
+                        "text": "Hidden membership",
+                        "index": 1
+                      },
+                      "AzureADMyOrg": {
+                        "text": "This organisation only",
+                        "index": 2
+                      },
+                      "AzureADMultipleOrgs": {
+                        "text": "Any organisation",
+                        "index": 3
+                      },
+                      "AzureADandPersonalMicrosoftAccount": {
+                        "text": "Any organisation and personal accounts",
+                        "index": 4
+                      },
+                      "PersonalMicrosoftAccount": {
+                        "text": "Personal accounts only",
+                        "index": 5
+                      },
+                      "ManagedIdentity": {
+                        "text": "Managed identity",
+                        "index": 6
+                      },
+                      "AllPrincipals": {
+                        "text": "All users",
+                        "index": 7
+                      },
+                      "publicClient": {
+                        "text": "Public client",
+                        "index": 8
+                      },
+                      "ProcessingComplete": {
+                        "text": "Processing complete",
+                        "index": 9
+                      },
+                      "ActiveWithError": {
+                        "text": "Active, with an error",
+                        "index": 10
+                      },
+                      "CountViolation": {
+                        "text": "Not enough licences (count violation)",
+                        "index": 11
+                      },
+                      "ProhibitedInUsageLocationViolation": {
+                        "text": "Not allowed in the usage location",
+                        "index": 12
+                      },
+                      "MutuallyExclusiveViolation": {
+                        "text": "Licences that exclude each other",
+                        "index": 13
+                      },
+                      "DependencyViolation": {
+                        "text": "A required licence is missing",
+                        "index": 14
+                      },
+                      "UniquenessViolation": {
+                        "text": "Duplicate assignment (uniqueness violation)",
+                        "index": 15
+                      },
+                      "EquipmentMailbox": {
+                        "text": "Equipment mailbox",
+                        "index": 16
+                      },
+                      "RoomMailbox": {
+                        "text": "Room mailbox",
+                        "index": 17
+                      },
+                      "SharedMailbox": {
+                        "text": "Shared mailbox",
+                        "index": 18
+                      },
+                      "UserMailbox": {
+                        "text": "User mailbox",
+                        "index": 19
+                      },
+                      "SchedulingMailbox": {
+                        "text": "Scheduling mailbox",
+                        "index": 20
+                      },
+                      "serviceInterruption": {
+                        "text": "Service interruption",
+                        "index": 21
+                      },
+                      "serviceDegradation": {
+                        "text": "Service degradation",
+                        "index": 22
+                      },
+                      "restoringService": {
+                        "text": "Restoring service",
+                        "index": 23
+                      },
+                      "extendedRecovery": {
+                        "text": "Extended recovery",
+                        "index": 24
+                      },
+                      "serviceOperational": {
+                        "text": "Operational",
+                        "index": 25
+                      },
+                      "falsePositive": {
+                        "text": "False positive",
+                        "index": 26
+                      },
+                      "postIncidentReviewPublished": {
+                        "text": "Post-incident review published",
+                        "index": 27
+                      },
+                      "GROUP#0": {
+                        "text": "Microsoft 365 group site",
+                        "index": 28
+                      },
+                      "STS#3": {
+                        "text": "Team site (no group)",
+                        "index": 29
+                      },
+                      "STS#0": {
+                        "text": "Team site (classic)",
+                        "index": 30
+                      },
+                      "SITEPAGEPUBLISHING#0": {
+                        "text": "Communication site",
+                        "index": 31
+                      },
+                      "TEAMCHANNEL#0": {
+                        "text": "Teams channel site",
+                        "index": 32
+                      },
+                      "TEAMCHANNEL#1": {
+                        "text": "Teams private channel site",
+                        "index": 33
+                      },
+                      "OwnersGroup": {
+                        "text": "Site owners group",
+                        "index": 34
+                      },
+                      "UserPrincipalName": {
+                        "text": "User principal name",
+                        "index": 35
+                      },
+                      "microsoftAuthenticatorAuthenticationMethod": {
+                        "text": "Microsoft Authenticator",
+                        "index": 36
+                      },
+                      "fido2AuthenticationMethod": {
+                        "text": "Security key (FIDO2)",
+                        "index": 37
+                      },
+                      "windowsHelloForBusinessAuthenticationMethod": {
+                        "text": "Windows Hello for Business",
+                        "index": 38
+                      },
+                      "emailAuthenticationMethod": {
+                        "text": "Email",
+                        "index": 39
+                      },
+                      "phoneAuthenticationMethod": {
+                        "text": "Phone (SMS or voice)",
+                        "index": 40
+                      },
+                      "passwordAuthenticationMethod": {
+                        "text": "Password",
+                        "index": 41
+                      },
+                      "softwareOathAuthenticationMethod": {
+                        "text": "Authenticator app code (OATH)",
+                        "index": 42
+                      },
+                      "temporaryAccessPassAuthenticationMethod": {
+                        "text": "Temporary access pass",
+                        "index": 43
+                      },
+                      "hardwareOathAuthenticationMethod": {
+                        "text": "Hardware token (OATH)",
+                        "index": 44
+                      },
+                      "platformCredentialAuthenticationMethod": {
+                        "text": "Platform credential",
+                        "index": 45
+                      },
+                      "Group": {
+                        "text": "Microsoft 365 group site",
+                        "index": 46
+                      },
+                      "Communication Site": {
+                        "text": "Communication site",
+                        "index": 47
+                      },
+                      "Team Site": {
+                        "text": "Team site (no group)",
+                        "index": 48
+                      },
+                      "ExternalSharing": {
+                        "text": "External sharing",
+                        "index": 49
+                      },
+                      "GroupGone": {
+                        "text": "Group deleted",
+                        "index": 50
+                      },
+                      "OwnersGone": {
+                        "text": "Owners gone",
+                        "index": 51
+                      },
+                      "Label": {
+                        "text": "Sensitivity label",
+                        "index": 52
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Detail"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PendingAcceptance": {
+                        "text": "Invitation pending",
+                        "index": 0
+                      },
+                      "HiddenMembership": {
+                        "text": "Hidden membership",
+                        "index": 1
+                      },
+                      "AzureADMyOrg": {
+                        "text": "This organisation only",
+                        "index": 2
+                      },
+                      "AzureADMultipleOrgs": {
+                        "text": "Any organisation",
+                        "index": 3
+                      },
+                      "AzureADandPersonalMicrosoftAccount": {
+                        "text": "Any organisation and personal accounts",
+                        "index": 4
+                      },
+                      "PersonalMicrosoftAccount": {
+                        "text": "Personal accounts only",
+                        "index": 5
+                      },
+                      "ManagedIdentity": {
+                        "text": "Managed identity",
+                        "index": 6
+                      },
+                      "AllPrincipals": {
+                        "text": "All users",
+                        "index": 7
+                      },
+                      "publicClient": {
+                        "text": "Public client",
+                        "index": 8
+                      },
+                      "ProcessingComplete": {
+                        "text": "Processing complete",
+                        "index": 9
+                      },
+                      "ActiveWithError": {
+                        "text": "Active, with an error",
+                        "index": 10
+                      },
+                      "CountViolation": {
+                        "text": "Not enough licences (count violation)",
+                        "index": 11
+                      },
+                      "ProhibitedInUsageLocationViolation": {
+                        "text": "Not allowed in the usage location",
+                        "index": 12
+                      },
+                      "MutuallyExclusiveViolation": {
+                        "text": "Licences that exclude each other",
+                        "index": 13
+                      },
+                      "DependencyViolation": {
+                        "text": "A required licence is missing",
+                        "index": 14
+                      },
+                      "UniquenessViolation": {
+                        "text": "Duplicate assignment (uniqueness violation)",
+                        "index": 15
+                      },
+                      "EquipmentMailbox": {
+                        "text": "Equipment mailbox",
+                        "index": 16
+                      },
+                      "RoomMailbox": {
+                        "text": "Room mailbox",
+                        "index": 17
+                      },
+                      "SharedMailbox": {
+                        "text": "Shared mailbox",
+                        "index": 18
+                      },
+                      "UserMailbox": {
+                        "text": "User mailbox",
+                        "index": 19
+                      },
+                      "SchedulingMailbox": {
+                        "text": "Scheduling mailbox",
+                        "index": 20
+                      },
+                      "serviceInterruption": {
+                        "text": "Service interruption",
+                        "index": 21
+                      },
+                      "serviceDegradation": {
+                        "text": "Service degradation",
+                        "index": 22
+                      },
+                      "restoringService": {
+                        "text": "Restoring service",
+                        "index": 23
+                      },
+                      "extendedRecovery": {
+                        "text": "Extended recovery",
+                        "index": 24
+                      },
+                      "serviceOperational": {
+                        "text": "Operational",
+                        "index": 25
+                      },
+                      "falsePositive": {
+                        "text": "False positive",
+                        "index": 26
+                      },
+                      "postIncidentReviewPublished": {
+                        "text": "Post-incident review published",
+                        "index": 27
+                      },
+                      "GROUP#0": {
+                        "text": "Microsoft 365 group site",
+                        "index": 28
+                      },
+                      "STS#3": {
+                        "text": "Team site (no group)",
+                        "index": 29
+                      },
+                      "STS#0": {
+                        "text": "Team site (classic)",
+                        "index": 30
+                      },
+                      "SITEPAGEPUBLISHING#0": {
+                        "text": "Communication site",
+                        "index": 31
+                      },
+                      "TEAMCHANNEL#0": {
+                        "text": "Teams channel site",
+                        "index": 32
+                      },
+                      "TEAMCHANNEL#1": {
+                        "text": "Teams private channel site",
+                        "index": 33
+                      },
+                      "OwnersGroup": {
+                        "text": "Site owners group",
+                        "index": 34
+                      },
+                      "UserPrincipalName": {
+                        "text": "User principal name",
+                        "index": 35
+                      },
+                      "microsoftAuthenticatorAuthenticationMethod": {
+                        "text": "Microsoft Authenticator",
+                        "index": 36
+                      },
+                      "fido2AuthenticationMethod": {
+                        "text": "Security key (FIDO2)",
+                        "index": 37
+                      },
+                      "windowsHelloForBusinessAuthenticationMethod": {
+                        "text": "Windows Hello for Business",
+                        "index": 38
+                      },
+                      "emailAuthenticationMethod": {
+                        "text": "Email",
+                        "index": 39
+                      },
+                      "phoneAuthenticationMethod": {
+                        "text": "Phone (SMS or voice)",
+                        "index": 40
+                      },
+                      "passwordAuthenticationMethod": {
+                        "text": "Password",
+                        "index": 41
+                      },
+                      "softwareOathAuthenticationMethod": {
+                        "text": "Authenticator app code (OATH)",
+                        "index": 42
+                      },
+                      "temporaryAccessPassAuthenticationMethod": {
+                        "text": "Temporary access pass",
+                        "index": 43
+                      },
+                      "hardwareOathAuthenticationMethod": {
+                        "text": "Hardware token (OATH)",
+                        "index": 44
+                      },
+                      "platformCredentialAuthenticationMethod": {
+                        "text": "Platform credential",
+                        "index": 45
+                      },
+                      "Group": {
+                        "text": "Microsoft 365 group site",
+                        "index": 46
+                      },
+                      "Communication Site": {
+                        "text": "Communication site",
+                        "index": 47
+                      },
+                      "Team Site": {
+                        "text": "Team site (no group)",
+                        "index": 48
+                      },
+                      "ExternalSharing": {
+                        "text": "External sharing",
+                        "index": 49
+                      },
+                      "GroupGone": {
+                        "text": "Group deleted",
+                        "index": 50
+                      },
+                      "OwnersGone": {
+                        "text": "Owners gone",
+                        "index": 51
+                      },
+                      "Label": {
+                        "text": "Sensitivity label",
+                        "index": 52
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "What to do"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Priority"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pack"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rule"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Type"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Object"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 260
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Detail"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 380
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ObjectKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.inspect",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Priority"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "High": {
+                        "color": "#dc3c3d",
+                        "index": 0
+                      },
+                      "Medium": {
+                        "color": "#fbb315",
+                        "index": 1
+                      },
+                      "Low": {
+                        "color": "#8fb8e8",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rule key"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PendingAcceptance": {
+                        "text": "Invitation pending",
+                        "index": 0
+                      },
+                      "HiddenMembership": {
+                        "text": "Hidden membership",
+                        "index": 1
+                      },
+                      "AzureADMyOrg": {
+                        "text": "This organisation only",
+                        "index": 2
+                      },
+                      "AzureADMultipleOrgs": {
+                        "text": "Any organisation",
+                        "index": 3
+                      },
+                      "AzureADandPersonalMicrosoftAccount": {
+                        "text": "Any organisation and personal accounts",
+                        "index": 4
+                      },
+                      "PersonalMicrosoftAccount": {
+                        "text": "Personal accounts only",
+                        "index": 5
+                      },
+                      "ManagedIdentity": {
+                        "text": "Managed identity",
+                        "index": 6
+                      },
+                      "AllPrincipals": {
+                        "text": "All users",
+                        "index": 7
+                      },
+                      "publicClient": {
+                        "text": "Public client",
+                        "index": 8
+                      },
+                      "ProcessingComplete": {
+                        "text": "Processing complete",
+                        "index": 9
+                      },
+                      "ActiveWithError": {
+                        "text": "Active, with an error",
+                        "index": 10
+                      },
+                      "CountViolation": {
+                        "text": "Not enough licences (count violation)",
+                        "index": 11
+                      },
+                      "ProhibitedInUsageLocationViolation": {
+                        "text": "Not allowed in the usage location",
+                        "index": 12
+                      },
+                      "MutuallyExclusiveViolation": {
+                        "text": "Licences that exclude each other",
+                        "index": 13
+                      },
+                      "DependencyViolation": {
+                        "text": "A required licence is missing",
+                        "index": 14
+                      },
+                      "UniquenessViolation": {
+                        "text": "Duplicate assignment (uniqueness violation)",
+                        "index": 15
+                      },
+                      "EquipmentMailbox": {
+                        "text": "Equipment mailbox",
+                        "index": 16
+                      },
+                      "RoomMailbox": {
+                        "text": "Room mailbox",
+                        "index": 17
+                      },
+                      "SharedMailbox": {
+                        "text": "Shared mailbox",
+                        "index": 18
+                      },
+                      "UserMailbox": {
+                        "text": "User mailbox",
+                        "index": 19
+                      },
+                      "SchedulingMailbox": {
+                        "text": "Scheduling mailbox",
+                        "index": 20
+                      },
+                      "serviceInterruption": {
+                        "text": "Service interruption",
+                        "index": 21
+                      },
+                      "serviceDegradation": {
+                        "text": "Service degradation",
+                        "index": 22
+                      },
+                      "restoringService": {
+                        "text": "Restoring service",
+                        "index": 23
+                      },
+                      "extendedRecovery": {
+                        "text": "Extended recovery",
+                        "index": 24
+                      },
+                      "serviceOperational": {
+                        "text": "Operational",
+                        "index": 25
+                      },
+                      "falsePositive": {
+                        "text": "False positive",
+                        "index": 26
+                      },
+                      "postIncidentReviewPublished": {
+                        "text": "Post-incident review published",
+                        "index": 27
+                      },
+                      "GROUP#0": {
+                        "text": "Microsoft 365 group site",
+                        "index": 28
+                      },
+                      "STS#3": {
+                        "text": "Team site (no group)",
+                        "index": 29
+                      },
+                      "STS#0": {
+                        "text": "Team site (classic)",
+                        "index": 30
+                      },
+                      "SITEPAGEPUBLISHING#0": {
+                        "text": "Communication site",
+                        "index": 31
+                      },
+                      "TEAMCHANNEL#0": {
+                        "text": "Teams channel site",
+                        "index": 32
+                      },
+                      "TEAMCHANNEL#1": {
+                        "text": "Teams private channel site",
+                        "index": 33
+                      },
+                      "OwnersGroup": {
+                        "text": "Site owners group",
+                        "index": 34
+                      },
+                      "UserPrincipalName": {
+                        "text": "User principal name",
+                        "index": 35
+                      },
+                      "microsoftAuthenticatorAuthenticationMethod": {
+                        "text": "Microsoft Authenticator",
+                        "index": 36
+                      },
+                      "fido2AuthenticationMethod": {
+                        "text": "Security key (FIDO2)",
+                        "index": 37
+                      },
+                      "windowsHelloForBusinessAuthenticationMethod": {
+                        "text": "Windows Hello for Business",
+                        "index": 38
+                      },
+                      "emailAuthenticationMethod": {
+                        "text": "Email",
+                        "index": 39
+                      },
+                      "phoneAuthenticationMethod": {
+                        "text": "Phone (SMS or voice)",
+                        "index": 40
+                      },
+                      "passwordAuthenticationMethod": {
+                        "text": "Password",
+                        "index": 41
+                      },
+                      "softwareOathAuthenticationMethod": {
+                        "text": "Authenticator app code (OATH)",
+                        "index": 42
+                      },
+                      "temporaryAccessPassAuthenticationMethod": {
+                        "text": "Temporary access pass",
+                        "index": 43
+                      },
+                      "hardwareOathAuthenticationMethod": {
+                        "text": "Hardware token (OATH)",
+                        "index": 44
+                      },
+                      "platformCredentialAuthenticationMethod": {
+                        "text": "Platform credential",
+                        "index": 45
+                      },
+                      "Group": {
+                        "text": "Microsoft 365 group site",
+                        "index": 46
+                      },
+                      "Communication Site": {
+                        "text": "Communication site",
+                        "index": 47
+                      },
+                      "Team Site": {
+                        "text": "Team site (no group)",
+                        "index": 48
+                      },
+                      "ExternalSharing": {
+                        "text": "External sharing",
+                        "index": 49
+                      },
+                      "GroupGone": {
+                        "text": "Group deleted",
+                        "index": 50
+                      },
+                      "OwnersGone": {
+                        "text": "Owners gone",
+                        "index": 51
+                      },
+                      "Label": {
+                        "text": "Sensitivity label",
+                        "index": 52
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 10
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 42
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "table",
+          "timeColumns": [],
+          "rawQueryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END AS \"Priority\", Pack AS \"Pack\", COALESCE((SELECT MIN(t.Title) FROM Mgg_RuleTitle t WHERE t.Pack = Home_OpenActions.Pack AND t.Rule = Home_OpenActions.Rule), Rule) AS \"Rule\", ObjectType AS \"Type\", COALESCE(ObjectName, ObjectKey) AS \"Object\", Detail AS \"Detail\", WhatToDo AS \"What to do\", ObjectKey AS ObjectKey, Rule AS \"Rule key\" FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0)) SELECT CASE WHEN M > 1000 THEN 'Showing the first 1000 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20",
+          "queryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END AS \"Priority\", Pack AS \"Pack\", COALESCE((SELECT MIN(t.Title) FROM Mgg_RuleTitle t WHERE t.Pack = Home_OpenActions.Pack AND t.Rule = Home_OpenActions.Rule), Rule) AS \"Rule\", ObjectType AS \"Type\", COALESCE(ObjectName, ObjectKey) AS \"Object\", Detail AS \"Detail\", WhatToDo AS \"What to do\", ObjectKey AS ObjectKey, Rule AS \"Rule key\" FROM Home_OpenActions WHERE ('*' IN (${pack:sqlstring}) OR Pack IN (${pack:sqlstring})) AND ('*' IN (${priority:sqlstring}) OR CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END IN (${priority:sqlstring})) AND ('*' IN (${rule:sqlstring}) OR Rule IN (${rule:sqlstring})) AND instr(lower(COALESCE(ObjectName, '') || ' ' || COALESCE(ObjectKey, '') || ' ' || COALESCE(Detail, '') || ' ' || COALESCE(Rule, '')), lower(trim(${text:sqlstring}))) > 0)) SELECT CASE WHEN M > 1000 THEN 'Showing the first 1000 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20"
+        }
+      ],
+      "transparent": true
+    },
+    {
+      "id": 11,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 44
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

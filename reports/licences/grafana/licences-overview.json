@@ -1,0 +1,2350 @@
+{
+ "__requires": [
+  {
+   "type": "grafana",
+   "id": "grafana",
+   "name": "Grafana",
+   "version": "11.0.0"
+  },
+  {
+   "type": "datasource",
+   "id": "frser-sqlite-datasource",
+   "name": "SQLite",
+   "version": "4.1.0"
+  },
+  {
+   "type": "panel",
+   "id": "barchart",
+   "name": "Bar chart",
+   "version": ""
+  },
+  {
+   "type": "panel",
+   "id": "gauge",
+   "name": "Gauge",
+   "version": ""
+  },
+  {
+   "type": "panel",
+   "id": "piechart",
+   "name": "Pie chart",
+   "version": ""
+  },
+  {
+   "type": "panel",
+   "id": "stat",
+   "name": "Stat",
+   "version": ""
+  },
+  {
+   "type": "panel",
+   "id": "table",
+   "name": "Table",
+   "version": ""
+  },
+  {
+   "type": "panel",
+   "id": "text",
+   "name": "Text",
+   "version": ""
+  },
+  {
+   "type": "panel",
+   "id": "timeseries",
+   "name": "Time series",
+   "version": ""
+  }
+ ],
+ "uid": "mgg-lic-overview",
+ "title": "1 Overview",
+ "description": "Where do we stand today? Colours: green is good or healthy, amber needs a look, red is failing or short, blue (or another neutral colour) is a plain count or money, grey is no data. Nothing is green for waste, for a negative value or for a failure.",
+ "tags": [
+  "mgg",
+  "mgg-licences"
+ ],
+ "editable": true,
+ "graphTooltip": 0,
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "",
+ "time": {
+  "from": "now-30d",
+  "to": "now"
+ },
+ "timepicker": {
+  "hidden": false
+ },
+ "timezone": "utc",
+ "links": [
+  {
+   "type": "dashboards",
+   "title": "Licence pages",
+   "tags": [
+    "mgg-licences"
+   ],
+   "asDropdown": false,
+   "includeVars": true,
+   "keepTime": true,
+   "icon": "external link",
+   "tooltip": "",
+   "url": "",
+   "targetBlank": false
+  }
+ ],
+ "annotations": {
+  "list": []
+ },
+ "templating": {
+  "list": [
+   {
+    "type": "datasource",
+    "name": "ds",
+    "label": "Data source",
+    "query": "frser-sqlite-datasource",
+    "refresh": 1,
+    "regex": "",
+    "hide": 0,
+    "current": {}
+   },
+   {
+    "type": "query",
+    "name": "licence_class",
+    "label": "Licence class",
+    "datasource": {
+     "type": "frser-sqlite-datasource",
+     "uid": "${ds}"
+    },
+    "query": "SELECT DISTINCT Class FROM Licence_Class ORDER BY Class",
+    "definition": "SELECT DISTINCT Class FROM Licence_Class ORDER BY Class",
+    "multi": true,
+    "includeAll": true,
+    "refresh": 1,
+    "sort": 0,
+    "regex": "",
+    "hide": 0,
+    "current": {
+     "text": [
+      "Paid"
+     ],
+     "value": [
+      "Paid"
+     ]
+    },
+    "options": []
+   },
+   {
+    "type": "query",
+    "name": "licence",
+    "label": "Licence",
+    "datasource": {
+     "type": "frser-sqlite-datasource",
+     "uid": "${ds}"
+    },
+    "query": "SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber",
+    "definition": "SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber",
+    "multi": true,
+    "includeAll": true,
+    "refresh": 1,
+    "sort": 0,
+    "regex": "",
+    "hide": 0,
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "options": []
+   }
+  ]
+ },
+ "panels": [
+  {
+   "type": "text",
+   "title": "",
+   "transparent": true,
+   "gridPos": {
+    "h": 5,
+    "w": 14,
+    "x": 0,
+    "y": 0
+   },
+   "options": {
+    "mode": "markdown",
+    "content": "# Licence overview\nWhere do we stand today? The cards and charts follow the Licence class and Licence choices above; free licences are off until you tick them.",
+    "code": {
+     "language": "plaintext",
+     "showLineNumbers": false,
+     "showMiniMap": false
+    }
+   },
+   "id": 2
+  },
+  {
+   "type": "stat",
+   "title": "Data as of",
+   "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 10,
+    "x": 14,
+    "y": 0
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-licenses'),('graph-licensing-groups'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+     "queryText": "WITH x(Feed) AS (VALUES ('graph-licenses'),('graph-licensing-groups'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "string",
+     "decimals": 0,
+     "noValue": "not loaded yet",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "not loaded yet",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "/.*/",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "vertical",
+    "textMode": "value_and_name",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true,
+    "text": {
+     "valueSize": 20,
+     "titleSize": 14
+    }
+   },
+   "id": 3
+  },
+  {
+   "type": "stat",
+   "title": "Consumed units",
+   "description": "Sum of consumed units over the selected licences (paid only until Free is ticked). The line behind the number is the same sum at each earlier load; with one load there is no line yet.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 8,
+    "x": 0,
+    "y": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "time series",
+     "rawQueryText": "SELECT * FROM (SELECT LoadedUtc AS time, SUM(ConsumedUnits) AS \"Consumed units\"\nFROM Licence_PoolHistory\nWHERE SkuPartNumber IN (${licence:sqlstring})\nGROUP BY LoadId, LoadedUtc\nORDER BY LoadedUtc) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */",
+     "queryText": "SELECT * FROM (SELECT LoadedUtc AS time, SUM(ConsumedUnits) AS \"Consumed units\"\nFROM Licence_PoolHistory\nWHERE SkuPartNumber IN (${licence:sqlstring})\nGROUP BY LoadId, LoadedUtc\nORDER BY LoadedUtc) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#1757ac"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "background",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "wideLayout": true,
+    "text": {
+     "valueSize": 56,
+     "titleSize": 14
+    }
+   },
+   "id": 4
+  },
+  {
+   "type": "stat",
+   "title": "Licensed users (selected licences)",
+   "description": "Distinct users who hold at least one of the selected licences.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 8,
+    "x": 8,
+    "y": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Licensed users\" = 0 THEN 'Partly collected' ELSE q.\"Licensed users\" END AS \"Licensed users\" FROM (SELECT * FROM (SELECT COUNT(DISTINCT UserId) AS \"Licensed users\" FROM Licence_Assignment WHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Assignment', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Licensed users\" = 0 THEN 'Partly collected' ELSE q.\"Licensed users\" END AS \"Licensed users\" FROM (SELECT * FROM (SELECT COUNT(DISTINCT UserId) AS \"Licensed users\" FROM Licence_Assignment WHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Assignment', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#1b64be"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true,
+    "text": {
+     "valueSize": 56,
+     "titleSize": 14
+    }
+   },
+   "id": 5
+  },
+  {
+   "type": "stat",
+   "title": "Licensing groups",
+   "description": "Listed licensing groups that assign one of the selected licences (all groups when everything is selected).",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 8,
+    "x": 16,
+    "y": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Licensing groups\" = 0 THEN 'Partly collected' ELSE q.\"Licensing groups\" END AS \"Licensing groups\" FROM (SELECT * FROM (SELECT COUNT(DISTINCT GroupId) AS \"Licensing groups\" FROM Licence_Group WHERE (SkuPartNumber IN (${licence:sqlstring}) OR (SkuId IS NULL AND (SELECT COUNT(*) = COUNT(CASE WHEN SkuPartNumber IN (${licence:sqlstring}) THEN 1 END) FROM Licence_Pool)))) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_Group', 'Licence_Pool')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Licensing groups\" = 0 THEN 'Partly collected' ELSE q.\"Licensing groups\" END AS \"Licensing groups\" FROM (SELECT * FROM (SELECT COUNT(DISTINCT GroupId) AS \"Licensing groups\" FROM Licence_Group WHERE (SkuPartNumber IN (${licence:sqlstring}) OR (SkuId IS NULL AND (SELECT COUNT(*) = COUNT(CASE WHEN SkuPartNumber IN (${licence:sqlstring}) THEN 1 END) FROM Licence_Pool)))) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_Group', 'Licence_Pool')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#6aabf1"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true,
+    "text": {
+     "valueSize": 40,
+     "titleSize": 14
+    }
+   },
+   "id": 6
+  },
+  {
+   "type": "stat",
+   "title": "Direct users",
+   "description": "Distinct users who hold at least one of the selected licences that no group assigned.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 8,
+    "x": 0,
+    "y": 10
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Users with a direct assignment\" = 0 THEN 'Partly collected' ELSE q.\"Users with a direct assignment\" END AS \"Users with a direct assignment\" FROM (SELECT * FROM (SELECT COUNT(DISTINCT CASE WHEN AssignmentPath = 'Direct' THEN UserId END) AS \"Users with a direct assignment\" FROM Licence_Assignment WHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Assignment', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Users with a direct assignment\" = 0 THEN 'Partly collected' ELSE q.\"Users with a direct assignment\" END AS \"Users with a direct assignment\" FROM (SELECT * FROM (SELECT COUNT(DISTINCT CASE WHEN AssignmentPath = 'Direct' THEN UserId END) AS \"Users with a direct assignment\" FROM Licence_Assignment WHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Assignment', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#e76624"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true,
+    "text": {
+     "valueSize": 40,
+     "titleSize": 14
+    }
+   },
+   "id": 7
+  },
+  {
+   "type": "stat",
+   "title": "Shortfall (units)",
+   "description": "Sum over the selected licences of demand above enabled units (Licence_Demand). Green at 0, red from 1.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 8,
+    "x": 8,
+    "y": 10
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Shortfall\" = 0 THEN 'Partly collected' ELSE q.\"Shortfall\" END AS \"Shortfall\" FROM (SELECT * FROM (SELECT COALESCE(SUM(Shortfall), 0) AS \"Shortfall\" FROM Licence_Demand WHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_Demand')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Shortfall\" = 0 THEN 'Partly collected' ELSE q.\"Shortfall\" END AS \"Shortfall\" FROM (SELECT * FROM (SELECT COALESCE(SUM(Shortfall), 0) AS \"Shortfall\" FROM Licence_Demand WHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_Demand')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#0aac23",
+        "value": null
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 1
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true,
+    "text": {
+     "valueSize": 40,
+     "titleSize": 14
+    }
+   },
+   "id": 8
+  },
+  {
+   "type": "stat",
+   "title": "Assignment errors",
+   "description": "Assignments of the selected licences whose Error is set and is not None. Green at 0, red from 1.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 8,
+    "x": 16,
+    "y": 10
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Assignment errors\" = 0 THEN 'Partly collected' ELSE q.\"Assignment errors\" END AS \"Assignment errors\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"Assignment errors\" FROM Licence_AssignmentError WHERE SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Assignment errors\" = 0 THEN 'Partly collected' ELSE q.\"Assignment errors\" END AS \"Assignment errors\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"Assignment errors\" FROM Licence_AssignmentError WHERE SkuPartNumber IN (${licence:sqlstring}) OR SkuPartNumber IS NULL) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_AssignmentError', 'Licence_Class')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#0aac23",
+        "value": null
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 1
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true,
+    "text": {
+     "valueSize": 40,
+     "titleSize": 14
+    }
+   },
+   "id": 9
+  },
+  {
+   "type": "gauge",
+   "title": "Seat usage: the largest licences",
+   "description": "The six licences with the most purchased units in the selection: consumed as a share of purchased (the name line has the units). Blue while there is room, amber from 95 %, red when full or when demand is above the purchased units. Licences with no purchased units are left out. Shown up to 100 %.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 24,
+    "x": 0,
+    "y": 23
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT COALESCE((SELECT pr.ProductName FROM (SELECT SkuPartNumber AS K, ProductName FROM Licence_Product) pr WHERE pr.K = SkuPartNumber), SkuPartNumber) || '  ' || ConsumedUnits || ' of ' || EnabledUnits AS \"Licence\",\n       MIN(100.0, (CAST((100.0 * MAX(ConsumedUnits, Demand) / EnabledUnits) * 10 AS INTEGER) / 10.0)) AS \"Used\"\nFROM Licence_Demand\nWHERE EnabledUnits > 0 AND SkuPartNumber IN (${licence:sqlstring})\nORDER BY EnabledUnits DESC, SkuPartNumber\nLIMIT 6\n)\nSELECT * FROM r WHERE (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Demand', 'Licence_Product')) = 0 OR ((SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Demand', 'Licence_Product')) = 1 AND r.\"Used\" <> 0)\nUNION ALL\nSELECT 'No licence with purchased units in the selection', 0\nWHERE NOT EXISTS (SELECT 1 FROM r) AND (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Demand', 'Licence_Product')) = 0 /* mgg-basis-guard */",
+     "queryText": "WITH r AS MATERIALIZED (\nSELECT COALESCE((SELECT pr.ProductName FROM (SELECT SkuPartNumber AS K, ProductName FROM Licence_Product) pr WHERE pr.K = SkuPartNumber), SkuPartNumber) || '  ' || ConsumedUnits || ' of ' || EnabledUnits AS \"Licence\",\n       MIN(100.0, (CAST((100.0 * MAX(ConsumedUnits, Demand) / EnabledUnits) * 10 AS INTEGER) / 10.0)) AS \"Used\"\nFROM Licence_Demand\nWHERE EnabledUnits > 0 AND SkuPartNumber IN (${licence:sqlstring})\nORDER BY EnabledUnits DESC, SkuPartNumber\nLIMIT 6\n)\nSELECT * FROM r WHERE (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Demand', 'Licence_Product')) = 0 OR ((SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Demand', 'Licence_Product')) = 1 AND r.\"Used\" <> 0)\nUNION ALL\nSELECT 'No licence with purchased units in the selection', 0\nWHERE NOT EXISTS (SELECT 1 FROM r) AND (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Demand', 'Licence_Product')) = 0 /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "decimals": 1,
+     "min": 0,
+     "max": 100,
+     "noValue": "Not collected",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#2370cd",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 95
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 100
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "Not collected",
+         "color": "text"
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "/^Used$/",
+     "limit": 6
+    },
+    "orientation": "auto",
+    "showThresholdLabels": false,
+    "showThresholdMarkers": false,
+    "sizing": "auto",
+    "minVizWidth": 75,
+    "minVizHeight": 75,
+    "text": {
+     "titleSize": 13,
+     "valueSize": 30
+    }
+   },
+   "id": 10
+  },
+  {
+   "type": "barchart",
+   "title": "How each licence was assigned",
+   "description": "Assignments per licence by path: through a listed group, directly, or through a group that is not on the list. The 10 licences with the most assignments.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 10,
+    "x": 0,
+    "y": 31
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT COALESCE((SELECT pr.ProductName FROM (SELECT SkuPartNumber AS K, ProductName FROM Licence_Product) pr WHERE pr.K = SkuPartNumber), SkuPartNumber) AS \"Licence\", ListedGroup AS \"Listed group\", Direct AS \"Direct\", UnlistedGroup AS \"Unlisted group\"\nFROM Licence_PathSummary\nWHERE SkuPartNumber IN (${licence:sqlstring})\nORDER BY Assignments DESC, SkuPartNumber\nLIMIT 10",
+     "queryText": "SELECT COALESCE((SELECT pr.ProductName FROM (SELECT SkuPartNumber AS K, ProductName FROM Licence_Product) pr WHERE pr.K = SkuPartNumber), SkuPartNumber) AS \"Licence\", ListedGroup AS \"Listed group\", Direct AS \"Direct\", UnlistedGroup AS \"Unlisted group\"\nFROM Licence_PathSummary\nWHERE SkuPartNumber IN (${licence:sqlstring})\nORDER BY Assignments DESC, SkuPartNumber\nLIMIT 10",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "min": 0,
+     "custom": {
+      "stacking": {
+       "mode": "normal",
+       "group": "A"
+      },
+      "fillOpacity": 85,
+      "lineWidth": 1,
+      "axisPlacement": "auto",
+      "gradientMode": "none"
+     },
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Listed group"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Direct"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Unlisted group"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#9887ef"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "orientation": "horizontal",
+    "xField": "Licence",
+    "barWidth": 0.7,
+    "groupWidth": 0.7,
+    "showValue": "never",
+    "stacking": "normal",
+    "xTickLabelRotation": 0,
+    "xTickLabelSpacing": 0,
+    "legend": {
+     "showLegend": true,
+     "placement": "bottom",
+     "displayMode": "list",
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "id": 11
+  },
+  {
+   "type": "piechart",
+   "title": "Assignment path",
+   "description": "Share of assignments by path, selected licences.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 7,
+    "x": 10,
+    "y": 31
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT COALESCE(SUM(ListedGroup), 0) AS \"Listed group\", COALESCE(SUM(UnlistedGroup), 0) AS \"Unlisted group\", COALESCE(SUM(Direct), 0) AS \"Direct\"\nFROM Licence_PathSummary\nWHERE SkuPartNumber IN (${licence:sqlstring})",
+     "queryText": "SELECT COALESCE(SUM(ListedGroup), 0) AS \"Listed group\", COALESCE(SUM(UnlistedGroup), 0) AS \"Unlisted group\", COALESCE(SUM(Direct), 0) AS \"Direct\"\nFROM Licence_PathSummary\nWHERE SkuPartNumber IN (${licence:sqlstring})",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "palette-classic"
+     },
+     "unit": "locale",
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Listed group"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Direct"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Unlisted group"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#9887ef"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "displayLabels": [
+     "name"
+    ],
+    "tooltip": {
+     "mode": "single",
+     "sort": "none"
+    },
+    "pieType": "donut",
+    "reduceOptions": {
+     "fields": "",
+     "values": false,
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "placement": "bottom",
+     "displayMode": "table",
+     "values": [
+      "value"
+     ],
+     "showLegend": true
+    }
+   },
+   "id": 12
+  },
+  {
+   "type": "piechart",
+   "title": "Consumed units by class (all classes, not filtered)",
+   "description": "Consumed units per licence class. Not filtered by Licence class or Licence, so Paid and Free can be compared.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 7,
+    "x": 17,
+    "y": 31
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT c.Class AS \"Class\", SUM(p.ConsumedUnits) AS \"Consumed\"\nFROM Licence_Pool p JOIN Licence_Class c ON c.SkuId = p.SkuId\nGROUP BY c.Class\nORDER BY c.Class",
+     "queryText": "SELECT c.Class AS \"Class\", SUM(p.ConsumedUnits) AS \"Consumed\"\nFROM Licence_Pool p JOIN Licence_Class c ON c.SkuId = p.SkuId\nGROUP BY c.Class\nORDER BY c.Class",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "palette-classic"
+     },
+     "unit": "locale",
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Paid"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#4c8fd6"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Free"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#d28e05"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "displayLabels": [
+     "name"
+    ],
+    "tooltip": {
+     "mode": "single",
+     "sort": "none"
+    },
+    "pieType": "donut",
+    "reduceOptions": {
+     "fields": "",
+     "values": true,
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "placement": "bottom",
+     "displayMode": "table",
+     "values": [
+      "value"
+     ],
+     "showLegend": true
+    }
+   },
+   "id": 13
+  },
+  {
+   "type": "barchart",
+   "title": "Largest departments (licensed users of the selected licences)",
+   "description": "Licensed users per department, the 12 largest (Licence_Department). Not filtered by licence class or licence. Click a bar to open the department in Look-up.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 0,
+    "y": 40
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "WITH g AS MATERIALIZED (SELECT COALESCE(NULLIF(Department, ''), '(none)') AS Department, COUNT(DISTINCT UserId) AS U FROM Licence_Assignment WHERE SkuPartNumber IN (${licence:sqlstring}) GROUP BY 1), n AS MATERIALIZED (SELECT Department, U, ROW_NUMBER() OVER (ORDER BY U DESC, Department) AS Rn FROM g), r AS MATERIALIZED (SELECT Department AS \"Department\", U AS \"Licensed users\", Rn AS Sort FROM n WHERE Rn <= 11 UNION ALL SELECT 'Other (' || COUNT(*) || ' departments)', SUM(U), 12 FROM n WHERE Rn > 11 HAVING COUNT(*) > 0) SELECT \"Department\", \"Licensed users\" FROM (SELECT * FROM r ORDER BY Sort) UNION ALL SELECT 'No licensed users in the data', 0 WHERE NOT EXISTS (SELECT 1 FROM r)",
+     "queryText": "WITH g AS MATERIALIZED (SELECT COALESCE(NULLIF(Department, ''), '(none)') AS Department, COUNT(DISTINCT UserId) AS U FROM Licence_Assignment WHERE SkuPartNumber IN (${licence:sqlstring}) GROUP BY 1), n AS MATERIALIZED (SELECT Department, U, ROW_NUMBER() OVER (ORDER BY U DESC, Department) AS Rn FROM g), r AS MATERIALIZED (SELECT Department AS \"Department\", U AS \"Licensed users\", Rn AS Sort FROM n WHERE Rn <= 11 UNION ALL SELECT 'Other (' || COUNT(*) || ' departments)', SUM(U), 12 FROM n WHERE Rn > 11 HAVING COUNT(*) > 0) SELECT \"Department\", \"Licensed users\" FROM (SELECT * FROM r ORDER BY Sort) UNION ALL SELECT 'No licensed users in the data', 0 WHERE NOT EXISTS (SELECT 1 FROM r)",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
+     },
+     "min": 0,
+     "custom": {
+      "fillOpacity": 90,
+      "lineWidth": 0,
+      "gradientMode": "none",
+      "axisPlacement": "auto"
+     },
+     "links": [
+      {
+       "title": "Look-up for this department",
+       "url": "/d/mgg-lic-lookup?var-department=${__data.fields.Department:percentencode}&${ds:queryparam}&${licence_class:queryparam}&${licence:queryparam}&${__url_time_range}",
+       "targetBlank": false
+      }
+     ],
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "xField": "Department",
+    "barWidth": 0.75,
+    "groupWidth": 0.75,
+    "showValue": "always",
+    "stacking": "none",
+    "xTickLabelRotation": 0,
+    "xTickLabelSpacing": 0,
+    "legend": {
+     "showLegend": false,
+     "placement": "bottom",
+     "displayMode": "list",
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "single",
+     "sort": "none"
+    }
+   },
+   "id": 14
+  },
+  {
+   "type": "timeseries",
+   "title": "Consumed units over time",
+   "description": "Consumed units of the 10 largest selected licences at each complete load of graph-licenses. One load gives one point per licence; a line needs a second load.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 12,
+    "y": 40
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "time series",
+     "rawQueryText": "SELECT h.LoadedUtc AS time, COALESCE((SELECT pr.ProductName FROM (SELECT SkuPartNumber AS K, ProductName FROM Licence_Product) pr WHERE pr.K = h.SkuPartNumber), h.SkuPartNumber) AS metric, h.ConsumedUnits AS value\nFROM Licence_PoolHistory h\nWHERE h.SkuId IN (SELECT SkuId FROM Licence_Pool WHERE SkuPartNumber IN (${licence:sqlstring}) ORDER BY ConsumedUnits DESC, SkuPartNumber LIMIT 10)\n  AND h.LoadedUtc >= strftime('%Y-%m-%dT%H:%M:%SZ', $__from / 1000, 'unixepoch')\n  AND h.LoadedUtc <= strftime('%Y-%m-%dT%H:%M:%SZ', $__to / 1000, 'unixepoch')\nORDER BY h.LoadedUtc, h.SkuPartNumber",
+     "queryText": "SELECT h.LoadedUtc AS time, COALESCE((SELECT pr.ProductName FROM (SELECT SkuPartNumber AS K, ProductName FROM Licence_Product) pr WHERE pr.K = h.SkuPartNumber), h.SkuPartNumber) AS metric, h.ConsumedUnits AS value\nFROM Licence_PoolHistory h\nWHERE h.SkuId IN (SELECT SkuId FROM Licence_Pool WHERE SkuPartNumber IN (${licence:sqlstring}) ORDER BY ConsumedUnits DESC, SkuPartNumber LIMIT 10)\n  AND h.LoadedUtc >= strftime('%Y-%m-%dT%H:%M:%SZ', $__from / 1000, 'unixepoch')\n  AND h.LoadedUtc <= strftime('%Y-%m-%dT%H:%M:%SZ', $__to / 1000, 'unixepoch')\nORDER BY h.LoadedUtc, h.SkuPartNumber",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "custom": {
+      "showPoints": "always",
+      "spanNulls": true,
+      "fillOpacity": 8,
+      "lineWidth": 2,
+      "lineInterpolation": "linear",
+      "pointSize": 7,
+      "drawStyle": "line",
+      "axisPlacement": "auto"
+     },
+     "unit": "locale",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "min": 0,
+     "decimals": 0,
+     "displayName": "${__field.labels.metric}"
+    }
+   },
+   "options": {
+    "legend": {
+     "showLegend": true,
+     "placement": "right",
+     "calcs": [
+      "lastNotNull"
+     ],
+     "displayMode": "table"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 15
+  },
+  {
+   "type": "table",
+   "title": "Needs attention",
+   "description": "What needs a decision, one row per finding (Licence_Action): short of units, running out within the warning weeks (default 8), nearly full, assignment errors, disabled accounts that hold a paid licence, direct assignments a group already gives, drift, two licences of one family and licensing groups with errors. Each rule can be switched off or re-prioritised in the setup table LicenceRule; priority 1 is high. Licence findings follow the Licence selection; group and family findings are always shown.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 24,
+    "w": 24,
+    "x": 0,
+    "y": 49
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Priority AS \"Priority\", COALESCE((SELECT t.Title FROM Licence_Rule t WHERE t.Rule = a.Rule), Rule) AS \"Finding\", ObjectName AS \"Object\", Detail AS \"Detail\", WhatToDo AS \"What to do\"\nFROM Licence_Action a\nWHERE ObjectType <> 'Licence' OR ObjectKey IN (${licence:sqlstring})\nORDER BY CASE Priority WHEN 1 THEN 1 WHEN 'High' THEN 1 WHEN 2 THEN 2 WHEN 'Medium' THEN 2 ELSE 3 END, a.Rule, ObjectName\nLIMIT 100\n) SELECT * FROM r UNION ALL SELECT 'Nothing needs attention in the selection', NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+     "queryText": "WITH r AS MATERIALIZED (\nSELECT Priority AS \"Priority\", COALESCE((SELECT t.Title FROM Licence_Rule t WHERE t.Rule = a.Rule), Rule) AS \"Finding\", ObjectName AS \"Object\", Detail AS \"Detail\", WhatToDo AS \"What to do\"\nFROM Licence_Action a\nWHERE ObjectType <> 'Licence' OR ObjectKey IN (${licence:sqlstring})\nORDER BY CASE Priority WHEN 1 THEN 1 WHEN 'High' THEN 1 WHEN 2 THEN 2 WHEN 'Medium' THEN 2 ELSE 3 END, a.Rule, ObjectName\nLIMIT 100\n) SELECT * FROM r UNION ALL SELECT 'Nothing needs attention in the selection', NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "-",
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "cellOptions": {
+       "type": "auto"
+      },
+      "minWidth": 60
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Finding"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "custom.width",
+        "value": 160
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "PendingAcceptance": {
+            "text": "Invitation pending",
+            "index": 0
+           },
+           "HiddenMembership": {
+            "text": "Hidden membership",
+            "index": 1
+           },
+           "AzureADMyOrg": {
+            "text": "This organisation only",
+            "index": 2
+           },
+           "AzureADMultipleOrgs": {
+            "text": "Any organisation",
+            "index": 3
+           },
+           "AzureADandPersonalMicrosoftAccount": {
+            "text": "Any organisation and personal accounts",
+            "index": 4
+           },
+           "PersonalMicrosoftAccount": {
+            "text": "Personal accounts only",
+            "index": 5
+           },
+           "ManagedIdentity": {
+            "text": "Managed identity",
+            "index": 6
+           },
+           "AllPrincipals": {
+            "text": "All users",
+            "index": 7
+           },
+           "publicClient": {
+            "text": "Public client",
+            "index": 8
+           },
+           "ProcessingComplete": {
+            "text": "Processing complete",
+            "index": 9
+           },
+           "ActiveWithError": {
+            "text": "Active, with an error",
+            "index": 10
+           },
+           "CountViolation": {
+            "text": "Not enough licences (count violation)",
+            "index": 11
+           },
+           "ProhibitedInUsageLocationViolation": {
+            "text": "Not allowed in the usage location",
+            "index": 12
+           },
+           "MutuallyExclusiveViolation": {
+            "text": "Licences that exclude each other",
+            "index": 13
+           },
+           "DependencyViolation": {
+            "text": "A required licence is missing",
+            "index": 14
+           },
+           "UniquenessViolation": {
+            "text": "Duplicate assignment (uniqueness violation)",
+            "index": 15
+           },
+           "EquipmentMailbox": {
+            "text": "Equipment mailbox",
+            "index": 16
+           },
+           "RoomMailbox": {
+            "text": "Room mailbox",
+            "index": 17
+           },
+           "SharedMailbox": {
+            "text": "Shared mailbox",
+            "index": 18
+           },
+           "UserMailbox": {
+            "text": "User mailbox",
+            "index": 19
+           },
+           "SchedulingMailbox": {
+            "text": "Scheduling mailbox",
+            "index": 20
+           },
+           "serviceInterruption": {
+            "text": "Service interruption",
+            "index": 21
+           },
+           "serviceDegradation": {
+            "text": "Service degradation",
+            "index": 22
+           },
+           "restoringService": {
+            "text": "Restoring service",
+            "index": 23
+           },
+           "extendedRecovery": {
+            "text": "Extended recovery",
+            "index": 24
+           },
+           "serviceOperational": {
+            "text": "Operational",
+            "index": 25
+           },
+           "falsePositive": {
+            "text": "False positive",
+            "index": 26
+           },
+           "postIncidentReviewPublished": {
+            "text": "Post-incident review published",
+            "index": 27
+           },
+           "GROUP#0": {
+            "text": "Microsoft 365 group site",
+            "index": 28
+           },
+           "STS#3": {
+            "text": "Team site (no group)",
+            "index": 29
+           },
+           "STS#0": {
+            "text": "Team site (classic)",
+            "index": 30
+           },
+           "SITEPAGEPUBLISHING#0": {
+            "text": "Communication site",
+            "index": 31
+           },
+           "TEAMCHANNEL#0": {
+            "text": "Teams channel site",
+            "index": 32
+           },
+           "TEAMCHANNEL#1": {
+            "text": "Teams private channel site",
+            "index": 33
+           },
+           "OwnersGroup": {
+            "text": "Site owners group",
+            "index": 34
+           },
+           "UserPrincipalName": {
+            "text": "User principal name",
+            "index": 35
+           },
+           "microsoftAuthenticatorAuthenticationMethod": {
+            "text": "Microsoft Authenticator",
+            "index": 36
+           },
+           "fido2AuthenticationMethod": {
+            "text": "Security key (FIDO2)",
+            "index": 37
+           },
+           "windowsHelloForBusinessAuthenticationMethod": {
+            "text": "Windows Hello for Business",
+            "index": 38
+           },
+           "emailAuthenticationMethod": {
+            "text": "Email",
+            "index": 39
+           },
+           "phoneAuthenticationMethod": {
+            "text": "Phone (SMS or voice)",
+            "index": 40
+           },
+           "passwordAuthenticationMethod": {
+            "text": "Password",
+            "index": 41
+           },
+           "softwareOathAuthenticationMethod": {
+            "text": "Authenticator app code (OATH)",
+            "index": 42
+           },
+           "temporaryAccessPassAuthenticationMethod": {
+            "text": "Temporary access pass",
+            "index": 43
+           },
+           "hardwareOathAuthenticationMethod": {
+            "text": "Hardware token (OATH)",
+            "index": 44
+           },
+           "platformCredentialAuthenticationMethod": {
+            "text": "Platform credential",
+            "index": 45
+           },
+           "Group": {
+            "text": "Microsoft 365 group site",
+            "index": 46
+           },
+           "Communication Site": {
+            "text": "Communication site",
+            "index": 47
+           },
+           "Team Site": {
+            "text": "Team site (no group)",
+            "index": 48
+           },
+           "ExternalSharing": {
+            "text": "External sharing",
+            "index": 49
+           },
+           "GroupGone": {
+            "text": "Group deleted",
+            "index": 50
+           },
+           "OwnersGone": {
+            "text": "Owners gone",
+            "index": 51
+           },
+           "Label": {
+            "text": "Sensitivity label",
+            "index": 52
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Object"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "custom.width",
+        "value": 280
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Detail"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "custom.width",
+        "value": 520
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "PendingAcceptance": {
+            "text": "Invitation pending",
+            "index": 0
+           },
+           "HiddenMembership": {
+            "text": "Hidden membership",
+            "index": 1
+           },
+           "AzureADMyOrg": {
+            "text": "This organisation only",
+            "index": 2
+           },
+           "AzureADMultipleOrgs": {
+            "text": "Any organisation",
+            "index": 3
+           },
+           "AzureADandPersonalMicrosoftAccount": {
+            "text": "Any organisation and personal accounts",
+            "index": 4
+           },
+           "PersonalMicrosoftAccount": {
+            "text": "Personal accounts only",
+            "index": 5
+           },
+           "ManagedIdentity": {
+            "text": "Managed identity",
+            "index": 6
+           },
+           "AllPrincipals": {
+            "text": "All users",
+            "index": 7
+           },
+           "publicClient": {
+            "text": "Public client",
+            "index": 8
+           },
+           "ProcessingComplete": {
+            "text": "Processing complete",
+            "index": 9
+           },
+           "ActiveWithError": {
+            "text": "Active, with an error",
+            "index": 10
+           },
+           "CountViolation": {
+            "text": "Not enough licences (count violation)",
+            "index": 11
+           },
+           "ProhibitedInUsageLocationViolation": {
+            "text": "Not allowed in the usage location",
+            "index": 12
+           },
+           "MutuallyExclusiveViolation": {
+            "text": "Licences that exclude each other",
+            "index": 13
+           },
+           "DependencyViolation": {
+            "text": "A required licence is missing",
+            "index": 14
+           },
+           "UniquenessViolation": {
+            "text": "Duplicate assignment (uniqueness violation)",
+            "index": 15
+           },
+           "EquipmentMailbox": {
+            "text": "Equipment mailbox",
+            "index": 16
+           },
+           "RoomMailbox": {
+            "text": "Room mailbox",
+            "index": 17
+           },
+           "SharedMailbox": {
+            "text": "Shared mailbox",
+            "index": 18
+           },
+           "UserMailbox": {
+            "text": "User mailbox",
+            "index": 19
+           },
+           "SchedulingMailbox": {
+            "text": "Scheduling mailbox",
+            "index": 20
+           },
+           "serviceInterruption": {
+            "text": "Service interruption",
+            "index": 21
+           },
+           "serviceDegradation": {
+            "text": "Service degradation",
+            "index": 22
+           },
+           "restoringService": {
+            "text": "Restoring service",
+            "index": 23
+           },
+           "extendedRecovery": {
+            "text": "Extended recovery",
+            "index": 24
+           },
+           "serviceOperational": {
+            "text": "Operational",
+            "index": 25
+           },
+           "falsePositive": {
+            "text": "False positive",
+            "index": 26
+           },
+           "postIncidentReviewPublished": {
+            "text": "Post-incident review published",
+            "index": 27
+           },
+           "GROUP#0": {
+            "text": "Microsoft 365 group site",
+            "index": 28
+           },
+           "STS#3": {
+            "text": "Team site (no group)",
+            "index": 29
+           },
+           "STS#0": {
+            "text": "Team site (classic)",
+            "index": 30
+           },
+           "SITEPAGEPUBLISHING#0": {
+            "text": "Communication site",
+            "index": 31
+           },
+           "TEAMCHANNEL#0": {
+            "text": "Teams channel site",
+            "index": 32
+           },
+           "TEAMCHANNEL#1": {
+            "text": "Teams private channel site",
+            "index": 33
+           },
+           "OwnersGroup": {
+            "text": "Site owners group",
+            "index": 34
+           },
+           "UserPrincipalName": {
+            "text": "User principal name",
+            "index": 35
+           },
+           "microsoftAuthenticatorAuthenticationMethod": {
+            "text": "Microsoft Authenticator",
+            "index": 36
+           },
+           "fido2AuthenticationMethod": {
+            "text": "Security key (FIDO2)",
+            "index": 37
+           },
+           "windowsHelloForBusinessAuthenticationMethod": {
+            "text": "Windows Hello for Business",
+            "index": 38
+           },
+           "emailAuthenticationMethod": {
+            "text": "Email",
+            "index": 39
+           },
+           "phoneAuthenticationMethod": {
+            "text": "Phone (SMS or voice)",
+            "index": 40
+           },
+           "passwordAuthenticationMethod": {
+            "text": "Password",
+            "index": 41
+           },
+           "softwareOathAuthenticationMethod": {
+            "text": "Authenticator app code (OATH)",
+            "index": 42
+           },
+           "temporaryAccessPassAuthenticationMethod": {
+            "text": "Temporary access pass",
+            "index": 43
+           },
+           "hardwareOathAuthenticationMethod": {
+            "text": "Hardware token (OATH)",
+            "index": 44
+           },
+           "platformCredentialAuthenticationMethod": {
+            "text": "Platform credential",
+            "index": 45
+           },
+           "Group": {
+            "text": "Microsoft 365 group site",
+            "index": 46
+           },
+           "Communication Site": {
+            "text": "Communication site",
+            "index": 47
+           },
+           "Team Site": {
+            "text": "Team site (no group)",
+            "index": 48
+           },
+           "ExternalSharing": {
+            "text": "External sharing",
+            "index": 49
+           },
+           "GroupGone": {
+            "text": "Group deleted",
+            "index": 50
+           },
+           "OwnersGone": {
+            "text": "Owners gone",
+            "index": 51
+           },
+           "Label": {
+            "text": "Sensitivity label",
+            "index": 52
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "What to do"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Priority"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 100
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Priority"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background",
+         "mode": "basic"
+        }
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "1": {
+            "text": "1 High",
+            "color": "#dc3c3d",
+            "index": 0
+           },
+           "2": {
+            "text": "2 Medium",
+            "color": "#fbb315",
+            "index": 1
+           },
+           "3": {
+            "text": "3 Low",
+            "color": "#338ced",
+            "index": 2
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false,
+     "reducer": [
+      "sum"
+     ],
+     "fields": ""
+    },
+    "sortBy": []
+   },
+   "id": 16
+  },
+  {
+   "id": 21,
+   "type": "stat",
+   "title": "",
+   "description": "mgg-table-note",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 2,
+    "w": 24,
+    "x": 0,
+    "y": 73
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "string",
+     "noValue": " ",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#5b7083"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": []
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "/.*/",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "left",
+    "text": {
+     "valueSize": 14
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "queryType": "table",
+     "timeColumns": [],
+     "rawQueryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT Priority AS \"Priority\", COALESCE((SELECT t.Title FROM Licence_Rule t WHERE t.Rule = a.Rule), Rule) AS \"Finding\", ObjectName AS \"Object\", Detail AS \"Detail\", WhatToDo AS \"What to do\"\nFROM Licence_Action a\nWHERE ObjectType <> 'Licence' OR ObjectKey IN (${licence:sqlstring}))) SELECT CASE WHEN M > 100 THEN 'Showing the first 100 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20",
+     "queryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT Priority AS \"Priority\", COALESCE((SELECT t.Title FROM Licence_Rule t WHERE t.Rule = a.Rule), Rule) AS \"Finding\", ObjectName AS \"Object\", Detail AS \"Detail\", WhatToDo AS \"What to do\"\nFROM Licence_Action a\nWHERE ObjectType <> 'Licence' OR ObjectKey IN (${licence:sqlstring}))) SELECT CASE WHEN M > 100 THEN 'Showing the first 100 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20"
+    }
+   ],
+   "transparent": true
+  },
+  {
+   "type": "stat",
+   "title": "Unused spend per year",
+   "description": "Unused seats (purchased minus consumed, never below 0) times the yearly price in force, over the selected licences (Licence_Cost). One tile per currency: currencies are never added up. Licences without a price are left out. Prices come from the setup table LicencePrice; with none entered the tile says so.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 0,
+    "y": 15
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Currency\" = 0 THEN 'Partly collected' ELSE q.\"Currency\" END AS \"Currency\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Unused spend per year\" = 0 THEN 'Partly collected' ELSE q.\"Unused spend per year\" END AS \"Unused spend per year\" FROM (SELECT * FROM (SELECT Currency AS \"Currency\", SUM(UnusedPerYear) AS \"Unused spend per year\"\nFROM Licence_Cost\nWHERE YearlyPrice IS NOT NULL AND SkuPartNumber IN (${licence:sqlstring})\nGROUP BY Currency\nORDER BY Currency) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_Cost')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Currency\" = 0 THEN 'Partly collected' ELSE q.\"Currency\" END AS \"Currency\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Unused spend per year\" = 0 THEN 'Partly collected' ELSE q.\"Unused spend per year\" END AS \"Unused spend per year\" FROM (SELECT * FROM (SELECT Currency AS \"Currency\", SUM(UnusedPerYear) AS \"Unused spend per year\"\nFROM Licence_Cost\nWHERE YearlyPrice IS NOT NULL AND SkuPartNumber IN (${licence:sqlstring})\nGROUP BY Currency\nORDER BY Currency) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_Cost')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no prices entered",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#1757ac"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no prices entered",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value_and_name",
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true,
+    "text": {
+     "valueSize": 48,
+     "titleSize": 14
+    }
+   },
+   "id": 17
+  },
+  {
+   "type": "stat",
+   "title": "Saving per year (certain only)",
+   "description": "What the seats that taking back would free cost per year: only the Certain rows of Licence_Reclaim (state 1: disabled and no mailbox at all), one seat per user and licence, times the yearly price in force (Licence_ReclaimCost.ReclaimPerYear). Accounts with a mailbox (check first), room and equipment accounts, shared mailboxes that need the licence, rows kept by policy or by the do-not-delete list, rows not checked against Exchange and direct duplicates of a group licence are not counted: see the tile beside it and the Reclaim page. One tile per currency. Licences without a price are left out.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 6,
+    "y": 15
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Currency\" = 0 THEN 'Partly collected' ELSE q.\"Currency\" END AS \"Currency\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Reclaimable per year\" = 0 THEN 'Partly collected' ELSE q.\"Reclaimable per year\" END AS \"Reclaimable per year\" FROM (SELECT * FROM (SELECT Currency AS \"Currency\", SUM(ReclaimPerYear) AS \"Reclaimable per year\"\nFROM Licence_ReclaimCost\nWHERE ReclaimPerYear IS NOT NULL AND SkuPartNumber IN (${licence:sqlstring})\nGROUP BY Currency\nORDER BY Currency) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_ReclaimCost')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Currency\" = 0 THEN 'Partly collected' ELSE q.\"Currency\" END AS \"Currency\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Reclaimable per year\" = 0 THEN 'Partly collected' ELSE q.\"Reclaimable per year\" END AS \"Reclaimable per year\" FROM (SELECT * FROM (SELECT Currency AS \"Currency\", SUM(ReclaimPerYear) AS \"Reclaimable per year\"\nFROM Licence_ReclaimCost\nWHERE ReclaimPerYear IS NOT NULL AND SkuPartNumber IN (${licence:sqlstring})\nGROUP BY Currency\nORDER BY Currency) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_ReclaimCost')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no prices entered",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#1b64be"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no prices entered",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value_and_name",
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true,
+    "text": {
+     "valueSize": 48,
+     "titleSize": 14
+    }
+   },
+   "id": 18
+  },
+  {
+   "type": "stat",
+   "title": "Not savings: kept, check first, attention",
+   "description": "Users whose account holds a licence that is NOT counted in the saving: kept (shared mailbox that needs the licence, the keep list, the do-not-delete list), check first (a mailbox with data or not checked: possible after checking, CheckPerYear in Licence_ReclaimCost) and attention (room and equipment accounts). From Licence_ReclaimCost; the Reclaim page says why for each.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 18,
+    "x": 0,
+    "y": 19
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Kept\" = 0 THEN 'Partly collected' ELSE q.\"Kept\" END AS \"Kept\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Check first\" = 0 THEN 'Partly collected' ELSE q.\"Check first\" END AS \"Check first\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Attention\" = 0 THEN 'Partly collected' ELSE q.\"Attention\" END AS \"Attention\" FROM (SELECT * FROM (SELECT SUM(KeptSeats) AS \"Kept\", SUM(CheckSeats) AS \"Check first\", SUM(AttentionSeats) AS \"Attention\"\nFROM Licence_ReclaimCost\nWHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_ReclaimCost')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Kept\" = 0 THEN 'Partly collected' ELSE q.\"Kept\" END AS \"Kept\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Check first\" = 0 THEN 'Partly collected' ELSE q.\"Check first\" END AS \"Check first\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Attention\" = 0 THEN 'Partly collected' ELSE q.\"Attention\" END AS \"Attention\" FROM (SELECT * FROM (SELECT SUM(KeptSeats) AS \"Kept\", SUM(CheckSeats) AS \"Check first\", SUM(AttentionSeats) AS \"Attention\"\nFROM Licence_ReclaimCost\nWHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_ReclaimCost')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#7d7d7d"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value_and_name",
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true,
+    "text": {
+     "valueSize": 48,
+     "titleSize": 14
+    }
+   },
+   "id": 19
+  },
+  {
+   "id": 20,
+   "type": "text",
+   "title": "",
+   "description": "mgg-footer",
+   "transparent": true,
+   "gridPos": {
+    "h": 2,
+    "w": 24,
+    "x": 0,
+    "y": 75
+   },
+   "options": {
+    "mode": "markdown",
+    "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+    "code": {
+     "language": "plaintext",
+     "showLineNumbers": false,
+     "showMiniMap": false
+    }
+   }
+  }
+ ]
+}

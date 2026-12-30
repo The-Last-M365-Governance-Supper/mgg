@@ -1,0 +1,1275 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "barchart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "piechart",
+      "name": "piechart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-app-unused",
+  "title": "5 Unused",
+  "description": "Is anybody still using these applications? This is the only page that reads the optional sign-in feed graph-app-signin-activity (a beta report that needs Entra ID P1 or P2). While that feed has never landed, its queries fail instead of showing data; once it has run with no rows, the page says \"No data\".",
+  "tags": [
+    "mgg",
+    "mgg-apps"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Application pages",
+      "tags": [
+        "mgg-apps"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "query",
+        "name": "origin",
+        "label": "Origin",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT Origin FROM App_Inventory ORDER BY Origin",
+        "definition": "SELECT DISTINCT Origin FROM App_Inventory ORDER BY Origin",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "This tenant"
+          ],
+          "value": [
+            "This tenant"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "application",
+        "label": "Application",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT AppId AS __value, DisplayName AS __text FROM App_Inventory WHERE AppId IS NOT NULL AND Origin IN (${origin:sqlstring}) ORDER BY DisplayName LIMIT 1000",
+        "definition": "SELECT AppId AS __value, DisplayName AS __text FROM App_Inventory WHERE AppId IS NOT NULL AND Origin IN (${origin:sqlstring}) ORDER BY DisplayName LIMIT 1000",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "allValue": "'*'"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Unused\nIs anybody still using these applications? Last sign-in comes from the beta sign-in activity report (optional feed). Unused = no sign-in for longer than UnusedDays (default 90) or none on record. If the feed is missing, every panel here says so or fails.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-applications'),('graph-service-principals')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH x(Feed) AS (VALUES ('graph-applications'),('graph-service-principals')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Unused",
+      "description": "Applications and service principals with no sign-in for longer than UnusedDays, or none on record (App_Unused). Amber from 1. Empty when the feed has no rows.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Unused\" = 0 THEN 'Partly collected' ELSE q.\"Unused\" END AS \"Unused\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"Unused\" FROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND Status = 'Unused') WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_Inventory', 'App_Unused')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Unused\" = 0 THEN 'Partly collected' ELSE q.\"Unused\" END AS \"Unused\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"Unused\" FROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND Status = 'Unused') WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_Inventory', 'App_Unused')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 56,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Active",
+      "description": "Signed in within the last UnusedDays days.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 8,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Active\" = 0 THEN 'Partly collected' ELSE q.\"Active\" END AS \"Active\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"Active\" FROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND Status = 'Active') WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_Inventory', 'App_Unused')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Active\" = 0 THEN 'Partly collected' ELSE q.\"Active\" END AS \"Active\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"Active\" FROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND Status = 'Active') WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_Inventory', 'App_Unused')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#1757ac"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 56,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "New, no sign-in yet",
+      "description": "No sign-in on record, but the application was created within the last UnusedDays days.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 16,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"New\" = 0 THEN 'Partly collected' ELSE q.\"New\" END AS \"New\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"New\" FROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND Status = 'New') WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_Inventory', 'App_Unused')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"New\" = 0 THEN 'Partly collected' ELSE q.\"New\" END AS \"New\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"New\" FROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND Status = 'New') WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_Inventory', 'App_Unused')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#1b64be"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "No service principal",
+      "description": "Application registrations that have no service principal in this tenant: they cannot sign in.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 0,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"No service principal\" = 0 THEN 'Partly collected' ELSE q.\"No service principal\" END AS \"No service principal\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"No service principal\" FROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND Status = 'No service principal') WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_Inventory', 'App_Unused')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"No service principal\" = 0 THEN 'Partly collected' ELSE q.\"No service principal\" END AS \"No service principal\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"No service principal\" FROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND Status = 'No service principal') WHERE EXISTS (SELECT 1 FROM (SELECT MAX(c AND rn <= 1000 AND (AppId IN (${application:sqlstring}) OR '*' IN (${application:sqlstring}))) AS g1, MAX(Origin IN (${origin:sqlstring})) AS g2 FROM (SELECT AppId, Origin, COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0) AS c, SUM(COALESCE(AppId IS NOT NULL AND Origin IN (${origin:sqlstring}), 0)) OVER (ORDER BY DisplayName ROWS UNBOUNDED PRECEDING) AS rn FROM App_Inventory)) WHERE g1 = 1 AND g2 = 1) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_Inventory', 'App_Unused')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4b5563"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Sign-in data",
+      "description": "Loaded, or No data when the sign-in feed has no rows (App_UnusedCounter). Nobody is called unused while there is no data.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 12,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Sign-in data\" = 0 THEN 'Partly collected' ELSE q.\"Sign-in data\" END AS \"Sign-in data\" FROM (SELECT SignInData AS \"Sign-in data\" FROM App_UnusedCounter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_UnusedCounter')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Sign-in data\" = 0 THEN 'Partly collected' ELSE q.\"Sign-in data\" END AS \"Sign-in data\" FROM (SELECT SignInData AS \"Sign-in data\" FROM App_UnusedCounter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_UnusedCounter')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "No data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4b5563"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "No data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "piechart",
+      "title": "Status (applications + service principals without an application)",
+      "description": "Everything in the selection by status.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 7,
+        "x": 0,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT Status, COUNT(*) AS Applications FROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) GROUP BY Status ORDER BY Status",
+          "queryText": "SELECT Status, COUNT(*) AS Applications FROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) GROUP BY Status ORDER BY Status",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "locale",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Active"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0aac23"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unused"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#fbb315"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "New"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6aabf1"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "No data"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a3a3a3"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "No service principal"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6b6b6b"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "displayLabels": [
+          "name"
+        ],
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "fields": "",
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "legend": {
+          "placement": "bottom",
+          "displayMode": "table",
+          "values": [
+            "value"
+          ],
+          "showLegend": true
+        }
+      },
+      "id": 9
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 7,
+        "x": 0,
+        "y": 24
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "Not collected",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected",
+                  "color": "text"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "table",
+          "timeColumns": [],
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Total\" = 0 THEN 'Partly collected' ELSE q.\"Total\" END AS \"Total\" FROM (SELECT COUNT(*) || ' = ' || SUM(Kind <> 'Service principal only') || ' applications + ' || SUM(Kind = 'Service principal only') || ' service principals without an application' AS \"Total\" FROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring}))) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_Unused')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Total\" = 0 THEN 'Partly collected' ELSE q.\"Total\" END AS \"Total\" FROM (SELECT COUNT(*) || ' = ' || SUM(Kind <> 'Service principal only') || ' applications + ' || SUM(Kind = 'Service principal only') || ' service principals without an application' AS \"Total\" FROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring}))) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('App_Unused')) AS b /* mgg-basis-guard */"
+        }
+      ],
+      "transparent": true
+    },
+    {
+      "type": "barchart",
+      "title": "Days since the last sign-in",
+      "description": "Applications and service principals with a service principal, by time since the last sign-in on record.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 17,
+        "x": 7,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT CASE WHEN LastSignIn IS NULL THEN '6: none on record' WHEN DaysSinceSignIn <= 30 THEN '1: up to 30 days' WHEN DaysSinceSignIn <= 90 THEN '2: 31 to 90 days' WHEN DaysSinceSignIn <= 180 THEN '3: 91 to 180 days' WHEN DaysSinceSignIn <= 365 THEN '4: 181 to 365 days' ELSE '5: over 365 days' END AS \"Last sign-in\", COUNT(*) AS Applications\nFROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND Status <> 'No data' AND Status <> 'No service principal' GROUP BY 1 ORDER BY 1\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No sign-in data: the beta report graph-app-signin-activity has not been collected', 0\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT CASE WHEN LastSignIn IS NULL THEN '6: none on record' WHEN DaysSinceSignIn <= 30 THEN '1: up to 30 days' WHEN DaysSinceSignIn <= 90 THEN '2: 31 to 90 days' WHEN DaysSinceSignIn <= 180 THEN '3: 91 to 180 days' WHEN DaysSinceSignIn <= 365 THEN '4: 181 to 365 days' ELSE '5: over 365 days' END AS \"Last sign-in\", COUNT(*) AS Applications\nFROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND Status <> 'No data' AND Status <> 'No service principal' GROUP BY 1 ORDER BY 1\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No sign-in data: the beta report graph-app-signin-activity has not been collected', 0\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "xField": "Last sign-in",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "none",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 10
+    },
+    {
+      "type": "table",
+      "title": "Unused applications",
+      "description": "Applications and service principals that count as unused, longest without a sign-in first, at most 300. Click the name for the Look-up.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 24,
+        "w": 24,
+        "x": 0,
+        "y": 26
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN sel = 1 THEN Name WHEN anynd = 1 THEN 'No sign-in data: the beta report graph-app-signin-activity has not been collected' ELSE 'Nothing in the selection is unused' END AS Name, CASE WHEN sel = 1 THEN AppId END AS AppId, CASE WHEN sel = 1 THEN Kind END AS Kind, CASE WHEN sel = 1 THEN Origin END AS Origin, CASE WHEN sel = 1 THEN substr(LastSignIn, 1, 10) END AS \"Last sign-in\", CASE WHEN sel = 1 THEN DaysSinceSignIn END AS \"Days\", CASE WHEN sel = 1 THEN substr(CreatedDateTime, 1, 10) END AS Created, CASE WHEN sel = 1 THEN CASE WHEN AccountEnabled = 0 THEN 'Disabled' ELSE '' END END AS \"Disabled\"\nFROM (SELECT *, MAX(sel) OVER () AS anysel, MAX(nd) OVER () AS anynd, ROW_NUMBER() OVER () AS rn FROM (SELECT x.Name, x.AppId, x.Kind, x.Origin, x.LastSignIn, x.DaysSinceSignIn, x.CreatedDateTime, x.AccountEnabled, COALESCE(x.Status = 'Unused' AND x.Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR x.AppId IN (${application:sqlstring})), 0) AS sel, COALESCE(x.Status = 'No data', 0) AS nd FROM (SELECT 1 AS one) AS d LEFT JOIN App_Unused AS x ON 1))\nWHERE sel = 1 OR (anysel = 0 AND rn = 1)\nORDER BY sel DESC, CASE WHEN LastSignIn IS NULL THEN 0 ELSE 1 END, DaysSinceSignIn DESC, Name LIMIT 300",
+          "queryText": "SELECT CASE WHEN sel = 1 THEN Name WHEN anynd = 1 THEN 'No sign-in data: the beta report graph-app-signin-activity has not been collected' ELSE 'Nothing in the selection is unused' END AS Name, CASE WHEN sel = 1 THEN AppId END AS AppId, CASE WHEN sel = 1 THEN Kind END AS Kind, CASE WHEN sel = 1 THEN Origin END AS Origin, CASE WHEN sel = 1 THEN substr(LastSignIn, 1, 10) END AS \"Last sign-in\", CASE WHEN sel = 1 THEN DaysSinceSignIn END AS \"Days\", CASE WHEN sel = 1 THEN substr(CreatedDateTime, 1, 10) END AS Created, CASE WHEN sel = 1 THEN CASE WHEN AccountEnabled = 0 THEN 'Disabled' ELSE '' END END AS \"Disabled\"\nFROM (SELECT *, MAX(sel) OVER () AS anysel, MAX(nd) OVER () AS anynd, ROW_NUMBER() OVER () AS rn FROM (SELECT x.Name, x.AppId, x.Kind, x.Origin, x.LastSignIn, x.DaysSinceSignIn, x.CreatedDateTime, x.AccountEnabled, COALESCE(x.Status = 'Unused' AND x.Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR x.AppId IN (${application:sqlstring})), 0) AS sel, COALESCE(x.Status = 'No data', 0) AS nd FROM (SELECT 1 AS one) AS d LEFT JOIN App_Unused AS x ON 1))\nWHERE sel = 1 OR (anysel = 0 AND rn = 1)\nORDER BY sel DESC, CASE WHEN LastSignIn IS NULL THEN 0 ELSE 1 END, DaysSinceSignIn DESC, Name LIMIT 300",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Name"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Origin"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last sign-in"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Created"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Disabled"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Name"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 380
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AppId"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Name"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Look-up for this application",
+                    "url": "/d/mgg-app-lookup?var-app=${__data.fields.AppId:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 11
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 50
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "table",
+          "timeColumns": [],
+          "rawQueryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT Name, AppId, Kind, Origin, substr(LastSignIn, 1, 10) AS \"Last sign-in\", DaysSinceSignIn AS \"Days\", substr(CreatedDateTime, 1, 10) AS Created, CASE WHEN AccountEnabled = 0 THEN 'Disabled' ELSE '' END AS \"Disabled\"\nFROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND Status = 'Unused')) SELECT CASE WHEN M > 300 THEN 'Showing the first 300 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20",
+          "queryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT Name, AppId, Kind, Origin, substr(LastSignIn, 1, 10) AS \"Last sign-in\", DaysSinceSignIn AS \"Days\", substr(CreatedDateTime, 1, 10) AS Created, CASE WHEN AccountEnabled = 0 THEN 'Disabled' ELSE '' END AS \"Disabled\"\nFROM App_Unused WHERE Origin IN (${origin:sqlstring}) AND ('*' IN (${application:sqlstring}) OR AppId IN (${application:sqlstring})) AND Status = 'Unused')) SELECT CASE WHEN M > 300 THEN 'Showing the first 300 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20"
+        }
+      ],
+      "transparent": true
+    },
+    {
+      "id": 12,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 52
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

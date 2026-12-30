@@ -1,0 +1,186 @@
+{
+  "enabled": true,
+  "description": "Per entity: licences held by disabled accounts. Certain seats (remove) and Check-first seats (what breaks, what to check) are two separate sections and are never added together; room and equipment accounts that hold a licence are a third.",
+  "resultSets": {
+    "seats": {
+      "view": "Notify_LicenceReclaim",
+      "orderBy": [
+        "Entity",
+        "Decision",
+        "Account"
+      ],
+      "maxRows": 20000
+    }
+  },
+  "asOfField": "AsOf",
+  "bodyTemplate": "templates\\owner-list.html",
+  "theme": "light",
+  "attachIfOver": 20,
+  "tokens": {
+    "INTRO": "These licences are held by disabled accounts. The first list can be removed. The second must be checked first; the value there is possible, not saved. The two are never added together.",
+    "FOOTER": "Sent by Moises Governance Grid. Write to the governance team if an item is listed by mistake."
+  },
+  "sections": [
+    {
+      "id": "certain",
+      "resultSet": "seats",
+      "where": {
+        "Decision": "1 Certain"
+      },
+      "heading": "Certain: remove the licence",
+      "countLabel": "{{COUNT}} seats",
+      "emptyText": "No seat is certain to be free.",
+      "maxRows": 20,
+      "columns": [
+        {
+          "field": "Account",
+          "label": "Account",
+          "maxLength": 40
+        },
+        {
+          "field": "Licence",
+          "label": "Licence",
+          "maxLength": 40
+        },
+        {
+          "field": "Detail",
+          "label": "What is wrong",
+          "maxLength": 90
+        },
+        {
+          "field": "RemoveValue",
+          "label": "Value a year",
+          "format": "decimal",
+          "money": true
+        },
+        {
+          "field": "Currency",
+          "label": "Cur."
+        },
+        {
+          "field": "WhatToDo",
+          "label": "What to do",
+          "maxLength": 60
+        }
+      ],
+      "attachmentColumns": [
+        "Entity",
+        "Account",
+        "Name",
+        "Licence",
+        "Detail",
+        "RemoveValue",
+        "Currency",
+        "WhatToDo"
+      ]
+    },
+    {
+      "id": "checkfirst",
+      "resultSet": "seats",
+      "where": {
+        "Decision": "2 Check first"
+      },
+      "heading": "Check first: possible, after checking",
+      "countLabel": "{{COUNT}} seats",
+      "emptyText": "No seat needs a check.",
+      "maxRows": 20,
+      "columns": [
+        {
+          "field": "Account",
+          "label": "Account",
+          "maxLength": 40
+        },
+        {
+          "field": "Licence",
+          "label": "Licence",
+          "maxLength": 40
+        },
+        {
+          "field": "WhatBreaks",
+          "label": "What breaks",
+          "maxLength": 90
+        },
+        {
+          "field": "CheckBefore",
+          "label": "Check first",
+          "maxLength": 90
+        },
+        {
+          "field": "CheckValue",
+          "label": "Possible value a year",
+          "format": "decimal",
+          "money": true
+        },
+        {
+          "field": "Currency",
+          "label": "Cur."
+        }
+      ],
+      "attachmentColumns": [
+        "Entity",
+        "Account",
+        "Name",
+        "Licence",
+        "Detail",
+        "WhatBreaks",
+        "CheckBefore",
+        "RetentionCaveat",
+        "CheckValue",
+        "Currency",
+        "WhatToDo"
+      ]
+    },
+    {
+      "id": "attention",
+      "resultSet": "seats",
+      "where": {
+        "Decision": "3 Attention"
+      },
+      "heading": "Attention: room or equipment accounts",
+      "countLabel": "{{COUNT}} accounts",
+      "emptyText": "No room or equipment account holds a licence.",
+      "maxRows": 20,
+      "columns": [
+        {
+          "field": "Account",
+          "label": "Account",
+          "maxLength": 40
+        },
+        {
+          "field": "Licence",
+          "label": "Licence",
+          "maxLength": 40
+        },
+        {
+          "field": "Detail",
+          "label": "What is wrong",
+          "maxLength": 90
+        },
+        {
+          "field": "WhatToDo",
+          "label": "What to do",
+          "maxLength": 90
+        }
+      ],
+      "attachmentColumns": [
+        "Entity",
+        "Account",
+        "Name",
+        "Licence",
+        "Detail",
+        "WhatToDo"
+      ]
+    }
+  ],
+  "tiers": {
+    "all": {
+      "toScope": "Governance team",
+      "listUnresolved": true,
+      "subject": "Licence reclaim: {{SEC_CERTAIN_COUNT}} certain, {{SEC_CHECKFIRST_COUNT}} to check first ({{DATE}})"
+    },
+    "scope": {
+      "scopeColumn": "Entity",
+      "subject": "Licence reclaim for {{SCOPE}}: {{SEC_CERTAIN_COUNT}} certain, {{SEC_CHECKFIRST_COUNT}} to check first ({{DATE}})"
+    }
+  }
+}

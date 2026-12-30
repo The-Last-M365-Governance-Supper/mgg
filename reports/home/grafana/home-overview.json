@@ -1,0 +1,3985 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "barchart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-home-overview",
+  "title": "1 Home",
+  "description": "What needs doing across every installed pack, and is the data complete? Open actions per pack, the verdict for the store, the worst feeds. Colours: green is good or healthy, amber needs a look, red is failing or short, blue (or another neutral colour) is a plain count or money, grey is no data. Nothing is green for waste, for a negative value or for a failure.",
+  "tags": [
+    "mgg",
+    "mgg-home"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Home pages",
+      "tags": [
+        "mgg-home"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Home\nWhat needs doing across every report pack that is installed, and whether the data behind it is complete. Each row is one pack: its open actions by priority and its most common rule. A card shows 0 when the pack has nothing open, and the name says when the pack is not installed. Click a name for that pack's Overview.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH f AS (SELECT Feed, LastCompleteEndedUtc AS E, LastCompleteLoadId AS L FROM Feed_DataFreshness WHERE Enabled = 1) SELECT CASE WHEN COUNT(*) = 0 THEN 'no feed yet' WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'some feeds not loaded yet' ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE (SELECT Feed FROM f WHERE L IS NOT NULL ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH f AS (SELECT Feed, LastCompleteEndedUtc AS E, LastCompleteLoadId AS L FROM Feed_DataFreshness WHERE Enabled = 1) SELECT CASE WHEN COUNT(*) = 0 THEN 'no feed yet' WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'some feeds not loaded yet' ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE (SELECT Feed FROM f WHERE L IS NOT NULL ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no feed yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Store status",
+      "description": "One word for the whole store (Home_Verdict.Level): In order (every feed fresh, nothing to look at, no kept result failed), Look (a feed is late or never loaded, or items need a look), Act (a feed is failing or a kept result failed), No feeds (no feed is registered). Click for the Collection page.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE Level WHEN 'ok' THEN 0 WHEN 'warn' THEN 1 WHEN 'bad' THEN 2 ELSE 3 END AS \"Store status\" FROM Home_Verdict",
+          "queryText": "SELECT CASE Level WHEN 'ok' THEN 0 WHEN 'warn' THEN 1 WHEN 'bad' THEN 2 ELSE 3 END AS \"Store status\" FROM Home_Verdict",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "No feeds",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Collection page",
+              "url": "/d/mgg-home-collection?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "In order",
+                  "color": "#0aac23",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Look",
+                  "color": "#fbb315",
+                  "index": 1
+                },
+                "2": {
+                  "text": "Act",
+                  "color": "#dc3c3d",
+                  "index": 2
+                },
+                "3": {
+                  "text": "No feeds",
+                  "color": "#7e8a97",
+                  "index": 3
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "No feeds",
+                  "color": "#a3a3a3",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "In one sentence",
+      "description": "Is the store in order? How many feeds are fresh (late: the newest complete load is older than twice the feed's cadence), whether any items could not be collected and need a look, and whether a kept result failed to build (Home_Verdict). Details: the Collection page.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 19,
+        "x": 5,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT Verdict AS \"Verdict\" FROM Home_Verdict",
+          "queryText": "SELECT Verdict AS \"Verdict\" FROM Home_Verdict",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "No feed is registered yet.",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#7e8a97"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Collection page",
+              "url": "/d/mgg-home-collection?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "No feed is registered yet.",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 24,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Apps",
+      "description": "Apps pack: installed when its action list (App_Action) is joined into Home_OpenActions (Mgg_Contract), otherwise 'not installed' or 'skipped' (its list lacks a contract column: the Collection page says which). Click for the Apps Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 0,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN n = 1 THEN 'installed' WHEN n = 0 THEN 'skipped' ELSE 'not installed' END AS \"Apps\" FROM (SELECT MAX(CASE WHEN Included = 1 THEN 1 ELSE 0 END) AS n FROM Mgg_Contract WHERE Contract = 'Action' AND ViewName = 'App_Action')",
+          "queryText": "SELECT CASE WHEN n = 1 THEN 'installed' WHEN n = 0 THEN 'skipped' ELSE 'not installed' END AS \"Apps\" FROM (SELECT MAX(CASE WHEN Included = 1 THEN 1 ELSE 0 END) AS n FROM Mgg_Contract WHERE Contract = 'Action' AND ViewName = 'App_Action')",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not installed",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Apps Overview",
+              "url": "/d/mgg-app-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not installed",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 22,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Apps high",
+      "description": "Open high priority actions of the Apps pack (Home_PackAction, from App_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Apps Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 5,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.High, 0) = 0 THEN NULL ELSE COALESCE(h.High, 0) END AS \"High priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'apps') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'apps' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'apps'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.High, 0) = 0 THEN NULL ELSE COALESCE(h.High, 0) END AS \"High priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'apps') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'apps' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'apps'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Apps Overview",
+              "url": "/d/mgg-app-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Apps medium",
+      "description": "Open medium priority actions of the Apps pack (Home_PackAction, from App_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Apps Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 10,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Medium, 0) = 0 THEN NULL ELSE COALESCE(h.Medium, 0) END AS \"Medium priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'apps') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'apps' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'apps'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Medium, 0) = 0 THEN NULL ELSE COALESCE(h.Medium, 0) END AS \"Medium priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'apps') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'apps' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'apps'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Apps Overview",
+              "url": "/d/mgg-app-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "Apps low",
+      "description": "Open low priority actions of the Apps pack (Home_PackAction, from App_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Apps Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 15,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Low, 0) = 0 THEN NULL ELSE COALESCE(h.Low, 0) END AS \"Low priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'apps') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'apps' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'apps'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Low, 0) = 0 THEN NULL ELSE COALESCE(h.Low, 0) END AS \"Low priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'apps') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'apps' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'apps'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Apps Overview",
+              "url": "/d/mgg-app-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "Apps top rule",
+      "description": "The rule with most open actions in the Apps pack, with its count (Home_PackAction.TopRule). Ties go to the more urgent rule.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN h.TopRule IS NULL AND (k.Main = 'partial' OR k.Nc > 0) THEN NULL WHEN h.TopRule IS NULL THEN 'nothing open' ELSE COALESCE(COALESCE(h.TopRuleTitle, h.TopRule) || ' (' || h.TopRuleCount || ')', 'nothing open') END AS \"Top rule\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'apps') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'apps' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'apps'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN h.TopRule IS NULL AND (k.Main = 'partial' OR k.Nc > 0) THEN NULL WHEN h.TopRule IS NULL THEN 'nothing open' ELSE COALESCE(COALESCE(h.TopRuleTitle, h.TopRule) || ' (' || h.TopRuleCount || ')', 'nothing open') END AS \"Top rule\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'apps') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'apps' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'apps'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#7e8a97"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Apps Overview",
+              "url": "/d/mgg-app-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 18,
+          "titleSize": 14
+        }
+      },
+      "id": 10
+    },
+    {
+      "type": "stat",
+      "title": "Groups",
+      "description": "Groups pack: installed when its action list (Group_Action) is joined into Home_OpenActions (Mgg_Contract), otherwise 'not installed' or 'skipped' (its list lacks a contract column: the Collection page says which). Click for the Groups Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 0,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN n = 1 THEN 'installed' WHEN n = 0 THEN 'skipped' ELSE 'not installed' END AS \"Groups\" FROM (SELECT MAX(CASE WHEN Included = 1 THEN 1 ELSE 0 END) AS n FROM Mgg_Contract WHERE Contract = 'Action' AND ViewName = 'Group_Action')",
+          "queryText": "SELECT CASE WHEN n = 1 THEN 'installed' WHEN n = 0 THEN 'skipped' ELSE 'not installed' END AS \"Groups\" FROM (SELECT MAX(CASE WHEN Included = 1 THEN 1 ELSE 0 END) AS n FROM Mgg_Contract WHERE Contract = 'Action' AND ViewName = 'Group_Action')",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not installed",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Groups Overview",
+              "url": "/d/mgg-grp-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not installed",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 22,
+          "titleSize": 14
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "stat",
+      "title": "Groups high",
+      "description": "Open high priority actions of the Groups pack (Home_PackAction, from Group_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Groups Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 8,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.High, 0) = 0 THEN NULL ELSE COALESCE(h.High, 0) END AS \"High priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'groups') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'groups' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'groups'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.High, 0) = 0 THEN NULL ELSE COALESCE(h.High, 0) END AS \"High priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'groups') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'groups' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'groups'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Groups Overview",
+              "url": "/d/mgg-grp-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 12
+    },
+    {
+      "type": "stat",
+      "title": "Groups medium",
+      "description": "Open medium priority actions of the Groups pack (Home_PackAction, from Group_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Groups Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 16,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Medium, 0) = 0 THEN NULL ELSE COALESCE(h.Medium, 0) END AS \"Medium priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'groups') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'groups' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'groups'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Medium, 0) = 0 THEN NULL ELSE COALESCE(h.Medium, 0) END AS \"Medium priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'groups') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'groups' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'groups'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Groups Overview",
+              "url": "/d/mgg-grp-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 13
+    },
+    {
+      "type": "stat",
+      "title": "Groups low",
+      "description": "Open low priority actions of the Groups pack (Home_PackAction, from Group_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Groups Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 12,
+        "x": 0,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Low, 0) = 0 THEN NULL ELSE COALESCE(h.Low, 0) END AS \"Low priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'groups') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'groups' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'groups'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Low, 0) = 0 THEN NULL ELSE COALESCE(h.Low, 0) END AS \"Low priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'groups') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'groups' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'groups'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Groups Overview",
+              "url": "/d/mgg-grp-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 14
+    },
+    {
+      "type": "stat",
+      "title": "Groups top rule",
+      "description": "The rule with most open actions in the Groups pack, with its count (Home_PackAction.TopRule). Ties go to the more urgent rule.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 12,
+        "x": 12,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN h.TopRule IS NULL AND (k.Main = 'partial' OR k.Nc > 0) THEN NULL WHEN h.TopRule IS NULL THEN 'nothing open' ELSE COALESCE(COALESCE(h.TopRuleTitle, h.TopRule) || ' (' || h.TopRuleCount || ')', 'nothing open') END AS \"Top rule\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'groups') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'groups' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'groups'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN h.TopRule IS NULL AND (k.Main = 'partial' OR k.Nc > 0) THEN NULL WHEN h.TopRule IS NULL THEN 'nothing open' ELSE COALESCE(COALESCE(h.TopRuleTitle, h.TopRule) || ' (' || h.TopRuleCount || ')', 'nothing open') END AS \"Top rule\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'groups') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'groups' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'groups'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#7e8a97"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Groups Overview",
+              "url": "/d/mgg-grp-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 18,
+          "titleSize": 14
+        }
+      },
+      "id": 15
+    },
+    {
+      "type": "stat",
+      "title": "Identity",
+      "description": "Identity pack: installed when its action list (Identity_Action) is joined into Home_OpenActions (Mgg_Contract), otherwise 'not installed' or 'skipped' (its list lacks a contract column: the Collection page says which). Click for the Identity Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 0,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN n = 1 THEN 'installed' WHEN n = 0 THEN 'skipped' ELSE 'not installed' END AS \"Identity\" FROM (SELECT MAX(CASE WHEN Included = 1 THEN 1 ELSE 0 END) AS n FROM Mgg_Contract WHERE Contract = 'Action' AND ViewName = 'Identity_Action')",
+          "queryText": "SELECT CASE WHEN n = 1 THEN 'installed' WHEN n = 0 THEN 'skipped' ELSE 'not installed' END AS \"Identity\" FROM (SELECT MAX(CASE WHEN Included = 1 THEN 1 ELSE 0 END) AS n FROM Mgg_Contract WHERE Contract = 'Action' AND ViewName = 'Identity_Action')",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not installed",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Identity Overview",
+              "url": "/d/mggp_identity_overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not installed",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 22,
+          "titleSize": 14
+        }
+      },
+      "id": 16
+    },
+    {
+      "type": "stat",
+      "title": "Identity high",
+      "description": "Open high priority actions of the Identity pack (Home_PackAction, from Identity_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Identity Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 8,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.High, 0) = 0 THEN NULL ELSE COALESCE(h.High, 0) END AS \"High priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'identity') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'identity' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'identity'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.High, 0) = 0 THEN NULL ELSE COALESCE(h.High, 0) END AS \"High priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'identity') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'identity' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'identity'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Identity Overview",
+              "url": "/d/mggp_identity_overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 17
+    },
+    {
+      "type": "stat",
+      "title": "Identity medium",
+      "description": "Open medium priority actions of the Identity pack (Home_PackAction, from Identity_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Identity Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 16,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Medium, 0) = 0 THEN NULL ELSE COALESCE(h.Medium, 0) END AS \"Medium priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'identity') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'identity' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'identity'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Medium, 0) = 0 THEN NULL ELSE COALESCE(h.Medium, 0) END AS \"Medium priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'identity') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'identity' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'identity'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Identity Overview",
+              "url": "/d/mggp_identity_overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 18
+    },
+    {
+      "type": "stat",
+      "title": "Identity low",
+      "description": "Open low priority actions of the Identity pack (Home_PackAction, from Identity_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Identity Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Low, 0) = 0 THEN NULL ELSE COALESCE(h.Low, 0) END AS \"Low priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'identity') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'identity' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'identity'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Low, 0) = 0 THEN NULL ELSE COALESCE(h.Low, 0) END AS \"Low priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'identity') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'identity' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'identity'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Identity Overview",
+              "url": "/d/mggp_identity_overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 19
+    },
+    {
+      "type": "stat",
+      "title": "Identity top rule",
+      "description": "The rule with most open actions in the Identity pack, with its count (Home_PackAction.TopRule). Ties go to the more urgent rule.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN h.TopRule IS NULL AND (k.Main = 'partial' OR k.Nc > 0) THEN NULL WHEN h.TopRule IS NULL THEN 'nothing open' ELSE COALESCE(COALESCE(h.TopRuleTitle, h.TopRule) || ' (' || h.TopRuleCount || ')', 'nothing open') END AS \"Top rule\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'identity') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'identity' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'identity'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN h.TopRule IS NULL AND (k.Main = 'partial' OR k.Nc > 0) THEN NULL WHEN h.TopRule IS NULL THEN 'nothing open' ELSE COALESCE(COALESCE(h.TopRuleTitle, h.TopRule) || ' (' || h.TopRuleCount || ')', 'nothing open') END AS \"Top rule\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'identity') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'identity' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'identity'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#7e8a97"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Identity Overview",
+              "url": "/d/mggp_identity_overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 18,
+          "titleSize": 14
+        }
+      },
+      "id": 20
+    },
+    {
+      "type": "stat",
+      "title": "Licences",
+      "description": "Licences pack: installed when its action list (Licence_Action) is joined into Home_OpenActions (Mgg_Contract), otherwise 'not installed' or 'skipped' (its list lacks a contract column: the Collection page says which). Click for the Licences Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN n = 1 THEN 'installed' WHEN n = 0 THEN 'skipped' ELSE 'not installed' END AS \"Licences\" FROM (SELECT MAX(CASE WHEN Included = 1 THEN 1 ELSE 0 END) AS n FROM Mgg_Contract WHERE Contract = 'Action' AND ViewName = 'Licence_Action')",
+          "queryText": "SELECT CASE WHEN n = 1 THEN 'installed' WHEN n = 0 THEN 'skipped' ELSE 'not installed' END AS \"Licences\" FROM (SELECT MAX(CASE WHEN Included = 1 THEN 1 ELSE 0 END) AS n FROM Mgg_Contract WHERE Contract = 'Action' AND ViewName = 'Licence_Action')",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not installed",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Licences Overview",
+              "url": "/d/mgg-lic-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not installed",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 22,
+          "titleSize": 14
+        }
+      },
+      "id": 21
+    },
+    {
+      "type": "stat",
+      "title": "Licences high",
+      "description": "Open high priority actions of the Licences pack (Home_PackAction, from Licence_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Licences Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 8,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.High, 0) = 0 THEN NULL ELSE COALESCE(h.High, 0) END AS \"High priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'licences') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'licences' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'licences'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.High, 0) = 0 THEN NULL ELSE COALESCE(h.High, 0) END AS \"High priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'licences') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'licences' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'licences'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Licences Overview",
+              "url": "/d/mgg-lic-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 22
+    },
+    {
+      "type": "stat",
+      "title": "Licences medium",
+      "description": "Open medium priority actions of the Licences pack (Home_PackAction, from Licence_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Licences Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 16,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Medium, 0) = 0 THEN NULL ELSE COALESCE(h.Medium, 0) END AS \"Medium priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'licences') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'licences' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'licences'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Medium, 0) = 0 THEN NULL ELSE COALESCE(h.Medium, 0) END AS \"Medium priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'licences') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'licences' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'licences'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Licences Overview",
+              "url": "/d/mgg-lic-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 23
+    },
+    {
+      "type": "stat",
+      "title": "Licences low",
+      "description": "Open low priority actions of the Licences pack (Home_PackAction, from Licence_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Licences Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 12,
+        "x": 0,
+        "y": 27
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Low, 0) = 0 THEN NULL ELSE COALESCE(h.Low, 0) END AS \"Low priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'licences') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'licences' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'licences'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Low, 0) = 0 THEN NULL ELSE COALESCE(h.Low, 0) END AS \"Low priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'licences') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'licences' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'licences'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Licences Overview",
+              "url": "/d/mgg-lic-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 24
+    },
+    {
+      "type": "stat",
+      "title": "Licences top rule",
+      "description": "The rule with most open actions in the Licences pack, with its count (Home_PackAction.TopRule). Ties go to the more urgent rule.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 12,
+        "x": 12,
+        "y": 27
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN h.TopRule IS NULL AND (k.Main = 'partial' OR k.Nc > 0) THEN NULL WHEN h.TopRule IS NULL THEN 'nothing open' ELSE COALESCE(COALESCE(h.TopRuleTitle, h.TopRule) || ' (' || h.TopRuleCount || ')', 'nothing open') END AS \"Top rule\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'licences') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'licences' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'licences'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN h.TopRule IS NULL AND (k.Main = 'partial' OR k.Nc > 0) THEN NULL WHEN h.TopRule IS NULL THEN 'nothing open' ELSE COALESCE(COALESCE(h.TopRuleTitle, h.TopRule) || ' (' || h.TopRuleCount || ')', 'nothing open') END AS \"Top rule\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'licences') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'licences' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'licences'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#7e8a97"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Licences Overview",
+              "url": "/d/mgg-lic-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 18,
+          "titleSize": 14
+        }
+      },
+      "id": 25
+    },
+    {
+      "type": "stat",
+      "title": "Retention",
+      "description": "Retention pack: installed when its action list (Retention_Action) is joined into Home_OpenActions (Mgg_Contract), otherwise 'not installed' or 'skipped' (its list lacks a contract column: the Collection page says which). Click for the Retention Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 0,
+        "y": 30
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN n = 1 THEN 'installed' WHEN n = 0 THEN 'skipped' ELSE 'not installed' END AS \"Retention\" FROM (SELECT MAX(CASE WHEN Included = 1 THEN 1 ELSE 0 END) AS n FROM Mgg_Contract WHERE Contract = 'Action' AND ViewName = 'Retention_Action')",
+          "queryText": "SELECT CASE WHEN n = 1 THEN 'installed' WHEN n = 0 THEN 'skipped' ELSE 'not installed' END AS \"Retention\" FROM (SELECT MAX(CASE WHEN Included = 1 THEN 1 ELSE 0 END) AS n FROM Mgg_Contract WHERE Contract = 'Action' AND ViewName = 'Retention_Action')",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not installed",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Retention Overview",
+              "url": "/d/mgg-ret-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not installed",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 22,
+          "titleSize": 14
+        }
+      },
+      "id": 26
+    },
+    {
+      "type": "stat",
+      "title": "Retention high",
+      "description": "Open high priority actions of the Retention pack (Home_PackAction, from Retention_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Retention Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 8,
+        "y": 30
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.High, 0) = 0 THEN NULL ELSE COALESCE(h.High, 0) END AS \"High priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'retention') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'retention' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'retention'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.High, 0) = 0 THEN NULL ELSE COALESCE(h.High, 0) END AS \"High priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'retention') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'retention' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'retention'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Retention Overview",
+              "url": "/d/mgg-ret-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 27
+    },
+    {
+      "type": "stat",
+      "title": "Retention medium",
+      "description": "Open medium priority actions of the Retention pack (Home_PackAction, from Retention_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Retention Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 16,
+        "y": 30
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Medium, 0) = 0 THEN NULL ELSE COALESCE(h.Medium, 0) END AS \"Medium priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'retention') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'retention' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'retention'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Medium, 0) = 0 THEN NULL ELSE COALESCE(h.Medium, 0) END AS \"Medium priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'retention') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'retention' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'retention'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Retention Overview",
+              "url": "/d/mgg-ret-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 28
+    },
+    {
+      "type": "stat",
+      "title": "Retention low",
+      "description": "Open low priority actions of the Retention pack (Home_PackAction, from Retention_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Retention Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 12,
+        "x": 0,
+        "y": 33
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Low, 0) = 0 THEN NULL ELSE COALESCE(h.Low, 0) END AS \"Low priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'retention') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'retention' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'retention'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Low, 0) = 0 THEN NULL ELSE COALESCE(h.Low, 0) END AS \"Low priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'retention') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'retention' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'retention'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Retention Overview",
+              "url": "/d/mgg-ret-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 29
+    },
+    {
+      "type": "stat",
+      "title": "Retention top rule",
+      "description": "The rule with most open actions in the Retention pack, with its count (Home_PackAction.TopRule). Ties go to the more urgent rule.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 12,
+        "x": 12,
+        "y": 33
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN h.TopRule IS NULL AND (k.Main = 'partial' OR k.Nc > 0) THEN NULL WHEN h.TopRule IS NULL THEN 'nothing open' ELSE COALESCE(COALESCE(h.TopRuleTitle, h.TopRule) || ' (' || h.TopRuleCount || ')', 'nothing open') END AS \"Top rule\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'retention') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'retention' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'retention'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN h.TopRule IS NULL AND (k.Main = 'partial' OR k.Nc > 0) THEN NULL WHEN h.TopRule IS NULL THEN 'nothing open' ELSE COALESCE(COALESCE(h.TopRuleTitle, h.TopRule) || ' (' || h.TopRuleCount || ')', 'nothing open') END AS \"Top rule\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'retention') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'retention' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'retention'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#7e8a97"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Retention Overview",
+              "url": "/d/mgg-ret-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 18,
+          "titleSize": 14
+        }
+      },
+      "id": 30
+    },
+    {
+      "type": "stat",
+      "title": "Rooms",
+      "description": "Rooms pack: installed when its action list (Room_Action) is joined into Home_OpenActions (Mgg_Contract), otherwise 'not installed' or 'skipped' (its list lacks a contract column: the Collection page says which). Click for the Rooms Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 0,
+        "y": 36
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN n = 1 THEN 'installed' WHEN n = 0 THEN 'skipped' ELSE 'not installed' END AS \"Rooms\" FROM (SELECT MAX(CASE WHEN Included = 1 THEN 1 ELSE 0 END) AS n FROM Mgg_Contract WHERE Contract = 'Action' AND ViewName = 'Room_Action')",
+          "queryText": "SELECT CASE WHEN n = 1 THEN 'installed' WHEN n = 0 THEN 'skipped' ELSE 'not installed' END AS \"Rooms\" FROM (SELECT MAX(CASE WHEN Included = 1 THEN 1 ELSE 0 END) AS n FROM Mgg_Contract WHERE Contract = 'Action' AND ViewName = 'Room_Action')",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not installed",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Rooms Overview",
+              "url": "/d/mggp_rooms_overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not installed",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 22,
+          "titleSize": 14
+        }
+      },
+      "id": 31
+    },
+    {
+      "type": "stat",
+      "title": "Rooms high",
+      "description": "Open high priority actions of the Rooms pack (Home_PackAction, from Room_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Rooms Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 5,
+        "y": 36
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.High, 0) = 0 THEN NULL ELSE COALESCE(h.High, 0) END AS \"High priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'rooms') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'rooms' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'rooms'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.High, 0) = 0 THEN NULL ELSE COALESCE(h.High, 0) END AS \"High priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'rooms') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'rooms' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'rooms'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Rooms Overview",
+              "url": "/d/mggp_rooms_overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 32
+    },
+    {
+      "type": "stat",
+      "title": "Rooms medium",
+      "description": "Open medium priority actions of the Rooms pack (Home_PackAction, from Room_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Rooms Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 10,
+        "y": 36
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Medium, 0) = 0 THEN NULL ELSE COALESCE(h.Medium, 0) END AS \"Medium priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'rooms') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'rooms' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'rooms'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Medium, 0) = 0 THEN NULL ELSE COALESCE(h.Medium, 0) END AS \"Medium priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'rooms') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'rooms' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'rooms'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Rooms Overview",
+              "url": "/d/mggp_rooms_overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 33
+    },
+    {
+      "type": "stat",
+      "title": "Rooms low",
+      "description": "Open low priority actions of the Rooms pack (Home_PackAction, from Room_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Rooms Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 15,
+        "y": 36
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Low, 0) = 0 THEN NULL ELSE COALESCE(h.Low, 0) END AS \"Low priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'rooms') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'rooms' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'rooms'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Low, 0) = 0 THEN NULL ELSE COALESCE(h.Low, 0) END AS \"Low priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'rooms') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'rooms' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'rooms'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Rooms Overview",
+              "url": "/d/mggp_rooms_overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 34
+    },
+    {
+      "type": "stat",
+      "title": "Rooms top rule",
+      "description": "The rule with most open actions in the Rooms pack, with its count (Home_PackAction.TopRule). Ties go to the more urgent rule.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 36
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN h.TopRule IS NULL AND (k.Main = 'partial' OR k.Nc > 0) THEN NULL WHEN h.TopRule IS NULL THEN 'nothing open' ELSE COALESCE(COALESCE(h.TopRuleTitle, h.TopRule) || ' (' || h.TopRuleCount || ')', 'nothing open') END AS \"Top rule\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'rooms') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'rooms' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'rooms'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN h.TopRule IS NULL AND (k.Main = 'partial' OR k.Nc > 0) THEN NULL WHEN h.TopRule IS NULL THEN 'nothing open' ELSE COALESCE(COALESCE(h.TopRuleTitle, h.TopRule) || ' (' || h.TopRuleCount || ')', 'nothing open') END AS \"Top rule\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'rooms') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'rooms' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'rooms'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#7e8a97"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Rooms Overview",
+              "url": "/d/mggp_rooms_overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 18,
+          "titleSize": 14
+        }
+      },
+      "id": 35
+    },
+    {
+      "type": "stat",
+      "title": "Sites",
+      "description": "Sites pack: installed when its action list (Site_Action) is joined into Home_OpenActions (Mgg_Contract), otherwise 'not installed' or 'skipped' (its list lacks a contract column: the Collection page says which). Click for the Sites Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 0,
+        "y": 39
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN n = 1 THEN 'installed' WHEN n = 0 THEN 'skipped' ELSE 'not installed' END AS \"Sites\" FROM (SELECT MAX(CASE WHEN Included = 1 THEN 1 ELSE 0 END) AS n FROM Mgg_Contract WHERE Contract = 'Action' AND ViewName = 'Site_Action')",
+          "queryText": "SELECT CASE WHEN n = 1 THEN 'installed' WHEN n = 0 THEN 'skipped' ELSE 'not installed' END AS \"Sites\" FROM (SELECT MAX(CASE WHEN Included = 1 THEN 1 ELSE 0 END) AS n FROM Mgg_Contract WHERE Contract = 'Action' AND ViewName = 'Site_Action')",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not installed",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Sites Overview",
+              "url": "/d/mgg-site-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not installed",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 22,
+          "titleSize": 14
+        }
+      },
+      "id": 36
+    },
+    {
+      "type": "stat",
+      "title": "Sites high",
+      "description": "Open high priority actions of the Sites pack (Home_PackAction, from Site_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Sites Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 5,
+        "y": 39
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.High, 0) = 0 THEN NULL ELSE COALESCE(h.High, 0) END AS \"High priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'sites') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'sites' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'sites'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.High, 0) = 0 THEN NULL ELSE COALESCE(h.High, 0) END AS \"High priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'sites') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'sites' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'sites'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Sites Overview",
+              "url": "/d/mgg-site-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 37
+    },
+    {
+      "type": "stat",
+      "title": "Sites medium",
+      "description": "Open medium priority actions of the Sites pack (Home_PackAction, from Site_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Sites Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 10,
+        "y": 39
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Medium, 0) = 0 THEN NULL ELSE COALESCE(h.Medium, 0) END AS \"Medium priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'sites') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'sites' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'sites'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Medium, 0) = 0 THEN NULL ELSE COALESCE(h.Medium, 0) END AS \"Medium priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'sites') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'sites' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'sites'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Sites Overview",
+              "url": "/d/mgg-site-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 38
+    },
+    {
+      "type": "stat",
+      "title": "Sites low",
+      "description": "Open low priority actions of the Sites pack (Home_PackAction, from Site_Action; 0 when none or the pack is not installed). Red from 1 for high, amber from 1 for medium, blue for low. Click for the Sites Overview.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 15,
+        "y": 39
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Low, 0) = 0 THEN NULL ELSE COALESCE(h.Low, 0) END AS \"Low priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'sites') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'sites' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'sites'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN (k.Main = 'partial' OR k.Nc > 0) AND COALESCE(h.Low, 0) = 0 THEN NULL ELSE COALESCE(h.Low, 0) END AS \"Low priority\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'sites') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'sites' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'sites'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Sites Overview",
+              "url": "/d/mgg-site-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 39
+    },
+    {
+      "type": "stat",
+      "title": "Sites top rule",
+      "description": "The rule with most open actions in the Sites pack, with its count (Home_PackAction.TopRule). Ties go to the more urgent rule.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 39
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN h.TopRule IS NULL AND (k.Main = 'partial' OR k.Nc > 0) THEN NULL WHEN h.TopRule IS NULL THEN 'nothing open' ELSE COALESCE(COALESCE(h.TopRuleTitle, h.TopRule) || ' (' || h.TopRuleCount || ')', 'nothing open') END AS \"Top rule\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'sites') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'sites' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'sites'",
+          "queryText": "SELECT CASE WHEN k.Main = 'none' THEN NULL WHEN h.TopRule IS NULL AND (k.Main = 'partial' OR k.Nc > 0) THEN NULL WHEN h.TopRule IS NULL THEN 'nothing open' ELSE COALESCE(COALESCE(h.TopRuleTitle, h.TopRule) || ' (' || h.TopRuleCount || ')', 'nothing open') END AS \"Top rule\" FROM (SELECT (SELECT MAX(CASE WHEN Role = 'main' THEN Collected END) FROM Mgg_PackFreshnessKept WHERE Pack = 'sites') AS Main, (SELECT COUNT(*) FROM Mgg_RuleStateKept WHERE Pack = 'sites' AND State = 'Not collected') AS Nc) AS k LEFT JOIN Home_PackAction AS h ON h.Pack = 'sites'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "Not collected in full",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#7e8a97"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Sites Overview",
+              "url": "/d/mgg-site-overview?${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected in full",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 18,
+          "titleSize": 14
+        }
+      },
+      "id": 40
+    },
+    {
+      "type": "table",
+      "title": "Worst feeds",
+      "description": "Feeds that are failing, never loaded or late, worst first (Home_Freshness): Failing = the newest load failed; Never = no complete load; Late = the newest complete load is older than twice the cadence. Ten at most. Empty: no feed is registered, or every feed is fresh (the text in the table says which). Click a feed for the Collection page.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 42
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN sel = 1 THEN State WHEN anym IS NULL THEN 'No feed is registered in this store yet' ELSE 'Every feed is fresh' END AS State, CASE WHEN sel = 1 THEN Feed END AS Feed, CASE WHEN sel = 1 THEN \"Age\" END AS \"Age\", CASE WHEN sel = 1 THEN \"Cadence\" END AS \"Cadence\", CASE WHEN sel = 1 THEN \"Last load\" END AS \"Last load\", CASE WHEN sel = 1 THEN \"Last error\" END AS \"Last error\"\nFROM (SELECT *, MAX(sel) OVER () AS anysel, MAX(m) OVER () AS anym, ROW_NUMBER() OVER () AS rn FROM (SELECT f.m AS m, f.State AS State, f.Feed AS Feed, f.AgeText AS \"Age\", f.CadenceText AS \"Cadence\", COALESCE(f.LastLoadStatus, '') AS \"Last load\", COALESCE(f.LastLoadError, '') AS \"Last error\", f.StateSort AS StateSort, f.AgeMinutes AS AgeMinutes, COALESCE(f.State IN ('Failing', 'Never', 'Late'), 0) AS sel FROM (SELECT 1 AS one) AS d LEFT JOIN (SELECT 1 AS m, * FROM Home_Freshness) AS f ON 1))\nWHERE sel = 1 OR (anysel = 0 AND rn = 1)\nORDER BY sel DESC, StateSort, AgeMinutes DESC LIMIT 10",
+          "queryText": "SELECT CASE WHEN sel = 1 THEN State WHEN anym IS NULL THEN 'No feed is registered in this store yet' ELSE 'Every feed is fresh' END AS State, CASE WHEN sel = 1 THEN Feed END AS Feed, CASE WHEN sel = 1 THEN \"Age\" END AS \"Age\", CASE WHEN sel = 1 THEN \"Cadence\" END AS \"Cadence\", CASE WHEN sel = 1 THEN \"Last load\" END AS \"Last load\", CASE WHEN sel = 1 THEN \"Last error\" END AS \"Last error\"\nFROM (SELECT *, MAX(sel) OVER () AS anysel, MAX(m) OVER () AS anym, ROW_NUMBER() OVER () AS rn FROM (SELECT f.m AS m, f.State AS State, f.Feed AS Feed, f.AgeText AS \"Age\", f.CadenceText AS \"Cadence\", COALESCE(f.LastLoadStatus, '') AS \"Last load\", COALESCE(f.LastLoadError, '') AS \"Last error\", f.StateSort AS StateSort, f.AgeMinutes AS AgeMinutes, COALESCE(f.State IN ('Failing', 'Never', 'Late'), 0) AS sel FROM (SELECT 1 AS one) AS d LEFT JOIN (SELECT 1 AS m, * FROM Home_Freshness) AS f ON 1))\nWHERE sel = 1 OR (anysel = 0 AND rn = 1)\nORDER BY sel DESC, StateSort, AgeMinutes DESC LIMIT 10",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Feed"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Age"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cadence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last load"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last error"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Feed"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 260
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Age"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cadence"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last load"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Feed"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Collection page for this feed",
+                    "url": "/d/mgg-home-collection?var-feed=${__data.fields.Feed:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Failing": {
+                        "color": "#dc3c3d",
+                        "index": 0
+                      },
+                      "Never": {
+                        "color": "#c2761b",
+                        "index": 1
+                      },
+                      "Late": {
+                        "color": "#fbb315",
+                        "index": 2
+                      },
+                      "Fresh": {
+                        "color": "#0aac23",
+                        "index": 3
+                      },
+                      "Off": {
+                        "color": "#7e8a97",
+                        "index": 4
+                      },
+                      "Stale": {
+                        "color": "#fbb315",
+                        "index": 5
+                      },
+                      "Never built": {
+                        "color": "#c2761b",
+                        "index": 6
+                      },
+                      "Failed": {
+                        "color": "#dc3c3d",
+                        "index": 7
+                      },
+                      "Gone": {
+                        "color": "#dc3c3d",
+                        "index": 8
+                      },
+                      "Disabled": {
+                        "color": "#fbb315",
+                        "index": 9
+                      },
+                      "Guest": {
+                        "color": "#b2478c",
+                        "index": 10
+                      },
+                      "Active": {
+                        "color": "#0aac23",
+                        "index": 11
+                      },
+                      "Alone": {
+                        "color": "#dc3c3d",
+                        "index": 12
+                      },
+                      "Shared": {
+                        "color": "#8fb8e8",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 41
+    },
+    {
+      "type": "table",
+      "title": "Other packs",
+      "description": "Packs that are not one of the seven rows above but offer an action list (Home_OpenActions): a pack of your own, joined by the contract in docs\\reports.md. Empty: no other pack is installed, which is the normal case.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 54
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Pack, Open AS \"Open\", High AS \"High\", Medium AS \"Medium\", Low AS \"Low\", COALESCE(TopRuleTitle, TopRule, '') AS \"Top rule\" FROM Home_PackAction WHERE Pack NOT IN ('apps', 'groups', 'identity', 'licences', 'retention', 'rooms', 'sites') ORDER BY Pack\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No other pack offers an action list', NULL, NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT Pack, Open AS \"Open\", High AS \"High\", Medium AS \"Medium\", Low AS \"Low\", COALESCE(TopRuleTitle, TopRule, '') AS \"Top rule\" FROM Home_PackAction WHERE Pack NOT IN ('apps', 'groups', 'identity', 'licences', 'retention', 'rooms', 'sites') ORDER BY Pack\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No other pack offers an action list', NULL, NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pack"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Top rule"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pack"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 300
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 42
+    },
+    {
+      "id": 43,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 61
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

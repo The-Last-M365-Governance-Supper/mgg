@@ -1,0 +1,15 @@
+# Landing tables (and the columns of their _Current views) that views.sql reads. Each is made empty when no feed has landed it yet,
+# so every view is readable on a store where some or all feeds have not run (an optional feed, a table that is legitimately empty).
+# The first real load of the feed replaces the empty table; a table that exists is never changed. Keep this file in step with views.sql:
+# tests\Test-RetentionReport.ps1 installs on an empty store and reads every view, so a column missing here is found there.
+# Format: <Table>: <Column>, <Column>, ... (docs\reports.md)
+# Feeds: spo-site-preservation-hold (items and one visit row per site), spo-sites (names, the visit list), spo-site-propertybag (classification, optional),
+# and the proposed site usage report (storage of a site, optional). The Load and VisitItem tables are the engine's and always exist.
+Spo_SitePreservationHold: SiteId, SiteUrl, ItemId, Extension, SizeBytes, TotalSizeBytes, TotalFileStreamSizeBytes, VersionString, VersionCount, Created, Modified, EnteredUtc, FileModifiedUtc, RetentionLabel, LabelAppliedUtc
+Spo_SitePreservationHoldVisit: SiteId, SiteUrl, State, GroupId, ItemsRead, Pages, FoldersSkipped, Truncated, TruncatedReason, LibraryItemCount, FieldsUsed, HeldBytes, SizeBytes
+Spo_Site: SiteId, WebUrl, DisplayName, CreatedDateTime, LastModifiedDateTime, IsPersonalSite
+Spo_SitePropertyBag: SiteId, SiteUrl, PropertyKey, PropertyValue    # evidence-only
+# The same declaration as reports\sites: the table is shared, so the column lists must be the same.
+Report_SharePointSiteUsageDetail: Report_Refresh_Date, Site_Id, Site_URL, Owner_Display_Name, Owner_Principal_Name, Is_Deleted, Last_Activity_Date, File_Count, Active_File_Count, Page_View_Count, Visited_Page_Count, Storage_Used__Byte_, Storage_Allocated__Byte_, Root_Web_Template    # evidence-only
+# The directory users: only to turn the owner NAME of the site usage report into the person (Retention_Ownership). Evidence, not a main figure.
+Entra_User: Id, UserPrincipalName, DisplayName, UserType, AccountEnabled    # evidence-only

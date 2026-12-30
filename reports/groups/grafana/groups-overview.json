@@ -1,0 +1,1538 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "barchart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "piechart",
+      "name": "piechart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-grp-overview",
+  "title": "1 Overview",
+  "description": "Where do we stand? How many groups, of which kinds, how many need an administrator, and the most urgent findings. Colours: green is good or healthy, amber needs a look, red is failing or short, blue (or another neutral colour) is a plain count or money, grey is no data. Nothing is green for waste, for a negative value or for a failure.",
+  "tags": [
+    "mgg",
+    "mgg-groups"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Group pages",
+      "tags": [
+        "mgg-groups"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Overview\nHow many groups are there, which kinds, and which need an administrator? The cards are the tenant as it is now. A group is never left out of a count; only an empty group created in the last 14 days (a new group is routinely empty) is left out of the findings, as the table says.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-group-owners'),('graph-groups'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH x(Feed) AS (VALUES ('graph-group-owners'),('graph-groups'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Groups",
+      "description": "Groups that exist now; the line behind the number is the running total by the month each was created (Group_Growth: groups that were deleted since are not in it).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "time series",
+          "rawQueryText": "SELECT MonthStart AS time, SUM(Created) OVER (ORDER BY Month) AS \"Groups\" FROM (SELECT Month, MonthStart, SUM(Created) AS Created FROM Group_Growth GROUP BY Month, MonthStart) ORDER BY Month",
+          "queryText": "SELECT MonthStart AS time, SUM(Created) OVER (ORDER BY Month) AS \"Groups\" FROM (SELECT Month, MonthStart, SUM(Created) AS Created FROM Group_Growth GROUP BY Month, MonthStart) ORDER BY Month",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#1757ac"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 56,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Microsoft 365 groups",
+      "description": "Microsoft 365 groups (the ones behind teams, shared mailboxes and sites) that exist now, with the running total by creation month.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "time series",
+          "rawQueryText": "SELECT MonthStart AS time, Cumulative AS \"Microsoft 365 groups\" FROM Group_Growth WHERE Kind = 'Microsoft 365' ORDER BY Month",
+          "queryText": "SELECT MonthStart AS time, Cumulative AS \"Microsoft 365 groups\" FROM Group_Growth WHERE Kind = 'Microsoft 365' ORDER BY Month",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 56,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Needs attention by priority",
+      "description": "Findings by priority (Group_Action; the rules and their priorities are in Group_Rule and can be changed in the setup table GroupRule). Red from 1 for high, amber from 1 for medium, blue for low. The last card counts groups, not findings.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"High priority findings\" = 0 THEN 'Partly collected' ELSE q.\"High priority findings\" END AS \"High priority findings\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Medium priority findings\" = 0 THEN 'Partly collected' ELSE q.\"Medium priority findings\" END AS \"Medium priority findings\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Low priority findings\" = 0 THEN 'Partly collected' ELSE q.\"Low priority findings\" END AS \"Low priority findings\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Groups with a finding\" = 0 THEN 'Partly collected' ELSE q.\"Groups with a finding\" END AS \"Groups with a finding\" FROM (SELECT COALESCE(SUM(Priority = 1), 0) AS \"High priority findings\", COALESCE(SUM(Priority = 2), 0) AS \"Medium priority findings\", COALESCE(SUM(Priority = 3), 0) AS \"Low priority findings\", COUNT(DISTINCT ObjectKey) AS \"Groups with a finding\" FROM Group_Action) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Action')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"High priority findings\" = 0 THEN 'Partly collected' ELSE q.\"High priority findings\" END AS \"High priority findings\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Medium priority findings\" = 0 THEN 'Partly collected' ELSE q.\"Medium priority findings\" END AS \"Medium priority findings\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Low priority findings\" = 0 THEN 'Partly collected' ELSE q.\"Low priority findings\" END AS \"Low priority findings\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Groups with a finding\" = 0 THEN 'Partly collected' ELSE q.\"Groups with a finding\" END AS \"Groups with a finding\" FROM (SELECT COALESCE(SUM(Priority = 1), 0) AS \"High priority findings\", COALESCE(SUM(Priority = 2), 0) AS \"Medium priority findings\", COALESCE(SUM(Priority = 3), 0) AS \"Low priority findings\", COUNT(DISTINCT ObjectKey) AS \"Groups with a finding\" FROM Group_Action) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Action')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "High priority findings"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#0aac23",
+                      "value": null
+                    },
+                    {
+                      "color": "#dc3c3d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Medium priority findings"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#0aac23",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Low priority findings"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Groups with a finding"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "piechart",
+      "title": "Groups by kind",
+      "description": "Groups by kind: Microsoft 365, security, mail-enabled security, distribution (Group_Directory).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT Kind, COUNT(*) AS \"Groups\" FROM Group_Directory GROUP BY Kind ORDER BY 2 DESC",
+          "queryText": "SELECT Kind, COUNT(*) AS \"Groups\" FROM Group_Directory GROUP BY Kind ORDER BY 2 DESC",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "locale",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Microsoft 365"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Security"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5b7083"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mail-enabled security"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Distribution"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4c8fd6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Other"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a3a3a3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "displayLabels": [
+          "name"
+        ],
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "fields": "",
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "legend": {
+          "placement": "bottom",
+          "displayMode": "table",
+          "values": [
+            "value"
+          ],
+          "showLegend": true
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "barchart",
+      "title": "Groups by number of members",
+      "description": "Groups by direct members (a nested group counts as one member): none, 1, 2-10, 11-100, 101-1000, over 1000 (Group_Inventory).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 8,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT SizeBand AS Band, COUNT(*) AS Groups FROM Group_Inventory GROUP BY SizeBand, SizeSort ORDER BY SizeSort\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No group yet', NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT SizeBand AS Band, COUNT(*) AS Groups FROM Group_Inventory GROUP BY SizeBand, SizeSort ORDER BY SizeSort\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No group yet', NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Band",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "barchart",
+      "title": "Groups by reason",
+      "description": "How many groups have each clean-up reason (Group_Flag); a group with several reasons is in several bars. Owner reasons need the owner feed; guest and unknown-member reasons need the user feed.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Groups' AS Reasons, SUM(Empty) AS \"Empty\", SUM(Ownerless) AS \"No owner\", SUM(SingleOwner) AS \"One owner\", SUM(OwnersDisabled) AS \"Owners disabled\", SUM(GuestsInside) AS \"Guests inside\", SUM(Unresolved) AS \"Unknown members\", SUM(Hidden) AS \"Hidden\", SUM(DeepNesting) AS \"Deep nesting\", SUM(Circular) AS \"Circular\" FROM Group_Flag",
+          "queryText": "SELECT 'Groups' AS Reasons, SUM(Empty) AS \"Empty\", SUM(Ownerless) AS \"No owner\", SUM(SingleOwner) AS \"One owner\", SUM(OwnersDisabled) AS \"Owners disabled\", SUM(GuestsInside) AS \"Guests inside\", SUM(Unresolved) AS \"Unknown members\", SUM(Hidden) AS \"Hidden\", SUM(DeepNesting) AS \"Deep nesting\", SUM(Circular) AS \"Circular\" FROM Group_Flag",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Empty"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7e8a97"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "No owner"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#c2761b"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "One owner"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8a8f3c"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Owners disabled"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#b5527a"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Guests inside"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#b2478c"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unknown members"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4f6d9a"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hidden"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7e57c2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Deep nesting"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4c8fd6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Circular"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Reasons",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "table",
+      "title": "Needs attention",
+      "description": "The 50 most urgent findings: priority first, then rule. Nothing is hidden except an empty group created within the last 14 days (the setting NewGroupDays) and a finding whose rule you switched off. Click the name for the Look-up. All findings: Group_Action; clean-up reasons per group: the Hygiene page.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 24,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"Priority\", \"Group\", \"Rule\", \"Detail\", \"What to do\", GroupKey FROM (SELECT CASE WHEN a.isr IS NULL THEN 'Nothing needs attention' ELSE CASE a.Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END END AS \"Priority\", a.ObjectName AS \"Group\", COALESCE((SELECT t.Title FROM Group_Rule t WHERE t.Rule = a.Rule), a.Rule) AS \"Rule\", a.Detail AS \"Detail\", a.WhatToDo AS \"What to do\", a.ObjectKey AS GroupKey, ROW_NUMBER() OVER (ORDER BY a.isr IS NULL, CASE a.Priority WHEN 1 THEN 1 WHEN 'High' THEN 1 WHEN 2 THEN 2 WHEN 'Medium' THEN 2 ELSE 3 END, a.Rule, a.ObjectName) AS rn FROM (SELECT 1 AS one) d LEFT JOIN (SELECT *, 1 AS isr FROM Group_Action) a ON 1) WHERE rn <= 50 ORDER BY rn",
+          "queryText": "SELECT \"Priority\", \"Group\", \"Rule\", \"Detail\", \"What to do\", GroupKey FROM (SELECT CASE WHEN a.isr IS NULL THEN 'Nothing needs attention' ELSE CASE a.Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END END AS \"Priority\", a.ObjectName AS \"Group\", COALESCE((SELECT t.Title FROM Group_Rule t WHERE t.Rule = a.Rule), a.Rule) AS \"Rule\", a.Detail AS \"Detail\", a.WhatToDo AS \"What to do\", a.ObjectKey AS GroupKey, ROW_NUMBER() OVER (ORDER BY a.isr IS NULL, CASE a.Priority WHEN 1 THEN 1 WHEN 'High' THEN 1 WHEN 2 THEN 2 WHEN 'Medium' THEN 2 ELSE 3 END, a.Rule, a.ObjectName) AS rn FROM (SELECT 1 AS one) d LEFT JOIN (SELECT *, 1 AS isr FROM Group_Action) a ON 1) WHERE rn <= 50 ORDER BY rn",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Priority"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PendingAcceptance": {
+                        "text": "Invitation pending",
+                        "index": 0
+                      },
+                      "HiddenMembership": {
+                        "text": "Hidden membership",
+                        "index": 1
+                      },
+                      "AzureADMyOrg": {
+                        "text": "This organisation only",
+                        "index": 2
+                      },
+                      "AzureADMultipleOrgs": {
+                        "text": "Any organisation",
+                        "index": 3
+                      },
+                      "AzureADandPersonalMicrosoftAccount": {
+                        "text": "Any organisation and personal accounts",
+                        "index": 4
+                      },
+                      "PersonalMicrosoftAccount": {
+                        "text": "Personal accounts only",
+                        "index": 5
+                      },
+                      "ManagedIdentity": {
+                        "text": "Managed identity",
+                        "index": 6
+                      },
+                      "AllPrincipals": {
+                        "text": "All users",
+                        "index": 7
+                      },
+                      "publicClient": {
+                        "text": "Public client",
+                        "index": 8
+                      },
+                      "ProcessingComplete": {
+                        "text": "Processing complete",
+                        "index": 9
+                      },
+                      "ActiveWithError": {
+                        "text": "Active, with an error",
+                        "index": 10
+                      },
+                      "CountViolation": {
+                        "text": "Not enough licences (count violation)",
+                        "index": 11
+                      },
+                      "ProhibitedInUsageLocationViolation": {
+                        "text": "Not allowed in the usage location",
+                        "index": 12
+                      },
+                      "MutuallyExclusiveViolation": {
+                        "text": "Licences that exclude each other",
+                        "index": 13
+                      },
+                      "DependencyViolation": {
+                        "text": "A required licence is missing",
+                        "index": 14
+                      },
+                      "UniquenessViolation": {
+                        "text": "Duplicate assignment (uniqueness violation)",
+                        "index": 15
+                      },
+                      "EquipmentMailbox": {
+                        "text": "Equipment mailbox",
+                        "index": 16
+                      },
+                      "RoomMailbox": {
+                        "text": "Room mailbox",
+                        "index": 17
+                      },
+                      "SharedMailbox": {
+                        "text": "Shared mailbox",
+                        "index": 18
+                      },
+                      "UserMailbox": {
+                        "text": "User mailbox",
+                        "index": 19
+                      },
+                      "SchedulingMailbox": {
+                        "text": "Scheduling mailbox",
+                        "index": 20
+                      },
+                      "serviceInterruption": {
+                        "text": "Service interruption",
+                        "index": 21
+                      },
+                      "serviceDegradation": {
+                        "text": "Service degradation",
+                        "index": 22
+                      },
+                      "restoringService": {
+                        "text": "Restoring service",
+                        "index": 23
+                      },
+                      "extendedRecovery": {
+                        "text": "Extended recovery",
+                        "index": 24
+                      },
+                      "serviceOperational": {
+                        "text": "Operational",
+                        "index": 25
+                      },
+                      "falsePositive": {
+                        "text": "False positive",
+                        "index": 26
+                      },
+                      "postIncidentReviewPublished": {
+                        "text": "Post-incident review published",
+                        "index": 27
+                      },
+                      "GROUP#0": {
+                        "text": "Microsoft 365 group site",
+                        "index": 28
+                      },
+                      "STS#3": {
+                        "text": "Team site (no group)",
+                        "index": 29
+                      },
+                      "STS#0": {
+                        "text": "Team site (classic)",
+                        "index": 30
+                      },
+                      "SITEPAGEPUBLISHING#0": {
+                        "text": "Communication site",
+                        "index": 31
+                      },
+                      "TEAMCHANNEL#0": {
+                        "text": "Teams channel site",
+                        "index": 32
+                      },
+                      "TEAMCHANNEL#1": {
+                        "text": "Teams private channel site",
+                        "index": 33
+                      },
+                      "OwnersGroup": {
+                        "text": "Site owners group",
+                        "index": 34
+                      },
+                      "UserPrincipalName": {
+                        "text": "User principal name",
+                        "index": 35
+                      },
+                      "microsoftAuthenticatorAuthenticationMethod": {
+                        "text": "Microsoft Authenticator",
+                        "index": 36
+                      },
+                      "fido2AuthenticationMethod": {
+                        "text": "Security key (FIDO2)",
+                        "index": 37
+                      },
+                      "windowsHelloForBusinessAuthenticationMethod": {
+                        "text": "Windows Hello for Business",
+                        "index": 38
+                      },
+                      "emailAuthenticationMethod": {
+                        "text": "Email",
+                        "index": 39
+                      },
+                      "phoneAuthenticationMethod": {
+                        "text": "Phone (SMS or voice)",
+                        "index": 40
+                      },
+                      "passwordAuthenticationMethod": {
+                        "text": "Password",
+                        "index": 41
+                      },
+                      "softwareOathAuthenticationMethod": {
+                        "text": "Authenticator app code (OATH)",
+                        "index": 42
+                      },
+                      "temporaryAccessPassAuthenticationMethod": {
+                        "text": "Temporary access pass",
+                        "index": 43
+                      },
+                      "hardwareOathAuthenticationMethod": {
+                        "text": "Hardware token (OATH)",
+                        "index": 44
+                      },
+                      "platformCredentialAuthenticationMethod": {
+                        "text": "Platform credential",
+                        "index": 45
+                      },
+                      "Group": {
+                        "text": "Microsoft 365 group site",
+                        "index": 46
+                      },
+                      "Communication Site": {
+                        "text": "Communication site",
+                        "index": 47
+                      },
+                      "Team Site": {
+                        "text": "Team site (no group)",
+                        "index": 48
+                      },
+                      "ExternalSharing": {
+                        "text": "External sharing",
+                        "index": 49
+                      },
+                      "GroupGone": {
+                        "text": "Group deleted",
+                        "index": 50
+                      },
+                      "OwnersGone": {
+                        "text": "Owners gone",
+                        "index": 51
+                      },
+                      "Label": {
+                        "text": "Sensitivity label",
+                        "index": 52
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rule"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Detail"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "What to do"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 300
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Priority"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rule"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Detail"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 380
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GroupKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Look-up for this group",
+                    "url": "/d/mgg-grp-lookup?var-group=${__data.fields.GroupKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Priority"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "High": {
+                        "color": "#dc3c3d",
+                        "index": 0
+                      },
+                      "Medium": {
+                        "color": "#fbb315",
+                        "index": 1
+                      },
+                      "Low": {
+                        "color": "#8fb8e8",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 10
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 48
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "table",
+          "timeColumns": [],
+          "rawQueryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END AS \"Priority\", ObjectName AS \"Group\", COALESCE((SELECT t.Title FROM Group_Rule t WHERE t.Rule = a.Rule), Rule) AS \"Rule\", Detail AS \"Detail\", WhatToDo AS \"What to do\", ObjectKey AS GroupKey\nFROM Group_Action a)) SELECT CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20",
+          "queryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT CASE Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END AS \"Priority\", ObjectName AS \"Group\", COALESCE((SELECT t.Title FROM Group_Rule t WHERE t.Rule = a.Rule), Rule) AS \"Rule\", Detail AS \"Detail\", WhatToDo AS \"What to do\", ObjectKey AS GroupKey\nFROM Group_Action a)) SELECT CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20"
+        }
+      ],
+      "transparent": true
+    },
+    {
+      "id": 11,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 50
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

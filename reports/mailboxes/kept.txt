@@ -1,0 +1,26 @@
+# Views of this pack kept as tables (docs\reports.md, "Kept results"), in build order: a kept view may read the ones above it.
+# Format: <ViewName>: (ColA, ColB); (ColC)   each parenthesis is an index; indexes are optional.
+# Mailbox_Access, Mailbox_AccessSummary, Mailbox_Trustee and the views over them are slow at large size.
+Mailbox_Inventory: (MailboxKey)
+Mailbox_Name
+# Mailbox_ObjectEntity (the entity contract view) reads the inventory (kept above) and the setup tables; Mailbox_Entity (mailbox key to the two entity labels) reads it, and the access views below carry its labels.
+Mailbox_ObjectEntity: (ObjectKey); (Entity)
+Mailbox_Entity: (MailboxKey)
+Mailbox_Access: (MailboxKey); (TrusteeId)
+Mailbox_AccessSummary: (MailboxKey)
+Mailbox_Trustee: (TrusteeId)
+Mailbox_SharedNoDelegate
+Mailbox_OrphanTrustee
+Mailbox_ExternalTrustee
+Mailbox_FolderAnonymous
+# Mailbox_Rule is read by the open list and by the findings loop: a kept table is one cursor where the view was several (the cursor budget of the Home page, tools\Get-MggPanelCursors.ps1).
+Mailbox_Rule
+Mailbox_ActionAll: (ObjectKey)
+# Mailbox_ObjectEntity (the entity contract view) reads the inventory (kept above) and the setup tables.
+Mailbox_Counter
+Mailbox_CounterHistory
+Mailbox_AccessChange
+# The pack status, status and verdict views are read by the side rail of every dashboard page, so they are kept tables, one cursor each (the same rule as the licences pack). They read the kept tables above, so they come last, in this order (Mailbox_Status reads Mailbox_PackStatus, Mailbox_Verdict reads Mailbox_Status). The data age they carry is the age at the build, which the runner refreshes after every pass.
+Mailbox_PackStatus
+Mailbox_Status
+Mailbox_Verdict

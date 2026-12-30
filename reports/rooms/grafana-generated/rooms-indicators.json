@@ -1,0 +1,4013 @@
+{
+  "id": null,
+  "uid": "mggp_rooms_indicators",
+  "title": "Rooms: Indicators",
+  "description": "Which rules stand behind the action list, and which settings they use",
+  "tags": [
+    "mgg",
+    "mgg-generated"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "2000-01-01T00:00:00.000Z",
+    "to": "2100-01-01T00:00:00.000Z"
+  },
+  "timepicker": {
+    "hidden": true
+  },
+  "timezone": "utc",
+  "links": [],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "selected": true,
+          "text": "MGG",
+          "value": "mgg"
+        }
+      },
+      {
+        "type": "query",
+        "name": "site",
+        "label": "Site",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"Site\" AS __value, COALESCE(\"Site\", \"Site\") AS __text FROM \"Room_Inventory\" WHERE \"Site\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"Site\" AS __value, COALESCE(\"Site\", \"Site\") AS __text FROM \"Room_Inventory\" WHERE \"Site\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "country",
+        "label": "Country",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"Country\" AS __value, COALESCE(\"Country\", \"Country\") AS __text FROM \"Room_Inventory\" WHERE \"Country\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"Country\" AS __value, COALESCE(\"Country\", \"Country\") AS __text FROM \"Room_Inventory\" WHERE \"Country\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "room",
+        "label": "Room",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"RoomKey\" AS __value, COALESCE(\"DisplayName\", \"RoomKey\") AS __text FROM \"Room_Inventory\" WHERE \"RoomKey\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"RoomKey\" AS __value, COALESCE(\"DisplayName\", \"RoomKey\") AS __text FROM \"Room_Inventory\" WHERE \"RoomKey\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "table",
+      "title": "",
+      "description": "[rail] the pages of the pack; the colour and the sentence come from the status view",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 32,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH p(Ord, Name, Topic, Uid, Hint) AS (VALUES (1, 'Overview', 'overview', 'mggp_rooms_overview', NULL), (2, 'Action list', 'actions', 'mggp_rooms_actions', NULL), (3, 'Location', 'location', 'mggp_rooms_location', NULL), (4, 'Booking', 'booking', 'mggp_rooms_booking', NULL), (5, 'Approvers', 'approvers', 'mggp_rooms_approvers', NULL), (6, 'Access', 'access', 'mggp_rooms_access', NULL), (7, 'Licences', 'licences', 'mggp_rooms_licences', NULL), (8, 'Use', 'use', 'mggp_rooms_use', NULL), (9, 'Demand', NULL, 'mggp_rooms_demand', 'Reads the free/busy window by site; no status topic of its own'), (10, 'Duplicates', 'duplicates', 'mggp_rooms_duplicates', NULL), (11, 'Changes', 'changes', 'mggp_rooms_changes', NULL), (12, 'Room lists', NULL, 'mggp_rooms_room-lists', 'Reads the room lists of the Places directory; no status topic of its own'), (13, 'Indicators', NULL, 'mggp_rooms_indicators', 'Reads the rules and settings; no status topic of its own'), (14, 'About', 'data-age', 'mggp_rooms_data-age', NULL), (15, 'Export', NULL, 'mggp_rooms_export', 'Lists to take away; no status topic of its own')), m(Uid, k) AS (VALUES ('mggp_rooms_use', 'Room_UtilHistory.LoadedUtc'), ('mggp_rooms_changes', 'Room_CounterHistory.LoadedUtc')), r(k, a, b) AS (SELECT 'Room_UtilHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Room_UtilHistory\" UNION ALL SELECT 'Room_CounterHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Room_CounterHistory\"), t(Uid, a, b) AS (SELECT m.Uid, MIN(r.a), MAX(r.b) FROM m JOIN r ON r.k = m.k GROUP BY m.Uid), d(Uid, a, b) AS (SELECT p.Uid, COALESCE(t.a, MIN(t.a) OVER ()), COALESCE(t.b, MAX(t.b) OVER ()) FROM p LEFT JOIN t ON t.Uid = p.Uid) SELECT COALESCE(CASE s.State WHEN 'good' THEN '🟢' WHEN 'warn' THEN '🟡' WHEN 'crit' THEN '🔴' WHEN 'neutral' THEN '🔵' END, ' ') AS \"Dot\", p.Name AS \"Page\", CASE WHEN length(COALESCE(s.Sentence, p.Hint)) > 70 THEN substr(COALESCE(s.Sentence, p.Hint), 1, 69) || '…' ELSE COALESCE(s.Sentence, p.Hint) END AS \"Sentence\", COALESCE(s.Sentence, p.Hint) AS \"Full\", p.Uid AS \"Uid\", CAST(strftime('%s', d.a) AS INTEGER) * 1000 AS \"FromMs\", CAST(strftime('%s', d.b) AS INTEGER) * 1000 AS \"ToMs\", CAST(CASE WHEN d.a IS NULL OR d.b IS NULL THEN '' ELSE '&from=' || (CAST(strftime('%s', d.a) AS INTEGER) * 1000) || '&to=' || (CAST(strftime('%s', d.b) AS INTEGER) * 1000) END AS TEXT) AS \"Range\" FROM p LEFT JOIN \"Room_Status\" s ON s.Topic = p.Topic LEFT JOIN d ON d.Uid = p.Uid ORDER BY p.Ord",
+          "queryText": "WITH p(Ord, Name, Topic, Uid, Hint) AS (VALUES (1, 'Overview', 'overview', 'mggp_rooms_overview', NULL), (2, 'Action list', 'actions', 'mggp_rooms_actions', NULL), (3, 'Location', 'location', 'mggp_rooms_location', NULL), (4, 'Booking', 'booking', 'mggp_rooms_booking', NULL), (5, 'Approvers', 'approvers', 'mggp_rooms_approvers', NULL), (6, 'Access', 'access', 'mggp_rooms_access', NULL), (7, 'Licences', 'licences', 'mggp_rooms_licences', NULL), (8, 'Use', 'use', 'mggp_rooms_use', NULL), (9, 'Demand', NULL, 'mggp_rooms_demand', 'Reads the free/busy window by site; no status topic of its own'), (10, 'Duplicates', 'duplicates', 'mggp_rooms_duplicates', NULL), (11, 'Changes', 'changes', 'mggp_rooms_changes', NULL), (12, 'Room lists', NULL, 'mggp_rooms_room-lists', 'Reads the room lists of the Places directory; no status topic of its own'), (13, 'Indicators', NULL, 'mggp_rooms_indicators', 'Reads the rules and settings; no status topic of its own'), (14, 'About', 'data-age', 'mggp_rooms_data-age', NULL), (15, 'Export', NULL, 'mggp_rooms_export', 'Lists to take away; no status topic of its own')), m(Uid, k) AS (VALUES ('mggp_rooms_use', 'Room_UtilHistory.LoadedUtc'), ('mggp_rooms_changes', 'Room_CounterHistory.LoadedUtc')), r(k, a, b) AS (SELECT 'Room_UtilHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Room_UtilHistory\" UNION ALL SELECT 'Room_CounterHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Room_CounterHistory\"), t(Uid, a, b) AS (SELECT m.Uid, MIN(r.a), MAX(r.b) FROM m JOIN r ON r.k = m.k GROUP BY m.Uid), d(Uid, a, b) AS (SELECT p.Uid, COALESCE(t.a, MIN(t.a) OVER ()), COALESCE(t.b, MAX(t.b) OVER ()) FROM p LEFT JOIN t ON t.Uid = p.Uid) SELECT COALESCE(CASE s.State WHEN 'good' THEN '🟢' WHEN 'warn' THEN '🟡' WHEN 'crit' THEN '🔴' WHEN 'neutral' THEN '🔵' END, ' ') AS \"Dot\", p.Name AS \"Page\", CASE WHEN length(COALESCE(s.Sentence, p.Hint)) > 70 THEN substr(COALESCE(s.Sentence, p.Hint), 1, 69) || '…' ELSE COALESCE(s.Sentence, p.Hint) END AS \"Sentence\", COALESCE(s.Sentence, p.Hint) AS \"Full\", p.Uid AS \"Uid\", CAST(strftime('%s', d.a) AS INTEGER) * 1000 AS \"FromMs\", CAST(strftime('%s', d.b) AS INTEGER) * 1000 AS \"ToMs\", CAST(CASE WHEN d.a IS NULL OR d.b IS NULL THEN '' ELSE '&from=' || (CAST(strftime('%s', d.a) AS INTEGER) * 1000) || '&to=' || (CAST(strftime('%s', d.b) AS INTEGER) * 1000) END AS TEXT) AS \"Range\" FROM p LEFT JOIN \"Room_Status\" s ON s.Topic = p.Topic LEFT JOIN d ON d.Uid = p.Uid ORDER BY p.Ord",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dot"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": " "
+              },
+              {
+                "id": "custom.width",
+                "value": 50
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Page"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open the page",
+                    "url": "/d/${__data.fields.Uid}?orgId=1${__data.fields.Range:raw}&var-ds=${ds}&${site:queryparam}&${country:queryparam}&${room:queryparam}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sentence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "noValue",
+                "value": " "
+              },
+              {
+                "id": "custom.inspect",
+                "value": true
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true,
+                  "tooltip": {
+                    "field": "Full"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Full"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uid"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FromMs"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ToMs"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Range"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "noValue",
+                "value": ""
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "lg",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 1
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[head]",
+      "transparent": true,
+      "gridPos": {
+        "h": 3,
+        "w": 18,
+        "x": 6,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Rooms** &nbsp; Indicators\n\nWhich rules stand behind the action list, and which settings they use"
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "[head] The oldest last-complete END time among the feeds this page reads that have loaded (the list is derived from the views its queries read, never typed in the definition), the newest, the feed that sets the oldest, and on a line of its own the feeds that never loaded. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 6,
+        "y": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('exo-calendar-processing'),('exo-mailbox-folder-permissions'),('exo-mailbox-permissions'),('exo-mailboxes'),('exo-recipient-permissions'),('graph-licenses'),('graph-places'),('graph-room-schedule'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN \"Feed_DataFreshness\" ff ON ff.Feed = x.Feed), g AS (SELECT Feed, E, CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END AS nl, SUM(CASE WHEN typeof(L) = 'null' THEN length(Feed) + 2 ELSE 0 END) OVER (ORDER BY Feed) AS cum, SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) OVER (ORDER BY Feed) AS rn FROM f) SELECT CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MIN(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MAX(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE substr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), instr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), '|') + 1) END AS \"Oldest source\", CASE WHEN SUM(nl) = 0 THEN 'none' ELSE group_concat(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN Feed END, ', ') || CASE WHEN SUM(nl) > SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN 1 ELSE 0 END) THEN ' and ' || (SUM(nl) - SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN 1 ELSE 0 END)) || ' more' ELSE '' END END AS \"Not loaded yet\" FROM g",
+          "queryText": "WITH x(Feed) AS (VALUES ('exo-calendar-processing'),('exo-mailbox-folder-permissions'),('exo-mailbox-permissions'),('exo-mailboxes'),('exo-recipient-permissions'),('graph-licenses'),('graph-places'),('graph-room-schedule'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN \"Feed_DataFreshness\" ff ON ff.Feed = x.Feed), g AS (SELECT Feed, E, CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END AS nl, SUM(CASE WHEN typeof(L) = 'null' THEN length(Feed) + 2 ELSE 0 END) OVER (ORDER BY Feed) AS cum, SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) OVER (ORDER BY Feed) AS rn FROM f) SELECT CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MIN(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MAX(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE substr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), instr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), '|') + 1) END AS \"Oldest source\", CASE WHEN SUM(nl) = 0 THEN 'none' ELSE group_concat(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN Feed END, ', ') || CASE WHEN SUM(nl) > SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN 1 ELSE 0 END) THEN ' and ' || (SUM(nl) - SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN 1 ELSE 0 END)) || ' more' ELSE '' END END AS \"Not loaded yet\" FROM g",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14,
+          "titleSize": 12
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Money",
+      "description": "[head] the money note of the pack status view",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"MoneyNote\" AS \"Money\" FROM \"Room_PackStatus\"",
+          "queryText": "SELECT \"MoneyNote\" AS \"Money\" FROM \"Room_PackStatus\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[RIN.n]",
+      "transparent": true,
+      "gridPos": {
+        "h": 4,
+        "w": 18,
+        "x": 6,
+        "y": 7
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "The rules behind the open list. On means evaluated and in the list; only observed means evaluated and recorded but not in the list; off means not evaluated. A rule can be on and still not be evaluated while its source is not collected or its setting is not set. The settings are what the customer or the default put in force."
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.1] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 5,
+        "x": 6,
+        "y": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Every rule of the pack' AS \"Note\"",
+          "queryText": "SELECT 'Every rule of the pack' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Rules",
+      "description": "[RIN.1] Source: Room_Rule",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 6,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_Rule\"",
+          "queryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_Rule\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.2] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 4,
+        "x": 11,
+        "y": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'In the open list' AS \"Note\"",
+          "queryText": "SELECT 'In the open list' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "Rules that are on",
+      "description": "[RIN.2] Source: Room_Rule",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 11,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_Rule\" WHERE \"Mode\" = 'On'",
+          "queryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_Rule\" WHERE \"Mode\" = 'On'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.3] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 5,
+        "x": 15,
+        "y": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Recorded, not in the open list' AS \"Note\"",
+          "queryText": "SELECT 'Recorded, not in the open list' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 10
+    },
+    {
+      "type": "stat",
+      "title": "Rules only observed",
+      "description": "[RIN.3] Source: Room_Rule",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 15,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_Rule\" WHERE \"Mode\" = 'Observe'",
+          "queryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_Rule\" WHERE \"Mode\" = 'Observe'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.4] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 4,
+        "x": 20,
+        "y": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Not evaluated' AS \"Note\"",
+          "queryText": "SELECT 'Not evaluated' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 12
+    },
+    {
+      "type": "stat",
+      "title": "Rules that are off",
+      "description": "[RIN.4] Source: Room_Rule",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_Rule\" WHERE \"Mode\" = 'Off'",
+          "queryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_Rule\" WHERE \"Mode\" = 'Off'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 13
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.5] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 5,
+        "x": 6,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'The data they need is collected' AS \"Note\"",
+          "queryText": "SELECT 'The data they need is collected' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 14
+    },
+    {
+      "type": "stat",
+      "title": "Rules evaluated",
+      "description": "[RIN.5] Source: Room_RuleState",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 6,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_RuleState\" WHERE \"State\" = 'Evaluated'",
+          "queryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_RuleState\" WHERE \"State\" = 'Evaluated'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 15
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.6] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 4,
+        "x": 11,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'No rows until the source is collected' AS \"Note\"",
+          "queryText": "SELECT 'No rows until the source is collected' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 16
+    },
+    {
+      "type": "stat",
+      "title": "Rules whose source is not collected",
+      "description": "[RIN.6] Source: Room_RuleState",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 11,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_RuleState\" WHERE \"State\" = 'Not collected'",
+          "queryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_RuleState\" WHERE \"State\" = 'Not collected'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 17
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.7] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 5,
+        "x": 15,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A pattern or an allowance the customer has not entered' AS \"Note\"",
+          "queryText": "SELECT 'A pattern or an allowance the customer has not entered' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 18
+    },
+    {
+      "type": "stat",
+      "title": "Rules whose setting is not set",
+      "description": "[RIN.7] Source: Room_RuleState",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 15,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_RuleState\" WHERE \"State\" = 'Setting not set'",
+          "queryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_RuleState\" WHERE \"State\" = 'Setting not set'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 19
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.8] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 4,
+        "x": 20,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Every rule has a state row' AS \"Note\"",
+          "queryText": "SELECT 'Every rule has a state row' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 20
+    },
+    {
+      "type": "stat",
+      "title": "Rules listed",
+      "description": "[RIN.8] Source: Room_RuleState",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_RuleState\"",
+          "queryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_RuleState\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 21
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.9] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 5,
+        "x": 6,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A setting' AS \"Note\"",
+          "queryText": "SELECT 'A setting' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 22
+    },
+    {
+      "type": "stat",
+      "title": "Low use below, percent",
+      "description": "[RIN.9] Source: Room_Setting",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 6,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT MAX(\"LowBelowPercent\") AS \"Value\" FROM \"Room_Setting\"",
+          "queryText": "SELECT MAX(\"LowBelowPercent\") AS \"Value\" FROM \"Room_Setting\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 23
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.10] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 4,
+        "x": 11,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A setting' AS \"Note\"",
+          "queryText": "SELECT 'A setting' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 24
+    },
+    {
+      "type": "stat",
+      "title": "High use from, percent",
+      "description": "[RIN.10] Source: Room_Setting",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 11,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT MAX(\"HighFromPercent\") AS \"Value\" FROM \"Room_Setting\"",
+          "queryText": "SELECT MAX(\"HighFromPercent\") AS \"Value\" FROM \"Room_Setting\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 25
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.11] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 5,
+        "x": 15,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A setting' AS \"Note\"",
+          "queryText": "SELECT 'A setting' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 26
+    },
+    {
+      "type": "stat",
+      "title": "Wide booking window, days",
+      "description": "[RIN.11] Source: Room_Setting",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 15,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT MAX(\"WideWindowDays\") AS \"Value\" FROM \"Room_Setting\"",
+          "queryText": "SELECT MAX(\"WideWindowDays\") AS \"Value\" FROM \"Room_Setting\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 27
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.12] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 4,
+        "x": 20,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A setting' AS \"Note\"",
+          "queryText": "SELECT 'A setting' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 28
+    },
+    {
+      "type": "stat",
+      "title": "Long booking, minutes",
+      "description": "[RIN.12] Source: Room_Setting",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT MAX(\"LongDurationMinutes\") AS \"Value\" FROM \"Room_Setting\"",
+          "queryText": "SELECT MAX(\"LongDurationMinutes\") AS \"Value\" FROM \"Room_Setting\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 29
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.13] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 5,
+        "x": 6,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A setting' AS \"Note\"",
+          "queryText": "SELECT 'A setting' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 30
+    },
+    {
+      "type": "stat",
+      "title": "Days of data before a room is judged",
+      "description": "[RIN.13] Source: Room_Setting",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 6,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT MAX(\"UtilMinDays\") AS \"Value\" FROM \"Room_Setting\"",
+          "queryText": "SELECT MAX(\"UtilMinDays\") AS \"Value\" FROM \"Room_Setting\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 31
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.14] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 4,
+        "x": 11,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A setting' AS \"Note\"",
+          "queryText": "SELECT 'A setting' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 32
+    },
+    {
+      "type": "stat",
+      "title": "Unused after, days",
+      "description": "[RIN.14] Source: Room_Setting",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 11,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT MAX(\"UnusedDays\") AS \"Value\" FROM \"Room_Setting\"",
+          "queryText": "SELECT MAX(\"UnusedDays\") AS \"Value\" FROM \"Room_Setting\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 33
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.15] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 5,
+        "x": 15,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A setting' AS \"Note\"",
+          "queryText": "SELECT 'A setting' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 34
+    },
+    {
+      "type": "stat",
+      "title": "Small rooms up to, seats",
+      "description": "[RIN.15] Source: Room_Setting",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 15,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT MAX(\"CapacitySmallMax\") AS \"Value\" FROM \"Room_Setting\"",
+          "queryText": "SELECT MAX(\"CapacitySmallMax\") AS \"Value\" FROM \"Room_Setting\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 35
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.16] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 4,
+        "x": 20,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A setting' AS \"Note\"",
+          "queryText": "SELECT 'A setting' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 36
+    },
+    {
+      "type": "stat",
+      "title": "Medium rooms up to, seats",
+      "description": "[RIN.16] Source: Room_Setting",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT MAX(\"CapacityMediumMax\") AS \"Value\" FROM \"Room_Setting\"",
+          "queryText": "SELECT MAX(\"CapacityMediumMax\") AS \"Value\" FROM \"Room_Setting\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 37
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.17] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 6,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A setting for a peak figure' AS \"Note\"",
+          "queryText": "SELECT 'A setting for a peak figure' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 38
+    },
+    {
+      "type": "stat",
+      "title": "Sites need at least, rooms",
+      "description": "[RIN.17] Source: Room_Setting",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 6,
+        "y": 31
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT MAX(\"SiteMinRooms\") AS \"Value\" FROM \"Room_Setting\"",
+          "queryText": "SELECT MAX(\"SiteMinRooms\") AS \"Value\" FROM \"Room_Setting\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 39
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.18] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 11,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A setting' AS \"Note\"",
+          "queryText": "SELECT 'A setting' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 40
+    },
+    {
+      "type": "stat",
+      "title": "Name likeness for a pair, percent",
+      "description": "[RIN.18] Source: Room_Setting",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 11,
+        "y": 31
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT MAX(\"DuplicateNameSimilarity\") AS \"Value\" FROM \"Room_Setting\"",
+          "queryText": "SELECT MAX(\"DuplicateNameSimilarity\") AS \"Value\" FROM \"Room_Setting\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 41
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.19] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 15,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'One is set, zero is not set; the rule is not evaluated without it' AS \"Note\"",
+          "queryText": "SELECT 'One is set, zero is not set; the rule is not evaluated without it' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 42
+    },
+    {
+      "type": "stat",
+      "title": "A naming pattern is set",
+      "description": "[RIN.19] Source: Room_Setting",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 15,
+        "y": 31
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_Setting\" WHERE (\"NamePattern\" IS NOT NULL AND \"NamePattern\" <> '')",
+          "queryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_Setting\" WHERE (\"NamePattern\" IS NOT NULL AND \"NamePattern\" <> '')",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 43
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.20] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'One is set, zero is not set; the rule is not evaluated without it' AS \"Note\"",
+          "queryText": "SELECT 'One is set, zero is not set; the rule is not evaluated without it' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 44
+    },
+    {
+      "type": "stat",
+      "title": "The free room licence allowance is set",
+      "description": "[RIN.20] Source: Room_Setting",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 31
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_Setting\" WHERE (\"BasicAllowance\" IS NOT NULL AND \"BasicAllowance\" <> '')",
+          "queryText": "SELECT COUNT(*) AS \"Value\" FROM \"Room_Setting\" WHERE (\"BasicAllowance\" IS NOT NULL AND \"BasicAllowance\" <> '')",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28
+        }
+      },
+      "id": 45
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RIN.21] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 18,
+        "x": 6,
+        "y": 34
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Priority one is the highest. The mode is On, Observe or Off.' AS \"Note\"",
+          "queryText": "SELECT 'Priority one is the highest. The mode is On, Observe or Off.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 46
+    },
+    {
+      "type": "table",
+      "title": "The rules behind the action list",
+      "description": "[RIN.21] Source: Room_RuleState",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 18,
+        "x": 6,
+        "y": 35
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"Title\" AS \"Rule\", \"Area\" AS \"Area\", \"Priority\" AS \"Priority now\", \"Mode\" AS \"Mode\", \"State\" AS \"State\", \"StateReason\" AS \"Why\", \"Meaning\" AS \"What it means\" FROM \"Room_RuleState\" ORDER BY \"Priority\" ASC, \"Title\" ASC, \"Title\" ASC LIMIT 50",
+          "queryText": "SELECT \"Title\" AS \"Rule\", \"Area\" AS \"Area\", \"Priority\" AS \"Priority now\", \"Mode\" AS \"Mode\", \"State\" AS \"State\", \"StateReason\" AS \"Why\", \"Meaning\" AS \"What it means\" FROM \"Room_RuleState\" ORDER BY \"Priority\" ASC, \"Title\" ASC, \"Title\" ASC LIMIT 50",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no rows",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 47
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 49
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' ELSE M || ' ' || 'rows in all, scroll for the rest' END AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Room_RuleState\") WHERE M > 12",
+          "queryText": "SELECT CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' ELSE M || ' ' || 'rows in all, scroll for the rest' END AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Room_RuleState\") WHERE M > 12",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 48
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 51
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting"
+      },
+      "id": 49
+    }
+  ]
+}

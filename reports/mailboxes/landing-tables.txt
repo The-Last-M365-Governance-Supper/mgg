@@ -1,0 +1,14 @@
+# Landing tables (and the columns of their _Current views) that views.sql reads. Each is made empty when no feed has landed it yet,
+# so every view is readable on a store where some or all feeds have not run (an optional feed, a table that is legitimately empty).
+# The first real load of the feed replaces the empty table; a table that exists is never changed. Keep this file in step with views.sql:
+# tests\Test-MailboxReport.ps1 installs on an empty store and reads every view, so a column missing here is found there.
+# Format: <Table>: <Column>, <Column>, ... (docs\reports.md)
+Exo_Mailbox: ExternalDirectoryObjectId, UserPrincipalName, PrimarySmtpAddress, DisplayName, RecipientTypeDetails, WhenCreated, AccountDisabled, ArchiveStatus, LitigationHoldEnabled, ForwardingSmtpAddress, Alias, Name, ProhibitSendQuota, GrantSendOnBehalfTo
+Exo_MailboxStatistics: Mailbox, Archive, ItemCount, TotalItemSizeBytes, LastLogonTime, LastUserActionTime, LastInteractionTime
+Exo_MailboxPermission: Mailbox, User, AccessRights, IsInherited, Deny
+Exo_MailboxPermissionVisit: Mailbox, State
+Exo_RecipientPermission: Identity, Trustee, AccessControlType, AccessRights, IsInherited
+Exo_FolderPermission: Mailbox, FolderId, FolderPath, FolderType, User, UserType, UserSmtpAddress, AccessRights, SharingPermissionFlags
+Exo_FolderPermissionVisit: Mailbox, State
+Report_MailboxUsageDetail: Report_Refresh_Date, User_Principal_Name, Last_Activity_Date, Item_Count, Storage_Used__Byte_, Prohibit_Send_Quota__Byte_
+Entra_User: Id, UserPrincipalName, Mail, MailNickname, OnPremisesSamAccountName, DisplayName, UserType, AccountEnabled, Department, CompanyName

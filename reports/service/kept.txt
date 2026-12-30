@@ -1,0 +1,10 @@
+# Views of this pack kept as tables (docs\reports.md, "Kept results"). None: the data is small (one row per service, one per issue and message),
+# every view reads in a fraction of a second, so nothing is kept.
+# Svc_ActionAll is the findings of the pack (service interrupted or degraded, long-open issues, messages that need action, major changes). As a view it costs about 90 cursors in every statement
+# that names Svc_Action, and Mgg_Action (the one list of every pack) names it: kept, it is one table, and the statements of the dashboards that read Mgg_Action fit in the cursor budget
+# (tools\lib\ViewDepth.ps1, tools\Get-MggPanelCursors.ps1).
+Svc_ActionAll
+# The pack status, status and verdict views are read by the side rail of every dashboard page, so they are kept tables, one cursor each (the same rule as the licences pack). They read the kept tables above, so they come last, in this order (Svc_Status reads Svc_PackStatus, Svc_Verdict reads Svc_Status). The data age they carry is the age at the build, which the runner refreshes after every pass.
+Svc_PackStatus
+Svc_Status
+Svc_Verdict

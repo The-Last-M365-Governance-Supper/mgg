@@ -1,0 +1,1424 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "timeseries",
+      "name": "timeseries",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-ret-lookup",
+  "title": "7 Look-up",
+  "description": "Everything about one site: what it holds, when it is released and what a scenario would change.",
+  "tags": [
+    "mgg",
+    "mgg-retention"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Retention pages",
+      "tags": [
+        "mgg-retention"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "textbox",
+        "name": "site",
+        "label": "Site (address or exact name)",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Look-up\nEverything about one site: what it holds, how old, when it is released and what a scenario would change. Type the site address or its exact name in Site; the list below finds sites by part of the name. The other pages link here with the site filled in.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('spo-site-preservation-hold'),('spo-sites')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH x(Feed) AS (VALUES ('spo-site-preservation-hold'),('spo-sites')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Site",
+      "description": "Name of the chosen site.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Site\" = 0 THEN 'Partly collected' ELSE q.\"Site\" END AS \"Site\" FROM (SELECT * FROM (SELECT * FROM (SELECT SiteName AS \"Site\" FROM Retention_Site WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1)) WHERE '' NOT IN (${site:sqlstring})) WHERE EXISTS (SELECT 1 FROM (WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r))) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Site')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Site\" = 0 THEN 'Partly collected' ELSE q.\"Site\" END AS \"Site\" FROM (SELECT * FROM (SELECT * FROM (SELECT SiteName AS \"Site\" FROM Retention_Site WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1)) WHERE '' NOT IN (${site:sqlstring})) WHERE EXISTS (SELECT 1 FROM (WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r))) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Site')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "choose a site above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a site above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 26,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Held",
+      "description": "Held bytes, versions included.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Held\" = 0 THEN 'Partly collected' ELSE q.\"Held\" END AS \"Held\" FROM (SELECT * FROM (SELECT * FROM (SELECT printf('%.2f', HeldBytes / 1073741824.0) || ' GiB' AS \"Held\" FROM Retention_Site WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1)) WHERE '' NOT IN (${site:sqlstring})) WHERE EXISTS (SELECT 1 FROM (WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r))) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Site')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Held\" = 0 THEN 'Partly collected' ELSE q.\"Held\" END AS \"Held\" FROM (SELECT * FROM (SELECT * FROM (SELECT printf('%.2f', HeldBytes / 1073741824.0) || ' GiB' AS \"Held\" FROM Retention_Site WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1)) WHERE '' NOT IN (${site:sqlstring})) WHERE EXISTS (SELECT 1 FROM (WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r))) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Site')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "choose a site above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a site above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 26,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Items",
+      "description": "Held items (as far as the collector read them).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Items\" = 0 THEN 'Partly collected' ELSE q.\"Items\" END AS \"Items\" FROM (SELECT * FROM (SELECT * FROM (SELECT Items AS \"Items\" FROM Retention_Site WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1)) WHERE '' NOT IN (${site:sqlstring})) WHERE EXISTS (SELECT 1 FROM (WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r))) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Site')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Items\" = 0 THEN 'Partly collected' ELSE q.\"Items\" END AS \"Items\" FROM (SELECT * FROM (SELECT * FROM (SELECT Items AS \"Items\" FROM Retention_Site WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1)) WHERE '' NOT IN (${site:sqlstring})) WHERE EXISTS (SELECT 1 FROM (WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r))) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Site')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "choose a site above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a site above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 26,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Versions",
+      "description": "Version bytes as a percent of the held bytes.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Versions\" = 0 THEN 'Partly collected' ELSE q.\"Versions\" END AS \"Versions\" FROM (SELECT * FROM (SELECT * FROM (SELECT COALESCE(VersionSharePercent || ' %', '-') AS \"Versions\" FROM Retention_Site WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1)) WHERE '' NOT IN (${site:sqlstring})) WHERE EXISTS (SELECT 1 FROM (WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r))) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Site')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Versions\" = 0 THEN 'Partly collected' ELSE q.\"Versions\" END AS \"Versions\" FROM (SELECT * FROM (SELECT * FROM (SELECT COALESCE(VersionSharePercent || ' %', '-') AS \"Versions\" FROM Retention_Site WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1)) WHERE '' NOT IN (${site:sqlstring})) WHERE EXISTS (SELECT 1 FROM (WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r))) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Site')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "choose a site above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a site above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 26,
+          "titleSize": 14
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Oldest",
+      "description": "The date the oldest item entered the library.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Oldest\" = 0 THEN 'Partly collected' ELSE q.\"Oldest\" END AS \"Oldest\" FROM (SELECT * FROM (SELECT * FROM (SELECT COALESCE(OldestHeld, '-') AS \"Oldest\" FROM Retention_Site WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1)) WHERE '' NOT IN (${site:sqlstring})) WHERE EXISTS (SELECT 1 FROM (WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r))) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Site')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Oldest\" = 0 THEN 'Partly collected' ELSE q.\"Oldest\" END AS \"Oldest\" FROM (SELECT * FROM (SELECT * FROM (SELECT COALESCE(OldestHeld, '-') AS \"Oldest\" FROM Retention_Site WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1)) WHERE '' NOT IN (${site:sqlstring})) WHERE EXISTS (SELECT 1 FROM (WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r))) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Site')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "choose a site above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a site above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 26,
+          "titleSize": 14
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "Due now",
+      "description": "Bytes with a release date up to the as-of date.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Due now\" = 0 THEN 'Partly collected' ELSE q.\"Due now\" END AS \"Due now\" FROM (SELECT * FROM (SELECT * FROM (SELECT printf('%.2f', DueNowBytes / 1073741824.0) || ' GiB' AS \"Due now\" FROM Retention_Site WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1)) WHERE '' NOT IN (${site:sqlstring})) WHERE EXISTS (SELECT 1 FROM (WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r))) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Site')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Due now\" = 0 THEN 'Partly collected' ELSE q.\"Due now\" END AS \"Due now\" FROM (SELECT * FROM (SELECT * FROM (SELECT printf('%.2f', DueNowBytes / 1073741824.0) || ' GiB' AS \"Due now\" FROM Retention_Site WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1)) WHERE '' NOT IN (${site:sqlstring})) WHERE EXISTS (SELECT 1 FROM (WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r))) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Site')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "choose a site above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a site above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 26,
+          "titleSize": 14
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "Within 12 months",
+      "description": "Bytes released within 12 months, due now included.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Within 12 months\" = 0 THEN 'Partly collected' ELSE q.\"Within 12 months\" END AS \"Within 12 months\" FROM (SELECT * FROM (SELECT * FROM (SELECT printf('%.2f', Within12MonthsBytes / 1073741824.0) || ' GiB' AS \"Within 12 months\" FROM Retention_Site WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1)) WHERE '' NOT IN (${site:sqlstring})) WHERE EXISTS (SELECT 1 FROM (WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r))) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Site')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Within 12 months\" = 0 THEN 'Partly collected' ELSE q.\"Within 12 months\" END AS \"Within 12 months\" FROM (SELECT * FROM (SELECT * FROM (SELECT printf('%.2f', Within12MonthsBytes / 1073741824.0) || ' GiB' AS \"Within 12 months\" FROM Retention_Site WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1)) WHERE '' NOT IN (${site:sqlstring})) WHERE EXISTS (SELECT 1 FROM (WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r))) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Site')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "choose a site above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a site above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 26,
+          "titleSize": 14
+        }
+      },
+      "id": 10
+    },
+    {
+      "type": "table",
+      "title": "Matching sites",
+      "description": "Sites whose name or address contains the text in Site (at least 2 letters), up to 30, largest first. Click the name to choose it.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 0,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", SiteUrl, HeldBytes AS \"Held\" FROM Retention_Site WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(SiteName) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR lower(SiteUrl) LIKE '%' || lower(trim(${site:sqlstring})) || '%') ORDER BY HeldBytes DESC LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site', NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 260
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SiteUrl"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Choose this site",
+                    "url": "/d/mgg-ret-lookup?var-site=${__data.fields.SiteUrl:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Held"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "timeseries",
+      "title": "Released by month",
+      "description": "Bytes by month of the release date under the retention in force for the chosen site; what is already due is in the as-of month (Retention_SiteDay).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 14,
+        "x": 10,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "time series",
+          "rawQueryText": "SELECT CASE WHEN ReleaseMonth < s.M THEN s.M ELSE ReleaseMonth END || '-01T00:00:00Z' AS time, 'Released' AS metric, SUM(HeldBytes) AS value FROM Retention_SiteDay CROSS JOIN (SELECT substr(AsOfDate, 1, 7) AS M, AsOfDate AS A FROM Retention_Setting) s\nWHERE Scenario = 'In force' AND Kind = 'Dated' AND SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1) GROUP BY 1 ORDER BY 1",
+          "queryText": "SELECT CASE WHEN ReleaseMonth < s.M THEN s.M ELSE ReleaseMonth END || '-01T00:00:00Z' AS time, 'Released' AS metric, SUM(HeldBytes) AS value FROM Retention_SiteDay CROSS JOIN (SELECT substr(AsOfDate, 1, 7) AS M, AsOfDate AS A FROM Retention_Setting) s\nWHERE Scenario = 'In force' AND Kind = 'Dated' AND SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1) GROUP BY 1 ORDER BY 1",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Released"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4c8fd6"
+                }
+              }
+            ]
+          }
+        ],
+        "defaults": {
+          "custom": {
+            "showPoints": "never",
+            "spanNulls": true,
+            "fillOpacity": 85,
+            "lineWidth": 1,
+            "lineInterpolation": "linear",
+            "pointSize": 7,
+            "drawStyle": "bars",
+            "axisPlacement": "auto",
+            "barAlignment": 0
+          },
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "noValue": "Choose a site, or nothing of it has a release date",
+          "displayName": "${__field.labels.metric}"
+        }
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 12
+    },
+    {
+      "type": "table",
+      "title": "What the scenarios do to this site",
+      "description": "Bytes freed now and within 12 months under every scenario for the chosen site, and the difference to the retention in force (Retention_WhatIfSite).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Scenario AS \"Scenario\", FreedNowBytes AS \"Freed now\", Freed12Bytes AS \"Within 12 months\", GainNowBytes AS \"Difference now\", Gain12Bytes AS \"Difference within 12 months\" FROM Retention_WhatIfSite WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1) ORDER BY Scenario\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'Choose a site, and add scenarios in RetentionScenario', NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT Scenario AS \"Scenario\", FreedNowBytes AS \"Freed now\", Freed12Bytes AS \"Within 12 months\", GainNowBytes AS \"Difference now\", Gain12Bytes AS \"Difference within 12 months\" FROM Retention_WhatIfSite WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1) ORDER BY Scenario\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'Choose a site, and add scenarios in RetentionScenario', NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Scenario"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Freed now"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Within 12 months"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Difference now"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Difference within 12 months"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 13
+    },
+    {
+      "type": "table",
+      "title": "By file extension",
+      "description": "The extensions of the chosen site (Retention_Item, filtered to this one site): items, held bytes and version bytes. Only the extension is collected.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT COALESCE(NULLIF(Extension, ''), '(none)') AS \"Extension\", COUNT(*) AS \"Items\", SUM(HeldBytes) AS \"Held\", SUM(VersionBytes) AS \"Versions\" FROM Retention_Item WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1) GROUP BY 1 ORDER BY 3 DESC LIMIT 12\n) SELECT * FROM r UNION ALL SELECT 'Choose a site', NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT COALESCE(NULLIF(Extension, ''), '(none)') AS \"Extension\", COUNT(*) AS \"Items\", SUM(HeldBytes) AS \"Held\", SUM(VersionBytes) AS \"Versions\" FROM Retention_Item WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1) GROUP BY 1 ORDER BY 3 DESC LIMIT 12\n) SELECT * FROM r UNION ALL SELECT 'Choose a site', NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Extension"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Held"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Versions"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 14
+    },
+    {
+      "type": "table",
+      "title": "Items by release status",
+      "description": "The chosen site's items by status under the retention in force: due now, held until release, kept for good, no policy matches, implausible date (Retention_Item).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 29
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Status AS \"Status\", COUNT(*) AS \"Items\", SUM(HeldBytes) AS \"Held\" FROM Retention_Item WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1) GROUP BY Status ORDER BY 3 DESC\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'Choose a site', NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT Status AS \"Status\", COUNT(*) AS \"Items\", SUM(HeldBytes) AS \"Held\" FROM Retention_Item WHERE SiteId = (SELECT SiteId FROM Retention_Site WHERE length(trim(${site:sqlstring})) > 0 AND (lower(SiteUrl) = lower(rtrim(trim(${site:sqlstring}), '/')) OR lower(SiteName) = lower(trim(${site:sqlstring}))) LIMIT 1) GROUP BY Status ORDER BY 3 DESC\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'Choose a site', NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Held"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 15
+    },
+    {
+      "id": 16,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

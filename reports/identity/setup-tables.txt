@@ -1,0 +1,18 @@
+# Setup tables the identity report reads. Each is made empty as Setup_<Name> when it does not exist yet; a loaded one is never touched.
+# Format: <Name>: <Column>, <Column>, ... (docs\setup-tables.md)
+IdentitySetting: Setting, Value
+IdentityRule: Rule, Enabled, Priority
+IdentityMethodTier: MethodType, Tier
+IdentityExemption: UserPrincipalName, Reason, ValidUntil
+IdentityApprovedDomain: Domain, Note
+# The entity dimension (docs\entity-dimension.md): engine tables, declared again here so the kept tables of this pack go stale when they change.
+Entity: Entity, EntityGroup
+EntityMap: Kind, Value, Entity
+EntityException: ObjectType, ObjectKey, Entity, DecidedBy, DecidedOn, Note
+EntitySetting: Name, Value
+# Service activity (the one definition, Identity_Activity / Licence_Activity): the same two setup tables are declared by the licences pack.
+ActivitySetting: Setting, Value
+ActivityExempt: Kind, Value, Note
+
+# The exception list of the findings loop (engine table, docs\reports.md): the findings an active exception accepts are not to do, so what counts them goes stale when it changes (round 16).
+Exception: Pack, Rule, Kind, ObjectKey, Reason, ApprovedBy, DecidedOn, EndsOn, Cost, Currency, Note

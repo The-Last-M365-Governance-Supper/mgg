@@ -1,0 +1,893 @@
+{
+  "uid": "mgg-shared-mailboxes",
+  "title": "Shared mailboxes",
+  "tags": [
+    "exchange"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": true
+  },
+  "refresh": "",
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "value": "All",
+          "text": "All"
+        },
+        "query": "All,True,False",
+        "options": [
+          {
+            "value": "All",
+            "text": "All",
+            "selected": true
+          },
+          {
+            "value": "True",
+            "text": "True",
+            "selected": false
+          },
+          {
+            "value": "False",
+            "text": "False",
+            "selected": false
+          }
+        ],
+        "name": "licensed",
+        "type": "custom",
+        "label": "Licensed"
+      },
+      {
+        "current": {
+          "value": "All",
+          "text": "All"
+        },
+        "query": "All,Below 10 GB,10-20 GB,20-30 GB,30-40 GB,40-45 GB,45-50 GB,Over 50 GB,No data",
+        "options": [
+          {
+            "value": "All",
+            "text": "All",
+            "selected": true
+          },
+          {
+            "value": "Below 10 GB",
+            "text": "Below 10 GB",
+            "selected": false
+          },
+          {
+            "value": "10-20 GB",
+            "text": "10-20 GB",
+            "selected": false
+          },
+          {
+            "value": "20-30 GB",
+            "text": "20-30 GB",
+            "selected": false
+          },
+          {
+            "value": "30-40 GB",
+            "text": "30-40 GB",
+            "selected": false
+          },
+          {
+            "value": "40-45 GB",
+            "text": "40-45 GB",
+            "selected": false
+          },
+          {
+            "value": "45-50 GB",
+            "text": "45-50 GB",
+            "selected": false
+          },
+          {
+            "value": "Over 50 GB",
+            "text": "Over 50 GB",
+            "selected": false
+          },
+          {
+            "value": "No data",
+            "text": "No data",
+            "selected": false
+          }
+        ],
+        "name": "storage",
+        "type": "custom",
+        "label": "Used storage"
+      },
+      {
+        "current": {
+          "value": "All",
+          "text": "All"
+        },
+        "query": "All,Active (last 30 days),Active (30-90 days),Inactive (90-180 days),Inactive (> 180 days),Never active",
+        "options": [
+          {
+            "value": "All",
+            "text": "All",
+            "selected": true
+          },
+          {
+            "value": "Active (last 30 days)",
+            "text": "Active (last 30 days)",
+            "selected": false
+          },
+          {
+            "value": "Active (30-90 days)",
+            "text": "Active (30-90 days)",
+            "selected": false
+          },
+          {
+            "value": "Inactive (90-180 days)",
+            "text": "Inactive (90-180 days)",
+            "selected": false
+          },
+          {
+            "value": "Inactive (> 180 days)",
+            "text": "Inactive (> 180 days)",
+            "selected": false
+          },
+          {
+            "value": "Never active",
+            "text": "Never active",
+            "selected": false
+          }
+        ],
+        "name": "activity",
+        "type": "custom",
+        "label": "Activity status"
+      },
+      {
+        "current": {
+          "value": "",
+          "text": ""
+        },
+        "query": "",
+        "options": [
+          {
+            "value": "",
+            "text": "",
+            "selected": true
+          }
+        ],
+        "name": "name",
+        "type": "textbox",
+        "label": "Shared mailbox name"
+      },
+      {
+        "current": {
+          "value": "",
+          "text": ""
+        },
+        "query": "",
+        "options": [
+          {
+            "value": "",
+            "text": "",
+            "selected": true
+          }
+        ],
+        "name": "mail",
+        "type": "textbox",
+        "label": "Shared mailbox email"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Shared mailboxes",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "mgg-sqlite"
+      },
+      "gridPos": {
+        "y": 0,
+        "h": 4,
+        "x": 0,
+        "w": 4
+      },
+      "targets": [
+        {
+          "rawQueryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT COUNT(*) AS \"Mailboxes\" FROM x",
+          "queryType": "table",
+          "timeColumns": [],
+          "queryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT COUNT(*) AS \"Mailboxes\" FROM x",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "mgg-sqlite"
+          },
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ],
+            "mode": "absolute"
+          }
+        }
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "With an Exchange licence",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "mgg-sqlite"
+      },
+      "gridPos": {
+        "y": 0,
+        "h": 4,
+        "x": 4,
+        "w": 4
+      },
+      "targets": [
+        {
+          "rawQueryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT COALESCE(SUM(lic = 'True'), 0) AS \"Licensed\" FROM x",
+          "queryType": "table",
+          "timeColumns": [],
+          "queryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT COALESCE(SUM(lic = 'True'), 0) AS \"Licensed\" FROM x",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "mgg-sqlite"
+          },
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ],
+            "mode": "absolute"
+          }
+        }
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Archive enabled",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "mgg-sqlite"
+      },
+      "gridPos": {
+        "y": 0,
+        "h": 4,
+        "x": 8,
+        "w": 4
+      },
+      "targets": [
+        {
+          "rawQueryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT COALESCE(SUM(arch = 'Active'), 0) AS \"Archive\" FROM x",
+          "queryType": "table",
+          "timeColumns": [],
+          "queryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT COALESCE(SUM(arch = 'Active'), 0) AS \"Archive\" FROM x",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "mgg-sqlite"
+          },
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ],
+            "mode": "absolute"
+          }
+        }
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Inactive over 180 days, or never active",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "mgg-sqlite"
+      },
+      "gridPos": {
+        "y": 0,
+        "h": 4,
+        "x": 12,
+        "w": 4
+      },
+      "targets": [
+        {
+          "rawQueryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT COALESCE(SUM(activity IN ('Never active', 'Inactive (> 180 days)')), 0) AS \"Inactive\" FROM x",
+          "queryType": "table",
+          "timeColumns": [],
+          "queryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT COALESCE(SUM(activity IN ('Never active', 'Inactive (> 180 days)')), 0) AS \"Inactive\" FROM x",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "mgg-sqlite"
+          },
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "fixedColor": "orange",
+            "mode": "fixed"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "color": "orange",
+                "value": null
+              }
+            ],
+            "mode": "absolute"
+          }
+        }
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Over the warning quota",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "mgg-sqlite"
+      },
+      "gridPos": {
+        "y": 0,
+        "h": 4,
+        "x": 16,
+        "w": 4
+      },
+      "targets": [
+        {
+          "rawQueryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT COALESCE(SUM(used > warn), 0) AS \"Over\" FROM x",
+          "queryType": "table",
+          "timeColumns": [],
+          "queryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT COALESCE(SUM(used > warn), 0) AS \"Over\" FROM x",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "mgg-sqlite"
+          },
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "fixedColor": "red",
+            "mode": "fixed"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              }
+            ],
+            "mode": "absolute"
+          }
+        }
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Storage used",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "mgg-sqlite"
+      },
+      "gridPos": {
+        "y": 0,
+        "h": 4,
+        "x": 20,
+        "w": 4
+      },
+      "targets": [
+        {
+          "rawQueryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT COALESCE(SUM(used), 0) AS \"Used\" FROM x",
+          "queryType": "table",
+          "timeColumns": [],
+          "queryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT COALESCE(SUM(used), 0) AS \"Used\" FROM x",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "mgg-sqlite"
+          },
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ],
+            "mode": "absolute"
+          }
+        }
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 7,
+      "type": "piechart",
+      "title": "By activity status",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "mgg-sqlite"
+      },
+      "gridPos": {
+        "y": 4,
+        "h": 9,
+        "x": 0,
+        "w": 8
+      },
+      "targets": [
+        {
+          "rawQueryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT activity AS \"Activity\", COUNT(*) AS \"Mailboxes\" FROM x GROUP BY activity ORDER BY CASE activity WHEN 'Active (last 30 days)' THEN 1 WHEN 'Active (30-90 days)' THEN 2 WHEN 'Inactive (90-180 days)' THEN 3 WHEN 'Inactive (> 180 days)' THEN 4 ELSE 5 END",
+          "queryType": "table",
+          "timeColumns": [],
+          "queryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT activity AS \"Activity\", COUNT(*) AS \"Mailboxes\" FROM x GROUP BY activity ORDER BY CASE activity WHEN 'Active (last 30 days)' THEN 1 WHEN 'Active (30-90 days)' THEN 2 WHEN 'Inactive (90-180 days)' THEN 3 WHEN 'Inactive (> 180 days)' THEN 4 ELSE 5 END",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "mgg-sqlite"
+          },
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": true,
+          "fields": ""
+        },
+        "pieType": "pie",
+        "displayLabels": [
+          "percent"
+        ],
+        "legend": {
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ],
+          "displayMode": "table"
+        }
+      },
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "piechart",
+      "title": "Storage utilization",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "mgg-sqlite"
+      },
+      "gridPos": {
+        "y": 4,
+        "h": 9,
+        "x": 8,
+        "w": 8
+      },
+      "targets": [
+        {
+          "rawQueryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT storage AS \"Used storage\", COUNT(*) AS \"Mailboxes\" FROM x GROUP BY storage ORDER BY CASE storage WHEN 'Below 10 GB' THEN 1 WHEN '10-20 GB' THEN 2 WHEN '20-30 GB' THEN 3 WHEN '30-40 GB' THEN 4 WHEN '40-45 GB' THEN 5 WHEN '45-50 GB' THEN 6 WHEN 'Over 50 GB' THEN 7 ELSE 8 END",
+          "queryType": "table",
+          "timeColumns": [],
+          "queryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT storage AS \"Used storage\", COUNT(*) AS \"Mailboxes\" FROM x GROUP BY storage ORDER BY CASE storage WHEN 'Below 10 GB' THEN 1 WHEN '10-20 GB' THEN 2 WHEN '20-30 GB' THEN 3 WHEN '30-40 GB' THEN 4 WHEN '40-45 GB' THEN 5 WHEN '45-50 GB' THEN 6 WHEN 'Over 50 GB' THEN 7 ELSE 8 END",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "mgg-sqlite"
+          },
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": true,
+          "fields": ""
+        },
+        "pieType": "pie",
+        "displayLabels": [
+          "percent"
+        ],
+        "legend": {
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ],
+          "displayMode": "table"
+        }
+      },
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "piechart",
+      "title": "Licensed",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "mgg-sqlite"
+      },
+      "gridPos": {
+        "y": 4,
+        "h": 9,
+        "x": 16,
+        "w": 8
+      },
+      "targets": [
+        {
+          "rawQueryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT CASE lic WHEN 'True' THEN 'Licensed' ELSE 'Not licensed' END AS \"Licence\", COUNT(*) AS \"Mailboxes\" FROM x GROUP BY 1",
+          "queryType": "table",
+          "timeColumns": [],
+          "queryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT CASE lic WHEN 'True' THEN 'Licensed' ELSE 'Not licensed' END AS \"Licence\", COUNT(*) AS \"Mailboxes\" FROM x GROUP BY 1",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "mgg-sqlite"
+          },
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": true,
+          "fields": ""
+        },
+        "pieType": "pie",
+        "displayLabels": [
+          "percent"
+        ],
+        "legend": {
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ],
+          "displayMode": "table"
+        }
+      },
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "By creation date (running total)",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "mgg-sqlite"
+      },
+      "gridPos": {
+        "y": 13,
+        "h": 8,
+        "x": 0,
+        "w": 24
+      },
+      "targets": [
+        {
+          "rawQueryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT time, SUM(n) OVER (ORDER BY time) AS \"Shared mailboxes\" FROM (SELECT CAST(strftime('%s', substr(created, 1, 7) || '-01') AS INTEGER) AS time, COUNT(*) AS n FROM x WHERE created IS NOT NULL AND created <> '' GROUP BY 1) ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time"
+          ],
+          "queryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT time, SUM(n) OVER (ORDER BY time) AS \"Shared mailboxes\" FROM (SELECT CAST(strftime('%s', substr(created, 1, 7) || '-01') AS INTEGER) AS time, COUNT(*) AS n FROM x WHERE created IS NOT NULL AND created <> '' GROUP BY 1) ORDER BY time",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "mgg-sqlite"
+          },
+          "refId": "A"
+        }
+      ],
+      "hideTimeOverride": true,
+      "options": {
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "showPoints": "never",
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "timeFrom": "30y"
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Detailed report",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "mgg-sqlite"
+      },
+      "gridPos": {
+        "y": 21,
+        "h": 16,
+        "x": 0,
+        "w": 24
+      },
+      "targets": [
+        {
+          "rawQueryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT mail AS \"Mail\", name AS \"Display name\", lic AS \"Licensed\", arch AS \"Archive\", substr(created, 1, 10) AS \"Created\", la AS \"Last activity\", activity AS \"Activity status\", used AS \"Storage used\", CASE WHEN quota > 0 THEN used / quota END AS \"Quota used\", warn AS \"Warning quota\", quota AS \"Prohibit send quota\", items AS \"Items\", del AS \"Deleted items\", json_array_length(sob) AS \"Send on Behalf\" FROM x ORDER BY used DESC",
+          "queryType": "table",
+          "timeColumns": [],
+          "queryText": "WITH m AS MATERIALIZED (SELECT UserPrincipalName upn, PrimarySmtpAddress mail, DisplayName name, WhenCreated created, ArchiveStatus arch, GrantSendOnBehalfTo sob FROM Exo_Mailbox_Current WHERE RecipientTypeDetails = 'SharedMailbox'),\nu AS MATERIALIZED (SELECT User_Principal_Name upn, Last_Activity_Date la, CAST(Storage_Used__Byte_ AS REAL) used, CAST(Prohibit_Send_Quota__Byte_ AS REAL) quota, CAST(Issue_Warning_Quota__Byte_ AS REAL) warn, CAST(Item_Count AS INTEGER) items, CAST(Deleted_Item_Count AS INTEGER) del FROM Report_MailboxUsageDetail_Current),\nl AS MATERIALIZED (SELECT User_Principal_Name upn, Has_Exchange_License lic FROM Report_ActiveUserDetail_Current),\nj AS MATERIALIZED (SELECT m.mail, m.name, m.created, m.arch, m.sob, u.upn inReport, u.la, u.used, u.quota, u.warn, u.items, u.del, COALESCE(l.lic, 'False') lic\n      FROM m LEFT JOIN u ON u.upn = m.upn COLLATE NOCASE LEFT JOIN l ON l.upn = m.upn COLLATE NOCASE),\nk AS MATERIALIZED (SELECT j.*,\n        CASE WHEN la IS NULL OR la = '' THEN 'Never active' WHEN la >= date('now', '-30 day') THEN 'Active (last 30 days)' WHEN la >= date('now', '-90 day') THEN 'Active (30-90 days)' WHEN la >= date('now', '-180 day') THEN 'Inactive (90-180 days)' ELSE 'Inactive (> 180 days)' END activity,\n        CASE WHEN inReport IS NULL THEN 'No data' WHEN used < 10737418240 THEN 'Below 10 GB' WHEN used < 21474836480 THEN '10-20 GB' WHEN used < 32212254720 THEN '20-30 GB' WHEN used < 42949672960 THEN '30-40 GB' WHEN used < 48318382080 THEN '40-45 GB' WHEN used < 53687091200 THEN '45-50 GB' ELSE 'Over 50 GB' END storage\n      FROM j),\nx AS MATERIALIZED (SELECT * FROM k WHERE ('${licensed}' = 'All' OR lic = '${licensed}') AND ('${activity}' = 'All' OR activity = '${activity}') AND ('${storage}' = 'All' OR storage = '${storage}')\n        AND ('${name}' = '' OR name LIKE '%${name}%') AND ('${mail}' = '' OR mail LIKE '%${mail}%'))\nSELECT mail AS \"Mail\", name AS \"Display name\", lic AS \"Licensed\", arch AS \"Archive\", substr(created, 1, 10) AS \"Created\", la AS \"Last activity\", activity AS \"Activity status\", used AS \"Storage used\", CASE WHEN quota > 0 THEN used / quota END AS \"Quota used\", warn AS \"Warning quota\", quota AS \"Prohibit send quota\", items AS \"Items\", del AS \"Deleted items\", json_array_length(sob) AS \"Send on Behalf\" FROM x ORDER BY used DESC",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "mgg-sqlite"
+          },
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "footer": {
+          "show": false
+        },
+        "sortBy": []
+      },
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Storage used|Warning quota|Prohibit send quota"
+            },
+            "properties": [
+              {
+                "value": "bytes",
+                "id": "unit"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Quota used"
+            },
+            "properties": [
+              {
+                "value": "percentunit",
+                "id": "unit"
+              },
+              {
+                "value": 0,
+                "id": "decimals"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mail"
+            },
+            "properties": [
+              {
+                "value": 320,
+                "id": "custom.width"
+              }
+            ]
+          }
+        ],
+        "defaults": {
+          "custom": {
+            "filterable": true,
+            "align": "auto"
+          }
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "How fresh is this data",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "mgg-sqlite"
+      },
+      "gridPos": {
+        "y": 37,
+        "h": 6,
+        "x": 0,
+        "w": 24
+      },
+      "targets": [
+        {
+          "rawQueryText": "SELECT Feed AS \"Feed\", LastCompleteEndedUtc AS \"Last complete load (UTC)\", AgeMinutes AS \"Age in minutes\", \"Rows\" AS \"Rows\", LastLoadStatus AS \"Last load status\" FROM Feed_Freshness WHERE Feed IN ('exo-mailboxes', 'graph-report-mailbox-usage', 'graph-report-active-users') ORDER BY Feed",
+          "queryType": "table",
+          "timeColumns": [],
+          "queryText": "SELECT Feed AS \"Feed\", LastCompleteEndedUtc AS \"Last complete load (UTC)\", AgeMinutes AS \"Age in minutes\", \"Rows\" AS \"Rows\", LastLoadStatus AS \"Last load status\" FROM Feed_Freshness WHERE Feed IN ('exo-mailboxes', 'graph-report-mailbox-usage', 'graph-report-active-users') ORDER BY Feed",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "mgg-sqlite"
+          },
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        }
+      }
+    }
+  ]
+}

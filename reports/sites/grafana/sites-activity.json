@@ -1,0 +1,1240 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "barchart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-site-activity",
+  "title": "3 Activity",
+  "description": "Which sites are used, which are inactive, and which inactive sites hold the most storage?",
+  "tags": [
+    "mgg",
+    "mgg-sites"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Site pages",
+      "tags": [
+        "mgg-sites"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "query",
+        "name": "kind",
+        "label": "Kind",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT Kind FROM Site_Inventory ORDER BY 1",
+        "definition": "SELECT DISTINCT Kind FROM Site_Inventory ORDER BY 1",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Activity\nWhich sites are used and which are not? A site is inactive when its newest sign of life (usage report, last content change, last item change, site list) is older than InactiveDays (180 unless your setup says otherwise). Personal sites are included; the Kind filter leaves them out.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-groups'),('graph-report-sharepoint-site-usage'),('graph-users'),('spo-site-admin'),('spo-site-owners'),('spo-site-propertybag'),('spo-site-web'),('spo-sites')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH x(Feed) AS (VALUES ('graph-groups'),('graph-report-sharepoint-site-usage'),('graph-users'),('spo-site-admin'),('spo-site-owners'),('spo-site-propertybag'),('spo-site-web'),('spo-sites')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Active",
+      "description": "Sites with activity within the inactive limit.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Active\" = 0 THEN 'Partly collected' ELSE q.\"Active\" END AS \"Active\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"Active\" FROM Site_Inventory WHERE ActivityStatus = 'Active' AND Kind IN (${kind:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Kind FROM Site_Inventory ORDER BY 1) WHERE \"Kind\" IN (${kind:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Inventory')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Active\" = 0 THEN 'Partly collected' ELSE q.\"Active\" END AS \"Active\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"Active\" FROM Site_Inventory WHERE ActivityStatus = 'Active' AND Kind IN (${kind:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Kind FROM Site_Inventory ORDER BY 1) WHERE \"Kind\" IN (${kind:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Inventory')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1757ac",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Inactive",
+      "description": "Sites with no activity for longer than the limit. Green at 0, amber from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Inactive\" = 0 THEN 'Partly collected' ELSE q.\"Inactive\" END AS \"Inactive\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"Inactive\" FROM Site_Inventory WHERE ActivityStatus = 'Inactive' AND Kind IN (${kind:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Kind FROM Site_Inventory ORDER BY 1) WHERE \"Kind\" IN (${kind:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Inventory')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Inactive\" = 0 THEN 'Partly collected' ELSE q.\"Inactive\" END AS \"Inactive\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"Inactive\" FROM Site_Inventory WHERE ActivityStatus = 'Inactive' AND Kind IN (${kind:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Kind FROM Site_Inventory ORDER BY 1) WHERE \"Kind\" IN (${kind:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Inventory')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Inactive and large",
+      "description": "Inactive sites that use at least LargeSiteGB gigabytes (10 unless set). Needs the usage report for the size. Green at 0, amber from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Inactive and large\" = 0 THEN 'Partly collected' ELSE q.\"Inactive and large\" END AS \"Inactive and large\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"Inactive and large\" FROM Site_Flag WHERE InactiveLarge = 1 AND Kind IN (${kind:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Kind FROM Site_Inventory ORDER BY 1) WHERE \"Kind\" IN (${kind:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Flag', 'Site_Inventory')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Inactive and large\" = 0 THEN 'Partly collected' ELSE q.\"Inactive and large\" END AS \"Inactive and large\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"Inactive and large\" FROM Site_Flag WHERE InactiveLarge = 1 AND Kind IN (${kind:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Kind FROM Site_Inventory ORDER BY 1) WHERE \"Kind\" IN (${kind:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Flag', 'Site_Inventory')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "No data",
+      "description": "Sites with no activity date from any source.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"No data\" = 0 THEN 'Partly collected' ELSE q.\"No data\" END AS \"No data\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"No data\" FROM Site_Inventory WHERE ActivityStatus = 'No data' AND Kind IN (${kind:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Kind FROM Site_Inventory ORDER BY 1) WHERE \"Kind\" IN (${kind:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Inventory')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"No data\" = 0 THEN 'Partly collected' ELSE q.\"No data\" END AS \"No data\" FROM (SELECT * FROM (SELECT COUNT(*) AS \"No data\" FROM Site_Inventory WHERE ActivityStatus = 'No data' AND Kind IN (${kind:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Kind FROM Site_Inventory ORDER BY 1) WHERE \"Kind\" IN (${kind:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Inventory')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "barchart",
+      "title": "Active and inactive by kind (share)",
+      "description": "Share of active, inactive and no-data sites in each kind.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 10,
+        "x": 0,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH b AS MATERIALIZED (\nSELECT Kind, SUM(CASE WHEN ActivityStatus = 'Active' THEN 1 ELSE 0 END) AS \"Active\", SUM(CASE WHEN ActivityStatus = 'Inactive' THEN 1 ELSE 0 END) AS \"Inactive\", SUM(CASE WHEN ActivityStatus = 'No data' THEN 1 ELSE 0 END) AS \"No data\"\nFROM Site_Inventory WHERE Kind IN (${kind:sqlstring}) GROUP BY Kind ORDER BY Kind\n), r AS MATERIALIZED (SELECT \"Kind\", CAST(1000.0 * \"Active\" / NULLIF(t, 0) AS INTEGER) / 10.0 AS \"Active\", CAST(1000.0 * \"Inactive\" / NULLIF(t, 0) AS INTEGER) / 10.0 AS \"Inactive\", CAST(1000.0 * \"No data\" / NULLIF(t, 0) AS INTEGER) / 10.0 AS \"No data\" FROM (SELECT *, \"Active\"+\"Inactive\"+\"No data\" AS t FROM b)) SELECT * FROM r UNION ALL SELECT 'No sites', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH b AS MATERIALIZED (\nSELECT Kind, SUM(CASE WHEN ActivityStatus = 'Active' THEN 1 ELSE 0 END) AS \"Active\", SUM(CASE WHEN ActivityStatus = 'Inactive' THEN 1 ELSE 0 END) AS \"Inactive\", SUM(CASE WHEN ActivityStatus = 'No data' THEN 1 ELSE 0 END) AS \"No data\"\nFROM Site_Inventory WHERE Kind IN (${kind:sqlstring}) GROUP BY Kind ORDER BY Kind\n), r AS MATERIALIZED (SELECT \"Kind\", CAST(1000.0 * \"Active\" / NULLIF(t, 0) AS INTEGER) / 10.0 AS \"Active\", CAST(1000.0 * \"Inactive\" / NULLIF(t, 0) AS INTEGER) / 10.0 AS \"Inactive\", CAST(1000.0 * \"No data\" / NULLIF(t, 0) AS INTEGER) / 10.0 AS \"No data\" FROM (SELECT *, \"Active\"+\"Inactive\"+\"No data\" AS t FROM b)) SELECT * FROM r UNION ALL SELECT 'No sites', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 1,
+          "max": 100
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Active"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0aac23"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Inactive"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#fbb315"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "No data"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a3a3a3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Kind",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "barchart",
+      "title": "Days since the last activity",
+      "description": "Sites by days since their newest sign of life. Counted to the refresh date of the usage report, never to today.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 7,
+        "x": 10,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nWITH r AS MATERIALIZED (\nSELECT Band, Sites FROM (SELECT CASE WHEN DaysSinceActivity IS NULL THEN 'No data' WHEN DaysSinceActivity <= 30 THEN 'up to 30' WHEN DaysSinceActivity <= 90 THEN '31-90' WHEN DaysSinceActivity <= 180 THEN '91-180' WHEN DaysSinceActivity <= 365 THEN '181-365' ELSE 'over 365' END AS Band,\n  CASE WHEN DaysSinceActivity IS NULL THEN 5 WHEN DaysSinceActivity <= 30 THEN 0 WHEN DaysSinceActivity <= 90 THEN 1 WHEN DaysSinceActivity <= 180 THEN 2 WHEN DaysSinceActivity <= 365 THEN 3 ELSE 4 END AS Sort, COUNT(*) AS Sites\n  FROM Site_Inventory WHERE Kind IN (${kind:sqlstring}) GROUP BY 1, 2 ORDER BY Sort)\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No sites', NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No mailbox to count here', NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nWITH r AS MATERIALIZED (\nSELECT Band, Sites FROM (SELECT CASE WHEN DaysSinceActivity IS NULL THEN 'No data' WHEN DaysSinceActivity <= 30 THEN 'up to 30' WHEN DaysSinceActivity <= 90 THEN '31-90' WHEN DaysSinceActivity <= 180 THEN '91-180' WHEN DaysSinceActivity <= 365 THEN '181-365' ELSE 'over 365' END AS Band,\n  CASE WHEN DaysSinceActivity IS NULL THEN 5 WHEN DaysSinceActivity <= 30 THEN 0 WHEN DaysSinceActivity <= 90 THEN 1 WHEN DaysSinceActivity <= 180 THEN 2 WHEN DaysSinceActivity <= 365 THEN 3 ELSE 4 END AS Sort, COUNT(*) AS Sites\n  FROM Site_Inventory WHERE Kind IN (${kind:sqlstring}) GROUP BY 1, 2 ORDER BY Sort)\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No sites', NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No mailbox to count here', NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Band",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "barchart",
+      "title": "Storage held by inactive sites (GiB)",
+      "description": "Gigabytes used by inactive sites, by kind. Needs the usage report feed (graph-report-sharepoint-site-usage).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 7,
+        "x": 17,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Kind, ROUND(SUM(BytesUsed) / 1073741824.0, 1) AS \"GiB held by inactive sites\" FROM Site_Inventory WHERE ActivityStatus = 'Inactive' AND BytesUsed IS NOT NULL AND Kind IN (${kind:sqlstring}) GROUP BY Kind ORDER BY 2 DESC\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'Needs the usage report feed (graph-report-sharepoint-site-usage)', NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT Kind, ROUND(SUM(BytesUsed) / 1073741824.0, 1) AS \"GiB held by inactive sites\" FROM Site_Inventory WHERE ActivityStatus = 'Inactive' AND BytesUsed IS NOT NULL AND Kind IN (${kind:sqlstring}) GROUP BY Kind ORDER BY 2 DESC\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'Needs the usage report feed (graph-report-sharepoint-site-usage)', NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Personal"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7e8a97"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group-connected"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Communication"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Channel"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4c8fd6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Team site"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Other"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a3a3a3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Kind",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 10
+    },
+    {
+      "type": "table",
+      "title": "Inactive sites, largest first",
+      "description": "Inactive sites, the ones that use the most storage first (sites without size data come last), up to 100 rows. Reasons = how many clean-up reasons the site has. Click the name for the Look-up.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 24,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Title AS \"Site\", SiteKey, Kind AS \"Kind\", ROUND(BytesUsed / 1073741824.0, 2) AS \"Used (GiB)\", COALESCE(ReportLastActivity, '') AS \"Last use in the usage report\", DaysSinceActivity AS \"Days\", COALESCE(OwnerName, '') AS \"Owner\", FlagCount AS \"Reasons\"\nFROM Site_Flag WHERE Inactive = 1 AND Kind IN (${kind:sqlstring}) ORDER BY BytesUsed DESC, DaysSinceActivity DESC LIMIT 100\n) SELECT * FROM r UNION ALL SELECT 'No inactive site', NULL, NULL, NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT Title AS \"Site\", SiteKey, Kind AS \"Kind\", ROUND(BytesUsed / 1073741824.0, 2) AS \"Used (GiB)\", COALESCE(ReportLastActivity, '') AS \"Last use in the usage report\", DaysSinceActivity AS \"Days\", COALESCE(OwnerName, '') AS \"Owner\", FlagCount AS \"Reasons\"\nFROM Site_Flag WHERE Inactive = 1 AND Kind IN (${kind:sqlstring}) ORDER BY BytesUsed DESC, DaysSinceActivity DESC LIMIT 100\n) SELECT * FROM r UNION ALL SELECT 'No inactive site', NULL, NULL, NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last use in the usage report"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Owner"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 280
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SiteKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.inspect",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Look-up for this site",
+                    "url": "/d/mgg-site-lookup?var-site=${__data.fields.SiteKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Personal": {
+                        "color": "#7e8a97",
+                        "index": 0
+                      },
+                      "Group-connected": {
+                        "color": "#338ced",
+                        "index": 1
+                      },
+                      "Communication": {
+                        "color": "#9887ef",
+                        "index": 2
+                      },
+                      "Channel": {
+                        "color": "#4c8fd6",
+                        "index": 3
+                      },
+                      "Team site": {
+                        "color": "#e76624",
+                        "index": 4
+                      },
+                      "Other": {
+                        "color": "#a3a3a3",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used (GiB)"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 11
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 43
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "table",
+          "timeColumns": [],
+          "rawQueryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT Title AS \"Site\", SiteKey, Kind AS \"Kind\", ROUND(BytesUsed / 1073741824.0, 2) AS \"Used (GiB)\", COALESCE(ReportLastActivity, '') AS \"Last use in the usage report\", DaysSinceActivity AS \"Days\", COALESCE(OwnerName, '') AS \"Owner\", FlagCount AS \"Reasons\"\nFROM Site_Flag WHERE Inactive = 1 AND Kind IN (${kind:sqlstring}))) SELECT CASE WHEN M > 100 THEN 'Showing the first 100 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20",
+          "queryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT Title AS \"Site\", SiteKey, Kind AS \"Kind\", ROUND(BytesUsed / 1073741824.0, 2) AS \"Used (GiB)\", COALESCE(ReportLastActivity, '') AS \"Last use in the usage report\", DaysSinceActivity AS \"Days\", COALESCE(OwnerName, '') AS \"Owner\", FlagCount AS \"Reasons\"\nFROM Site_Flag WHERE Inactive = 1 AND Kind IN (${kind:sqlstring}))) SELECT CASE WHEN M > 100 THEN 'Showing the first 100 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20"
+        }
+      ],
+      "transparent": true
+    },
+    {
+      "id": 12,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 45
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

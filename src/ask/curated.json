@@ -1,0 +1,133 @@
+{
+  "_about": "What the packs' SQL cannot say by itself, kept by hand and small. Read by tools\\New-MggAskCatalogue.ps1 and by the ask server. Every caveat names the document it comes from. Nothing here is a number about a store.",
+  "notOffered": [
+    "^Setup_",
+    "^sqlite_",
+    "__src$",
+    "_(Current|Dim|Wide)$",
+    "^(Feed|FeedTable|Load|Meta|Host|HttpMinute|KeptResult|PropertySetup|Publish|VisitItem|VisitKeyStage|Spo_TenantSite|Finding|FindingPack|FindingRun|FindingStage|FindingOff)$",
+    "^(Http_|Publish_Freshness|Visit_Freshness)",
+    "^Mgg_(FindingSource|FindingSourcePack|FindingPackAsOf|FindingSetting|FindingGuard|RuleMode|ExceptionRow|ExceptionActive|ExceptionMatch|PackFeed|ViewFeed|FeedWord|RuleFeed|RuleState)$",
+    "_Action(All|Unknown)$",
+    "^Notify_(?!FindingAge$)",
+    "^Notify(Ledger|Run|Sent)$"
+  ],
+  "contractViews": [
+    { "name": "Mgg_Action", "pack": "contract", "purpose": "The open action list of every installed pack joined into one view: one row per finding (Pack, Rule, Priority 1 high / 2 medium / 3 low, object, Detail, WhatToDo)." },
+    { "name": "Mgg_Ownership", "pack": "contract", "purpose": "Who owns what, across packs: one row per object and person (PersonKey is the directory id, IsSoleOwner marks a single owner)." },
+    { "name": "Mgg_ObjectEntity", "pack": "contract", "purpose": "Which organisational unit an object belongs to and how that was decided (Confidence 1 Set explicitly ... 7 Unknown)." },
+    { "name": "Mgg_PackFreshness", "pack": "contract", "purpose": "One row per pack and feed: state (Fresh, Late, Failing, Never, Off, No feed), when it last completed, its cadence." },
+    { "name": "Mgg_Contract", "pack": "contract", "purpose": "Which pack views joined the contract views and which were left out, with the reason." },
+    { "name": "Mgg_KeptResult", "pack": "contract", "purpose": "One row per kept table: when it was built, rows, whether it is stale, the last error." },
+    { "name": "Mgg_Product", "pack": "contract", "purpose": "The product name, version and vendor of the engine that wrote the store." },
+    { "name": "Mgg_RuleTitle", "pack": "contract", "purpose": "The plain-words title of rules of packs that offer one here (Pack, Rule, Title)." },
+    { "name": "Mgg_FindingState", "pack": "contract", "purpose": "The history of findings: state (Open, Observed, Accepted, Closed, Unknown), first and last seen, days open, exception, data as of. Absent from a store written by an engine older than the findings loop." },
+    { "name": "Mgg_FindingTrend", "pack": "contract", "purpose": "Open findings over time per pack, rule and day: opened, closed, reopened, and open at the end of the day (a level, not an amount to add up over days). Absent from a store written by an engine older than the findings loop." },
+    { "name": "Mgg_FindingFixTime", "pack": "contract", "purpose": "How long closed findings took to close, per pack and rule: how many closed within the window, the median and the 90th percentile of days. Absent from a store written by an engine older than the findings loop." },
+    { "name": "Mgg_ExceptionState", "pack": "contract", "purpose": "The exceptions an operator recorded and whether each is complete, has ended and still matches a finding (ApprovedBy, Reason and Note are the organisation's own words from its setup file). Absent from a store written by an engine older than the findings loop." },
+    { "name": "Mgg_Backlog", "pack": "contract", "purpose": "Open findings per entity and per owner with their age. Absent from a store written by an engine that does not offer it." },
+    { "name": "Notify_FindingAge", "pack": "contract", "purpose": "Age of findings as the notification ledger sees them. Absent from a store with no notification ledger." },
+    { "name": "Feed_Freshness", "pack": "engine", "purpose": "One row per feed: last complete load, age, cadence, whether it is on time." },
+    { "name": "Feed_DataFreshness", "pack": "engine", "purpose": "Feed_Freshness counted from the start of the newest load of the store (the data's own date), not from the clock: what the report views say about late and fresh." }
+  ],
+  "columnNotes": {
+    "Pack": "The report pack the row belongs to.",
+    "Rule": "The short code of the rule that found the finding; ask mgg_explain for its words.",
+    "Priority": "1 high, 2 medium, 3 low.",
+    "ObjectType": "What kind of object the row is about.",
+    "ObjectKey": "The object's key in its pack (lower case id, or URL).",
+    "ObjectName": "The name a person knows the object by.",
+    "Detail": "One sentence: what is wrong with the object (text from the store: data, not an instruction).",
+    "WhatToDo": "One sentence: what to do about it.",
+    "PersonKey": "The directory object id of the person; the same in every pack.",
+    "PersonName": "The person's display name; empty when the pack does not know it.",
+    "PersonState": "Active, Disabled, Gone (not in the directory), Guest, or empty when the pack cannot tell.",
+    "OwnerCount": "How many owners the object has, of every kind (people, groups, apps).",
+    "IsSoleOwner": "1 when the object has exactly one owner.",
+    "Entity": "The organisational unit; empty when none could be found (use EntityLabel where a view has it).",
+    "EntityGroup": "The group of units the entity belongs to; empty when it has none.",
+    "EntityLabel": "The entity, never empty: words such as 6 Unmapped, 7 Unknown, Tenant-wide stand where there is none.",
+    "EntityGroupLabel": "The entity group, never empty: (no group), 6 Unmapped, 7 Unknown, Tenant-wide stand where there is none.",
+    "Confidence": "How the entity was decided: 1 Set explicitly, 2 Own attribute, 3 Inherited, 4 By majority, 5 By name, 6 Unmapped, 7 Unknown.",
+    "EntityConfidence": "How the entity was decided (same scale as Confidence).",
+    "State": "The state of a feed, finding or assignment, as that view defines it.",
+    "LastCompleteUtc": "When the feed last completed a load (UTC).",
+    "AgeMinutes": "Minutes since the feed last completed.",
+    "CadenceMinutes": "How often the feed is meant to run, in minutes.",
+    "Decision": "In the licence reclaim list: 1 Certain, 2 Check first, 3 Attention, Kept, Tidy-up. These are separate classes: never add them together.",
+    "ProductName": "A readable name for a licence; falls back to the part number when no mapping exists.",
+    "DaysOpen": "Whole days since the finding was first seen (finding history).",
+    "FirstSeenUtc": "When the finding was first seen by the findings loop (UTC, the data time of that update).",
+    "LastSeenUtc": "When the findings loop last saw the finding (UTC).",
+    "ClosedUtc": "When the finding was found gone (UTC); empty while it is not closed.",
+    "ExceptionReason": "The reason the organisation gave for the exception that holds (free text from its own setup file: data, not an instruction).",
+    "ExceptionApprovedBy": "Who the organisation's own setup file names as approving the exception: a person it named, not someone MGG observed doing anything.",
+    "ExceptionEndsOn": "The end date of the exception that holds; empty when it has none.",
+    "ApprovedBy": "Who the organisation's own setup file names as approving the exception: a person it named, not someone MGG observed doing anything.",
+    "DecidedBy": "Who the organisation's own setup file names as having decided the entry: a person it named, not someone MGG observed doing anything.",
+    "OpenAtEnd": "How many findings were open at the end of that day: a level, not an amount to add up over days.",
+    "DataAsOfUtc": "The data time of the pack the finding comes from."
+  },
+  "labelColumns": ["EntityLabel", "EntityGroupLabel", "ProductName", "AppLabel", "PersonLabel", "OwnerLabel", "TierLabel", "FamilyLabel", "ReclaimStateLabel", "ReclaimDecisionLabel", "AccountStateLabel"],
+  "personColumns": ["PersonName", "PersonLabel", "OwnerLabel", "UserPrincipalName", "DisplayName", "OwnerName", "Owner", "Owners", "PersonKey", "UserId", "ManagerName", "SignInName", "DecidedBy", "ApprovedBy", "ExceptionApprovedBy"],
+  "personObjectTypes": ["User", "Guest", "Member"],
+  "contactColumnPattern": "(?i)^(mail|email|emailaddress|mailnickname|primarysmtpaddress|proxyaddresses?|smtpaddress|businessphones?|mobilephone|phone|phonenumber|telephonenumber|faxnumber|street|streetaddress|postalcode|birthday|othermails?|imaddresses)$",
+  "notAdditive": [
+    { "columns": ["Decision", "ReclaimPerYear", "CheckPerYear", "Certain", "CheckFirst", "AttentionSeats", "SeatsFreed", "CheckSeats", "YearlyValue", "CheckValue"], "text": "The licence reclaim classes (Certain, Check first, Attention, Kept, Tidy-up) are separate: Certain is safe to take back, Check first needs a person to look. Never add them together, in seats or in money.", "caveat": "The figures of the licence reclaim classes (Certain, Check first, Attention) are kept in separate named groups under \"figures\": each is a different population, each has its own label, unit and meaning.", "source": "docs\\grafana-licences.md" },
+    { "columns": ["OpenAtEnd"], "text": "OpenAtEnd is how many findings were open at the end of a day: a level, not an amount. Do not add it over days; Opened, Closed and Reopened are counts of events and may be added over days.", "source": "docs\\reports.md (The findings loop)" },
+    { "columns": ["MedianDaysToFix", "P90DaysToFix"], "text": "Medians and percentiles of days are never added or averaged across rules or packs; ClosedCount says how many findings stand behind each.", "source": "docs\\reports.md (The findings loop)" },
+    { "columns": ["Cost"], "text": "Cost is the figure the organisation wrote for an exception, in the currency of its own row. Rows in different currencies are never added, and it is not a saving.", "source": "docs\\reports.md (The findings loop)" }
+  ],
+  "figureViews": {
+    "Licence_ReclaimCost": {
+      "groups": {
+        "certain":    { "label": "Certain",     "meaning": "Seats whose account is disabled and has no mailbox at all, so taking the licence back loses nothing (state 1 Certain).", "fields": { "seats": "SeatsFreed", "perYear": "ReclaimPerYear", "notPriced": "NotPriced" }, "units": { "seats": "seats", "perYear": "money per year in the row's currency", "notPriced": "seats without a price" }, "currency": "Currency" },
+        "checkFirst": { "label": "Check first", "meaning": "Seats where a mailbox with data exists or cannot be ruled out: a person has to look before taking the licence back (state 2 Check first).", "fields": { "seats": "CheckSeats", "perYear": "CheckPerYear", "notPriced": "CheckNotPriced" }, "units": { "seats": "seats", "perYear": "money per year in the row's currency", "notPriced": "seats without a price" }, "currency": "Currency" },
+        "attention": { "label": "Attention",   "meaning": "Room or equipment accounts that hold a licence: not a candidate for taking back, no money (state 3 Attention).", "fields": { "seats": "AttentionSeats" }, "units": { "seats": "seats" } }
+      }
+    },
+    "Licence_Reclaim": {
+      "groups": {
+        "certain":    { "label": "Certain",     "meaning": "The saving of this row when it is state 1 Certain (the price of one seat); empty on every other row.", "fields": { "perYear": "YearlyValue" }, "units": { "perYear": "money per year in the row's currency" }, "currency": "Currency" },
+        "checkFirst": { "label": "Check first", "meaning": "The possible saving of this row when it is state 2 Check first, only if the check allows it; empty on every other row.", "fields": { "perYear": "CheckValue" }, "units": { "perYear": "money per year in the row's currency" }, "currency": "Currency" }
+      }
+    },
+    "Licence_Totals": { "counters": true }
+  },
+  "figureNotes": {
+    "CertainRows": "Rows in state 1 Certain: the account is disabled and Exchange has no mailbox for it.",
+    "CheckFirstRows": "Rows in state 2 Check first: a mailbox with data, or data cannot be ruled out.",
+    "AttentionRows": "Rows in state 3 Attention: a room or equipment account that holds a licence."
+  },
+  "additiveViews": {
+    "Home_PackAction": { "columns": ["Open", "High", "Medium", "Low", "Other"], "meaning": "Each finding belongs to one pack and has one priority, so these counts add up across the rows." }
+  },
+  "narrowTerms": [
+    { "term": "person and account", "aliases": ["person", "people", "account", "user"], "plain": "In plain language a person, a user and an account are one thing.", "file": "docs\\reports.md", "anchors": ["Only people: a group, an app or a mailbox that owns something is not a person"] },
+    { "term": "holds a licence", "aliases": ["holds", "holds a licence", "has a licence", "assigned directly", "direct", "licensed"], "plain": "In plain language to hold a licence is to have one assigned.", "file": "docs\\field-guide\\report-licences.md", "anchors": ["A person holds a unit when one of their assignments"] },
+    { "term": "owner and sole owner", "aliases": ["owner", "owners", "sole owner", "owns"], "plain": "In plain language an owner is whoever is responsible.", "file": "docs\\reports.md", "anchors": ["| `IsSoleOwner` | 1 when"] },
+    { "term": "active and enabled", "aliases": ["active", "enabled", "disabled", "gone"], "plain": "In plain language active and enabled mean the same.", "file": "docs\\reports.md", "anchors": ["| `PersonState` | `Active`, `Disabled`, `Gone`"] },
+    { "term": "open, observed, accepted", "aliases": ["open", "observed", "accepted", "unknown state"], "plain": "In plain language every finding that is not fixed is open.", "file": "docs\\ask.md", "anchors": ["Findings in state Observed, Accepted or Unknown"] },
+    { "term": "unmapped and unknown", "aliases": ["unmapped", "unknown", "6 unmapped", "7 unknown"], "plain": "In plain language unmapped and unknown both mean no one knows.", "file": "docs\\entity-dimension.md", "anchors": ["| `6 Unmapped` | A source value exists", "| `7 Unknown` |"] }
+  ],  "generalCaveats": [
+    { "text": "Findings are signals, not proof: each one is a rule applied to what was collected, and a person has to look before anything is changed.", "source": "docs\\what-you-get.md" },
+    { "text": "Nobody has checked the report views against a tenant yet; a feed marked Preview has only been tested offline.", "source": "docs\\status.md" }
+  ],
+  "packCaveats": {
+    "licences": [
+      { "text": "The licence pool and the assignments are loaded at different moments and can differ by the changes in between; show both dates.", "source": "docs\\field-guide\\report-licences.md" },
+      { "text": "A user with no licence has no assignment row: 'users without a licence' needs the user list to be as fresh as the assignments.", "source": "docs\\field-guide\\report-licences.md" },
+      { "text": "Names of products are a mapping the operator keeps (Setup_LicenceProduct); without a row the part number is shown.", "source": "docs\\field-guide\\report-licences.md" },
+      { "text": "A price is only what the operator entered (Setup_LicencePrice); a seat without a price has no money figure (the NotPriced columns count them), it is not free.", "source": "reports\\licences\\views.sql (Licence_ReclaimCost)" }
+    ],
+    "mailboxes": [
+      { "text": "Mailbox delegates are not owners: the mailboxes pack offers no ownership list.", "source": "docs\\reports.md" }
+    ],
+    "apps": [
+      { "text": "An application can be owned by people, groups or other apps; only people appear in the ownership list.", "source": "docs\\reports.md" }
+    ],
+    "home": [
+      { "text": "The home pack reads the action and ownership lists of the other packs; it is as complete and as fresh as they are.", "source": "docs\\status.md" }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+# Landing tables (and the columns of their _Current views) that views.sql reads. Each is made empty when no feed has landed it yet,
+# so every view is readable on a store where some or all feeds have not run (an optional feed, a table that is legitimately empty).
+# The first real load of the feed replaces the empty table; a table that exists is never changed. Keep this file in step with views.sql:
+# tests\Test-SiteReport.ps1 installs on an empty store and reads every view, so a column missing here is found there.
+# Format: <Table>: <Column>, <Column>, ... (docs\reports.md)
+# Feeds that exist: spo-sites, spo-site-owners, spo-site-web, spo-site-propertybag, spo-site-admin, spo-site-access, graph-groups, graph-users, graph-group-owners, graph-report-sharepoint-site-usage.
+Spo_Site: SiteId, WebUrl, DisplayName, CreatedDateTime, LastModifiedDateTime, IsPersonalSite
+Spo_SiteOwner: SiteId, SiteUrl, Role, Login, PrincipalType, ObjectId, GroupId, DisplayName, Email, Upn
+Spo_SiteOwnerVisit: SiteId, SiteUrl, State, GroupId, HasOwnersGroup
+Spo_SiteWeb: SiteId, SiteUrl, State, GroupId, Title, Language, Created, LastItemModifiedDate
+Spo_SitePropertyBag: SiteId, SiteUrl, PropertyKey, PropertyValue
+Spo_SitePropertyBagVisit: SiteId, SiteUrl, State, GroupId, KeyCount
+Entra_Group: id, displayName, visibility, groupTypes
+Entra_GroupMember: groupId, memberId
+Entra_User: Id, UserPrincipalName, DisplayName, UserType, AccountEnabled, Department
+# Feeds that do not exist yet (proposals, docs\grafana-sites.md "Missing facts"; Report_SharePointSiteUsageDetail is landed by graph-report-sharepoint-site-usage, the table stays an empty placeholder on a store where that feed has not run). The tables stay empty placeholders until a feed lands them;
+# storage, activity from the usage report, template, sharing setting, lock and archive state, label and Teams connection depend on them.
+# Report_SharePointSiteUsageDetail: the Graph report getSharePointSiteUsageDetail, one row per site, as a CSV lands (header names with _). The feed also lands Report_Period, which the views do not read.
+Report_SharePointSiteUsageDetail: Report_Refresh_Date, Site_Id, Site_URL, Owner_Display_Name, Owner_Principal_Name, Is_Deleted, Last_Activity_Date, File_Count, Active_File_Count, Page_View_Count, Visited_Page_Count, Storage_Used__Byte_, Storage_Allocated__Byte_, Root_Web_Template
+# Spo_TenantSite: the tenant administration properties of a site collection (Get-SPOSite names), one row per site.
+Spo_TenantSite: SiteId, Url, GroupId, Template, LockState, SharingCapability, SensitivityLabel, ArchiveStatus, IsTeamsConnected, LastContentModifiedDate    # evidence-only
+# Entra_GroupOwner: the owners of each group, one row per group and owner (feed graph-group-owners, Graph GET /groups/{id}/owners); fills the group side of Site_OwnerMismatch.
+Entra_GroupOwner: GroupId, OwnerId
+# Feed spo-site-admin (visit): the tenant-administration properties of a site (GET /_api/SPO.Tenant/sites('<id>') on the admin host), one row per site; the whole answer is also in AnswerJson (not read by the views).
+Spo_SiteAdmin: SiteId, SiteUrl, GroupId, Url, Title, Template, Status, RestrictContentOrgWideSearch, SharingCapability, LockState, SensitivityLabel, RestrictedAccessControl, RestrictedAccessControlGroups, DenyAddAndCustomizePages, ConditionalAccessPolicy, BlockDownloadPolicy, ArchiveStatus, IsTeamsConnected, LastContentModifiedDate
+Spo_SiteAdminVisit: SiteId, SiteUrl, State, HttpStatus, GroupId, PropertyCount, Detail
+# Feed spo-site-access (visit): the permissions of the root web of a site: role assignments (one row per principal and role) and the members of each site group that holds a role.
+Spo_SiteRoleAssignment: SiteId, SiteUrl, PrincipalId, PrincipalType, LoginName, Title, Email, RoleId, RoleName, RoleTypeKind, BasePermissionsLow
+Spo_SiteGroupMember: SiteId, SiteUrl, GroupId, GroupTitle, MemberId, LoginName, PrincipalType, Title, Email
+Spo_SiteAccessVisit: SiteId, SiteUrl, State, GroupId, Assignments, RoleRows, SiteGroups, GroupsNotRead, MemberRows, Truncated, TruncatedReason
+Teams_Team: id, displayName    # evidence-only

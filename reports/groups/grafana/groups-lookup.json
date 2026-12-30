@@ -1,0 +1,2003 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-grp-lookup",
+  "title": "8 Look-up",
+  "description": "Everything about one group: kind, size, owners, members, and the groups it is nested in.",
+  "tags": [
+    "mgg",
+    "mgg-groups"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Group pages",
+      "tags": [
+        "mgg-groups"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "textbox",
+        "name": "group",
+        "label": "Group",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Look-up\nEverything about one group. Type its address, its name as written or its id in Group; type part of a name to find it in Matching groups and click it.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-group-owners'),('graph-groups'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH x(Feed) AS (VALUES ('graph-group-owners'),('graph-groups'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Group",
+      "description": "The group you chose, or how many groups match the text.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 5,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Group\" = 0 THEN 'Partly collected' ELSE q.\"Group\" END AS \"Group\" FROM (SELECT * FROM (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM sel) WHERE '' NOT IN (${group:sqlstring})) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Group\" = 0 THEN 'Partly collected' ELSE q.\"Group\" END AS \"Group\" FROM (SELECT * FROM (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM sel) WHERE '' NOT IN (${group:sqlstring})) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "choose a group above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#a9b4c2"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a group above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 24,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Kind",
+      "description": "Microsoft 365, security, mail-enabled security or distribution.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 5,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Kind\" = 0 THEN 'Partly collected' ELSE q.\"Kind\" END AS \"Kind\" FROM (SELECT \"Kind\" FROM (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT MIN(Kind) AS \"Kind\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM sel) WHERE '' NOT IN (${group:sqlstring}) AND \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Kind\" = 0 THEN 'Partly collected' ELSE q.\"Kind\" END AS \"Kind\" FROM (SELECT \"Kind\" FROM (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT MIN(Kind) AS \"Kind\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM sel) WHERE '' NOT IN (${group:sqlstring}) AND \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "choose a group above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#a9b4c2"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a group above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 22,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Visibility",
+      "description": "Public, private or hidden membership (only Microsoft 365 groups have one).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 8,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Visibility\" = 0 THEN 'Partly collected' ELSE q.\"Visibility\" END AS \"Visibility\" FROM (SELECT \"Visibility\" FROM (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT MIN(Visibility) AS \"Visibility\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM sel) WHERE '' NOT IN (${group:sqlstring}) AND \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Visibility\" = 0 THEN 'Partly collected' ELSE q.\"Visibility\" END AS \"Visibility\" FROM (SELECT \"Visibility\" FROM (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT MIN(Visibility) AS \"Visibility\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM sel) WHERE '' NOT IN (${group:sqlstring}) AND \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "choose a group above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#a9b4c2"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a group above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 22,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Members",
+      "description": "Direct members (a nested group is one member).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 11,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Members\" = 0 THEN 'Partly collected' ELSE q.\"Members\" END AS \"Members\" FROM (SELECT \"Members\" FROM (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(SUM(n), 0) AS \"Members\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM (SELECT DisplayName, (SELECT COUNT(*) FROM Group_Link l WHERE l.GroupId = sel.GroupId COLLATE NOCASE) AS n FROM sel)) WHERE '' NOT IN (${group:sqlstring}) AND \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Link')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Members\" = 0 THEN 'Partly collected' ELSE q.\"Members\" END AS \"Members\" FROM (SELECT \"Members\" FROM (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(SUM(n), 0) AS \"Members\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM (SELECT DisplayName, (SELECT COUNT(*) FROM Group_Link l WHERE l.GroupId = sel.GroupId COLLATE NOCASE) AS n FROM sel)) WHERE '' NOT IN (${group:sqlstring}) AND \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Link')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "choose a group above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#1757ac"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a group above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 44,
+          "titleSize": 14
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Owners",
+      "description": "Owners found by the owner feed (0 also when the feed has not read the group yet: the Hygiene page tells those apart).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 14,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Owners\" = 0 THEN 'Partly collected' ELSE q.\"Owners\" END AS \"Owners\" FROM (SELECT \"Owners\" FROM (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(SUM(n), 0) AS \"Owners\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM (SELECT DisplayName, (SELECT COUNT(*) FROM Group_OwnerLink o WHERE o.GroupId = sel.GroupId COLLATE NOCASE) AS n FROM sel)) WHERE '' NOT IN (${group:sqlstring}) AND \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_OwnerLink')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Owners\" = 0 THEN 'Partly collected' ELSE q.\"Owners\" END AS \"Owners\" FROM (SELECT \"Owners\" FROM (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(SUM(n), 0) AS \"Owners\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM (SELECT DisplayName, (SELECT COUNT(*) FROM Group_OwnerLink o WHERE o.GroupId = sel.GroupId COLLATE NOCASE) AS n FROM sel)) WHERE '' NOT IN (${group:sqlstring}) AND \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_OwnerLink')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "choose a group above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a group above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 44,
+          "titleSize": 14
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "Guests",
+      "description": "Direct members who are guest users.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 17,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Guests\" = 0 THEN 'Partly collected' ELSE q.\"Guests\" END AS \"Guests\" FROM (SELECT \"Guests\" FROM (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(SUM(n), 0) AS \"Guests\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM (SELECT DisplayName, (SELECT COUNT(*) FROM Group_Link l JOIN Group_Person u ON u.PersonId = l.MemberId COLLATE NOCASE WHERE l.GroupId = sel.GroupId COLLATE NOCASE AND l.MemberType = 'User' AND lower(u.UserType) = 'guest') AS n FROM sel)) WHERE '' NOT IN (${group:sqlstring}) AND \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Link', 'Group_Person')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Guests\" = 0 THEN 'Partly collected' ELSE q.\"Guests\" END AS \"Guests\" FROM (SELECT \"Guests\" FROM (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(SUM(n), 0) AS \"Guests\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM (SELECT DisplayName, (SELECT COUNT(*) FROM Group_Link l JOIN Group_Person u ON u.PersonId = l.MemberId COLLATE NOCASE WHERE l.GroupId = sel.GroupId COLLATE NOCASE AND l.MemberType = 'User' AND lower(u.UserType) = 'guest') AS n FROM sel)) WHERE '' NOT IN (${group:sqlstring}) AND \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Link', 'Group_Person')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "choose a group above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#b2478c"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a group above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 44,
+          "titleSize": 14
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "Created",
+      "description": "The day the group was created.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 20,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Created\" = 0 THEN 'Partly collected' ELSE q.\"Created\" END AS \"Created\" FROM (SELECT \"Created\" FROM (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(substr(MIN(Created), 1, 10), 'unknown') AS \"Created\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM sel) WHERE '' NOT IN (${group:sqlstring}) AND \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Created\" = 0 THEN 'Partly collected' ELSE q.\"Created\" END AS \"Created\" FROM (SELECT \"Created\" FROM (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(substr(MIN(Created), 1, 10), 'unknown') AS \"Created\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM sel) WHERE '' NOT IN (${group:sqlstring}) AND \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "choose a group above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#a9b4c2"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a group above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 24,
+          "titleSize": 14
+        }
+      },
+      "id": 10
+    },
+    {
+      "type": "table",
+      "title": "Matching groups",
+      "description": "Groups whose name, address or id contains the text (up to 20). Click a name to choose that group.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT DisplayName AS \"Group\", GroupKey, Kind AS \"Kind\", COALESCE(Mail, '') AS \"Address\", Visibility AS \"Visibility\" FROM Group_Directory\nWHERE ${group:sqlstring} <> '' AND (instr(lower(DisplayName), lower(${group:sqlstring})) > 0 OR instr(lower(COALESCE(Mail, '')), lower(${group:sqlstring})) > 0 OR GroupKey = lower(${group:sqlstring})) ORDER BY DisplayName LIMIT 20\n) SELECT * FROM r UNION ALL SELECT 'Type part of a group name or address in Group above', NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT DisplayName AS \"Group\", GroupKey, Kind AS \"Kind\", COALESCE(Mail, '') AS \"Address\", Visibility AS \"Visibility\" FROM Group_Directory\nWHERE ${group:sqlstring} <> '' AND (instr(lower(DisplayName), lower(${group:sqlstring})) > 0 OR instr(lower(COALESCE(Mail, '')), lower(${group:sqlstring})) > 0 OR GroupKey = lower(${group:sqlstring})) ORDER BY DisplayName LIMIT 20\n) SELECT * FROM r UNION ALL SELECT 'Type part of a group name or address in Group above', NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PendingAcceptance": {
+                        "text": "Invitation pending",
+                        "index": 0
+                      },
+                      "HiddenMembership": {
+                        "text": "Hidden membership",
+                        "index": 1
+                      },
+                      "AzureADMyOrg": {
+                        "text": "This organisation only",
+                        "index": 2
+                      },
+                      "AzureADMultipleOrgs": {
+                        "text": "Any organisation",
+                        "index": 3
+                      },
+                      "AzureADandPersonalMicrosoftAccount": {
+                        "text": "Any organisation and personal accounts",
+                        "index": 4
+                      },
+                      "PersonalMicrosoftAccount": {
+                        "text": "Personal accounts only",
+                        "index": 5
+                      },
+                      "ManagedIdentity": {
+                        "text": "Managed identity",
+                        "index": 6
+                      },
+                      "AllPrincipals": {
+                        "text": "All users",
+                        "index": 7
+                      },
+                      "publicClient": {
+                        "text": "Public client",
+                        "index": 8
+                      },
+                      "ProcessingComplete": {
+                        "text": "Processing complete",
+                        "index": 9
+                      },
+                      "ActiveWithError": {
+                        "text": "Active, with an error",
+                        "index": 10
+                      },
+                      "CountViolation": {
+                        "text": "Not enough licences (count violation)",
+                        "index": 11
+                      },
+                      "ProhibitedInUsageLocationViolation": {
+                        "text": "Not allowed in the usage location",
+                        "index": 12
+                      },
+                      "MutuallyExclusiveViolation": {
+                        "text": "Licences that exclude each other",
+                        "index": 13
+                      },
+                      "DependencyViolation": {
+                        "text": "A required licence is missing",
+                        "index": 14
+                      },
+                      "UniquenessViolation": {
+                        "text": "Duplicate assignment (uniqueness violation)",
+                        "index": 15
+                      },
+                      "EquipmentMailbox": {
+                        "text": "Equipment mailbox",
+                        "index": 16
+                      },
+                      "RoomMailbox": {
+                        "text": "Room mailbox",
+                        "index": 17
+                      },
+                      "SharedMailbox": {
+                        "text": "Shared mailbox",
+                        "index": 18
+                      },
+                      "UserMailbox": {
+                        "text": "User mailbox",
+                        "index": 19
+                      },
+                      "SchedulingMailbox": {
+                        "text": "Scheduling mailbox",
+                        "index": 20
+                      },
+                      "serviceInterruption": {
+                        "text": "Service interruption",
+                        "index": 21
+                      },
+                      "serviceDegradation": {
+                        "text": "Service degradation",
+                        "index": 22
+                      },
+                      "restoringService": {
+                        "text": "Restoring service",
+                        "index": 23
+                      },
+                      "extendedRecovery": {
+                        "text": "Extended recovery",
+                        "index": 24
+                      },
+                      "serviceOperational": {
+                        "text": "Operational",
+                        "index": 25
+                      },
+                      "falsePositive": {
+                        "text": "False positive",
+                        "index": 26
+                      },
+                      "postIncidentReviewPublished": {
+                        "text": "Post-incident review published",
+                        "index": 27
+                      },
+                      "GROUP#0": {
+                        "text": "Microsoft 365 group site",
+                        "index": 28
+                      },
+                      "STS#3": {
+                        "text": "Team site (no group)",
+                        "index": 29
+                      },
+                      "STS#0": {
+                        "text": "Team site (classic)",
+                        "index": 30
+                      },
+                      "SITEPAGEPUBLISHING#0": {
+                        "text": "Communication site",
+                        "index": 31
+                      },
+                      "TEAMCHANNEL#0": {
+                        "text": "Teams channel site",
+                        "index": 32
+                      },
+                      "TEAMCHANNEL#1": {
+                        "text": "Teams private channel site",
+                        "index": 33
+                      },
+                      "OwnersGroup": {
+                        "text": "Site owners group",
+                        "index": 34
+                      },
+                      "UserPrincipalName": {
+                        "text": "User principal name",
+                        "index": 35
+                      },
+                      "microsoftAuthenticatorAuthenticationMethod": {
+                        "text": "Microsoft Authenticator",
+                        "index": 36
+                      },
+                      "fido2AuthenticationMethod": {
+                        "text": "Security key (FIDO2)",
+                        "index": 37
+                      },
+                      "windowsHelloForBusinessAuthenticationMethod": {
+                        "text": "Windows Hello for Business",
+                        "index": 38
+                      },
+                      "emailAuthenticationMethod": {
+                        "text": "Email",
+                        "index": 39
+                      },
+                      "phoneAuthenticationMethod": {
+                        "text": "Phone (SMS or voice)",
+                        "index": 40
+                      },
+                      "passwordAuthenticationMethod": {
+                        "text": "Password",
+                        "index": 41
+                      },
+                      "softwareOathAuthenticationMethod": {
+                        "text": "Authenticator app code (OATH)",
+                        "index": 42
+                      },
+                      "temporaryAccessPassAuthenticationMethod": {
+                        "text": "Temporary access pass",
+                        "index": 43
+                      },
+                      "hardwareOathAuthenticationMethod": {
+                        "text": "Hardware token (OATH)",
+                        "index": 44
+                      },
+                      "platformCredentialAuthenticationMethod": {
+                        "text": "Platform credential",
+                        "index": 45
+                      },
+                      "Group": {
+                        "text": "Microsoft 365 group site",
+                        "index": 46
+                      },
+                      "Communication Site": {
+                        "text": "Communication site",
+                        "index": 47
+                      },
+                      "Team Site": {
+                        "text": "Team site (no group)",
+                        "index": 48
+                      },
+                      "ExternalSharing": {
+                        "text": "External sharing",
+                        "index": 49
+                      },
+                      "GroupGone": {
+                        "text": "Group deleted",
+                        "index": 50
+                      },
+                      "OwnersGone": {
+                        "text": "Owners gone",
+                        "index": 51
+                      },
+                      "Label": {
+                        "text": "Sensitivity label",
+                        "index": 52
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Address"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Visibility"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 260
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Address"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 260
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GroupKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Look-up for this group",
+                    "url": "/d/mgg-grp-lookup?var-group=${__data.fields.GroupKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Microsoft 365": {
+                        "color": "#338ced",
+                        "index": 0
+                      },
+                      "Security": {
+                        "color": "#5b7083",
+                        "index": 1
+                      },
+                      "Mail-enabled security": {
+                        "color": "#9887ef",
+                        "index": 2
+                      },
+                      "Distribution": {
+                        "color": "#4c8fd6",
+                        "index": 3
+                      },
+                      "Other": {
+                        "color": "#a3a3a3",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Visibility"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Public": {
+                        "color": "#e76624",
+                        "index": 0
+                      },
+                      "Private": {
+                        "color": "#1f9e89",
+                        "index": 1
+                      },
+                      "HiddenMembership": {
+                        "color": "#7e57c2",
+                        "index": 2
+                      },
+                      "Not set": {
+                        "color": "#a3a3a3",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "table",
+      "title": "Owners of this group",
+      "description": "The owners the owner feed found, with the person's directory data. Click a name for the person's groups.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nWITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(o.OwnerName, o.OwnerKey) AS \"Owner\", o.OwnerKey AS PersonKey, COALESCE(o.UserPrincipalName, '') AS \"User principal name\", COALESCE(o.Department, '') AS \"Department\", CASE WHEN o.Enabled = 0 THEN 'disabled' ELSE '' END AS \"State\"\nFROM Group_Owner o JOIN sel ON o.GroupId = sel.GroupId COLLATE NOCASE ORDER BY 1\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'Choose a group, or the owner feed has not read it (or it has no owner)', NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nWITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(o.OwnerName, o.OwnerKey) AS \"Owner\", o.OwnerKey AS PersonKey, COALESCE(o.UserPrincipalName, '') AS \"User principal name\", COALESCE(o.Department, '') AS \"Department\", CASE WHEN o.Enabled = 0 THEN 'disabled' ELSE '' END AS \"State\"\nFROM Group_Owner o JOIN sel ON o.GroupId = sel.GroupId COLLATE NOCASE ORDER BY 1\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'Choose a group, or the owner feed has not read it (or it has no owner)', NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Owner"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User principal name"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Department"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Owner"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 260
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User principal name"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 300
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PersonKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Owner"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Groups of this person",
+                    "url": "/d/mgg-grp-person?var-who=${__data.fields.PersonKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 12
+    },
+    {
+      "type": "table",
+      "title": "Direct members",
+      "description": "The first 200 direct members. A nested group is listed as a member of type Group (type its name in Group to look it up). Click a person for their groups; the Membership page follows nesting.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"Member\", PersonKey, \"Type\", \"User principal name\", \"Department\", \"State\" FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a group' ELSE x.\"Member\" END AS \"Member\", x.PersonKey AS PersonKey, x.\"Type\" AS \"Type\", x.\"User principal name\" AS \"User principal name\", x.\"Department\" AS \"Department\", x.\"State\" AS \"State\", ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.\"Type\", x.\"Member\") AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(mm.MemberName, mm.MemberKey) AS \"Member\", mm.MemberKey AS PersonKey, mm.MemberType AS \"Type\", COALESCE(mm.UserPrincipalName, '') AS \"User principal name\", COALESCE(mm.Department, '') AS \"Department\",\n       CASE WHEN mm.Enabled = 0 THEN 'disabled' WHEN mm.IsUnresolved = 1 THEN 'unknown' ELSE '' END AS \"State\", 1 AS isr\nFROM sel CROSS JOIN Group_Member mm ON mm.GroupId = sel.GroupId COLLATE NOCASE) x ON 1) WHERE rn <= 200 ORDER BY rn",
+          "queryText": "SELECT \"Member\", PersonKey, \"Type\", \"User principal name\", \"Department\", \"State\" FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a group' ELSE x.\"Member\" END AS \"Member\", x.PersonKey AS PersonKey, x.\"Type\" AS \"Type\", x.\"User principal name\" AS \"User principal name\", x.\"Department\" AS \"Department\", x.\"State\" AS \"State\", ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.\"Type\", x.\"Member\") AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(mm.MemberName, mm.MemberKey) AS \"Member\", mm.MemberKey AS PersonKey, mm.MemberType AS \"Type\", COALESCE(mm.UserPrincipalName, '') AS \"User principal name\", COALESCE(mm.Department, '') AS \"Department\",\n       CASE WHEN mm.Enabled = 0 THEN 'disabled' WHEN mm.IsUnresolved = 1 THEN 'unknown' ELSE '' END AS \"State\", 1 AS isr\nFROM sel CROSS JOIN Group_Member mm ON mm.GroupId = sel.GroupId COLLATE NOCASE) x ON 1) WHERE rn <= 200 ORDER BY rn",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Member"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Type"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User principal name"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Department"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Member"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 240
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User principal name"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 280
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Type"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PersonKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Member"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Groups of this person",
+                    "url": "/d/mgg-grp-person?var-who=${__data.fields.PersonKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Type"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "User": {
+                        "color": "#4f6d9a",
+                        "index": 0
+                      },
+                      "Guest": {
+                        "color": "#b2478c",
+                        "index": 1
+                      },
+                      "Group": {
+                        "color": "#c2761b",
+                        "index": 2
+                      },
+                      "Device": {
+                        "color": "#8a8f3c",
+                        "index": 3
+                      },
+                      "Service principal": {
+                        "color": "#7e8a97",
+                        "index": 4
+                      },
+                      "Contact": {
+                        "color": "#b5527a",
+                        "index": 5
+                      },
+                      "Other": {
+                        "color": "#a3a3a3",
+                        "index": 6
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 13
+    },
+    {
+      "type": "table",
+      "title": "Groups this group is a member of",
+      "description": "The groups that contain this group as a nested group (one level up).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"Member of\", GroupKey, \"Kind\", \"Visibility\" FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a group, or it is not nested in another group' ELSE x.\"Member of\" END AS \"Member of\", x.GroupKey AS GroupKey, x.\"Kind\" AS \"Kind\", x.\"Visibility\" AS \"Visibility\", ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.\"Member of\") AS rn FROM (SELECT 1 AS one) d LEFT JOIN (SELECT z.cname AS \"Member of\", z.k1 AS GroupKey, z.ckind AS \"Kind\", z.cvis AS \"Visibility\", 1 AS isr FROM (SELECT y.*, MAX(CASE WHEN y.src = 'D' THEN y.sel END) OVER (PARTITION BY y.k2) AS msel, MAX(CASE WHEN y.src = 'D' THEN 1 END) OVER (PARTITION BY y.k1) AS cex,\n  MAX(CASE WHEN y.src = 'D' THEN y.DisplayName END) OVER (PARTITION BY y.k1) AS cname, MAX(CASE WHEN y.src = 'D' THEN y.Kind END) OVER (PARTITION BY y.k1) AS ckind, MAX(CASE WHEN y.src = 'D' THEN y.Visibility END) OVER (PARTITION BY y.k1) AS cvis, ROW_NUMBER() OVER () AS sq\n  FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, DisplayName, Kind, Visibility, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, NULL, NULL, NULL, NULL FROM Group_Edge) y) z\nWHERE z.src = 'E' AND z.cex = 1 AND z.msel = 1) x ON 1) ORDER BY rn",
+          "queryText": "SELECT \"Member of\", GroupKey, \"Kind\", \"Visibility\" FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a group, or it is not nested in another group' ELSE x.\"Member of\" END AS \"Member of\", x.GroupKey AS GroupKey, x.\"Kind\" AS \"Kind\", x.\"Visibility\" AS \"Visibility\", ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.\"Member of\") AS rn FROM (SELECT 1 AS one) d LEFT JOIN (SELECT z.cname AS \"Member of\", z.k1 AS GroupKey, z.ckind AS \"Kind\", z.cvis AS \"Visibility\", 1 AS isr FROM (SELECT y.*, MAX(CASE WHEN y.src = 'D' THEN y.sel END) OVER (PARTITION BY y.k2) AS msel, MAX(CASE WHEN y.src = 'D' THEN 1 END) OVER (PARTITION BY y.k1) AS cex,\n  MAX(CASE WHEN y.src = 'D' THEN y.DisplayName END) OVER (PARTITION BY y.k1) AS cname, MAX(CASE WHEN y.src = 'D' THEN y.Kind END) OVER (PARTITION BY y.k1) AS ckind, MAX(CASE WHEN y.src = 'D' THEN y.Visibility END) OVER (PARTITION BY y.k1) AS cvis, ROW_NUMBER() OVER () AS sq\n  FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, DisplayName, Kind, Visibility, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, NULL, NULL, NULL, NULL FROM Group_Edge) y) z\nWHERE z.src = 'E' AND z.cex = 1 AND z.msel = 1) x ON 1) ORDER BY rn",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Member of"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Visibility"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Member of"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 300
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GroupKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Member of"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Look-up for this group",
+                    "url": "/d/mgg-grp-lookup?var-group=${__data.fields.GroupKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Microsoft 365": {
+                        "color": "#338ced",
+                        "index": 0
+                      },
+                      "Security": {
+                        "color": "#5b7083",
+                        "index": 1
+                      },
+                      "Mail-enabled security": {
+                        "color": "#9887ef",
+                        "index": 2
+                      },
+                      "Distribution": {
+                        "color": "#4c8fd6",
+                        "index": 3
+                      },
+                      "Other": {
+                        "color": "#a3a3a3",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Visibility"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Public": {
+                        "color": "#e76624",
+                        "index": 0
+                      },
+                      "Private": {
+                        "color": "#1f9e89",
+                        "index": 1
+                      },
+                      "HiddenMembership": {
+                        "color": "#7e57c2",
+                        "index": 2
+                      },
+                      "Not set": {
+                        "color": "#a3a3a3",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 14
+    },
+    {
+      "id": 15,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 28
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+# Landing tables (and the columns of their _Current views) that views.sql reads. Each is made empty when no feed has landed it yet,
+# so every view is readable on a store where some or all feeds have not run (an optional feed, a table that is legitimately empty).
+# The first real load of the feed replaces the empty table; a table that exists is never changed. Keep this file in step with views.sql:
+# tests\Test-AppReport.ps1 installs on an empty store and reads every view, so a column missing here is found there.
+# Format: <Table>: <Column>, <Column>, ... (docs\reports.md)
+Entra_Application: Id, AppId, DisplayName, CreatedDateTime, SignInAudience, PublisherDomain, VerifiedPublisherName, Tags, PasswordCount, KeyCount, PermissionCount, IsFallbackPublicClient, ImplicitGrantAccessToken, ImplicitGrantIdToken, ODataType, SpLockEnabled, SpLockAllProperties, SpLockCredentialsVerify, SpLockCredentialsSign, SpLockTokenEncryptionKey, Notes
+Entra_ApplicationRedirectUri: ApplicationId, AppId, Platform, RedirectUri
+Entra_ApplicationPassword: ApplicationId, AppId, KeyId, DisplayName, Hint, StartDateTime, EndDateTime
+Entra_ApplicationKey: ApplicationId, AppId, KeyId, DisplayName, Type, Usage, StartDateTime, EndDateTime
+Entra_ApplicationPermission: ApplicationId, AppId, ResourceAppId, PermissionId, PermissionType
+Entra_ApplicationOwner: ApplicationId, OwnerId, OwnerType, DisplayName, UserPrincipalName, AccountEnabled
+Entra_ApplicationOwnerVisit: ApplicationId, State
+Entra_ServicePrincipal: Id, AppId, DisplayName, ServicePrincipalType, AccountEnabled, AppOwnerOrganizationId, Tags, AppRoleAssignmentRequired, SignInAudience, VerifiedPublisherName, PreferredSingleSignOnMode, DisabledByMicrosoftStatus, PasswordCount, KeyCount, AppRoleCount, ScopeCount, ODataType, Notes, NotificationEmailAddresses
+Entra_ServicePrincipalPassword: ServicePrincipalId, AppId, KeyId, DisplayName, Hint, StartDateTime, EndDateTime
+Entra_ServicePrincipalKey: ServicePrincipalId, AppId, KeyId, DisplayName, Type, Usage, StartDateTime, EndDateTime
+Entra_ServicePrincipalAppRole: ServicePrincipalId, AppId, RoleId, Value, DisplayName, IsEnabled
+Entra_ServicePrincipalScope: ServicePrincipalId, AppId, ScopeId, Value, Type, IsEnabled, AdminConsentDisplayName
+Entra_ServicePrincipalOwner: ServicePrincipalId, OwnerId, OwnerType, DisplayName, UserPrincipalName, AccountEnabled
+Entra_ServicePrincipalOwnerVisit: ServicePrincipalId, State
+Entra_AppRoleAssignment: ServicePrincipalId, AppRoleId, PrincipalType, ResourceId, ResourceDisplayName, CreatedDateTime
+Entra_AppRoleAssignmentVisit: ServicePrincipalId, State
+Entra_OAuth2Grant: clientId, consentType, principalId, resourceId, scope
+Entra_DirectoryRoleAssignment: Id, PrincipalId, RoleDefinitionId, DirectoryScopeId, AppScopeId, PrincipalType, PrincipalDisplayName
+Entra_Group: id, displayName, mail, groupTypes, membershipRule    # evidence-only
+Entra_GroupMember: groupId, memberId, ODataType    # evidence-only
+Entra_DirectoryRoleDefinition: Id, DisplayName, IsBuiltIn, IsPrivileged
+Entra_AppSignInActivity: AppId, LastSignInDateTime, DelegatedClientLastSignIn, DelegatedResourceLastSignIn, AppAuthClientLastSignIn, AppAuthResourceLastSignIn    # evidence-only
+# The application audit entries (graph-app-audit-entries), read by App_AuditChange: the kind of the actor only, never who did it; the values of a changed property are not read.
+Entra_AppAuditEntry: Day, EntryId, TargetIndex, ActivityUtc, Activity, Category, Result, ActorKind, TargetKind, TargetId, TargetName    # evidence-only
+Entra_AppAuditProperty: Day, EntryId, TargetIndex, PropertyName    # evidence-only
+# The users feed (graph-users), read for the entity of the owners (App_UserEntity); made empty when the identity or groups pack has not landed it.
+Entra_User: Id, UserPrincipalName, DisplayName, Mail, UserType, AccountEnabled, Department, CompanyName, JobTitle, ExternalUserState, OfficeLocation, City, Country, UsageLocation, EmployeeType, ExtensionAttribute1, ExtensionAttribute2, ExtensionAttribute3, ExtensionAttribute4, ExtensionAttribute5, ExtensionAttribute6, ExtensionAttribute7, ExtensionAttribute8, ExtensionAttribute9, ExtensionAttribute10, ExtensionAttribute11, ExtensionAttribute12, ExtensionAttribute13, ExtensionAttribute14, ExtensionAttribute15, ManagerId, ManagerUserPrincipalName, ManagerDisplayName, ManagerMail, EmployeeId, MailNickname, OnPremisesSamAccountName

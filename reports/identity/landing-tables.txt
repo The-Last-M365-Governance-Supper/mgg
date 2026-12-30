@@ -1,0 +1,23 @@
+# Landing tables (and the columns of their _Current views) that views.sql reads. Each is made empty when no feed has landed it yet,
+# so every view is readable on a store where some or all feeds have not run (an optional feed, a table that is legitimately empty).
+# The first real load of the feed replaces the empty table; a table that exists is never changed. Keep this file in step with views.sql:
+# tests\Test-IdentityReport.ps1 installs on an empty store and reads every view, so a column missing here is found there.
+# Privacy: of the authentication-method table only UserId, MethodType and CreatedDateTime are declared and read; the phone numbers, addresses,
+# display names and method objects the feed lands are never read by this report.
+# Format: <Table>: <Column>, <Column>, ... (docs\reports.md)
+Entra_User: Id, UserPrincipalName, DisplayName, Mail, UserType, AccountEnabled, Department, CompanyName, CreatedDateTime, ExternalUserState, ExternalUserStateChangeDateTime, JobTitle, OfficeLocation, City, Country, UsageLocation, EmployeeType, ExtensionAttribute1, ExtensionAttribute2, ExtensionAttribute3, ExtensionAttribute4, ExtensionAttribute5, ExtensionAttribute6, ExtensionAttribute7, ExtensionAttribute8, ExtensionAttribute9, ExtensionAttribute10, ExtensionAttribute11, ExtensionAttribute12, ExtensionAttribute13, ExtensionAttribute14, ExtensionAttribute15
+Entra_UserAuthMethod: UserId, MethodType, CreatedDateTime
+Entra_UserAuthMethodVisit: UserId, State
+Entra_UserSignInActivity: UserId, LastSignInDateTime, LastNonInteractiveSignInDateTime, LastSuccessfulSignInDateTime
+Entra_DirectoryRoleAssignment: PrincipalId, PrincipalType, RoleDefinitionId, DirectoryScopeId
+Entra_DirectoryRoleDefinition: Id, DisplayName, IsPrivileged
+Entra_UserLicense: UserId, SkuId
+Entra_License: skuId, skuPartNumber
+Entra_GroupMember: groupId, memberId, ODataType
+Entra_Group: id, displayName
+# Service activity (the block "Service activity" of views.sql; the last sign-in date is NOT among its inputs): the usage reports and the mailbox statistics.
+Exo_Mailbox: ExternalDirectoryObjectId, UserPrincipalName, RecipientTypeDetails
+Exo_MailboxStatistics: Mailbox, Archive, LastUserActionTime, LastInteractionTime
+Report_ActiveUserDetail: Report_Refresh_Date, User_Principal_Name, Is_Deleted, Exchange_Last_Activity_Date, OneDrive_Last_Activity_Date, SharePoint_Last_Activity_Date, Teams_Last_Activity_Date
+Report_MailboxUsageDetail: Report_Refresh_Date, User_Principal_Name, Last_Activity_Date
+Report_TeamsUserActivityDetail: Report_Refresh_Date, User_Principal_Name, Last_Activity_Date, Is_Deleted

@@ -1,0 +1,3976 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "barchart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "piechart",
+      "name": "piechart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "row",
+      "name": "row",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-site-exposure",
+  "title": "6 Exposure and access",
+  "description": "Which sites are kept out of organisation-wide search and Copilot, and who can reach each site (Everyone, guests, people)? Search restriction from the spo-site-admin feed, root-web permissions from the spo-site-access feed.",
+  "tags": [
+    "mgg",
+    "mgg-sites"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Site pages",
+      "tags": [
+        "mgg-sites"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "query",
+        "name": "search",
+        "label": "Search restriction",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT 'Restricted' AS v UNION ALL SELECT 'Not restricted' UNION ALL SELECT 'Unknown'",
+        "definition": "SELECT 'Restricted' AS v UNION ALL SELECT 'Not restricted' UNION ALL SELECT 'Unknown'",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "sort": 0
+      },
+      {
+        "type": "query",
+        "name": "grant",
+        "label": "Everyone",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT 'None' AS v UNION ALL SELECT 'Everyone' UNION ALL SELECT 'Everyone except external users' UNION ALL SELECT 'Both' UNION ALL SELECT 'not read'",
+        "definition": "SELECT 'None' AS v UNION ALL SELECT 'Everyone' UNION ALL SELECT 'Everyone except external users' UNION ALL SELECT 'Both' UNION ALL SELECT 'not read'",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "sort": 0
+      },
+      {
+        "type": "textbox",
+        "name": "site",
+        "label": "Site (address, or part of a name)",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "type": "textbox",
+        "name": "who",
+        "label": "Person or group (name, login or e-mail)",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 8,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Exposure and access\nWho can find a site, and who can reach it? Each site has one row: is it kept out of organisation-wide search and Copilot (Restricted Content Discovery), how open is its external sharing, does it carry a sensitivity label, do **Everyone** or **Everyone except external users** hold a role on it, and how many people and guests have access. The worst combination is a site that everyone can reach and that search is not restricted for. Needs the feeds spo-site-admin (search restriction needs SharePoint Advanced Management, otherwise the value is not returned) and spo-site-access (root-web permissions only: not folders, files or sharing links).",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-groups'),('graph-report-sharepoint-site-usage'),('graph-users'),('spo-site-access'),('spo-site-admin'),('spo-site-owners'),('spo-site-propertybag'),('spo-site-web'),('spo-sites')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH x(Feed) AS (VALUES ('graph-groups'),('graph-report-sharepoint-site-usage'),('graph-users'),('spo-site-access'),('spo-site-admin'),('spo-site-owners'),('spo-site-propertybag'),('spo-site-web'),('spo-sites')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Restricted from search",
+      "description": "Sites that are not personal and whose RestrictContentOrgWideSearch is true: kept out of organisation-wide search and Copilot. 0 when the spo-site-admin feed has not run, or when the tenant does not return the property (no SharePoint Advanced Management).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Restricted\" = 0 THEN 'Partly collected' ELSE q.\"Restricted\" END AS \"Restricted\" FROM (SELECT SearchRestricted AS \"Restricted\" FROM Site_Counter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Counter')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Restricted\" = 0 THEN 'Partly collected' ELSE q.\"Restricted\" END AS \"Restricted\" FROM (SELECT SearchRestricted AS \"Restricted\" FROM Site_Counter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Counter')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#338ced",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Not restricted",
+      "description": "Sites whose RestrictContentOrgWideSearch is false: their content can appear in organisation-wide search and Copilot for people who have access. 0 when the spo-site-admin feed has not run.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Not restricted\" = 0 THEN 'Partly collected' ELSE q.\"Not restricted\" END AS \"Not restricted\" FROM (SELECT SearchNotRestricted AS \"Not restricted\" FROM Site_Counter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Counter')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Not restricted\" = 0 THEN 'Partly collected' ELSE q.\"Not restricted\" END AS \"Not restricted\" FROM (SELECT SearchNotRestricted AS \"Not restricted\" FROM Site_Counter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Counter')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#338ced",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Unknown",
+      "description": "Sites where the answer is not known: not read yet, the tenant did not return the property (a tenant without SharePoint Advanced Management), the app was not allowed (403), the admin site did not know the site (404), or the site is gone. Never counted as 'Not restricted'. Green at 0, amber from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Unknown\" = 0 THEN 'Partly collected' ELSE q.\"Unknown\" END AS \"Unknown\" FROM (SELECT SearchUnknown AS \"Unknown\" FROM Site_Counter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Counter')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Unknown\" = 0 THEN 'Partly collected' ELSE q.\"Unknown\" END AS \"Unknown\" FROM (SELECT SearchUnknown AS \"Unknown\" FROM Site_Counter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Counter')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Not read",
+      "description": "Unknown sites that the spo-site-admin feed has no answer for (not visited yet, 403, 404, locked or gone). The rest of Unknown were read but the property was not in the answer. Green at 0, amber from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Not read\" = 0 THEN 'Partly collected' ELSE q.\"Not read\" END AS \"Not read\" FROM (SELECT SearchNotRead AS \"Not read\" FROM Site_Counter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Counter')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Not read\" = 0 THEN 'Partly collected' ELSE q.\"Not read\" END AS \"Not read\" FROM (SELECT SearchNotRead AS \"Not read\" FROM Site_Counter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Counter')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Open to everyone",
+      "description": "Sites where Everyone or Everyone except external users holds a role on the root web (Limited Access does not count). 0 when the spo-site-access feed has not run. Green at 0, amber from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Open to everyone\" = 0 THEN 'Partly collected' ELSE q.\"Open to everyone\" END AS \"Open to everyone\" FROM (SELECT EveryoneSites AS \"Open to everyone\" FROM Site_Counter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Counter')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Open to everyone\" = 0 THEN 'Partly collected' ELSE q.\"Open to everyone\" END AS \"Open to everyone\" FROM (SELECT EveryoneSites AS \"Open to everyone\" FROM Site_Counter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Counter')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "Open to everyone and not restricted from search",
+      "description": "The worst combination: everyone holds a role and search is not restricted, so anyone in the organisation can surface the content, also through Copilot. 0 when either feed has not run. Green at 0, red from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Open and not restricted\" = 0 THEN 'Partly collected' ELSE q.\"Open and not restricted\" END AS \"Open and not restricted\" FROM (SELECT EveryoneOpenSearchSites AS \"Open and not restricted\" FROM Site_Counter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Counter')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Open and not restricted\" = 0 THEN 'Partly collected' ELSE q.\"Open and not restricted\" END AS \"Open and not restricted\" FROM (SELECT EveryoneOpenSearchSites AS \"Open and not restricted\" FROM Site_Counter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Counter')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "Sites with guests",
+      "description": "Sites where at least one guest account holds a role on the root web, directly or through a site group. 0 when the spo-site-access feed has not run. Green at 0, amber from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Sites with guests\" = 0 THEN 'Partly collected' ELSE q.\"Sites with guests\" END AS \"Sites with guests\" FROM (SELECT GuestSites AS \"Sites with guests\" FROM Site_Counter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Counter')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Sites with guests\" = 0 THEN 'Partly collected' ELSE q.\"Sites with guests\" END AS \"Sites with guests\" FROM (SELECT GuestSites AS \"Sites with guests\" FROM Site_Counter) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Site_Counter')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 10
+    },
+    {
+      "type": "row",
+      "title": "Search restriction by kind of site and template",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "panels": [],
+      "id": 11
+    },
+    {
+      "type": "piechart",
+      "title": "Sites by search restriction",
+      "description": "Sites that are not personal by what the tenant says about Restricted Content Discovery. Unknown = not read, or the tenant does not return the property. Empty when the spo-sites feed has not run.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT SearchRestriction AS \"Setting\", COUNT(*) AS \"Sites\" FROM Site_SearchExposure GROUP BY 1 ORDER BY CASE SearchRestriction WHEN 'Restricted' THEN 1 WHEN 'Not restricted' THEN 2 ELSE 3 END",
+          "queryText": "SELECT SearchRestriction AS \"Setting\", COUNT(*) AS \"Sites\" FROM Site_SearchExposure GROUP BY 1 ORDER BY CASE SearchRestriction WHEN 'Restricted' THEN 1 WHEN 'Not restricted' THEN 2 ELSE 3 END",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "locale",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Restricted"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0aac23"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Not restricted"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#fbb315"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unknown"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a3a3a3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "displayLabels": [
+          "name"
+        ],
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "fields": "",
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "legend": {
+          "placement": "bottom",
+          "displayMode": "table",
+          "values": [
+            "value"
+          ],
+          "showLegend": true
+        }
+      },
+      "id": 12
+    },
+    {
+      "type": "barchart",
+      "title": "Search restriction by kind",
+      "description": "Sites by kind (group-connected, communication, team site and so on) and search restriction. Empty when the spo-sites feed has not run; all Unknown when the spo-site-admin feed has not run.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 6,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Kind, SUM(CASE WHEN SearchRestriction = 'Restricted' THEN 1 ELSE 0 END) AS \"Restricted\", SUM(CASE WHEN SearchRestriction = 'Not restricted' THEN 1 ELSE 0 END) AS \"Not restricted\",\n  SUM(CASE WHEN SearchRestriction = 'Unknown' THEN 1 ELSE 0 END) AS \"Unknown\"\nFROM Site_SearchExposure GROUP BY Kind ORDER BY Kind\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No sites (the spo-sites feed has not run)', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT Kind, SUM(CASE WHEN SearchRestriction = 'Restricted' THEN 1 ELSE 0 END) AS \"Restricted\", SUM(CASE WHEN SearchRestriction = 'Not restricted' THEN 1 ELSE 0 END) AS \"Not restricted\",\n  SUM(CASE WHEN SearchRestriction = 'Unknown' THEN 1 ELSE 0 END) AS \"Unknown\"\nFROM Site_SearchExposure GROUP BY Kind ORDER BY Kind\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No sites (the spo-sites feed has not run)', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Restricted"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0aac23"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Not restricted"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#fbb315"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unknown"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a3a3a3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Kind",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 13
+    },
+    {
+      "type": "barchart",
+      "title": "Search restriction by template",
+      "description": "The 12 most common site templates (STS#3 team site, GROUP#0 group site, SITEPAGEPUBLISHING#0 communication site and so on) and their search restriction. 'Template not read' = the site has no template from the admin feed or the usage report.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 15,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT COALESCE(CASE Template WHEN 'Group' THEN 'GROUP#0' WHEN 'Communication Site' THEN 'SITEPAGEPUBLISHING#0' WHEN 'Team Site' THEN 'STS#3' ELSE Template END, 'Template not read') AS Template, SUM(CASE WHEN SearchRestriction = 'Restricted' THEN 1 ELSE 0 END) AS \"Restricted\", SUM(CASE WHEN SearchRestriction = 'Not restricted' THEN 1 ELSE 0 END) AS \"Not restricted\",\n  SUM(CASE WHEN SearchRestriction = 'Unknown' THEN 1 ELSE 0 END) AS \"Unknown\"\nFROM Site_SearchExposure GROUP BY COALESCE(CASE Template WHEN 'Group' THEN 'GROUP#0' WHEN 'Communication Site' THEN 'SITEPAGEPUBLISHING#0' WHEN 'Team Site' THEN 'STS#3' ELSE Template END, 'Template not read') ORDER BY COUNT(*) DESC, 1 LIMIT 12\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No sites (the spo-sites feed has not run)', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT COALESCE(CASE Template WHEN 'Group' THEN 'GROUP#0' WHEN 'Communication Site' THEN 'SITEPAGEPUBLISHING#0' WHEN 'Team Site' THEN 'STS#3' ELSE Template END, 'Template not read') AS Template, SUM(CASE WHEN SearchRestriction = 'Restricted' THEN 1 ELSE 0 END) AS \"Restricted\", SUM(CASE WHEN SearchRestriction = 'Not restricted' THEN 1 ELSE 0 END) AS \"Not restricted\",\n  SUM(CASE WHEN SearchRestriction = 'Unknown' THEN 1 ELSE 0 END) AS \"Unknown\"\nFROM Site_SearchExposure GROUP BY COALESCE(CASE Template WHEN 'Group' THEN 'GROUP#0' WHEN 'Communication Site' THEN 'SITEPAGEPUBLISHING#0' WHEN 'Team Site' THEN 'STS#3' ELSE Template END, 'Template not read') ORDER BY COUNT(*) DESC, 1 LIMIT 12\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No sites (the spo-sites feed has not run)', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Restricted"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0aac23"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Not restricted"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#fbb315"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unknown"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a3a3a3"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Template"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PendingAcceptance": {
+                        "text": "Invitation pending",
+                        "index": 0
+                      },
+                      "HiddenMembership": {
+                        "text": "Hidden membership",
+                        "index": 1
+                      },
+                      "AzureADMyOrg": {
+                        "text": "This organisation only",
+                        "index": 2
+                      },
+                      "AzureADMultipleOrgs": {
+                        "text": "Any organisation",
+                        "index": 3
+                      },
+                      "AzureADandPersonalMicrosoftAccount": {
+                        "text": "Any organisation and personal accounts",
+                        "index": 4
+                      },
+                      "PersonalMicrosoftAccount": {
+                        "text": "Personal accounts only",
+                        "index": 5
+                      },
+                      "ManagedIdentity": {
+                        "text": "Managed identity",
+                        "index": 6
+                      },
+                      "AllPrincipals": {
+                        "text": "All users",
+                        "index": 7
+                      },
+                      "publicClient": {
+                        "text": "Public client",
+                        "index": 8
+                      },
+                      "ProcessingComplete": {
+                        "text": "Processing complete",
+                        "index": 9
+                      },
+                      "ActiveWithError": {
+                        "text": "Active, with an error",
+                        "index": 10
+                      },
+                      "CountViolation": {
+                        "text": "Not enough licences (count violation)",
+                        "index": 11
+                      },
+                      "ProhibitedInUsageLocationViolation": {
+                        "text": "Not allowed in the usage location",
+                        "index": 12
+                      },
+                      "MutuallyExclusiveViolation": {
+                        "text": "Licences that exclude each other",
+                        "index": 13
+                      },
+                      "DependencyViolation": {
+                        "text": "A required licence is missing",
+                        "index": 14
+                      },
+                      "UniquenessViolation": {
+                        "text": "Duplicate assignment (uniqueness violation)",
+                        "index": 15
+                      },
+                      "EquipmentMailbox": {
+                        "text": "Equipment mailbox",
+                        "index": 16
+                      },
+                      "RoomMailbox": {
+                        "text": "Room mailbox",
+                        "index": 17
+                      },
+                      "SharedMailbox": {
+                        "text": "Shared mailbox",
+                        "index": 18
+                      },
+                      "UserMailbox": {
+                        "text": "User mailbox",
+                        "index": 19
+                      },
+                      "SchedulingMailbox": {
+                        "text": "Scheduling mailbox",
+                        "index": 20
+                      },
+                      "serviceInterruption": {
+                        "text": "Service interruption",
+                        "index": 21
+                      },
+                      "serviceDegradation": {
+                        "text": "Service degradation",
+                        "index": 22
+                      },
+                      "restoringService": {
+                        "text": "Restoring service",
+                        "index": 23
+                      },
+                      "extendedRecovery": {
+                        "text": "Extended recovery",
+                        "index": 24
+                      },
+                      "serviceOperational": {
+                        "text": "Operational",
+                        "index": 25
+                      },
+                      "falsePositive": {
+                        "text": "False positive",
+                        "index": 26
+                      },
+                      "postIncidentReviewPublished": {
+                        "text": "Post-incident review published",
+                        "index": 27
+                      },
+                      "GROUP#0": {
+                        "text": "Microsoft 365 group site",
+                        "index": 28
+                      },
+                      "STS#3": {
+                        "text": "Team site (no group)",
+                        "index": 29
+                      },
+                      "STS#0": {
+                        "text": "Team site (classic)",
+                        "index": 30
+                      },
+                      "SITEPAGEPUBLISHING#0": {
+                        "text": "Communication site",
+                        "index": 31
+                      },
+                      "TEAMCHANNEL#0": {
+                        "text": "Teams channel site",
+                        "index": 32
+                      },
+                      "TEAMCHANNEL#1": {
+                        "text": "Teams private channel site",
+                        "index": 33
+                      },
+                      "OwnersGroup": {
+                        "text": "Site owners group",
+                        "index": 34
+                      },
+                      "UserPrincipalName": {
+                        "text": "User principal name",
+                        "index": 35
+                      },
+                      "microsoftAuthenticatorAuthenticationMethod": {
+                        "text": "Microsoft Authenticator",
+                        "index": 36
+                      },
+                      "fido2AuthenticationMethod": {
+                        "text": "Security key (FIDO2)",
+                        "index": 37
+                      },
+                      "windowsHelloForBusinessAuthenticationMethod": {
+                        "text": "Windows Hello for Business",
+                        "index": 38
+                      },
+                      "emailAuthenticationMethod": {
+                        "text": "Email",
+                        "index": 39
+                      },
+                      "phoneAuthenticationMethod": {
+                        "text": "Phone (SMS or voice)",
+                        "index": 40
+                      },
+                      "passwordAuthenticationMethod": {
+                        "text": "Password",
+                        "index": 41
+                      },
+                      "softwareOathAuthenticationMethod": {
+                        "text": "Authenticator app code (OATH)",
+                        "index": 42
+                      },
+                      "temporaryAccessPassAuthenticationMethod": {
+                        "text": "Temporary access pass",
+                        "index": 43
+                      },
+                      "hardwareOathAuthenticationMethod": {
+                        "text": "Hardware token (OATH)",
+                        "index": 44
+                      },
+                      "platformCredentialAuthenticationMethod": {
+                        "text": "Platform credential",
+                        "index": 45
+                      },
+                      "Group": {
+                        "text": "Microsoft 365 group site",
+                        "index": 46
+                      },
+                      "Communication Site": {
+                        "text": "Communication site",
+                        "index": 47
+                      },
+                      "Team Site": {
+                        "text": "Team site (no group)",
+                        "index": 48
+                      },
+                      "ExternalSharing": {
+                        "text": "External sharing",
+                        "index": 49
+                      },
+                      "GroupGone": {
+                        "text": "Group deleted",
+                        "index": 50
+                      },
+                      "OwnersGone": {
+                        "text": "Owners gone",
+                        "index": 51
+                      },
+                      "Label": {
+                        "text": "Sensitivity label",
+                        "index": 52
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Template",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 14
+    },
+    {
+      "type": "row",
+      "title": "Sites: search restriction and access",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 25
+      },
+      "panels": [],
+      "id": 15
+    },
+    {
+      "type": "table",
+      "title": "Sites with search restriction and access",
+      "description": "One row per site (up to 200): the sites open to everyone and not restricted from search first, then open to everyone, then not restricted, then the largest. Filter with the two selectors at the top (Search restriction, Everyone) and with the column filters. 'not read' = the spo-site-access feed has not read the site. Empty when the spo-sites feed has not run. Click the name to see who has access (this page) or the Look-up.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 24,
+        "w": 24,
+        "x": 0,
+        "y": 26
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Title AS \"Site\", SiteKey, Kind AS \"Kind\", SearchRestriction AS \"Search\", SharingSetting AS \"External sharing\", COALESCE('label …' || substr(SensitivityLabel, -6), '') AS \"Label\", COALESCE(EveryoneGrant, 'not read') AS \"Everyone\",\n  COALESCE(EveryoneRole, '') AS \"Everyone role\", People AS \"People\", Guests AS \"Guests\", AccessStatus AS \"Access data\",\n  CASE WHEN OwnerGone = 1 THEN 'All owners gone' WHEN NoOwner = 1 THEN 'No owner' WHEN OwnerStatus <> 'Scanned' THEN OwnerStatus ELSE 'Has owners' END AS \"Owners\",\n  CASE WHEN GroupGone = 1 THEN 'Group gone' ELSE '' END AS \"Group\", ROUND(COALESCE(BytesUsed, 0) / 1073741824.0, 1) AS \"GiB\"\nFROM Site_SearchExposure\nWHERE SearchRestriction IN (${search:sqlstring}) AND COALESCE(EveryoneGrant, 'not read') IN (${grant:sqlstring})\nORDER BY EveryoneOpenSearch DESC, COALESCE(HasEveryoneGrant, 0) DESC, OpenToSearch DESC, COALESCE(BytesUsed, 0) DESC, Title LIMIT 200\n) SELECT * FROM r UNION ALL SELECT 'No site matches the two filters (or the spo-sites feed has not run)', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT Title AS \"Site\", SiteKey, Kind AS \"Kind\", SearchRestriction AS \"Search\", SharingSetting AS \"External sharing\", COALESCE('label …' || substr(SensitivityLabel, -6), '') AS \"Label\", COALESCE(EveryoneGrant, 'not read') AS \"Everyone\",\n  COALESCE(EveryoneRole, '') AS \"Everyone role\", People AS \"People\", Guests AS \"Guests\", AccessStatus AS \"Access data\",\n  CASE WHEN OwnerGone = 1 THEN 'All owners gone' WHEN NoOwner = 1 THEN 'No owner' WHEN OwnerStatus <> 'Scanned' THEN OwnerStatus ELSE 'Has owners' END AS \"Owners\",\n  CASE WHEN GroupGone = 1 THEN 'Group gone' ELSE '' END AS \"Group\", ROUND(COALESCE(BytesUsed, 0) / 1073741824.0, 1) AS \"GiB\"\nFROM Site_SearchExposure\nWHERE SearchRestriction IN (${search:sqlstring}) AND COALESCE(EveryoneGrant, 'not read') IN (${grant:sqlstring})\nORDER BY EveryoneOpenSearch DESC, COALESCE(HasEveryoneGrant, 0) DESC, OpenToSearch DESC, COALESCE(BytesUsed, 0) DESC, Title LIMIT 200\n) SELECT * FROM r UNION ALL SELECT 'No site matches the two filters (or the spo-sites feed has not run)', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PendingAcceptance": {
+                        "text": "Invitation pending",
+                        "index": 0
+                      },
+                      "HiddenMembership": {
+                        "text": "Hidden membership",
+                        "index": 1
+                      },
+                      "AzureADMyOrg": {
+                        "text": "This organisation only",
+                        "index": 2
+                      },
+                      "AzureADMultipleOrgs": {
+                        "text": "Any organisation",
+                        "index": 3
+                      },
+                      "AzureADandPersonalMicrosoftAccount": {
+                        "text": "Any organisation and personal accounts",
+                        "index": 4
+                      },
+                      "PersonalMicrosoftAccount": {
+                        "text": "Personal accounts only",
+                        "index": 5
+                      },
+                      "ManagedIdentity": {
+                        "text": "Managed identity",
+                        "index": 6
+                      },
+                      "AllPrincipals": {
+                        "text": "All users",
+                        "index": 7
+                      },
+                      "publicClient": {
+                        "text": "Public client",
+                        "index": 8
+                      },
+                      "ProcessingComplete": {
+                        "text": "Processing complete",
+                        "index": 9
+                      },
+                      "ActiveWithError": {
+                        "text": "Active, with an error",
+                        "index": 10
+                      },
+                      "CountViolation": {
+                        "text": "Not enough licences (count violation)",
+                        "index": 11
+                      },
+                      "ProhibitedInUsageLocationViolation": {
+                        "text": "Not allowed in the usage location",
+                        "index": 12
+                      },
+                      "MutuallyExclusiveViolation": {
+                        "text": "Licences that exclude each other",
+                        "index": 13
+                      },
+                      "DependencyViolation": {
+                        "text": "A required licence is missing",
+                        "index": 14
+                      },
+                      "UniquenessViolation": {
+                        "text": "Duplicate assignment (uniqueness violation)",
+                        "index": 15
+                      },
+                      "EquipmentMailbox": {
+                        "text": "Equipment mailbox",
+                        "index": 16
+                      },
+                      "RoomMailbox": {
+                        "text": "Room mailbox",
+                        "index": 17
+                      },
+                      "SharedMailbox": {
+                        "text": "Shared mailbox",
+                        "index": 18
+                      },
+                      "UserMailbox": {
+                        "text": "User mailbox",
+                        "index": 19
+                      },
+                      "SchedulingMailbox": {
+                        "text": "Scheduling mailbox",
+                        "index": 20
+                      },
+                      "serviceInterruption": {
+                        "text": "Service interruption",
+                        "index": 21
+                      },
+                      "serviceDegradation": {
+                        "text": "Service degradation",
+                        "index": 22
+                      },
+                      "restoringService": {
+                        "text": "Restoring service",
+                        "index": 23
+                      },
+                      "extendedRecovery": {
+                        "text": "Extended recovery",
+                        "index": 24
+                      },
+                      "serviceOperational": {
+                        "text": "Operational",
+                        "index": 25
+                      },
+                      "falsePositive": {
+                        "text": "False positive",
+                        "index": 26
+                      },
+                      "postIncidentReviewPublished": {
+                        "text": "Post-incident review published",
+                        "index": 27
+                      },
+                      "GROUP#0": {
+                        "text": "Microsoft 365 group site",
+                        "index": 28
+                      },
+                      "STS#3": {
+                        "text": "Team site (no group)",
+                        "index": 29
+                      },
+                      "STS#0": {
+                        "text": "Team site (classic)",
+                        "index": 30
+                      },
+                      "SITEPAGEPUBLISHING#0": {
+                        "text": "Communication site",
+                        "index": 31
+                      },
+                      "TEAMCHANNEL#0": {
+                        "text": "Teams channel site",
+                        "index": 32
+                      },
+                      "TEAMCHANNEL#1": {
+                        "text": "Teams private channel site",
+                        "index": 33
+                      },
+                      "OwnersGroup": {
+                        "text": "Site owners group",
+                        "index": 34
+                      },
+                      "UserPrincipalName": {
+                        "text": "User principal name",
+                        "index": 35
+                      },
+                      "microsoftAuthenticatorAuthenticationMethod": {
+                        "text": "Microsoft Authenticator",
+                        "index": 36
+                      },
+                      "fido2AuthenticationMethod": {
+                        "text": "Security key (FIDO2)",
+                        "index": 37
+                      },
+                      "windowsHelloForBusinessAuthenticationMethod": {
+                        "text": "Windows Hello for Business",
+                        "index": 38
+                      },
+                      "emailAuthenticationMethod": {
+                        "text": "Email",
+                        "index": 39
+                      },
+                      "phoneAuthenticationMethod": {
+                        "text": "Phone (SMS or voice)",
+                        "index": 40
+                      },
+                      "passwordAuthenticationMethod": {
+                        "text": "Password",
+                        "index": 41
+                      },
+                      "softwareOathAuthenticationMethod": {
+                        "text": "Authenticator app code (OATH)",
+                        "index": 42
+                      },
+                      "temporaryAccessPassAuthenticationMethod": {
+                        "text": "Temporary access pass",
+                        "index": 43
+                      },
+                      "hardwareOathAuthenticationMethod": {
+                        "text": "Hardware token (OATH)",
+                        "index": 44
+                      },
+                      "platformCredentialAuthenticationMethod": {
+                        "text": "Platform credential",
+                        "index": 45
+                      },
+                      "Group": {
+                        "text": "Microsoft 365 group site",
+                        "index": 46
+                      },
+                      "Communication Site": {
+                        "text": "Communication site",
+                        "index": 47
+                      },
+                      "Team Site": {
+                        "text": "Team site (no group)",
+                        "index": 48
+                      },
+                      "ExternalSharing": {
+                        "text": "External sharing",
+                        "index": 49
+                      },
+                      "GroupGone": {
+                        "text": "Group deleted",
+                        "index": 50
+                      },
+                      "OwnersGone": {
+                        "text": "Owners gone",
+                        "index": 51
+                      },
+                      "Label": {
+                        "text": "Sensitivity label",
+                        "index": 52
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Search"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "External sharing"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Label"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Everyone"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Everyone role"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Access data"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Owners"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PendingAcceptance": {
+                        "text": "Invitation pending",
+                        "index": 0
+                      },
+                      "HiddenMembership": {
+                        "text": "Hidden membership",
+                        "index": 1
+                      },
+                      "AzureADMyOrg": {
+                        "text": "This organisation only",
+                        "index": 2
+                      },
+                      "AzureADMultipleOrgs": {
+                        "text": "Any organisation",
+                        "index": 3
+                      },
+                      "AzureADandPersonalMicrosoftAccount": {
+                        "text": "Any organisation and personal accounts",
+                        "index": 4
+                      },
+                      "PersonalMicrosoftAccount": {
+                        "text": "Personal accounts only",
+                        "index": 5
+                      },
+                      "ManagedIdentity": {
+                        "text": "Managed identity",
+                        "index": 6
+                      },
+                      "AllPrincipals": {
+                        "text": "All users",
+                        "index": 7
+                      },
+                      "publicClient": {
+                        "text": "Public client",
+                        "index": 8
+                      },
+                      "ProcessingComplete": {
+                        "text": "Processing complete",
+                        "index": 9
+                      },
+                      "ActiveWithError": {
+                        "text": "Active, with an error",
+                        "index": 10
+                      },
+                      "CountViolation": {
+                        "text": "Not enough licences (count violation)",
+                        "index": 11
+                      },
+                      "ProhibitedInUsageLocationViolation": {
+                        "text": "Not allowed in the usage location",
+                        "index": 12
+                      },
+                      "MutuallyExclusiveViolation": {
+                        "text": "Licences that exclude each other",
+                        "index": 13
+                      },
+                      "DependencyViolation": {
+                        "text": "A required licence is missing",
+                        "index": 14
+                      },
+                      "UniquenessViolation": {
+                        "text": "Duplicate assignment (uniqueness violation)",
+                        "index": 15
+                      },
+                      "EquipmentMailbox": {
+                        "text": "Equipment mailbox",
+                        "index": 16
+                      },
+                      "RoomMailbox": {
+                        "text": "Room mailbox",
+                        "index": 17
+                      },
+                      "SharedMailbox": {
+                        "text": "Shared mailbox",
+                        "index": 18
+                      },
+                      "UserMailbox": {
+                        "text": "User mailbox",
+                        "index": 19
+                      },
+                      "SchedulingMailbox": {
+                        "text": "Scheduling mailbox",
+                        "index": 20
+                      },
+                      "serviceInterruption": {
+                        "text": "Service interruption",
+                        "index": 21
+                      },
+                      "serviceDegradation": {
+                        "text": "Service degradation",
+                        "index": 22
+                      },
+                      "restoringService": {
+                        "text": "Restoring service",
+                        "index": 23
+                      },
+                      "extendedRecovery": {
+                        "text": "Extended recovery",
+                        "index": 24
+                      },
+                      "serviceOperational": {
+                        "text": "Operational",
+                        "index": 25
+                      },
+                      "falsePositive": {
+                        "text": "False positive",
+                        "index": 26
+                      },
+                      "postIncidentReviewPublished": {
+                        "text": "Post-incident review published",
+                        "index": 27
+                      },
+                      "GROUP#0": {
+                        "text": "Microsoft 365 group site",
+                        "index": 28
+                      },
+                      "STS#3": {
+                        "text": "Team site (no group)",
+                        "index": 29
+                      },
+                      "STS#0": {
+                        "text": "Team site (classic)",
+                        "index": 30
+                      },
+                      "SITEPAGEPUBLISHING#0": {
+                        "text": "Communication site",
+                        "index": 31
+                      },
+                      "TEAMCHANNEL#0": {
+                        "text": "Teams channel site",
+                        "index": 32
+                      },
+                      "TEAMCHANNEL#1": {
+                        "text": "Teams private channel site",
+                        "index": 33
+                      },
+                      "OwnersGroup": {
+                        "text": "Site owners group",
+                        "index": 34
+                      },
+                      "UserPrincipalName": {
+                        "text": "User principal name",
+                        "index": 35
+                      },
+                      "microsoftAuthenticatorAuthenticationMethod": {
+                        "text": "Microsoft Authenticator",
+                        "index": 36
+                      },
+                      "fido2AuthenticationMethod": {
+                        "text": "Security key (FIDO2)",
+                        "index": 37
+                      },
+                      "windowsHelloForBusinessAuthenticationMethod": {
+                        "text": "Windows Hello for Business",
+                        "index": 38
+                      },
+                      "emailAuthenticationMethod": {
+                        "text": "Email",
+                        "index": 39
+                      },
+                      "phoneAuthenticationMethod": {
+                        "text": "Phone (SMS or voice)",
+                        "index": 40
+                      },
+                      "passwordAuthenticationMethod": {
+                        "text": "Password",
+                        "index": 41
+                      },
+                      "softwareOathAuthenticationMethod": {
+                        "text": "Authenticator app code (OATH)",
+                        "index": 42
+                      },
+                      "temporaryAccessPassAuthenticationMethod": {
+                        "text": "Temporary access pass",
+                        "index": 43
+                      },
+                      "hardwareOathAuthenticationMethod": {
+                        "text": "Hardware token (OATH)",
+                        "index": 44
+                      },
+                      "platformCredentialAuthenticationMethod": {
+                        "text": "Platform credential",
+                        "index": 45
+                      },
+                      "Group": {
+                        "text": "Microsoft 365 group site",
+                        "index": 46
+                      },
+                      "Communication Site": {
+                        "text": "Communication site",
+                        "index": 47
+                      },
+                      "Team Site": {
+                        "text": "Team site (no group)",
+                        "index": 48
+                      },
+                      "ExternalSharing": {
+                        "text": "External sharing",
+                        "index": 49
+                      },
+                      "GroupGone": {
+                        "text": "Group deleted",
+                        "index": 50
+                      },
+                      "OwnersGone": {
+                        "text": "Owners gone",
+                        "index": 51
+                      },
+                      "Label": {
+                        "text": "Sensitivity label",
+                        "index": 52
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 220
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Label"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SiteKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.inspect",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Who has access to this site (this page)",
+                    "url": "/d/mgg-site-exposure?var-site=${__data.fields.SiteKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Look-up for this site",
+                    "url": "/d/mgg-site-lookup?var-site=${__data.fields.SiteKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GiB"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 16
+    },
+    {
+      "id": 26,
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 50
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "table",
+          "timeColumns": [],
+          "rawQueryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT Title AS \"Site\", SiteKey, Kind AS \"Kind\", SearchRestriction AS \"Search\", SharingSetting AS \"External sharing\", COALESCE('label …' || substr(SensitivityLabel, -6), '') AS \"Label\", COALESCE(EveryoneGrant, 'not read') AS \"Everyone\",\n  COALESCE(EveryoneRole, '') AS \"Everyone role\", People AS \"People\", Guests AS \"Guests\", AccessStatus AS \"Access data\",\n  CASE WHEN OwnerGone = 1 THEN 'All owners gone' WHEN NoOwner = 1 THEN 'No owner' WHEN OwnerStatus <> 'Scanned' THEN OwnerStatus ELSE 'Has owners' END AS \"Owners\",\n  CASE WHEN GroupGone = 1 THEN 'Group gone' ELSE '' END AS \"Group\", ROUND(COALESCE(BytesUsed, 0) / 1073741824.0, 1) AS \"GiB\"\nFROM Site_SearchExposure\nWHERE SearchRestriction IN (${search:sqlstring}) AND COALESCE(EveryoneGrant, 'not read') IN (${grant:sqlstring}))) SELECT CASE WHEN M > 200 THEN 'Showing the first 200 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20",
+          "queryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT Title AS \"Site\", SiteKey, Kind AS \"Kind\", SearchRestriction AS \"Search\", SharingSetting AS \"External sharing\", COALESCE('label …' || substr(SensitivityLabel, -6), '') AS \"Label\", COALESCE(EveryoneGrant, 'not read') AS \"Everyone\",\n  COALESCE(EveryoneRole, '') AS \"Everyone role\", People AS \"People\", Guests AS \"Guests\", AccessStatus AS \"Access data\",\n  CASE WHEN OwnerGone = 1 THEN 'All owners gone' WHEN NoOwner = 1 THEN 'No owner' WHEN OwnerStatus <> 'Scanned' THEN OwnerStatus ELSE 'Has owners' END AS \"Owners\",\n  CASE WHEN GroupGone = 1 THEN 'Group gone' ELSE '' END AS \"Group\", ROUND(COALESCE(BytesUsed, 0) / 1073741824.0, 1) AS \"GiB\"\nFROM Site_SearchExposure\nWHERE SearchRestriction IN (${search:sqlstring}) AND COALESCE(EveryoneGrant, 'not read') IN (${grant:sqlstring}))) SELECT CASE WHEN M > 200 THEN 'Showing the first 200 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20"
+        }
+      ],
+      "transparent": true
+    },
+    {
+      "type": "table",
+      "title": "Open to search and looks sensitive",
+      "description": "Sites that are not restricted from search and show at least one signal from the data (no judgment is made): Label (has a sensitivity label), ExternalSharing (external sharing is on), OwnersGone (every owner is disabled or gone), GroupGone (the connected group was deleted). Most signals first, up to 100. Empty when no site is open, or the spo-site-admin feed has not read any (then every site is Unknown, not open).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 24,
+        "w": 24,
+        "x": 0,
+        "y": 52
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Title AS \"Site\", SiteKey, Kind AS \"Kind\", replace(replace(replace(replace(replace(replace(SignalList, 'ExternalSharing', 'external_sharing'), 'GroupGone', 'group_deleted'), 'OwnersGone', 'owners_gone'), 'Label', 'sensitivity_label'), ' ', ', '), '_', ' ') AS \"Signals\", SharingSetting AS \"External sharing\", COALESCE('label …' || substr(SensitivityLabel, -6), '') AS \"Label\", COALESCE(EveryoneGrant, 'not read') AS \"Everyone\",\n  CASE WHEN OwnerGone = 1 THEN 'All owners gone' WHEN NoOwner = 1 THEN 'No owner' WHEN OwnerStatus <> 'Scanned' THEN OwnerStatus ELSE 'Has owners' END AS \"Owners\",\n  CASE WHEN GroupGone = 1 THEN 'Group gone' ELSE '' END AS \"Group\", People AS \"People\", Guests AS \"Guests\", ROUND(COALESCE(BytesUsed, 0) / 1073741824.0, 1) AS \"GiB\"\nFROM Site_SearchExposure WHERE OpenAndSensitive = 1\nORDER BY Signals DESC, EveryoneOpenSearch DESC, COALESCE(BytesUsed, 0) DESC, Title LIMIT 100\n) SELECT * FROM r UNION ALL SELECT 'No site is open to search and looks sensitive (or neither feed has read the sites yet)', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT Title AS \"Site\", SiteKey, Kind AS \"Kind\", replace(replace(replace(replace(replace(replace(SignalList, 'ExternalSharing', 'external_sharing'), 'GroupGone', 'group_deleted'), 'OwnersGone', 'owners_gone'), 'Label', 'sensitivity_label'), ' ', ', '), '_', ' ') AS \"Signals\", SharingSetting AS \"External sharing\", COALESCE('label …' || substr(SensitivityLabel, -6), '') AS \"Label\", COALESCE(EveryoneGrant, 'not read') AS \"Everyone\",\n  CASE WHEN OwnerGone = 1 THEN 'All owners gone' WHEN NoOwner = 1 THEN 'No owner' WHEN OwnerStatus <> 'Scanned' THEN OwnerStatus ELSE 'Has owners' END AS \"Owners\",\n  CASE WHEN GroupGone = 1 THEN 'Group gone' ELSE '' END AS \"Group\", People AS \"People\", Guests AS \"Guests\", ROUND(COALESCE(BytesUsed, 0) / 1073741824.0, 1) AS \"GiB\"\nFROM Site_SearchExposure WHERE OpenAndSensitive = 1\nORDER BY Signals DESC, EveryoneOpenSearch DESC, COALESCE(BytesUsed, 0) DESC, Title LIMIT 100\n) SELECT * FROM r UNION ALL SELECT 'No site is open to search and looks sensitive (or neither feed has read the sites yet)', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PendingAcceptance": {
+                        "text": "Invitation pending",
+                        "index": 0
+                      },
+                      "HiddenMembership": {
+                        "text": "Hidden membership",
+                        "index": 1
+                      },
+                      "AzureADMyOrg": {
+                        "text": "This organisation only",
+                        "index": 2
+                      },
+                      "AzureADMultipleOrgs": {
+                        "text": "Any organisation",
+                        "index": 3
+                      },
+                      "AzureADandPersonalMicrosoftAccount": {
+                        "text": "Any organisation and personal accounts",
+                        "index": 4
+                      },
+                      "PersonalMicrosoftAccount": {
+                        "text": "Personal accounts only",
+                        "index": 5
+                      },
+                      "ManagedIdentity": {
+                        "text": "Managed identity",
+                        "index": 6
+                      },
+                      "AllPrincipals": {
+                        "text": "All users",
+                        "index": 7
+                      },
+                      "publicClient": {
+                        "text": "Public client",
+                        "index": 8
+                      },
+                      "ProcessingComplete": {
+                        "text": "Processing complete",
+                        "index": 9
+                      },
+                      "ActiveWithError": {
+                        "text": "Active, with an error",
+                        "index": 10
+                      },
+                      "CountViolation": {
+                        "text": "Not enough licences (count violation)",
+                        "index": 11
+                      },
+                      "ProhibitedInUsageLocationViolation": {
+                        "text": "Not allowed in the usage location",
+                        "index": 12
+                      },
+                      "MutuallyExclusiveViolation": {
+                        "text": "Licences that exclude each other",
+                        "index": 13
+                      },
+                      "DependencyViolation": {
+                        "text": "A required licence is missing",
+                        "index": 14
+                      },
+                      "UniquenessViolation": {
+                        "text": "Duplicate assignment (uniqueness violation)",
+                        "index": 15
+                      },
+                      "EquipmentMailbox": {
+                        "text": "Equipment mailbox",
+                        "index": 16
+                      },
+                      "RoomMailbox": {
+                        "text": "Room mailbox",
+                        "index": 17
+                      },
+                      "SharedMailbox": {
+                        "text": "Shared mailbox",
+                        "index": 18
+                      },
+                      "UserMailbox": {
+                        "text": "User mailbox",
+                        "index": 19
+                      },
+                      "SchedulingMailbox": {
+                        "text": "Scheduling mailbox",
+                        "index": 20
+                      },
+                      "serviceInterruption": {
+                        "text": "Service interruption",
+                        "index": 21
+                      },
+                      "serviceDegradation": {
+                        "text": "Service degradation",
+                        "index": 22
+                      },
+                      "restoringService": {
+                        "text": "Restoring service",
+                        "index": 23
+                      },
+                      "extendedRecovery": {
+                        "text": "Extended recovery",
+                        "index": 24
+                      },
+                      "serviceOperational": {
+                        "text": "Operational",
+                        "index": 25
+                      },
+                      "falsePositive": {
+                        "text": "False positive",
+                        "index": 26
+                      },
+                      "postIncidentReviewPublished": {
+                        "text": "Post-incident review published",
+                        "index": 27
+                      },
+                      "GROUP#0": {
+                        "text": "Microsoft 365 group site",
+                        "index": 28
+                      },
+                      "STS#3": {
+                        "text": "Team site (no group)",
+                        "index": 29
+                      },
+                      "STS#0": {
+                        "text": "Team site (classic)",
+                        "index": 30
+                      },
+                      "SITEPAGEPUBLISHING#0": {
+                        "text": "Communication site",
+                        "index": 31
+                      },
+                      "TEAMCHANNEL#0": {
+                        "text": "Teams channel site",
+                        "index": 32
+                      },
+                      "TEAMCHANNEL#1": {
+                        "text": "Teams private channel site",
+                        "index": 33
+                      },
+                      "OwnersGroup": {
+                        "text": "Site owners group",
+                        "index": 34
+                      },
+                      "UserPrincipalName": {
+                        "text": "User principal name",
+                        "index": 35
+                      },
+                      "microsoftAuthenticatorAuthenticationMethod": {
+                        "text": "Microsoft Authenticator",
+                        "index": 36
+                      },
+                      "fido2AuthenticationMethod": {
+                        "text": "Security key (FIDO2)",
+                        "index": 37
+                      },
+                      "windowsHelloForBusinessAuthenticationMethod": {
+                        "text": "Windows Hello for Business",
+                        "index": 38
+                      },
+                      "emailAuthenticationMethod": {
+                        "text": "Email",
+                        "index": 39
+                      },
+                      "phoneAuthenticationMethod": {
+                        "text": "Phone (SMS or voice)",
+                        "index": 40
+                      },
+                      "passwordAuthenticationMethod": {
+                        "text": "Password",
+                        "index": 41
+                      },
+                      "softwareOathAuthenticationMethod": {
+                        "text": "Authenticator app code (OATH)",
+                        "index": 42
+                      },
+                      "temporaryAccessPassAuthenticationMethod": {
+                        "text": "Temporary access pass",
+                        "index": 43
+                      },
+                      "hardwareOathAuthenticationMethod": {
+                        "text": "Hardware token (OATH)",
+                        "index": 44
+                      },
+                      "platformCredentialAuthenticationMethod": {
+                        "text": "Platform credential",
+                        "index": 45
+                      },
+                      "Group": {
+                        "text": "Microsoft 365 group site",
+                        "index": 46
+                      },
+                      "Communication Site": {
+                        "text": "Communication site",
+                        "index": 47
+                      },
+                      "Team Site": {
+                        "text": "Team site (no group)",
+                        "index": 48
+                      },
+                      "ExternalSharing": {
+                        "text": "External sharing",
+                        "index": 49
+                      },
+                      "GroupGone": {
+                        "text": "Group deleted",
+                        "index": 50
+                      },
+                      "OwnersGone": {
+                        "text": "Owners gone",
+                        "index": 51
+                      },
+                      "Label": {
+                        "text": "Sensitivity label",
+                        "index": 52
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Signals"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PendingAcceptance": {
+                        "text": "Invitation pending",
+                        "index": 0
+                      },
+                      "HiddenMembership": {
+                        "text": "Hidden membership",
+                        "index": 1
+                      },
+                      "AzureADMyOrg": {
+                        "text": "This organisation only",
+                        "index": 2
+                      },
+                      "AzureADMultipleOrgs": {
+                        "text": "Any organisation",
+                        "index": 3
+                      },
+                      "AzureADandPersonalMicrosoftAccount": {
+                        "text": "Any organisation and personal accounts",
+                        "index": 4
+                      },
+                      "PersonalMicrosoftAccount": {
+                        "text": "Personal accounts only",
+                        "index": 5
+                      },
+                      "ManagedIdentity": {
+                        "text": "Managed identity",
+                        "index": 6
+                      },
+                      "AllPrincipals": {
+                        "text": "All users",
+                        "index": 7
+                      },
+                      "publicClient": {
+                        "text": "Public client",
+                        "index": 8
+                      },
+                      "ProcessingComplete": {
+                        "text": "Processing complete",
+                        "index": 9
+                      },
+                      "ActiveWithError": {
+                        "text": "Active, with an error",
+                        "index": 10
+                      },
+                      "CountViolation": {
+                        "text": "Not enough licences (count violation)",
+                        "index": 11
+                      },
+                      "ProhibitedInUsageLocationViolation": {
+                        "text": "Not allowed in the usage location",
+                        "index": 12
+                      },
+                      "MutuallyExclusiveViolation": {
+                        "text": "Licences that exclude each other",
+                        "index": 13
+                      },
+                      "DependencyViolation": {
+                        "text": "A required licence is missing",
+                        "index": 14
+                      },
+                      "UniquenessViolation": {
+                        "text": "Duplicate assignment (uniqueness violation)",
+                        "index": 15
+                      },
+                      "EquipmentMailbox": {
+                        "text": "Equipment mailbox",
+                        "index": 16
+                      },
+                      "RoomMailbox": {
+                        "text": "Room mailbox",
+                        "index": 17
+                      },
+                      "SharedMailbox": {
+                        "text": "Shared mailbox",
+                        "index": 18
+                      },
+                      "UserMailbox": {
+                        "text": "User mailbox",
+                        "index": 19
+                      },
+                      "SchedulingMailbox": {
+                        "text": "Scheduling mailbox",
+                        "index": 20
+                      },
+                      "serviceInterruption": {
+                        "text": "Service interruption",
+                        "index": 21
+                      },
+                      "serviceDegradation": {
+                        "text": "Service degradation",
+                        "index": 22
+                      },
+                      "restoringService": {
+                        "text": "Restoring service",
+                        "index": 23
+                      },
+                      "extendedRecovery": {
+                        "text": "Extended recovery",
+                        "index": 24
+                      },
+                      "serviceOperational": {
+                        "text": "Operational",
+                        "index": 25
+                      },
+                      "falsePositive": {
+                        "text": "False positive",
+                        "index": 26
+                      },
+                      "postIncidentReviewPublished": {
+                        "text": "Post-incident review published",
+                        "index": 27
+                      },
+                      "GROUP#0": {
+                        "text": "Microsoft 365 group site",
+                        "index": 28
+                      },
+                      "STS#3": {
+                        "text": "Team site (no group)",
+                        "index": 29
+                      },
+                      "STS#0": {
+                        "text": "Team site (classic)",
+                        "index": 30
+                      },
+                      "SITEPAGEPUBLISHING#0": {
+                        "text": "Communication site",
+                        "index": 31
+                      },
+                      "TEAMCHANNEL#0": {
+                        "text": "Teams channel site",
+                        "index": 32
+                      },
+                      "TEAMCHANNEL#1": {
+                        "text": "Teams private channel site",
+                        "index": 33
+                      },
+                      "OwnersGroup": {
+                        "text": "Site owners group",
+                        "index": 34
+                      },
+                      "UserPrincipalName": {
+                        "text": "User principal name",
+                        "index": 35
+                      },
+                      "microsoftAuthenticatorAuthenticationMethod": {
+                        "text": "Microsoft Authenticator",
+                        "index": 36
+                      },
+                      "fido2AuthenticationMethod": {
+                        "text": "Security key (FIDO2)",
+                        "index": 37
+                      },
+                      "windowsHelloForBusinessAuthenticationMethod": {
+                        "text": "Windows Hello for Business",
+                        "index": 38
+                      },
+                      "emailAuthenticationMethod": {
+                        "text": "Email",
+                        "index": 39
+                      },
+                      "phoneAuthenticationMethod": {
+                        "text": "Phone (SMS or voice)",
+                        "index": 40
+                      },
+                      "passwordAuthenticationMethod": {
+                        "text": "Password",
+                        "index": 41
+                      },
+                      "softwareOathAuthenticationMethod": {
+                        "text": "Authenticator app code (OATH)",
+                        "index": 42
+                      },
+                      "temporaryAccessPassAuthenticationMethod": {
+                        "text": "Temporary access pass",
+                        "index": 43
+                      },
+                      "hardwareOathAuthenticationMethod": {
+                        "text": "Hardware token (OATH)",
+                        "index": 44
+                      },
+                      "platformCredentialAuthenticationMethod": {
+                        "text": "Platform credential",
+                        "index": 45
+                      },
+                      "Group": {
+                        "text": "Microsoft 365 group site",
+                        "index": 46
+                      },
+                      "Communication Site": {
+                        "text": "Communication site",
+                        "index": 47
+                      },
+                      "Team Site": {
+                        "text": "Team site (no group)",
+                        "index": 48
+                      },
+                      "ExternalSharing": {
+                        "text": "External sharing",
+                        "index": 49
+                      },
+                      "GroupGone": {
+                        "text": "Group deleted",
+                        "index": 50
+                      },
+                      "OwnersGone": {
+                        "text": "Owners gone",
+                        "index": 51
+                      },
+                      "Label": {
+                        "text": "Sensitivity label",
+                        "index": 52
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "External sharing"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Label"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Everyone"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Owners"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PendingAcceptance": {
+                        "text": "Invitation pending",
+                        "index": 0
+                      },
+                      "HiddenMembership": {
+                        "text": "Hidden membership",
+                        "index": 1
+                      },
+                      "AzureADMyOrg": {
+                        "text": "This organisation only",
+                        "index": 2
+                      },
+                      "AzureADMultipleOrgs": {
+                        "text": "Any organisation",
+                        "index": 3
+                      },
+                      "AzureADandPersonalMicrosoftAccount": {
+                        "text": "Any organisation and personal accounts",
+                        "index": 4
+                      },
+                      "PersonalMicrosoftAccount": {
+                        "text": "Personal accounts only",
+                        "index": 5
+                      },
+                      "ManagedIdentity": {
+                        "text": "Managed identity",
+                        "index": 6
+                      },
+                      "AllPrincipals": {
+                        "text": "All users",
+                        "index": 7
+                      },
+                      "publicClient": {
+                        "text": "Public client",
+                        "index": 8
+                      },
+                      "ProcessingComplete": {
+                        "text": "Processing complete",
+                        "index": 9
+                      },
+                      "ActiveWithError": {
+                        "text": "Active, with an error",
+                        "index": 10
+                      },
+                      "CountViolation": {
+                        "text": "Not enough licences (count violation)",
+                        "index": 11
+                      },
+                      "ProhibitedInUsageLocationViolation": {
+                        "text": "Not allowed in the usage location",
+                        "index": 12
+                      },
+                      "MutuallyExclusiveViolation": {
+                        "text": "Licences that exclude each other",
+                        "index": 13
+                      },
+                      "DependencyViolation": {
+                        "text": "A required licence is missing",
+                        "index": 14
+                      },
+                      "UniquenessViolation": {
+                        "text": "Duplicate assignment (uniqueness violation)",
+                        "index": 15
+                      },
+                      "EquipmentMailbox": {
+                        "text": "Equipment mailbox",
+                        "index": 16
+                      },
+                      "RoomMailbox": {
+                        "text": "Room mailbox",
+                        "index": 17
+                      },
+                      "SharedMailbox": {
+                        "text": "Shared mailbox",
+                        "index": 18
+                      },
+                      "UserMailbox": {
+                        "text": "User mailbox",
+                        "index": 19
+                      },
+                      "SchedulingMailbox": {
+                        "text": "Scheduling mailbox",
+                        "index": 20
+                      },
+                      "serviceInterruption": {
+                        "text": "Service interruption",
+                        "index": 21
+                      },
+                      "serviceDegradation": {
+                        "text": "Service degradation",
+                        "index": 22
+                      },
+                      "restoringService": {
+                        "text": "Restoring service",
+                        "index": 23
+                      },
+                      "extendedRecovery": {
+                        "text": "Extended recovery",
+                        "index": 24
+                      },
+                      "serviceOperational": {
+                        "text": "Operational",
+                        "index": 25
+                      },
+                      "falsePositive": {
+                        "text": "False positive",
+                        "index": 26
+                      },
+                      "postIncidentReviewPublished": {
+                        "text": "Post-incident review published",
+                        "index": 27
+                      },
+                      "GROUP#0": {
+                        "text": "Microsoft 365 group site",
+                        "index": 28
+                      },
+                      "STS#3": {
+                        "text": "Team site (no group)",
+                        "index": 29
+                      },
+                      "STS#0": {
+                        "text": "Team site (classic)",
+                        "index": 30
+                      },
+                      "SITEPAGEPUBLISHING#0": {
+                        "text": "Communication site",
+                        "index": 31
+                      },
+                      "TEAMCHANNEL#0": {
+                        "text": "Teams channel site",
+                        "index": 32
+                      },
+                      "TEAMCHANNEL#1": {
+                        "text": "Teams private channel site",
+                        "index": 33
+                      },
+                      "OwnersGroup": {
+                        "text": "Site owners group",
+                        "index": 34
+                      },
+                      "UserPrincipalName": {
+                        "text": "User principal name",
+                        "index": 35
+                      },
+                      "microsoftAuthenticatorAuthenticationMethod": {
+                        "text": "Microsoft Authenticator",
+                        "index": 36
+                      },
+                      "fido2AuthenticationMethod": {
+                        "text": "Security key (FIDO2)",
+                        "index": 37
+                      },
+                      "windowsHelloForBusinessAuthenticationMethod": {
+                        "text": "Windows Hello for Business",
+                        "index": 38
+                      },
+                      "emailAuthenticationMethod": {
+                        "text": "Email",
+                        "index": 39
+                      },
+                      "phoneAuthenticationMethod": {
+                        "text": "Phone (SMS or voice)",
+                        "index": 40
+                      },
+                      "passwordAuthenticationMethod": {
+                        "text": "Password",
+                        "index": 41
+                      },
+                      "softwareOathAuthenticationMethod": {
+                        "text": "Authenticator app code (OATH)",
+                        "index": 42
+                      },
+                      "temporaryAccessPassAuthenticationMethod": {
+                        "text": "Temporary access pass",
+                        "index": 43
+                      },
+                      "hardwareOathAuthenticationMethod": {
+                        "text": "Hardware token (OATH)",
+                        "index": 44
+                      },
+                      "platformCredentialAuthenticationMethod": {
+                        "text": "Platform credential",
+                        "index": 45
+                      },
+                      "Group": {
+                        "text": "Microsoft 365 group site",
+                        "index": 46
+                      },
+                      "Communication Site": {
+                        "text": "Communication site",
+                        "index": 47
+                      },
+                      "Team Site": {
+                        "text": "Team site (no group)",
+                        "index": 48
+                      },
+                      "ExternalSharing": {
+                        "text": "External sharing",
+                        "index": 49
+                      },
+                      "GroupGone": {
+                        "text": "Group deleted",
+                        "index": 50
+                      },
+                      "OwnersGone": {
+                        "text": "Owners gone",
+                        "index": 51
+                      },
+                      "Label": {
+                        "text": "Sensitivity label",
+                        "index": 52
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 220
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Signals"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 200
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SiteKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.inspect",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Who has access to this site (this page)",
+                    "url": "/d/mgg-site-exposure?var-site=${__data.fields.SiteKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Look-up for this site",
+                    "url": "/d/mgg-site-lookup?var-site=${__data.fields.SiteKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GiB"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 17
+    },
+    {
+      "id": 27,
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 76
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "table",
+          "timeColumns": [],
+          "rawQueryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT Title AS \"Site\", SiteKey, Kind AS \"Kind\", replace(replace(replace(replace(replace(replace(SignalList, 'ExternalSharing', 'external_sharing'), 'GroupGone', 'group_deleted'), 'OwnersGone', 'owners_gone'), 'Label', 'sensitivity_label'), ' ', ', '), '_', ' ') AS \"Signals\", SharingSetting AS \"External sharing\", COALESCE('label …' || substr(SensitivityLabel, -6), '') AS \"Label\", COALESCE(EveryoneGrant, 'not read') AS \"Everyone\",\n  CASE WHEN OwnerGone = 1 THEN 'All owners gone' WHEN NoOwner = 1 THEN 'No owner' WHEN OwnerStatus <> 'Scanned' THEN OwnerStatus ELSE 'Has owners' END AS \"Owners\",\n  CASE WHEN GroupGone = 1 THEN 'Group gone' ELSE '' END AS \"Group\", People AS \"People\", Guests AS \"Guests\", ROUND(COALESCE(BytesUsed, 0) / 1073741824.0, 1) AS \"GiB\"\nFROM Site_SearchExposure WHERE OpenAndSensitive = 1)) SELECT CASE WHEN M > 100 THEN 'Showing the first 100 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20",
+          "queryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT Title AS \"Site\", SiteKey, Kind AS \"Kind\", replace(replace(replace(replace(replace(replace(SignalList, 'ExternalSharing', 'external_sharing'), 'GroupGone', 'group_deleted'), 'OwnersGone', 'owners_gone'), 'Label', 'sensitivity_label'), ' ', ', '), '_', ' ') AS \"Signals\", SharingSetting AS \"External sharing\", COALESCE('label …' || substr(SensitivityLabel, -6), '') AS \"Label\", COALESCE(EveryoneGrant, 'not read') AS \"Everyone\",\n  CASE WHEN OwnerGone = 1 THEN 'All owners gone' WHEN NoOwner = 1 THEN 'No owner' WHEN OwnerStatus <> 'Scanned' THEN OwnerStatus ELSE 'Has owners' END AS \"Owners\",\n  CASE WHEN GroupGone = 1 THEN 'Group gone' ELSE '' END AS \"Group\", People AS \"People\", Guests AS \"Guests\", ROUND(COALESCE(BytesUsed, 0) / 1073741824.0, 1) AS \"GiB\"\nFROM Site_SearchExposure WHERE OpenAndSensitive = 1)) SELECT CASE WHEN M > 100 THEN 'Showing the first 100 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20"
+        }
+      ],
+      "transparent": true
+    },
+    {
+      "type": "row",
+      "title": "Who has access to a site",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 78
+      },
+      "panels": [],
+      "id": 18
+    },
+    {
+      "type": "table",
+      "title": "Matching sites",
+      "description": "Sites whose title or address contains the text in Site (at least 2 letters), up to 30, the ones open to everyone first. Click the name to choose the site for the table on the right. Only sites that are not personal are listed.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 0,
+        "y": 79
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Title AS \"Site\", SiteKey, Kind AS \"Kind\", SearchRestriction AS \"Search\", COALESCE(EveryoneGrant, 'not read') AS \"Everyone\"\nFROM Site_SearchExposure WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(Title) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR SiteKey LIKE '%' || lower(trim(${site:sqlstring})) || '%')\nORDER BY COALESCE(HasEveryoneGrant, 0) DESC, Title LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site, or click a site in the tables above', NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT Title AS \"Site\", SiteKey, Kind AS \"Kind\", SearchRestriction AS \"Search\", COALESCE(EveryoneGrant, 'not read') AS \"Everyone\"\nFROM Site_SearchExposure WHERE length(trim(${site:sqlstring})) >= 2 AND (lower(Title) LIKE '%' || lower(trim(${site:sqlstring})) || '%' OR SiteKey LIKE '%' || lower(trim(${site:sqlstring})) || '%')\nORDER BY COALESCE(HasEveryoneGrant, 0) DESC, Title LIMIT 30\n) SELECT * FROM r UNION ALL SELECT 'Type at least two letters of a name or address in Site, or click a site in the tables above', NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Search"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Everyone"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 200
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SiteKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Who has access to this site (this page)",
+                    "url": "/d/mgg-site-exposure?var-site=${__data.fields.SiteKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 19
+    },
+    {
+      "type": "table",
+      "title": "Who has access to the chosen site",
+      "description": "Every principal that holds a role on the root web of the site in Site (the full address, or click a name), one row each, the highest role first: users, guests (#ext#), security groups, Microsoft 365 groups, Everyone and Everyone except external users, other claims. 'How': direct, through a SharePoint site group, or through a Microsoft 365 group claim. The members of Entra groups are NOT expanded here; unique permissions on folders and files and sharing links are not read at all. Limited Access is left out. Up to 500 rows.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 15,
+        "x": 9,
+        "y": 79
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT MIN(b.Title) AS \"Name\", MIN(b.LoginName) AS \"Login name\", b.PrincipalKind AS \"Kind\", substr(MAX(printf('%d|%s', b.Rank, b.RoleName)), 3) AS \"Highest role\",\n  CASE WHEN b.PrincipalKind = 'Microsoft 365 group' THEN 'Via Microsoft 365 group claim' WHEN SUM(b.Via = 'Direct') > 0 AND SUM(b.Via = 'Site group') > 0 THEN 'Direct and via site group'\n       WHEN SUM(b.Via = 'Direct') > 0 THEN 'Direct' ELSE 'Via site group' END AS \"How\",\n  COALESCE(group_concat(DISTINCT b.ViaGroup), '') AS \"Site group\", MAX(b.Rank) AS \"Rank\"\nFROM Site_AccessBase b\nWHERE length(trim(${site:sqlstring})) >= 2 AND b.SiteUrl = rtrim(trim(${site:sqlstring}), '/') COLLATE NOCASE\nGROUP BY lower(b.LoginName), b.PrincipalKind\nORDER BY MAX(b.Rank) DESC, b.PrincipalKind, MIN(b.Title) LIMIT 500\n)\nSELECT \"Name\", \"Login name\", \"Kind\", \"Highest role\", \"How\", \"Site group\" FROM r\nUNION ALL\nSELECT 'Type the full address of a site in Site, or click a site above (the spo-site-access feed must have read it; a site with no row has no role on the root web)', NULL, NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT MIN(b.Title) AS \"Name\", MIN(b.LoginName) AS \"Login name\", b.PrincipalKind AS \"Kind\", substr(MAX(printf('%d|%s', b.Rank, b.RoleName)), 3) AS \"Highest role\",\n  CASE WHEN b.PrincipalKind = 'Microsoft 365 group' THEN 'Via Microsoft 365 group claim' WHEN SUM(b.Via = 'Direct') > 0 AND SUM(b.Via = 'Site group') > 0 THEN 'Direct and via site group'\n       WHEN SUM(b.Via = 'Direct') > 0 THEN 'Direct' ELSE 'Via site group' END AS \"How\",\n  COALESCE(group_concat(DISTINCT b.ViaGroup), '') AS \"Site group\", MAX(b.Rank) AS \"Rank\"\nFROM Site_AccessBase b\nWHERE length(trim(${site:sqlstring})) >= 2 AND b.SiteUrl = rtrim(trim(${site:sqlstring}), '/') COLLATE NOCASE\nGROUP BY lower(b.LoginName), b.PrincipalKind\nORDER BY MAX(b.Rank) DESC, b.PrincipalKind, MIN(b.Title) LIMIT 500\n)\nSELECT \"Name\", \"Login name\", \"Kind\", \"Highest role\", \"How\", \"Site group\" FROM r\nUNION ALL\nSELECT 'Type the full address of a site in Site, or click a site above (the spo-site-access feed must have read it; a site with no row has no role on the root web)', NULL, NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Name"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Login name"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Highest role"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "How"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site group"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Name"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 200
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Login name"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 260
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 20
+    },
+    {
+      "type": "row",
+      "title": "From a person or group to the sites it can reach",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 87
+      },
+      "panels": [],
+      "id": 21
+    },
+    {
+      "type": "table",
+      "title": "Sites a person or group can reach",
+      "description": "Sites where the text in Person or group (at least 3 letters of a name, login name or e-mail address) is named on the root web, directly or as a member of a SharePoint site group, plus sites that give a role to a Microsoft 365 group the person belongs to (needs the groups and users feeds; nested groups and the groups' owners claims are not followed, Entra security groups are not expanded). Everyone claims reach every person in the organisation and are not listed here (see the sites table). Up to 100 sites, highest role first.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 88
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH pg AS MATERIALIZED (\nSELECT ClaimLogin, MIN(GroupName) AS GroupName FROM Site_PersonGroup\nWHERE length(trim(${who:sqlstring})) >= 3 AND (lower(Upn) LIKE '%' || lower(trim(${who:sqlstring})) || '%' OR lower(UserName) LIKE '%' || lower(trim(${who:sqlstring})) || '%') GROUP BY ClaimLogin LIMIT 2000\n),\nd AS MATERIALIZED (\nSELECT b.SiteUrl AS SiteUrl, b.RoleName AS Role, b.Rank AS Rank, b.Via AS Via, b.ViaGroup AS ViaGroup, CASE k.n WHEN 0 THEN b.PrincipalKind || ' ' || COALESCE(b.Title, b.LoginName) ELSE 'Member of Microsoft 365 group ' || COALESCE((SELECT GroupName FROM pg WHERE pg.ClaimLogin = lower(b.LoginName)), b.Title) END AS Reach\nFROM (SELECT 0 AS n UNION ALL SELECT 1) k CROSS JOIN Site_AccessBase b\nWHERE (k.n = 0 AND length(trim(${who:sqlstring})) >= 3 AND b.PrincipalKind NOT IN ('Everyone', 'Everyone except external users')\n  AND (lower(b.LoginName) LIKE '%' || lower(trim(${who:sqlstring})) || '%' OR lower(b.Title) LIKE '%' || lower(trim(${who:sqlstring})) || '%' OR lower(b.Email) LIKE '%' || lower(trim(${who:sqlstring})) || '%'))\n  OR (k.n = 1 AND b.LoginName COLLATE NOCASE IN (SELECT ClaimLogin FROM pg))\n),\nr AS MATERIALIZED (\nSELECT COALESCE(i.Title, d.SiteUrl) AS \"Site\", lower(rtrim(trim(d.SiteUrl), '/')) AS SiteKey, substr(MAX(printf('%d|%s', d.Rank, d.Role)), 3) AS \"Highest role\",\n  group_concat(DISTINCT d.Reach) AS \"Reached as\", COALESCE(group_concat(DISTINCT d.ViaGroup), '') AS \"Site group\", MAX(d.Rank) AS \"Rank\"\nFROM d LEFT JOIN Site_Inventory i ON i.SiteKey = lower(rtrim(trim(d.SiteUrl), '/'))\nGROUP BY d.SiteUrl ORDER BY MAX(d.Rank) DESC, 1 LIMIT 100\n)\nSELECT \"Site\", SiteKey, \"Highest role\", \"Reached as\", \"Site group\" FROM r\nUNION ALL\nSELECT 'Type at least three letters of a name, login name or e-mail address in Person or group. Nothing found: the person is not named on any site, or the spo-site-access feed has not run.', NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH pg AS MATERIALIZED (\nSELECT ClaimLogin, MIN(GroupName) AS GroupName FROM Site_PersonGroup\nWHERE length(trim(${who:sqlstring})) >= 3 AND (lower(Upn) LIKE '%' || lower(trim(${who:sqlstring})) || '%' OR lower(UserName) LIKE '%' || lower(trim(${who:sqlstring})) || '%') GROUP BY ClaimLogin LIMIT 2000\n),\nd AS MATERIALIZED (\nSELECT b.SiteUrl AS SiteUrl, b.RoleName AS Role, b.Rank AS Rank, b.Via AS Via, b.ViaGroup AS ViaGroup, CASE k.n WHEN 0 THEN b.PrincipalKind || ' ' || COALESCE(b.Title, b.LoginName) ELSE 'Member of Microsoft 365 group ' || COALESCE((SELECT GroupName FROM pg WHERE pg.ClaimLogin = lower(b.LoginName)), b.Title) END AS Reach\nFROM (SELECT 0 AS n UNION ALL SELECT 1) k CROSS JOIN Site_AccessBase b\nWHERE (k.n = 0 AND length(trim(${who:sqlstring})) >= 3 AND b.PrincipalKind NOT IN ('Everyone', 'Everyone except external users')\n  AND (lower(b.LoginName) LIKE '%' || lower(trim(${who:sqlstring})) || '%' OR lower(b.Title) LIKE '%' || lower(trim(${who:sqlstring})) || '%' OR lower(b.Email) LIKE '%' || lower(trim(${who:sqlstring})) || '%'))\n  OR (k.n = 1 AND b.LoginName COLLATE NOCASE IN (SELECT ClaimLogin FROM pg))\n),\nr AS MATERIALIZED (\nSELECT COALESCE(i.Title, d.SiteUrl) AS \"Site\", lower(rtrim(trim(d.SiteUrl), '/')) AS SiteKey, substr(MAX(printf('%d|%s', d.Rank, d.Role)), 3) AS \"Highest role\",\n  group_concat(DISTINCT d.Reach) AS \"Reached as\", COALESCE(group_concat(DISTINCT d.ViaGroup), '') AS \"Site group\", MAX(d.Rank) AS \"Rank\"\nFROM d LEFT JOIN Site_Inventory i ON i.SiteKey = lower(rtrim(trim(d.SiteUrl), '/'))\nGROUP BY d.SiteUrl ORDER BY MAX(d.Rank) DESC, 1 LIMIT 100\n)\nSELECT \"Site\", SiteKey, \"Highest role\", \"Reached as\", \"Site group\" FROM r\nUNION ALL\nSELECT 'Type at least three letters of a name, login name or e-mail address in Person or group. Nothing found: the person is not named on any site, or the spo-site-access feed has not run.', NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Highest role"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reached as"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site group"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 220
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reached as"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 320
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SiteKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Who has access to this site (this page)",
+                    "url": "/d/mgg-site-exposure?var-site=${__data.fields.SiteKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Look-up for this site",
+                    "url": "/d/mgg-site-lookup?var-site=${__data.fields.SiteKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 22
+    },
+    {
+      "type": "barchart",
+      "title": "Scan health of the two feeds: sites visited, waiting, failed (the rest of the non-personal sites is \"Not in the scan\")",
+      "description": "For spo-site-admin and spo-site-access: how many sites each has visited, how many wait and how many failed (the engine's visit ledger). All 0 when a feed has never run.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 97
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT Label AS \"Feed\", Visited AS \"Visited\", NotYetVisited AS \"Not yet visited\", Failed AS \"Failed\", MAX(0, (SELECT COUNT(*) FROM Site_Inventory WHERE Kind <> 'Personal') - SitesInScope) AS \"Not in the scan\" FROM Site_ExposureScanHealth ORDER BY Sort",
+          "queryText": "SELECT Label AS \"Feed\", Visited AS \"Visited\", NotYetVisited AS \"Not yet visited\", Failed AS \"Failed\", MAX(0, (SELECT COUNT(*) FROM Site_Inventory WHERE Kind <> 'Personal') - SitesInScope) AS \"Not in the scan\" FROM Site_ExposureScanHealth ORDER BY Sort",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Visited"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0aac23"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Not yet visited"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a3a3a3"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#dc3c3d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Not in the scan"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a3a3a3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Feed",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 23
+    },
+    {
+      "id": 25,
+      "type": "row",
+      "title": "About",
+      "description": "mgg-footer-row",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 103
+      },
+      "panels": []
+    },
+    {
+      "id": 24,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 104
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

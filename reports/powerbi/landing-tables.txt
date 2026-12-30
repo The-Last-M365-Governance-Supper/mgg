@@ -1,0 +1,15 @@
+# Landing tables (and the columns of their _Current views) that views.sql reads. Each is made empty when no feed has landed it yet,
+# so every view is readable on a store where some or all feeds have not run (an optional feed, a table that is legitimately empty).
+# The first real load of the feed replaces the empty table; a table that exists is never changed. Keep this file in step with views.sql:
+# tests\Test-PowerBiReport.ps1 installs on an empty store and reads every view, so a column missing here is found there.
+# Format: <Table>: <Column>, <Column>, ... (docs\reports.md)
+# Feeds: powerbi-published-to-web, powerbi-shared-to-org (the two lists of widely shared items, never mixed), powerbi-scan (workspaces, reports, datasets, workspace users),
+# powerbi-capacities, and graph-users (the state of the person who owns a link or a workspace). The Load table is the engine's and always exists.
+PowerBi_PublishedToWeb: ArtifactId, ArtifactName, ArtifactType, AccessRight, ShareType, Exposure, SharerIdentifier, SharerGraphId, SharerDisplayName, SharerMail, SharerPrincipalType, SharerUserType
+PowerBi_SharedToOrg: ArtifactId, ArtifactName, ArtifactType, AccessRight, ShareType, Exposure, SharerIdentifier, SharerGraphId, SharerDisplayName, SharerMail, SharerPrincipalType, SharerUserType
+PowerBi_ScanWorkspace: WorkspaceId, Name, Type, Kind, State, CapacityId, IsOnDedicatedCapacity, IsReadOnly, DataRetrievalState, ReportCount, DatasetCount, UserCount
+PowerBi_ScanReport: ReportId, Name, ReportType, Format, DatasetId, DatasetWorkspaceId, WorkspaceId, SensitivityLabelId, OriginalReportId, AppId, CreatedDateTime
+PowerBi_ScanDataset: DatasetId, Name, WorkspaceId, TargetStorageMode, ContentProviderType, ConfiguredBy, SensitivityLabelId
+PowerBi_ScanWorkspaceUser: WorkspaceId, Identifier, GraphId, DisplayName, Mail, PrincipalType, UserType, AccessRight
+PowerBi_Capacity: CapacityId, DisplayName, Sku, Region, State
+Entra_User: Id, UserPrincipalName, Mail, DisplayName, UserType, AccountEnabled

@@ -1,0 +1,375 @@
+{
+  "enabled": true,
+  "description": "To the owners of applications with a combined finding (high privilege and a weakness: sole owner, unused with live credentials, a secret on a high tier). High privilege with no owner has nobody to write to: it goes to the governance team.",
+  "resultSets": {
+    "apps": {
+      "view": "Notify_AppHighRisk",
+      "orderBy": [
+        "Priority",
+        "App"
+      ],
+      "maxRows": 20000
+    }
+  },
+  "asOfField": "AsOf",
+  "bodyTemplate": "templates\\owner-list.html",
+  "theme": "light",
+  "attachIfOver": 20,
+  "tokens": {
+    "INTRO": "These applications hold broad access and have a weakness on top. Each line says what the application allows and what to do.",
+    "FOOTER": "Sent by Moises Governance Grid. Write to the governance team if an item is listed by mistake."
+  },
+  "sections": [
+    {
+      "id": "mine",
+      "resultSet": "apps",
+      "where": {
+        "Resolved": "Yes"
+      },
+      "heading": "Your applications",
+      "countLabel": "{{COUNT}} items",
+      "emptyText": "None of your applications has a combined finding.",
+      "maxRows": 20,
+      "rowClass": {
+        "field": "Priority",
+        "map": {
+          "1": "row-critical",
+          "2": "row-warning",
+          "3": "row-ok"
+        }
+      },
+      "columns": [
+        {
+          "field": "Tier",
+          "label": "Tier",
+          "maxLength": 20
+        },
+        {
+          "field": "App",
+          "label": "Application",
+          "maxLength": 50
+        },
+        {
+          "field": "Detail",
+          "label": "What it allows and what is wrong",
+          "maxLength": 120
+        },
+        {
+          "field": "OpenDays",
+          "label": "Open (days)",
+          "format": "number"
+        },
+        {
+          "field": "Notice",
+          "label": "Notice no.",
+          "format": "number"
+        },
+        {
+          "field": "WhatToDo",
+          "label": "What to do",
+          "maxLength": 90
+        }
+      ],
+      "attachmentColumns": [
+        "Priority",
+        "Rule",
+        "Tier",
+        "App",
+        "Detail",
+        "OpenDays",
+        "Notice",
+        "WhatToDo"
+      ]
+    },
+    {
+      "id": "noowner",
+      "resultSet": "apps",
+      "where": {
+        "Resolved": "No"
+      },
+      "heading": "High-risk applications with no owner to write to",
+      "countLabel": "{{COUNT}} items",
+      "emptyText": "Every such application has an owner.",
+      "maxRows": 20,
+      "rowClass": {
+        "field": "Priority",
+        "map": {
+          "1": "row-critical",
+          "2": "row-warning",
+          "3": "row-ok"
+        }
+      },
+      "columns": [
+        {
+          "field": "Tier",
+          "label": "Tier",
+          "maxLength": 20
+        },
+        {
+          "field": "App",
+          "label": "Application",
+          "maxLength": 50
+        },
+        {
+          "field": "Detail",
+          "label": "What it allows and what is wrong",
+          "maxLength": 120
+        },
+        {
+          "field": "WhatToDo",
+          "label": "What to do",
+          "maxLength": 80
+        }
+      ],
+      "attachmentColumns": [
+        "Priority",
+        "Rule",
+        "Tier",
+        "App",
+        "Detail",
+        "WhatToDo"
+      ]
+    },
+    {
+      "id": "byrule",
+      "resultSet": "byrule",
+      "heading": "Your items by kind",
+      "countLabel": "{{COUNT}} kinds",
+      "emptyText": "Nothing.",
+      "maxRows": 20,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "RuleTitle",
+          "label": "Rule"
+        },
+        {
+          "field": "Findings",
+          "label": "Items",
+          "format": "number"
+        }
+      ]
+    },
+    {
+      "id": "escalated",
+      "resultSet": "escalated",
+      "heading": "Open longer than 21 days",
+      "countLabel": "{{COUNT}} findings",
+      "emptyText": "Nothing has been open that long.",
+      "maxRows": 15,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "ObjectName",
+          "label": "What",
+          "maxLength": 50
+        },
+        {
+          "field": "OpenDays",
+          "label": "Open (days)",
+          "format": "number"
+        },
+        {
+          "field": "Notices",
+          "label": "Notices sent below",
+          "format": "number"
+        },
+        {
+          "field": "LowerAudience",
+          "label": "Told first"
+        },
+        {
+          "field": "WhatToDo",
+          "label": "What to do",
+          "maxLength": 80
+        }
+      ]
+    },
+    {
+      "id": "held",
+      "resultSet": "held",
+      "heading": "Findings held back",
+      "countLabel": "{{COUNT}} packs",
+      "emptyText": "Nothing is held.",
+      "maxRows": 10,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "Findings",
+          "label": "Findings held",
+          "format": "number"
+        },
+        {
+          "field": "Why",
+          "label": "Why",
+          "maxLength": 120
+        }
+      ]
+    },
+    {
+      "id": "observed",
+      "resultSet": "observed",
+      "heading": "Observed only (not sent to anyone)",
+      "countLabel": "{{COUNT}} rules",
+      "emptyText": "No rule is only observed.",
+      "maxRows": 10,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "RuleTitle",
+          "label": "Rule"
+        },
+        {
+          "field": "Findings",
+          "label": "Findings",
+          "format": "number"
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "resultSet": "unknown",
+      "heading": "Could not be judged",
+      "countLabel": "{{COUNT}} findings",
+      "emptyText": "Every finding could be judged.",
+      "maxRows": 10,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "RuleTitle",
+          "label": "Rule"
+        },
+        {
+          "field": "ObjectName",
+          "label": "What",
+          "maxLength": 50
+        },
+        {
+          "field": "Why",
+          "label": "Why",
+          "maxLength": 60
+        }
+      ]
+    },
+    {
+      "id": "exceptions",
+      "resultSet": "exceptions",
+      "heading": "Accepted exceptions that end soon or have ended",
+      "countLabel": "{{COUNT}} exceptions",
+      "emptyText": "No exception is ending.",
+      "maxRows": 10,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "ObjectName",
+          "label": "What",
+          "maxLength": 50
+        },
+        {
+          "field": "ExceptionReason",
+          "label": "Reason",
+          "maxLength": 60
+        },
+        {
+          "field": "ExceptionApprovedBy",
+          "label": "Approved by"
+        },
+        {
+          "field": "ExceptionEndsOn",
+          "label": "Ends",
+          "format": "date"
+        },
+        {
+          "field": "Status",
+          "label": "Status"
+        }
+      ]
+    },
+    {
+      "id": "closed",
+      "resultSet": "closed",
+      "heading": "Closed since the last run",
+      "countLabel": "{{COUNT}} rules",
+      "emptyText": "Nothing was closed.",
+      "maxRows": 10,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "RuleTitle",
+          "label": "Rule"
+        },
+        {
+          "field": "Closed",
+          "label": "Closed",
+          "format": "number"
+        }
+      ]
+    }
+  ],
+  "tiers": {
+    "all": {
+      "toScope": "Governance team",
+      "subject": "High-risk applications with no owner: {{SEC_NOOWNER_COUNT}} ({{DATE}})",
+      "sections": [
+        "noowner",
+        "escalated",
+        "held",
+        "observed",
+        "unknown",
+        "exceptions",
+        "closed"
+      ]
+    },
+    "owner": {
+      "groupBy": "OwnerMail",
+      "toFields": [
+        "OwnerMail"
+      ],
+      "nameField": "OwnerName",
+      "subject": "Your applications: {{SEC_MINE_COUNT}} high-risk item(s) ({{DATE}})",
+      "sections": [
+        "mine",
+        "byrule"
+      ]
+    }
+  },
+  "ledger": {
+    "resultSet": "apps",
+    "pack": "Pack",
+    "rule": "Rule",
+    "key": "ObjectKey",
+    "remindEveryDays": 7,
+    "escalateAfterDays": 21,
+    "whenStale": "hold",
+    "digestOver": 25,
+    "exceptionWarnDays": 14
+  }
+}

@@ -1,0 +1,5154 @@
+{
+  "id": null,
+  "uid": "mggp_rooms_licences",
+  "title": "Rooms: Licences",
+  "description": "What licences the rooms hold, and what they cost",
+  "tags": [
+    "mgg",
+    "mgg-generated"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "2000-01-01T00:00:00.000Z",
+    "to": "2100-01-01T00:00:00.000Z"
+  },
+  "timepicker": {
+    "hidden": true
+  },
+  "timezone": "utc",
+  "links": [],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "selected": true,
+          "text": "MGG",
+          "value": "mgg"
+        }
+      },
+      {
+        "type": "query",
+        "name": "site",
+        "label": "Site",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"Site\" AS __value, COALESCE(\"Site\", \"Site\") AS __text FROM \"Room_Inventory\" WHERE \"Site\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"Site\" AS __value, COALESCE(\"Site\", \"Site\") AS __text FROM \"Room_Inventory\" WHERE \"Site\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "country",
+        "label": "Country",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"Country\" AS __value, COALESCE(\"Country\", \"Country\") AS __text FROM \"Room_Inventory\" WHERE \"Country\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"Country\" AS __value, COALESCE(\"Country\", \"Country\") AS __text FROM \"Room_Inventory\" WHERE \"Country\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "room",
+        "label": "Room",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"RoomKey\" AS __value, COALESCE(\"DisplayName\", \"RoomKey\") AS __text FROM \"Room_Inventory\" WHERE \"RoomKey\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"RoomKey\" AS __value, COALESCE(\"DisplayName\", \"RoomKey\") AS __text FROM \"Room_Inventory\" WHERE \"RoomKey\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasisstate1",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT CASE \"State\" WHEN 'good' THEN '🟢 ' WHEN 'warn' THEN '🟡 ' WHEN 'crit' THEN '🔴 ' WHEN 'neutral' THEN '🔵 ' END FROM \"Room_Status\" WHERE \"Topic\" = 'licences'), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT CASE \"State\" WHEN 'good' THEN '🟢 ' WHEN 'warn' THEN '🟡 ' WHEN 'crit' THEN '🔴 ' WHEN 'neutral' THEN '🔵 ' END FROM \"Room_Status\" WHERE \"Topic\" = 'licences'), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "table",
+      "title": "",
+      "description": "[rail] the pages of the pack; the colour and the sentence come from the status view",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 32,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH p(Ord, Name, Topic, Uid, Hint) AS (VALUES (1, 'Overview', 'overview', 'mggp_rooms_overview', NULL), (2, 'Action list', 'actions', 'mggp_rooms_actions', NULL), (3, 'Location', 'location', 'mggp_rooms_location', NULL), (4, 'Booking', 'booking', 'mggp_rooms_booking', NULL), (5, 'Approvers', 'approvers', 'mggp_rooms_approvers', NULL), (6, 'Access', 'access', 'mggp_rooms_access', NULL), (7, 'Licences', 'licences', 'mggp_rooms_licences', NULL), (8, 'Use', 'use', 'mggp_rooms_use', NULL), (9, 'Demand', NULL, 'mggp_rooms_demand', 'Reads the free/busy window by site; no status topic of its own'), (10, 'Duplicates', 'duplicates', 'mggp_rooms_duplicates', NULL), (11, 'Changes', 'changes', 'mggp_rooms_changes', NULL), (12, 'Room lists', NULL, 'mggp_rooms_room-lists', 'Reads the room lists of the Places directory; no status topic of its own'), (13, 'Indicators', NULL, 'mggp_rooms_indicators', 'Reads the rules and settings; no status topic of its own'), (14, 'About', 'data-age', 'mggp_rooms_data-age', NULL), (15, 'Export', NULL, 'mggp_rooms_export', 'Lists to take away; no status topic of its own')), m(Uid, k) AS (VALUES ('mggp_rooms_use', 'Room_UtilHistory.LoadedUtc'), ('mggp_rooms_changes', 'Room_CounterHistory.LoadedUtc')), r(k, a, b) AS (SELECT 'Room_UtilHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Room_UtilHistory\" UNION ALL SELECT 'Room_CounterHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Room_CounterHistory\"), t(Uid, a, b) AS (SELECT m.Uid, MIN(r.a), MAX(r.b) FROM m JOIN r ON r.k = m.k GROUP BY m.Uid), d(Uid, a, b) AS (SELECT p.Uid, COALESCE(t.a, MIN(t.a) OVER ()), COALESCE(t.b, MAX(t.b) OVER ()) FROM p LEFT JOIN t ON t.Uid = p.Uid) SELECT COALESCE(CASE s.State WHEN 'good' THEN '🟢' WHEN 'warn' THEN '🟡' WHEN 'crit' THEN '🔴' WHEN 'neutral' THEN '🔵' END, ' ') AS \"Dot\", p.Name AS \"Page\", CASE WHEN length(COALESCE(s.Sentence, p.Hint)) > 70 THEN substr(COALESCE(s.Sentence, p.Hint), 1, 69) || '…' ELSE COALESCE(s.Sentence, p.Hint) END AS \"Sentence\", COALESCE(s.Sentence, p.Hint) AS \"Full\", p.Uid AS \"Uid\", CAST(strftime('%s', d.a) AS INTEGER) * 1000 AS \"FromMs\", CAST(strftime('%s', d.b) AS INTEGER) * 1000 AS \"ToMs\", CAST(CASE WHEN d.a IS NULL OR d.b IS NULL THEN '' ELSE '&from=' || (CAST(strftime('%s', d.a) AS INTEGER) * 1000) || '&to=' || (CAST(strftime('%s', d.b) AS INTEGER) * 1000) END AS TEXT) AS \"Range\" FROM p LEFT JOIN \"Room_Status\" s ON s.Topic = p.Topic LEFT JOIN d ON d.Uid = p.Uid ORDER BY p.Ord",
+          "queryText": "WITH p(Ord, Name, Topic, Uid, Hint) AS (VALUES (1, 'Overview', 'overview', 'mggp_rooms_overview', NULL), (2, 'Action list', 'actions', 'mggp_rooms_actions', NULL), (3, 'Location', 'location', 'mggp_rooms_location', NULL), (4, 'Booking', 'booking', 'mggp_rooms_booking', NULL), (5, 'Approvers', 'approvers', 'mggp_rooms_approvers', NULL), (6, 'Access', 'access', 'mggp_rooms_access', NULL), (7, 'Licences', 'licences', 'mggp_rooms_licences', NULL), (8, 'Use', 'use', 'mggp_rooms_use', NULL), (9, 'Demand', NULL, 'mggp_rooms_demand', 'Reads the free/busy window by site; no status topic of its own'), (10, 'Duplicates', 'duplicates', 'mggp_rooms_duplicates', NULL), (11, 'Changes', 'changes', 'mggp_rooms_changes', NULL), (12, 'Room lists', NULL, 'mggp_rooms_room-lists', 'Reads the room lists of the Places directory; no status topic of its own'), (13, 'Indicators', NULL, 'mggp_rooms_indicators', 'Reads the rules and settings; no status topic of its own'), (14, 'About', 'data-age', 'mggp_rooms_data-age', NULL), (15, 'Export', NULL, 'mggp_rooms_export', 'Lists to take away; no status topic of its own')), m(Uid, k) AS (VALUES ('mggp_rooms_use', 'Room_UtilHistory.LoadedUtc'), ('mggp_rooms_changes', 'Room_CounterHistory.LoadedUtc')), r(k, a, b) AS (SELECT 'Room_UtilHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Room_UtilHistory\" UNION ALL SELECT 'Room_CounterHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Room_CounterHistory\"), t(Uid, a, b) AS (SELECT m.Uid, MIN(r.a), MAX(r.b) FROM m JOIN r ON r.k = m.k GROUP BY m.Uid), d(Uid, a, b) AS (SELECT p.Uid, COALESCE(t.a, MIN(t.a) OVER ()), COALESCE(t.b, MAX(t.b) OVER ()) FROM p LEFT JOIN t ON t.Uid = p.Uid) SELECT COALESCE(CASE s.State WHEN 'good' THEN '🟢' WHEN 'warn' THEN '🟡' WHEN 'crit' THEN '🔴' WHEN 'neutral' THEN '🔵' END, ' ') AS \"Dot\", p.Name AS \"Page\", CASE WHEN length(COALESCE(s.Sentence, p.Hint)) > 70 THEN substr(COALESCE(s.Sentence, p.Hint), 1, 69) || '…' ELSE COALESCE(s.Sentence, p.Hint) END AS \"Sentence\", COALESCE(s.Sentence, p.Hint) AS \"Full\", p.Uid AS \"Uid\", CAST(strftime('%s', d.a) AS INTEGER) * 1000 AS \"FromMs\", CAST(strftime('%s', d.b) AS INTEGER) * 1000 AS \"ToMs\", CAST(CASE WHEN d.a IS NULL OR d.b IS NULL THEN '' ELSE '&from=' || (CAST(strftime('%s', d.a) AS INTEGER) * 1000) || '&to=' || (CAST(strftime('%s', d.b) AS INTEGER) * 1000) END AS TEXT) AS \"Range\" FROM p LEFT JOIN \"Room_Status\" s ON s.Topic = p.Topic LEFT JOIN d ON d.Uid = p.Uid ORDER BY p.Ord",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dot"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": " "
+              },
+              {
+                "id": "custom.width",
+                "value": 50
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Page"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open the page",
+                    "url": "/d/${__data.fields.Uid}?orgId=1${__data.fields.Range:raw}&var-ds=${ds}&${site:queryparam}&${country:queryparam}&${room:queryparam}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sentence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "noValue",
+                "value": " "
+              },
+              {
+                "id": "custom.inspect",
+                "value": true
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true,
+                  "tooltip": {
+                    "field": "Full"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Full"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uid"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FromMs"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ToMs"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Range"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "noValue",
+                "value": ""
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "lg",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 1
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[head]",
+      "transparent": true,
+      "gridPos": {
+        "h": 3,
+        "w": 18,
+        "x": 6,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Rooms** &nbsp; Licences\n\nWhat licences the rooms hold, and what they cost"
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "[head] The oldest last-complete END time among the feeds this page reads that have loaded (the list is derived from the views its queries read, never typed in the definition), the newest, the feed that sets the oldest, and on a line of its own the feeds that never loaded. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 6,
+        "y": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('exo-calendar-processing'),('exo-mailbox-folder-permissions'),('exo-mailbox-permissions'),('exo-mailboxes'),('exo-recipient-permissions'),('graph-licenses'),('graph-places'),('graph-room-schedule'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN \"Feed_DataFreshness\" ff ON ff.Feed = x.Feed), g AS (SELECT Feed, E, CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END AS nl, SUM(CASE WHEN typeof(L) = 'null' THEN length(Feed) + 2 ELSE 0 END) OVER (ORDER BY Feed) AS cum, SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) OVER (ORDER BY Feed) AS rn FROM f) SELECT CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MIN(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MAX(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE substr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), instr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), '|') + 1) END AS \"Oldest source\", CASE WHEN SUM(nl) = 0 THEN 'none' ELSE group_concat(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN Feed END, ', ') || CASE WHEN SUM(nl) > SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN 1 ELSE 0 END) THEN ' and ' || (SUM(nl) - SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN 1 ELSE 0 END)) || ' more' ELSE '' END END AS \"Not loaded yet\" FROM g",
+          "queryText": "WITH x(Feed) AS (VALUES ('exo-calendar-processing'),('exo-mailbox-folder-permissions'),('exo-mailbox-permissions'),('exo-mailboxes'),('exo-recipient-permissions'),('graph-licenses'),('graph-places'),('graph-room-schedule'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN \"Feed_DataFreshness\" ff ON ff.Feed = x.Feed), g AS (SELECT Feed, E, CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END AS nl, SUM(CASE WHEN typeof(L) = 'null' THEN length(Feed) + 2 ELSE 0 END) OVER (ORDER BY Feed) AS cum, SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) OVER (ORDER BY Feed) AS rn FROM f) SELECT CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MIN(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MAX(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE substr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), instr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), '|') + 1) END AS \"Oldest source\", CASE WHEN SUM(nl) = 0 THEN 'none' ELSE group_concat(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN Feed END, ', ') || CASE WHEN SUM(nl) > SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN 1 ELSE 0 END) THEN ' and ' || (SUM(nl) - SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN 1 ELSE 0 END)) || ' more' ELSE '' END END AS \"Not loaded yet\" FROM g",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14,
+          "titleSize": 12
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Money",
+      "description": "[head] the money note of the pack status view",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"MoneyNote\" AS \"Money\" FROM \"Room_PackStatus\"",
+          "queryText": "SELECT \"MoneyNote\" AS \"Money\" FROM \"Room_PackStatus\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "table",
+      "title": "",
+      "description": "[RLI.0] Source: Room_Status",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"State\", \"Sentence\" FROM \"Room_Status\" WHERE \"Topic\" = 'licences'",
+          "queryText": "SELECT \"State\", \"Sentence\" FROM \"Room_Status\" WHERE \"Topic\" = 'licences'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": " "
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "good": {
+                        "text": "●",
+                        "color": "#0aac23",
+                        "index": 0
+                      },
+                      "warn": {
+                        "text": "●",
+                        "color": "#fbb315",
+                        "index": 1
+                      },
+                      "crit": {
+                        "text": "●",
+                        "color": "#dc3c3d",
+                        "index": 2
+                      },
+                      "neutral": {
+                        "text": "●",
+                        "color": "#2370cd",
+                        "index": 3
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "-",
+                        "color": "#a3a3a3",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 50
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sentence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "md",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 5
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[RLI.n]",
+      "transparent": true,
+      "gridPos": {
+        "h": 4,
+        "w": 18,
+        "x": 6,
+        "y": 9
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "The licences held by the accounts of the rooms and the equipment. A room needs no user licence for booking; a room device needs a room licence. The outcome of each seat is the engine rule, not a judgement of the page; a disabled account on a room is normal. Money is the price table of the licences report, in its currency, and is shown only while a usable price exists. Signals, not proof."
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.1] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 6,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'One row per licence held by a room or equipment account' AS \"Note\"",
+          "queryText": "SELECT 'One row per licence held by a room or equipment account' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Seats on room accounts",
+      "description": "[RLI.1] Source: Room_LicenceSeat",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 6,
+        "y": 14
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(*) END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(*) END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.2] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 15,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Distinct mailboxes with an oversized seat' AS \"Note\"",
+          "queryText": "SELECT 'Distinct mailboxes with an oversized seat' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasisstate1}Rooms holding a user licence",
+      "description": "[RLI.2] Source: Room_LicenceSeat, Room_Status; the circle before the title is the state of topic 'licences' in the status view",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 15,
+        "y": 14
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH st AS (SELECT Sentence FROM \"Room_Status\" WHERE \"Topic\" = 'licences') SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COALESCE(COUNT(DISTINCT CASE WHEN \"Outcome\" = 'Oversized' THEN \"RoomKey\" END), (SELECT Sentence FROM st)) END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "WITH st AS (SELECT Sentence FROM \"Room_Status\" WHERE \"Topic\" = 'licences') SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COALESCE(COUNT(DISTINCT CASE WHEN \"Outcome\" = 'Oversized' THEN \"RoomKey\" END), (SELECT Sentence FROM st)) END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 10
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.3] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 6,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Distinct mailboxes with at least one seat' AS \"Note\"",
+          "queryText": "SELECT 'Distinct mailboxes with at least one seat' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 11
+    },
+    {
+      "type": "stat",
+      "title": "Accounts holding a licence",
+      "description": "[RLI.3] Source: Room_LicenceSeat",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 6,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(DISTINCT \"RoomKey\") END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(DISTINCT \"RoomKey\") END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 12
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.4] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 15,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Licences made for rooms and shared devices' AS \"Note\"",
+          "queryText": "SELECT 'Licences made for rooms and shared devices' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 13
+    },
+    {
+      "type": "stat",
+      "title": "Room licences",
+      "description": "[RLI.4] Source: Room_LicenceSeat",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 15,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Class\" = 'Room licence' THEN 1 END) END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Class\" = 'Room licence' THEN 1 END) END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 14
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.5] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 5,
+        "x": 6,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A user licence on a room account' AS \"Note\"",
+          "queryText": "SELECT 'A user licence on a room account' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 15
+    },
+    {
+      "type": "stat",
+      "title": "Oversized seats",
+      "description": "[RLI.5] Source: Room_LicenceSeat",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 6,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Outcome\" = 'Oversized' THEN 1 END) END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Outcome\" = 'Oversized' THEN 1 END) END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 16
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.6] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 4,
+        "x": 11,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Dead: cannot be used; paid and does nothing' AS \"Note\"",
+          "queryText": "SELECT 'Dead: cannot be used; paid and does nothing' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 17
+    },
+    {
+      "type": "stat",
+      "title": "Dead seats",
+      "description": "[RLI.6] Source: Room_LicenceSeat",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 11,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Outcome\" = 'Dead' THEN 1 END) END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Outcome\" = 'Dead' THEN 1 END) END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 18
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.7] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 5,
+        "x": 15,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A room licence on a room with a device that shows no booking' AS \"Note\"",
+          "queryText": "SELECT 'A room licence on a room with a device that shows no booking' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 19
+    },
+    {
+      "type": "stat",
+      "title": "Merely entitled seats",
+      "description": "[RLI.7] Source: Room_LicenceSeat, Room_RuleState",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 15,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Room_RuleState\" WHERE \"Rule\" = 'LIC-NODEVICE' AND \"State\" = 'Evaluated') THEN 'No device data' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Outcome\" = 'Merely entitled' THEN 1 END) END END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Room_RuleState\" WHERE \"Rule\" = 'LIC-NODEVICE' AND \"State\" = 'Evaluated') THEN 'No device data' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Outcome\" = 'Merely entitled' THEN 1 END) END END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 20
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.8] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 4,
+        "x": 20,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A room licence on a room with a device that is booked' AS \"Note\"",
+          "queryText": "SELECT 'A room licence on a room with a device that is booked' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 21
+    },
+    {
+      "type": "stat",
+      "title": "Justified seats",
+      "description": "[RLI.8] Source: Room_LicenceSeat, Room_RuleState",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Room_RuleState\" WHERE \"Rule\" = 'LIC-NODEVICE' AND \"State\" = 'Evaluated') THEN 'No device data' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Outcome\" = 'Justified' THEN 1 END) END END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Room_RuleState\" WHERE \"Rule\" = 'LIC-NODEVICE' AND \"State\" = 'Evaluated') THEN 'No device data' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Outcome\" = 'Justified' THEN 1 END) END END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 22
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.9] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 5,
+        "x": 6,
+        "y": 26
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'What the data does not tell, for example devices not collected' AS \"Note\"",
+          "queryText": "SELECT 'What the data does not tell, for example devices not collected' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 23
+    },
+    {
+      "type": "stat",
+      "title": "Seats that cannot be judged",
+      "description": "[RLI.9] Source: Room_LicenceSeat",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 6,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Outcome\" = 'Cannot judge' THEN 1 END) END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Outcome\" = 'Cannot judge' THEN 1 END) END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 24
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.10] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 4,
+        "x": 11,
+        "y": 26
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Not priced in the price table, so no money is counted for them' AS \"Note\"",
+          "queryText": "SELECT 'Not priced in the price table, so no money is counted for them' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 25
+    },
+    {
+      "type": "stat",
+      "title": "Seats with no price",
+      "description": "[RLI.10] Source: Room_LicenceSeat",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 11,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN (\"YearlyPrice\" IS NULL OR \"YearlyPrice\" = '') THEN 1 END) END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN (\"YearlyPrice\" IS NULL OR \"YearlyPrice\" = '') THEN 1 END) END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 26
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.11] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 5,
+        "x": 15,
+        "y": 26
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Rooms without a room licence; devices are not collected' AS \"Note\"",
+          "queryText": "SELECT 'Rooms without a room licence; devices are not collected' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 27
+    },
+    {
+      "type": "stat",
+      "title": "Unmet needs that cannot be judged",
+      "description": "[RLI.11] Source: Room_LicenceNeed",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 15,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceNeed' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(*) END) AS \"Value\" FROM \"Room_LicenceNeed\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceNeed' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(*) END) AS \"Value\" FROM \"Room_LicenceNeed\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 28
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.12] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 4,
+        "x": 20,
+        "y": 26
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Judged, and no booking in the window' AS \"Note\"",
+          "queryText": "SELECT 'Judged, and no booking in the window' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 29
+    },
+    {
+      "type": "stat",
+      "title": "Rooms licensed and never booked",
+      "description": "[RLI.12] Source: Room_LicenceCost",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceCost' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-room-schedule', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"NeverBooked\" = 1 THEN 1 END) END) AS \"Value\" FROM \"Room_LicenceCost\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceCost' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-room-schedule', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"NeverBooked\" = 1 THEN 1 END) END) AS \"Value\" FROM \"Room_LicenceCost\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 30
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.13] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 6,
+        "x": 6,
+        "y": 31
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"MoneyNote\" AS \"Note\" FROM \"Room_PackStatus\" LIMIT 1",
+          "queryText": "SELECT \"MoneyNote\" AS \"Note\" FROM \"Room_PackStatus\" LIMIT 1",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 31
+    },
+    {
+      "type": "stat",
+      "title": "Licence cost per year",
+      "description": "[RLI.13] Source: Room_LicenceSeat, Room_PackStatus",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 6,
+        "y": 33
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN 'No price list' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE CASE WHEN COUNT(DISTINCT CASE WHEN \"YearlyPrice\" IS NOT NULL THEN \"Currency\" END) > 1 THEN 'more than one currency' WHEN SUM(\"YearlyPrice\") IS NULL THEN NULL ELSE printf('%,d', CAST(ROUND(SUM(\"YearlyPrice\")) AS INTEGER)) || COALESCE(' ' || MAX(CASE WHEN \"YearlyPrice\" IS NOT NULL THEN \"Currency\" END), '') END END END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN 'No price list' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE CASE WHEN COUNT(DISTINCT CASE WHEN \"YearlyPrice\" IS NOT NULL THEN \"Currency\" END) > 1 THEN 'more than one currency' WHEN SUM(\"YearlyPrice\") IS NULL THEN NULL ELSE printf('%,d', CAST(ROUND(SUM(\"YearlyPrice\")) AS INTEGER)) || COALESCE(' ' || MAX(CASE WHEN \"YearlyPrice\" IS NOT NULL THEN \"Currency\" END), '') END END END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 32
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.14] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 6,
+        "x": 12,
+        "y": 31
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"MoneyNote\" AS \"Note\" FROM \"Room_PackStatus\" LIMIT 1",
+          "queryText": "SELECT \"MoneyNote\" AS \"Note\" FROM \"Room_PackStatus\" LIMIT 1",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 33
+    },
+    {
+      "type": "stat",
+      "title": "Saving if the dead seats were released",
+      "description": "[RLI.14] Source: Room_LicenceSeat, Room_PackStatus",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 12,
+        "y": 33
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN 'No price list' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE CASE WHEN COUNT(DISTINCT CASE WHEN \"Saving\" IS NOT NULL AND \"Outcome\" = 'Dead' THEN \"Currency\" END) > 1 THEN 'more than one currency' WHEN SUM(CASE WHEN \"Outcome\" = 'Dead' THEN \"Saving\" END) IS NULL THEN NULL ELSE printf('%,d', CAST(ROUND(SUM(CASE WHEN \"Outcome\" = 'Dead' THEN \"Saving\" END)) AS INTEGER)) || COALESCE(' ' || MAX(CASE WHEN \"Saving\" IS NOT NULL AND \"Outcome\" = 'Dead' THEN \"Currency\" END), '') END END END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN 'No price list' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE CASE WHEN COUNT(DISTINCT CASE WHEN \"Saving\" IS NOT NULL AND \"Outcome\" = 'Dead' THEN \"Currency\" END) > 1 THEN 'more than one currency' WHEN SUM(CASE WHEN \"Outcome\" = 'Dead' THEN \"Saving\" END) IS NULL THEN NULL ELSE printf('%,d', CAST(ROUND(SUM(CASE WHEN \"Outcome\" = 'Dead' THEN \"Saving\" END)) AS INTEGER)) || COALESCE(' ' || MAX(CASE WHEN \"Saving\" IS NOT NULL AND \"Outcome\" = 'Dead' THEN \"Currency\" END), '') END END END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 34
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.15] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 6,
+        "x": 18,
+        "y": 31
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"MoneyNote\" AS \"Note\" FROM \"Room_PackStatus\" LIMIT 1",
+          "queryText": "SELECT \"MoneyNote\" AS \"Note\" FROM \"Room_PackStatus\" LIMIT 1",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 35
+    },
+    {
+      "type": "stat",
+      "title": "Saving on oversized seats",
+      "description": "[RLI.15] Source: Room_LicenceSeat, Room_PackStatus",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 18,
+        "y": 33
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN 'No price list' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE CASE WHEN COUNT(DISTINCT CASE WHEN \"Saving\" IS NOT NULL AND \"Outcome\" = 'Oversized' THEN \"Currency\" END) > 1 THEN 'more than one currency' WHEN SUM(CASE WHEN \"Outcome\" = 'Oversized' THEN \"Saving\" END) IS NULL THEN NULL ELSE printf('%,d', CAST(ROUND(SUM(CASE WHEN \"Outcome\" = 'Oversized' THEN \"Saving\" END)) AS INTEGER)) || COALESCE(' ' || MAX(CASE WHEN \"Saving\" IS NOT NULL AND \"Outcome\" = 'Oversized' THEN \"Currency\" END), '') END END END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN 'No price list' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE CASE WHEN COUNT(DISTINCT CASE WHEN \"Saving\" IS NOT NULL AND \"Outcome\" = 'Oversized' THEN \"Currency\" END) > 1 THEN 'more than one currency' WHEN SUM(CASE WHEN \"Outcome\" = 'Oversized' THEN \"Saving\" END) IS NULL THEN NULL ELSE printf('%,d', CAST(ROUND(SUM(CASE WHEN \"Outcome\" = 'Oversized' THEN \"Saving\" END)) AS INTEGER)) || COALESCE(' ' || MAX(CASE WHEN \"Saving\" IS NOT NULL AND \"Outcome\" = 'Oversized' THEN \"Currency\" END), '') END END END) AS \"Value\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 36
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.16] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 9,
+        "x": 6,
+        "y": 36
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"MoneyNote\" AS \"Note\" FROM \"Room_PackStatus\" LIMIT 1",
+          "queryText": "SELECT \"MoneyNote\" AS \"Note\" FROM \"Room_PackStatus\" LIMIT 1",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 37
+    },
+    {
+      "type": "stat",
+      "title": "Cost of licensed rooms never booked",
+      "description": "[RLI.16] Source: Room_LicenceCost, Room_PackStatus",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 6,
+        "y": 38
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceCost' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-room-schedule', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN 'No price list' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE CASE WHEN COUNT(DISTINCT CASE WHEN \"CostNeverBooked\" IS NOT NULL THEN \"Currency\" END) > 1 THEN 'more than one currency' WHEN SUM(\"CostNeverBooked\") IS NULL THEN NULL ELSE printf('%,d', CAST(ROUND(SUM(\"CostNeverBooked\")) AS INTEGER)) || COALESCE(' ' || MAX(CASE WHEN \"CostNeverBooked\" IS NOT NULL THEN \"Currency\" END), '') END END END) AS \"Value\" FROM \"Room_LicenceCost\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceCost' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-room-schedule', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN 'No price list' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE CASE WHEN COUNT(DISTINCT CASE WHEN \"CostNeverBooked\" IS NOT NULL THEN \"Currency\" END) > 1 THEN 'more than one currency' WHEN SUM(\"CostNeverBooked\") IS NULL THEN NULL ELSE printf('%,d', CAST(ROUND(SUM(\"CostNeverBooked\")) AS INTEGER)) || COALESCE(' ' || MAX(CASE WHEN \"CostNeverBooked\" IS NOT NULL THEN \"Currency\" END), '') END END END) AS \"Value\" FROM \"Room_LicenceCost\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 38
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.17] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 9,
+        "x": 15,
+        "y": 36
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"MoneyNote\" AS \"Note\" FROM \"Room_PackStatus\" LIMIT 1",
+          "queryText": "SELECT \"MoneyNote\" AS \"Note\" FROM \"Room_PackStatus\" LIMIT 1",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 39
+    },
+    {
+      "type": "stat",
+      "title": "Highest licence cost of one room",
+      "description": "[RLI.17] Source: Room_LicenceCost, Room_PackStatus",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 15,
+        "y": 38
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceCost' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN 'No price list' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE CASE WHEN COUNT(DISTINCT CASE WHEN \"YearlyCost\" IS NOT NULL THEN \"Currency\" END) > 1 THEN 'more than one currency' WHEN MAX(\"YearlyCost\") IS NULL THEN NULL ELSE printf('%,d', CAST(ROUND(MAX(\"YearlyCost\")) AS INTEGER)) || COALESCE(' ' || MAX(CASE WHEN \"YearlyCost\" IS NOT NULL THEN \"Currency\" END), '') END END END) AS \"Value\" FROM \"Room_LicenceCost\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceCost' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN 'No price list' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${site:sqlstring}) AND '*' IN (${country:sqlstring})) THEN 'nothing matches' ELSE CASE WHEN COUNT(DISTINCT CASE WHEN \"YearlyCost\" IS NOT NULL THEN \"Currency\" END) > 1 THEN 'more than one currency' WHEN MAX(\"YearlyCost\") IS NULL THEN NULL ELSE printf('%,d', CAST(ROUND(MAX(\"YearlyCost\")) AS INTEGER)) || COALESCE(' ' || MAX(CASE WHEN \"YearlyCost\" IS NOT NULL THEN \"Currency\" END), '') END END END) AS \"Value\" FROM \"Room_LicenceCost\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 40
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.18] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 6,
+        "y": 41
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'One bar per licence, split by what the engine finds.' AS \"Note\"",
+          "queryText": "SELECT 'One bar per licence, split by what the engine finds.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 41
+    },
+    {
+      "type": "barchart",
+      "title": "Seats by licence and outcome",
+      "description": "[RLI.18] Source: Room_LicenceSeat",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 6,
+        "y": 42
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"SkuPartNumber\" AS \"SkuPartNumber\", \"OutcomeLabel\" AS \"OutcomeLabel\", COUNT(*) AS \"Seats\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring})) AND (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NULL GROUP BY \"SkuPartNumber\", \"OutcomeLabel\" ORDER BY SUM(COUNT(*)) OVER (PARTITION BY \"SkuPartNumber\") DESC, \"SkuPartNumber\" ASC, \"OutcomeLabel\" ASC",
+          "queryText": "SELECT \"SkuPartNumber\" AS \"SkuPartNumber\", \"OutcomeLabel\" AS \"OutcomeLabel\", COUNT(*) AS \"Seats\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring})) AND (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NULL GROUP BY \"SkuPartNumber\", \"OutcomeLabel\" ORDER BY SUM(COUNT(*)) OVER (PARTITION BY \"SkuPartNumber\") DESC, \"SkuPartNumber\" ASC, \"OutcomeLabel\" ASC",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "nothing to show",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 1,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SkuPartNumber\\OutcomeLabel"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "vertical",
+        "xField": "SkuPartNumber\\OutcomeLabel",
+        "showValue": "auto",
+        "stacking": "normal",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "xTickLabelRotation": 0,
+        "fullHighlight": false,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "OutcomeLabel",
+            "rowField": "SkuPartNumber",
+            "valueField": "Seats",
+            "emptyValue": "null"
+          }
+        }
+      ],
+      "id": 42
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.18] words of the basis of the chart above",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 6,
+        "y": 50
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT (SELECT CASE WHEN t IS NULL OR instr(t, '. ') = 0 THEN t ELSE substr(t, 1, instr(t, '. ')) || ' (and ' || ((length(t) - length(replace(t, '. ', ''))) / 2) || ' more: all in the info mark)' END FROM (SELECT (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) AS t)) AS \"Unit\"",
+          "queryText": "SELECT (SELECT CASE WHEN t IS NULL OR instr(t, '. ') = 0 THEN t ELSE substr(t, 1, instr(t, '. ')) || ' (and ' || ((length(t) - length(replace(t, '. ', ''))) / 2) || ' more: all in the info mark)' END FROM (SELECT (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) AS t)) AS \"Unit\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 43
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.19] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 15,
+        "y": 41
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Direct or through a licensing group.' AS \"Note\"",
+          "queryText": "SELECT 'Direct or through a licensing group.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 44
+    },
+    {
+      "type": "barchart",
+      "title": "Seats by how they are assigned",
+      "description": "[RLI.19] Source: Room_LicenceSeat",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 15,
+        "y": 42
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"AssignmentKind\" AS \"AssignmentKind\", COUNT(*) AS \"Seats\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring})) AND (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) IS NULL GROUP BY \"AssignmentKind\" ORDER BY \"Seats\" DESC, \"AssignmentKind\" ASC",
+          "queryText": "SELECT \"AssignmentKind\" AS \"AssignmentKind\", COUNT(*) AS \"Seats\" FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring})) AND (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) IS NULL GROUP BY \"AssignmentKind\" ORDER BY \"Seats\" DESC, \"AssignmentKind\" ASC",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "nothing to show",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2370cd"
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 1,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AssignmentKind"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "AssignmentKind",
+        "showValue": "auto",
+        "stacking": "none",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "xTickLabelRotation": 0,
+        "fullHighlight": false,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 45
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.19] words of the basis of the chart above",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 15,
+        "y": 50
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT (SELECT CASE WHEN t IS NULL OR instr(t, '. ') = 0 THEN t ELSE substr(t, 1, instr(t, '. ')) || ' (and ' || ((length(t) - length(replace(t, '. ', ''))) / 2) || ' more: all in the info mark)' END FROM (SELECT (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) AS t)) AS \"Unit\"",
+          "queryText": "SELECT (SELECT CASE WHEN t IS NULL OR instr(t, '. ') = 0 THEN t ELSE substr(t, 1, instr(t, '. ')) || ' (and ' || ((length(t) - length(replace(t, '. ', ''))) / 2) || ' more: all in the info mark)' END FROM (SELECT (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) AS t)) AS \"Unit\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 46
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.20] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 18,
+        "x": 6,
+        "y": 51
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'One row per licence. The price is empty without a usable price; a seat that cannot be judged carries no money. The room opens its file.' AS \"Note\"",
+          "queryText": "SELECT 'One row per licence. The price is empty without a usable price; a seat that cannot be judged carries no money. The room opens its file.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 47
+    },
+    {
+      "type": "table",
+      "title": "Seats on room accounts",
+      "description": "[RLI.20] Source: Room_LicenceSeat, Room_PackStatus",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 18,
+        "x": 6,
+        "y": 52
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"RoomName\" AS \"Room\", \"Kind\" AS \"Kind\", \"SkuPartNumber\" AS \"Licence\", \"Class\" AS \"Class\", \"Tier\" AS \"Tier\", \"AssignmentKind\" AS \"Assigned\", \"OutcomeLabel\" AS \"Outcome\", \"Reason\" AS \"Why\", \"Check\" AS \"Check\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"YearlyPrice\" END AS \"Price per year\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"Currency\" END AS \"Currency\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"Saving\" END AS \"Saving\", \"SavingNote\" AS \"About the saving\", \"RoomKey\" AS \"Drill key\" FROM \"Room_LicenceSeat\" CROSS JOIN (SELECT NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) AS f0) AS nf WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring})) AND (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NULL ORDER BY \"Precedence\" ASC, \"RoomName\" ASC, \"RoomName\" ASC LIMIT 50",
+          "queryText": "SELECT \"RoomName\" AS \"Room\", \"Kind\" AS \"Kind\", \"SkuPartNumber\" AS \"Licence\", \"Class\" AS \"Class\", \"Tier\" AS \"Tier\", \"AssignmentKind\" AS \"Assigned\", \"OutcomeLabel\" AS \"Outcome\", \"Reason\" AS \"Why\", \"Check\" AS \"Check\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"YearlyPrice\" END AS \"Price per year\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"Currency\" END AS \"Currency\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"Saving\" END AS \"Saving\", \"SavingNote\" AS \"About the saving\", \"RoomKey\" AS \"Drill key\" FROM \"Room_LicenceSeat\" CROSS JOIN (SELECT NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) AS f0) AS nf WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring})) AND (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NULL ORDER BY \"Precedence\" ASC, \"RoomName\" ASC, \"RoomName\" ASC LIMIT 50",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "nothing matches",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Price per year"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Currency"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Saving"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Room"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Room file",
+                    "url": "/d/mggp_rooms_room-file?orgId=1&${__url_time_range}&var-ds=${ds}&var-room=${__data.fields[\"Drill key\"]}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Drill key"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 48
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 66
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) || CASE WHEN CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 12 THEN M || ' ' || 'rows in all, scroll for the rest' END IS NULL THEN '' ELSE ' | ' END, '') || COALESCE(CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 12 THEN M || ' ' || 'rows in all, scroll for the rest' END, '') AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))) WHERE M > 12 OR (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NOT NULL",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) || CASE WHEN CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 12 THEN M || ' ' || 'rows in all, scroll for the rest' END IS NULL THEN '' ELSE ' | ' END, '') || COALESCE(CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 12 THEN M || ' ' || 'rows in all, scroll for the rest' END, '') AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Room_LicenceSeat\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))) WHERE M > 12 OR (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSeat' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NOT NULL",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 49
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.21] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 68
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'What holding the licences costs, one row per room and currency; a cost, not a judgement. Priced and No price are seats. Never booked: one is yes. The room opens its file.' AS \"Note\"",
+          "queryText": "SELECT 'What holding the licences costs, one row per room and currency; a cost, not a judgement. Priced and No price are seats. Never booked: one is yes. The room opens its file.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 50
+    },
+    {
+      "type": "table",
+      "title": "Cost per room",
+      "description": "[RLI.21] Source: Room_LicenceCost, Room_PackStatus",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 18,
+        "x": 6,
+        "y": 70
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"RoomName\" AS \"Room\", \"Site\" AS \"Site\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"YearlyCost\" END AS \"Cost per year\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"Currency\" END AS \"Currency\", \"PricedSeats\" AS \"Priced\", \"UnpricedSeats\" AS \"No price\", \"WindowDays\" AS \"Window, days\", \"BookedHours\" AS \"Booked hours\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"CostPerBookedHour\" END AS \"Per booked hour\", \"NeverBooked\" AS \"Never booked\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"CostNeverBooked\" END AS \"Cost, never booked\", \"RoomKey\" AS \"Drill key\" FROM \"Room_LicenceCost\" CROSS JOIN (SELECT NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) AS f0) AS nf WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring})) AND (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceCost' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-places', 'graph-room-schedule', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) IS NULL ORDER BY \"RoomName\" ASC, \"RoomName\" ASC LIMIT 50",
+          "queryText": "SELECT \"RoomName\" AS \"Room\", \"Site\" AS \"Site\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"YearlyCost\" END AS \"Cost per year\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"Currency\" END AS \"Currency\", \"PricedSeats\" AS \"Priced\", \"UnpricedSeats\" AS \"No price\", \"WindowDays\" AS \"Window, days\", \"BookedHours\" AS \"Booked hours\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"CostPerBookedHour\" END AS \"Per booked hour\", \"NeverBooked\" AS \"Never booked\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"CostNeverBooked\" END AS \"Cost, never booked\", \"RoomKey\" AS \"Drill key\" FROM \"Room_LicenceCost\" CROSS JOIN (SELECT NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) AS f0) AS nf WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring})) AND (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceCost' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-places', 'graph-room-schedule', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) IS NULL ORDER BY \"RoomName\" ASC, \"RoomName\" ASC LIMIT 50",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "nothing matches",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cost per year"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Currency"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Booked hours"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Per booked hour"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Per booked hour"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cost, never booked"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Room"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Room file",
+                    "url": "/d/mggp_rooms_room-file?orgId=1&${__url_time_range}&var-ds=${ds}&var-room=${__data.fields[\"Drill key\"]}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Drill key"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 51
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 81
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceCost' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-places', 'graph-room-schedule', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) || CASE WHEN CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 9 THEN M || ' ' || 'rows in all, scroll for the rest' END IS NULL THEN '' ELSE ' | ' END, '') || COALESCE(CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 9 THEN M || ' ' || 'rows in all, scroll for the rest' END, '') AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Room_LicenceCost\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))) WHERE M > 9 OR (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceCost' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-places', 'graph-room-schedule', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) IS NOT NULL",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceCost' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-places', 'graph-room-schedule', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) || CASE WHEN CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 9 THEN M || ' ' || 'rows in all, scroll for the rest' END IS NULL THEN '' ELSE ' | ' END, '') || COALESCE(CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 9 THEN M || ' ' || 'rows in all, scroll for the rest' END, '') AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Room_LicenceCost\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))) WHERE M > 9 OR (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceCost' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-places', 'graph-room-schedule', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) IS NOT NULL",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 52
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.22] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 83
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Rooms without a room licence. Until Teams Rooms devices are collected no room can be said to need one, so every row cannot be judged. The room opens its file.' AS \"Note\"",
+          "queryText": "SELECT 'Rooms without a room licence. Until Teams Rooms devices are collected no room can be said to need one, so every row cannot be judged. The room opens its file.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 53
+    },
+    {
+      "type": "table",
+      "title": "Unmet needs",
+      "description": "[RLI.22] Source: Room_LicenceNeed",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 18,
+        "x": 6,
+        "y": 85
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"RoomName\" AS \"Room\", \"Need\" AS \"Need\", \"State\" AS \"State\", \"Reason\" AS \"Why\", \"Check\" AS \"Check\", \"Site\" AS \"Site\", \"Country\" AS \"Country\", \"RoomKey\" AS \"Drill key\" FROM \"Room_LicenceNeed\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring})) AND (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceNeed' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-places', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) IS NULL ORDER BY \"RoomName\" ASC, \"RoomName\" ASC LIMIT 50",
+          "queryText": "SELECT \"RoomName\" AS \"Room\", \"Need\" AS \"Need\", \"State\" AS \"State\", \"Reason\" AS \"Why\", \"Check\" AS \"Check\", \"Site\" AS \"Site\", \"Country\" AS \"Country\", \"RoomKey\" AS \"Drill key\" FROM \"Room_LicenceNeed\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring})) AND (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceNeed' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-places', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) IS NULL ORDER BY \"RoomName\" ASC, \"RoomName\" ASC LIMIT 50",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "nothing matches",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Room"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Room file",
+                    "url": "/d/mggp_rooms_room-file?orgId=1&${__url_time_range}&var-ds=${ds}&var-room=${__data.fields[\"Drill key\"]}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Drill key"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 54
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 93
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceNeed' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-places', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) || CASE WHEN CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 6 THEN M || ' ' || 'rows in all, scroll for the rest' END IS NULL THEN '' ELSE ' | ' END, '') || COALESCE(CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 6 THEN M || ' ' || 'rows in all, scroll for the rest' END, '') AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Room_LicenceNeed\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))) WHERE M > 6 OR (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceNeed' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-places', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) IS NOT NULL",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceNeed' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-places', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) || CASE WHEN CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 6 THEN M || ' ' || 'rows in all, scroll for the rest' END IS NULL THEN '' ELSE ' | ' END, '') || COALESCE(CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 6 THEN M || ' ' || 'rows in all, scroll for the rest' END, '') AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Room_LicenceNeed\" WHERE ('*' IN (${site:sqlstring}) OR \"Site\" IN (${site:sqlstring})) AND ('*' IN (${country:sqlstring}) OR \"Country\" IN (${country:sqlstring}))) WHERE M > 6 OR (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceNeed' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-places', 'graph-user-licenses') AND NOT (\"Collected\" = 'complete')) IS NOT NULL",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 55
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[RLI.23] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 18,
+        "x": 6,
+        "y": 95
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'One row for each licence held by a room or equipment account, with the seats by outcome. Money only from the price table, with its currency.' AS \"Note\"",
+          "queryText": "SELECT 'One row for each licence held by a room or equipment account, with the seats by outcome. Money only from the price table, with its currency.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 56
+    },
+    {
+      "type": "table",
+      "title": "Each licence on room accounts, with what it costs",
+      "description": "[RLI.23] Source: Room_LicenceSummary",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 18,
+        "x": 6,
+        "y": 96
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"SkuPartNumber\" AS \"Licence\", \"Class\" AS \"Class\", \"Tier\" AS \"Tier\", \"Rooms\" AS \"Rooms\", \"Seats\" AS \"Seats\", \"Dead\" AS \"Dead\", \"Oversized\" AS \"Oversized\", \"MerelyEntitled\" AS \"Merely entitled\", \"Justified\" AS \"Justified\", \"CannotJudge\" AS \"Cannot be judged\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"YearlyPrice\" END AS \"Price per year\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"Currency\" END AS \"Currency\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"YearlyCost\" END AS \"Cost per year\" FROM \"Room_LicenceSummary\" CROSS JOIN (SELECT NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) AS f0) AS nf WHERE (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSummary' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NULL ORDER BY \"Seats\" DESC, \"SkuPartNumber\" ASC, \"SkuPartNumber\" ASC LIMIT 50",
+          "queryText": "SELECT \"SkuPartNumber\" AS \"Licence\", \"Class\" AS \"Class\", \"Tier\" AS \"Tier\", \"Rooms\" AS \"Rooms\", \"Seats\" AS \"Seats\", \"Dead\" AS \"Dead\", \"Oversized\" AS \"Oversized\", \"MerelyEntitled\" AS \"Merely entitled\", \"Justified\" AS \"Justified\", \"CannotJudge\" AS \"Cannot be judged\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"YearlyPrice\" END AS \"Price per year\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"Currency\" END AS \"Currency\", CASE WHEN nf.f0 THEN 'No price list' ELSE \"YearlyCost\" END AS \"Cost per year\" FROM \"Room_LicenceSummary\" CROSS JOIN (SELECT NOT EXISTS (SELECT 1 FROM \"Room_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) AS f0) AS nf WHERE (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSummary' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NULL ORDER BY \"Seats\" DESC, \"SkuPartNumber\" ASC, \"SkuPartNumber\" ASC LIMIT 50",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no rows",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Price per year"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Currency"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cost per year"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 57
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 104
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSummary' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) || CASE WHEN CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 6 THEN M || ' ' || 'rows in all, scroll for the rest' END IS NULL THEN '' ELSE ' | ' END, '') || COALESCE(CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 6 THEN M || ' ' || 'rows in all, scroll for the rest' END, '') AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Room_LicenceSummary\") WHERE M > 6 OR (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSummary' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NOT NULL",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSummary' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) || CASE WHEN CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 6 THEN M || ' ' || 'rows in all, scroll for the rest' END IS NULL THEN '' ELSE ' | ' END, '') || COALESCE(CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 6 THEN M || ' ' || 'rows in all, scroll for the rest' END, '') AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Room_LicenceSummary\") WHERE M > 6 OR (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Room_LicenceSummary' AND \"Feed\" IN ('exo-mailboxes', 'graph-licenses', 'graph-user-licenses', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NOT NULL",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 58
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 106
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting"
+      },
+      "id": 59
+    }
+  ]
+}

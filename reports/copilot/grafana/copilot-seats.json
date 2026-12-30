@@ -1,0 +1,767 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    }
+  ],
+  "uid": "mgg-copilot-seats",
+  "title": "2 Copilot seats",
+  "description": "Which Copilot seats are used, according to Microsoft's usage report, and which are worth asking about? Colours: green is good or healthy, amber needs a look, red is failing or short, blue (or another neutral colour) is a plain count or money, grey is no data. Nothing is green for waste, for a negative value or for a failure.",
+  "tags": [
+    "mgg",
+    "mgg-copilot"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-180d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Copilot pages",
+      "tags": [
+        "mgg-copilot"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "query",
+        "name": "state",
+        "label": "State",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT State FROM Copilot_Seat ORDER BY CASE State WHEN 'Never used' THEN 1 WHEN 'No recent use' THEN 2 WHEN 'Not known' THEN 3 ELSE 4 END",
+        "definition": "SELECT DISTINCT State FROM Copilot_Seat ORDER BY CASE State WHEN 'Never used' THEN 1 WHEN 'No recent use' THEN 2 WHEN 'Not known' THEN 3 ELSE 4 END",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "entity",
+        "label": "Entity",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT EntityLabel FROM Copilot_Seat ORDER BY EntityLabel",
+        "definition": "SELECT DISTINCT EntityLabel FROM Copilot_Seat ORDER BY EntityLabel",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 18,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Copilot seats\nOne row per seat: the person, the product, the entity, the state of the seat and the last recorded use, according to Microsoft's usage report. A state describes the seat, not the person. MGG counts licences; it is not an HR tool. This pack says whether a Microsoft 365 Copilot seat is used, according to Microsoft's usage report, and what an unused seat costs. It does not measure people.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. The usage report itself is days behind its own collection: the report date is in the sentence above.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-licenses'),('graph-report-copilot-usage-user-detail'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH x(Feed) AS (VALUES ('graph-licenses'),('graph-report-copilot-usage-user-detail'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": {
+            "type": "special",
+            "options": {
+              "match": "null+nan",
+              "result": {
+                "text": "not loaded yet",
+                "color": "#a3a3a3",
+                "index": 0
+              }
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "table",
+      "title": "Copilot seats",
+      "description": "The seats (Copilot_Seat), worst state first. Filter by state and entity above, or in the column headers. Last use is the last activity date in Microsoft's usage report; days are counted from the report date, not from today. Not known: the report has no row for the seat. Signals, not proof.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 18,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (SELECT PersonLabel AS Person, ProductName AS Product, EntityLabel AS Entity, State, LastUse AS \"Last use\", DaysSinceUse AS \"Days before the report date\", AppsUsed AS \"Apps with a recorded use\", AsOfDate AS \"Report as of\", CASE WHEN Protected = 1 THEN 'On the do-not-delete list' END AS Note FROM Copilot_Seat WHERE State IN (${state:sqlstring}) AND EntityLabel IN (${entity:sqlstring}) ORDER BY StateSort, DaysSinceUse DESC, PersonLabel LIMIT 100), n AS (SELECT COUNT(*) AS N FROM Copilot_Seat WHERE State IN (${state:sqlstring}) AND EntityLabel IN (${entity:sqlstring})) SELECT * FROM r UNION ALL SELECT 'No seat matches the filters', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL FROM n WHERE n.N = 0",
+          "queryText": "WITH r AS MATERIALIZED (SELECT PersonLabel AS Person, ProductName AS Product, EntityLabel AS Entity, State, LastUse AS \"Last use\", DaysSinceUse AS \"Days before the report date\", AppsUsed AS \"Apps with a recorded use\", AsOfDate AS \"Report as of\", CASE WHEN Protected = 1 THEN 'On the do-not-delete list' END AS Note FROM Copilot_Seat WHERE State IN (${state:sqlstring}) AND EntityLabel IN (${entity:sqlstring}) ORDER BY StateSort, DaysSinceUse DESC, PersonLabel LIMIT 100), n AS (SELECT COUNT(*) AS N FROM Copilot_Seat WHERE State IN (${state:sqlstring}) AND EntityLabel IN (${entity:sqlstring})) SELECT * FROM r UNION ALL SELECT 'No seat matches the filters', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL FROM n WHERE n.N = 0",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Person"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Product"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Entity"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Apps with a recorded use"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last use"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Report as of"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Note"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Used": {
+                        "text": "Used",
+                        "color": "#338ced",
+                        "index": 0
+                      },
+                      "No recent use": {
+                        "text": "No recent use",
+                        "color": "#fbb315",
+                        "index": 1
+                      },
+                      "Never used": {
+                        "text": "Never used",
+                        "color": "#e76624",
+                        "index": 2
+                      },
+                      "Not known": {
+                        "text": "Not known",
+                        "color": "#a3a3a3",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Person"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 280
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Apps with a recorded use"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 260
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "table",
+      "title": "Seats to check first",
+      "description": "The findings of the pack (Copilot_Action): a seat never used, or without recent use. Every one is Check first: the person may be on leave or new, so ask before taking the seat back. Signals, not proof. Seats on the do-not-delete list and accepted exceptions are not listed.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 24,
+        "x": 0,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN COALESCE(a.present, 0) = 0 THEN 'Nothing needs checking' ELSE t.Title END AS Finding, CASE WHEN COALESCE(a.present, 0) = 0 THEN NULL ELSE a.ObjectName END AS Person, CASE WHEN COALESCE(a.present, 0) = 0 THEN NULL ELSE CASE a.Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END END AS Priority, CASE WHEN COALESCE(a.present, 0) = 0 THEN NULL ELSE a.Detail END AS \"What was found\", CASE WHEN COALESCE(a.present, 0) = 0 THEN NULL ELSE a.WhatToDo END AS \"What to do\" FROM (SELECT 1 AS one) AS d LEFT JOIN (SELECT 1 AS present, * FROM Copilot_Action) AS a ON 1 LEFT JOIN Copilot_Rule AS t ON t.Rule = a.Rule WHERE COALESCE(a.present, 0) = 0 OR t.Rule IS NOT NULL ORDER BY CASE a.Priority WHEN 1 THEN 1 WHEN 'High' THEN 1 WHEN 2 THEN 2 WHEN 'Medium' THEN 2 ELSE 3 END, t.Title, a.ObjectName LIMIT 50",
+          "queryText": "SELECT CASE WHEN COALESCE(a.present, 0) = 0 THEN 'Nothing needs checking' ELSE t.Title END AS Finding, CASE WHEN COALESCE(a.present, 0) = 0 THEN NULL ELSE a.ObjectName END AS Person, CASE WHEN COALESCE(a.present, 0) = 0 THEN NULL ELSE CASE a.Priority WHEN 1 THEN 'High' WHEN 2 THEN 'Medium' ELSE 'Low' END END AS Priority, CASE WHEN COALESCE(a.present, 0) = 0 THEN NULL ELSE a.Detail END AS \"What was found\", CASE WHEN COALESCE(a.present, 0) = 0 THEN NULL ELSE a.WhatToDo END AS \"What to do\" FROM (SELECT 1 AS one) AS d LEFT JOIN (SELECT 1 AS present, * FROM Copilot_Action) AS a ON 1 LEFT JOIN Copilot_Rule AS t ON t.Rule = a.Rule WHERE COALESCE(a.present, 0) = 0 OR t.Rule IS NOT NULL ORDER BY CASE a.Priority WHEN 1 THEN 1 WHEN 'High' THEN 1 WHEN 2 THEN 2 WHEN 'Medium' THEN 2 ELSE 3 END, t.Title, a.ObjectName LIMIT 50",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Finding"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Person"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Priority"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "What was found"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "What to do"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Finding"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 220
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Person"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 240
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Priority"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        }
+      },
+      "id": 5
+    },
+    {
+      "id": 7.0,
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 23
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "table",
+          "timeColumns": [],
+          "rawQueryText": "WITH tot AS (SELECT COUNT(*) AS M FROM Copilot_Seat WHERE State IN (${state:sqlstring}) AND EntityLabel IN (${entity:sqlstring})) SELECT CASE WHEN M > 100 THEN 'Showing the first 100 of ' || M || ' seats' ELSE M || ' seats in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 16",
+          "queryText": "WITH tot AS (SELECT COUNT(*) AS M FROM Copilot_Seat WHERE State IN (${state:sqlstring}) AND EntityLabel IN (${entity:sqlstring})) SELECT CASE WHEN M > 100 THEN 'Showing the first 100 of ' || M || ' seats' ELSE M || ' seats in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 16"
+        }
+      ],
+      "transparent": true
+    },
+    {
+      "id": 8.0,
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 39
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "table",
+          "timeColumns": [],
+          "rawQueryText": "WITH tot AS (SELECT COUNT(*) AS M FROM Copilot_Action) SELECT CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' findings' ELSE M || ' findings in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 12",
+          "queryText": "WITH tot AS (SELECT COUNT(*) AS M FROM Copilot_Action) SELECT CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' findings' ELSE M || ' findings in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 12"
+        }
+      ],
+      "transparent": true
+    },
+    {
+      "id": 6,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 41
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

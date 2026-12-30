@@ -1,0 +1,19 @@
+# Landing tables (and the columns of their _Current views) that views.sql reads. Each is made empty when no feed has landed it yet,
+# so every view is readable on a store where some or all feeds have not run.
+# The first real load of the feed replaces the empty table; a table that exists is never changed. Keep this file in step with views.sql:
+# tests\Test-Report.ps1 installs on an empty store and reads every view, so a column missing here is found there.
+# Format: <Table>: <Column>, <Column>, ... (docs\reports.md)
+Entra_License: skuId, skuPartNumber, capabilityStatus, appliesTo, prepaidUnits, consumedUnits, servicePlans
+Entra_UserLicense: UserId, UserPrincipalName, SkuId, AssignedByGroup, State, Error, LastUpdatedDateTime, DisabledPlans
+Entra_User: Id, UserPrincipalName, DisplayName, Department, UserType, AccountEnabled
+Entra_LicensingGroup: GroupId, DisplayName, Criteria, GroupTypes, MembershipRule, LicenseProcessingState, OnPremisesSyncEnabled
+Entra_LicensingGroupLicense: GroupId, SkuId, DisabledPlans
+Entra_LicensingGroupMember: GroupId, MemberId, ODataType
+Exo_Mailbox: ExternalDirectoryObjectId, UserPrincipalName, PrimarySmtpAddress, DisplayName, RecipientTypeDetails, Alias, ArchiveStatus, LitigationHoldEnabled    # evidence-only
+Exo_MailboxStatistics: Mailbox, Archive, ItemCount, TotalItemSizeBytes, LastLogonTime, LastUserActionTime, LastInteractionTime    # evidence-only
+Report_MailboxUsageDetail: Report_Refresh_Date, User_Principal_Name, Last_Activity_Date, Item_Count, Storage_Used__Byte_    # evidence-only
+# Service activity (Licence_Activity; the last sign-in date is NOT one of its inputs). Entra_UserSignInActivity below is read only to SHOW the fact (Licence_Person.LastSignInUtc).
+Report_ActiveUserDetail: Report_Refresh_Date, User_Principal_Name, Is_Deleted, Exchange_Last_Activity_Date, OneDrive_Last_Activity_Date, SharePoint_Last_Activity_Date, Teams_Last_Activity_Date    # evidence-only
+Report_TeamsUserActivityDetail: Report_Refresh_Date, User_Principal_Name, Last_Activity_Date, Is_Deleted    # evidence-only
+Entra_UserSignInActivity: UserId, LastSignInDateTime, LastNonInteractiveSignInDateTime, LastSuccessfulSignInDateTime    # evidence-only
+Entra_Subscription: id, commerceSubscriptionId, createdDateTime, isTrial, nextLifecycleDateTime, ownerId, ownerTenantId, ownerType, serviceStatus, skuId, skuPartNumber, status, totalLicenses    # evidence-only

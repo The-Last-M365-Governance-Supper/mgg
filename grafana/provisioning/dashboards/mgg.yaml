@@ -1,0 +1,24 @@
+# MGG dashboard provider (drop this file into <grafana>/provisioning/dashboards/).
+#
+# It loads every dashboard JSON found under the folder below, one Grafana folder per pack (apps, groups, home, ...).
+# Fill the folder with  pwsh -NoProfile -File tools\Export-MggDashboardsForProvisioning.ps1  (it copies reports\*\grafana\*.json from the repository
+# and sets the "Data source" variable to the provisioned data source uid "mgg"), then point "path" at that folder:
+#   - the default below assumes the files are copied next to this file:  <grafana>/provisioning/dashboards/files
+#   - or leave them in the repository and use the repository path, for example  E:/mgg/grafana/provisioning/dashboards/files
+# The data source this needs is provisioned by provisioning/datasources/mgg.yaml (uid mgg; see its header for the store path and the
+# temp_store option the SQLite plugin needs).
+apiVersion: 1
+
+providers:
+  - name: mgg
+    orgId: 1
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    updateIntervalSeconds: 60
+    options:
+      # CHANGE THIS LINE (the only one): the folder that holds the exported dashboards.
+      # Linux (default):  path: /etc/grafana/provisioning/dashboards/files
+      # Windows example, forward slashes, no quotes needed:  path: C:/mgg/grafana/provisioning/dashboards/files
+      path: /etc/grafana/provisioning/dashboards/files
+      foldersFromFilesStructure: true

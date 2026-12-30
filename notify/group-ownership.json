@@ -1,0 +1,57 @@
+{
+  "enabled": true,
+  "description": "Groups that have no owner, or whose owners need attention. All three tiers: everyone (tier all), per department (tier scope), per owner with the department in cc (tier owner).",
+  "resultSets": {
+    "findings": { "view": "Notify_GroupAction", "orderBy": ["Priority", "GroupName"], "maxRows": 20000 }
+  },
+  "bodyTemplate": "templates\\owner-list.html",
+  "theme": "light",
+  "attachIfOver": 20,
+  "tokens": {
+    "INTRO": "These groups need an owner's attention. Please name an owner, add a second one, or delete the group if nobody needs it.",
+    "FOOTER": "Sent by Moises Governance Grid. Write to the governance team if a group is listed by mistake."
+  },
+  "sections": [
+    {
+      "id": "noowner", "resultSet": "findings", "where": { "Rule": ["NOOWNER", "ABANDONED"] },
+      "heading": "Groups with no owner", "countLabel": "{{COUNT}} groups", "emptyText": "Every group has an owner.", "maxRows": 20,
+      "rowClass": { "field": "Priority", "map": { "1": "row-critical", "2": "row-warning", "3": "row-ok" } },
+      "columns": [
+        { "field": "GroupName", "label": "Group", "maxLength": 60 },
+        { "field": "Detail", "label": "What is wrong", "maxLength": 90 },
+        { "field": "WhatToDo", "label": "What to do", "maxLength": 90 }
+      ],
+      "attachmentColumns": ["Rule", "Priority", "GroupName", "Detail", "WhatToDo"]
+    },
+    {
+      "id": "ownerissues", "resultSet": "findings", "where": { "Rule": ["OWNERSDISABLED", "ONEOWNER"] },
+      "heading": "Groups whose owners need attention", "countLabel": "{{COUNT}} groups", "emptyText": "No group has an owner problem.", "maxRows": 20,
+      "rowClass": { "field": "Priority", "map": { "1": "row-critical", "2": "row-warning", "3": "row-ok" } },
+      "columns": [
+        { "field": "GroupName", "label": "Group", "maxLength": 60 },
+        { "field": "Detail", "label": "What is wrong", "maxLength": 90 },
+        { "field": "WhatToDo", "label": "What to do", "maxLength": 90 }
+      ],
+      "attachmentColumns": ["Rule", "Priority", "GroupName", "Detail", "WhatToDo", "OwnerMail", "Department"]
+    }
+  ],
+  "tiers": {
+    "all": {
+      "to": ["governance-team@contoso.com"],
+      "subject": "Group ownership: {{SEC_NOOWNER_COUNT}} without owner, {{SEC_OWNERISSUES_COUNT}} with owner problems ({{DATE}})"
+    },
+    "scope": {
+      "scopeColumn": "Department",
+      "sections": ["ownerissues"],
+      "subject": "Group ownership in {{SCOPE}}: {{SEC_OWNERISSUES_COUNT}} group(s) ({{DATE}})"
+    },
+    "owner": {
+      "groupBy": "OwnerMail",
+      "toFields": ["OwnerMail"],
+      "nameField": "OwnerName",
+      "ccScopeColumn": "Department",
+      "sections": ["ownerissues"],
+      "subject": "Your groups: {{SEC_OWNERISSUES_COUNT}} item(s) need attention"
+    }
+  }
+}

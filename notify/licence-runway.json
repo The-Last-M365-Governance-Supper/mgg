@@ -1,0 +1,135 @@
+{
+  "enabled": true,
+  "description": "To the governance team: licences that run out within the window of the licence settings, with the date, the date after the certain reclaim and the cost to buy. Pools with no projection are said in words.",
+  "resultSets": {
+    "runway": {
+      "view": "Notify_LicenceRunway",
+      "orderBy": [
+        "WeeksToRunOut",
+        "Licence"
+      ],
+      "maxRows": 2000
+    },
+    "noproj": {
+      "view": "Notify_LicenceNoProjection",
+      "orderBy": [
+        "State",
+        "Licence"
+      ],
+      "maxRows": 2000
+    }
+  },
+  "asOfField": "AsOf",
+  "bodyTemplate": "templates\\owner-list.html",
+  "theme": "light",
+  "attachIfOver": 20,
+  "tokens": {
+    "INTRO": "These licences run out inside the window set in the licence settings. A licence in the second list has no date, and the words say why.",
+    "FOOTER": "Sent by Moises Governance Grid. Write to the governance team if an item is listed by mistake."
+  },
+  "sections": [
+    {
+      "id": "runway",
+      "resultSet": "runway",
+      "heading": "Licences that run out soon",
+      "countLabel": "{{COUNT}} licences",
+      "emptyText": "No licence runs out inside the window.",
+      "maxRows": 20,
+      "columns": [
+        {
+          "field": "Licence",
+          "label": "Licence",
+          "maxLength": 40
+        },
+        {
+          "field": "FreeUnits",
+          "label": "Free",
+          "format": "number"
+        },
+        {
+          "field": "RunOutDate",
+          "label": "Runs out",
+          "format": "date"
+        },
+        {
+          "field": "RunOutDateAfterReclaim",
+          "label": "After certain reclaim",
+          "format": "date"
+        },
+        {
+          "field": "UnitsToBuy3M",
+          "label": "Units to buy (13 weeks)",
+          "format": "number"
+        },
+        {
+          "field": "Cost3M",
+          "label": "Cost",
+          "format": "decimal",
+          "money": true
+        },
+        {
+          "field": "Currency",
+          "label": "Cur."
+        },
+        {
+          "field": "WhatToDo",
+          "label": "What to do",
+          "maxLength": 80
+        }
+      ],
+      "attachmentColumns": [
+        "Licence",
+        "PurchasedUnits",
+        "ConsumedUnits",
+        "FreeUnits",
+        "WeeksToRunOut",
+        "RunOutDate",
+        "RunOutDateAfterReclaim",
+        "CertainSeats",
+        "UnitsToBuy3M",
+        "Cost3M",
+        "Currency",
+        "WhatToDo"
+      ]
+    },
+    {
+      "id": "noproj",
+      "resultSet": "noproj",
+      "heading": "No run-out date given",
+      "countLabel": "{{COUNT}} licences",
+      "emptyText": "Every licence has a projection.",
+      "maxRows": 15,
+      "columns": [
+        {
+          "field": "Licence",
+          "label": "Licence",
+          "maxLength": 40
+        },
+        {
+          "field": "State",
+          "label": "State",
+          "maxLength": 30
+        },
+        {
+          "field": "Detail",
+          "label": "In words",
+          "maxLength": 120
+        }
+      ],
+      "attachmentColumns": [
+        "Licence",
+        "PurchasedUnits",
+        "FreeUnits",
+        "State",
+        "Detail",
+        "WhatToDo"
+      ]
+    }
+  ],
+  "tiers": {
+    "all": {
+      "toScope": "Governance team",
+      "subject": "Licence runway: {{SEC_RUNWAY_COUNT}} licence(s) run out soon ({{DATE}})"
+    }
+  }
+}

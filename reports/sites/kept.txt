@@ -1,0 +1,24 @@
+# Views of this pack kept as tables (docs\reports.md, "Kept results"), in build order: a kept view may read the ones above it.
+# Format: <ViewName>: (ColA, ColB); (ColC)   each parenthesis is an index; indexes are optional.
+# The views below are slow at large size, and the Overview panels read them. Site_Ownership is read by every panel of the People page of the home pack.
+# The exposure views come before Site_Action: its four exposure rules read Site_SearchExposure. Site_Access is not kept (one row per site and principal, the size of the tenant's
+# permissions): the pages read it for one site at a time. Site_AccessSummary has one row per visited site, Site_EveryoneGrant a few rows, Site_SearchExposure one row per site.
+Site_Inventory: (SiteKey)
+Site_Flag: (SiteKey)
+Site_AdminSetting: (SiteKey)
+Site_AccessSummary: (SiteKey)
+Site_BelowTopSignal: (SiteKey)
+Site_EveryoneGrant: (SiteKey)
+Site_SearchExposure: (SiteKey); (SearchRestriction)
+Site_ActionAll: (ObjectKey)
+Site_Counter
+Site_Owner: (SiteKey)
+Site_Ownership: (PersonKey); (ObjectKey)
+Site_OwnerMismatch
+Site_GroupAccess: (SiteKey)
+Site_CreatedMonth
+Site_Change
+# The pack status, status and verdict views are read by the side rail of every dashboard page, so they are kept tables, one cursor each (the same rule as the licences pack). They read the kept tables above, so they come last, in this order (Site_Status reads Site_PackStatus, Site_Verdict reads Site_Status). The data age they carry is the age at the build, which the runner refreshes after every pass.
+Site_PackStatus
+Site_Status
+Site_Verdict

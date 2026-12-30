@@ -1,0 +1,1072 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    }
+  ],
+  "uid": "mgg-copilot-overview",
+  "title": "1 Copilot overview",
+  "description": "Is the Microsoft 365 Copilot licence used, according to Microsoft's usage report, and what do the unused seats cost? Colours: green is good or healthy, amber needs a look, red is failing or short, blue (or another neutral colour) is a plain count or money, grey is no data. Nothing is green for waste, for a negative value or for a failure.",
+  "tags": [
+    "mgg",
+    "mgg-copilot"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-180d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Copilot pages",
+      "tags": [
+        "mgg-copilot"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 18,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Copilot overview\nIs the Microsoft 365 Copilot licence used? MGG counts licences; it is not an HR tool. This pack says whether a Microsoft 365 Copilot seat is used, according to Microsoft's usage report, and what an unused seat costs. It does not measure people. Every figure is measured against the report's own date, which is days behind; no state is a verdict on a person.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. The usage report itself is days behind its own collection: the report date is in the sentence above.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-licenses'),('graph-report-copilot-usage-user-detail'),('graph-report-copilot-user-count-summary'),('graph-report-copilot-user-count-trend'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH x(Feed) AS (VALUES ('graph-licenses'),('graph-report-copilot-usage-user-detail'),('graph-report-copilot-user-count-summary'),('graph-report-copilot-user-count-trend'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": {
+            "type": "special",
+            "options": {
+              "match": "null+nan",
+              "result": {
+                "text": "not loaded yet",
+                "color": "#a3a3a3",
+                "index": 0
+              }
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Verdict",
+      "description": "One sentence for the store, the same words as the status and export views (Copilot_Verdict). It names its source: Microsoft's usage report and its date.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT Sentence AS \"Verdict\" FROM Copilot_Verdict",
+          "queryText": "SELECT Sentence AS \"Verdict\" FROM Copilot_Verdict",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "no verdict yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": {
+              "color": "text",
+              "value": null
+            }
+          },
+          "mappings": {
+            "type": "special",
+            "options": {
+              "match": "null+nan",
+              "result": {
+                "text": "no verdict yet",
+                "color": "#a3a3a3",
+                "index": 0
+              }
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Copilot seats",
+      "description": "Copilot seats found in the licence data (a person and a Copilot licence product; Copilot_Status, topic seats). Copilot Studio is not a seat unless the setting CopilotProductExclude says otherwise.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT Figure AS \"Seats\" FROM Copilot_Status WHERE Topic = 'seats'",
+          "queryText": "SELECT Figure AS \"Seats\" FROM Copilot_Status WHERE Topic = 'seats'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": {
+              "color": "text",
+              "value": null
+            }
+          },
+          "mappings": {
+            "type": "special",
+            "options": {
+              "match": "null+nan",
+              "result": {
+                "text": "no data",
+                "color": "#a3a3a3",
+                "index": 0
+              }
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Seats with a recorded use",
+      "description": "Seats whose last recorded use is within UnusedDays before the report date, according to Microsoft's usage report (Copilot_Status, topic used). Empty when the report is not there or cannot be matched.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT Figure AS \"Recorded use\" FROM Copilot_Status WHERE Topic = 'used'",
+          "queryText": "SELECT Figure AS \"Recorded use\" FROM Copilot_Status WHERE Topic = 'used'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "not known",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": {
+              "color": "text",
+              "value": null
+            }
+          },
+          "mappings": {
+            "type": "special",
+            "options": {
+              "match": "null+nan",
+              "result": {
+                "text": "not known",
+                "color": "#a3a3a3",
+                "index": 0
+              }
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Seats without recent use",
+      "description": "Seats with no recent use or never used (Copilot_Status, topics no-recent-use and never-used). Amber from 1. The person may be on leave or new: check first.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN COUNT(Figure) = 2 THEN SUM(Figure) END AS \"Without recent use\" FROM Copilot_Status WHERE Topic IN ('no-recent-use', 'never-used')",
+          "queryText": "SELECT CASE WHEN COUNT(Figure) = 2 THEN SUM(Figure) END AS \"Without recent use\" FROM Copilot_Status WHERE Topic IN ('no-recent-use', 'never-used')",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "not known",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": {
+            "type": "special",
+            "options": {
+              "match": "null+nan",
+              "result": {
+                "text": "not known",
+                "color": "#a3a3a3",
+                "index": 0
+              }
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Cost of seats without recent use",
+      "description": "What the seats without recent use cost per year, from the licence price in force (Copilot_Figures). One currency or several, never added across currencies; empty when no such seat has a price.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Cost\" = 0 THEN 'Partly collected' ELSE q.\"Cost\" END AS \"Cost\" FROM (SELECT MoneyText || ' per year' AS \"Cost\" FROM Copilot_Figures WHERE UnusedPriced > 0 AND MoneyText IS NOT NULL) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Copilot_Figures')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Cost\" = 0 THEN 'Partly collected' ELSE q.\"Cost\" END AS \"Cost\" FROM (SELECT MoneyText || ' per year' AS \"Cost\" FROM Copilot_Figures WHERE UnusedPriced > 0 AND MoneyText IS NOT NULL) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Copilot_Figures')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "none, or no price set",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": {
+              "color": "text",
+              "value": null
+            }
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "none, or no price set",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 28,
+          "titleSize": 14
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "barchart",
+      "title": "Seats with a recorded use, by app",
+      "description": "For each app, the seats with a recorded use of it (from the person rows) beside Microsoft's own count of active users of the app in its summary report (Copilot_ByApp). Microsoft counts every user it knows, so a difference is a reason to look, not an error. Empty below SmallGroupFloor seats.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT App, Holders AS \"Seats with a recorded use\", MicrosoftActive AS \"Microsoft's own count\" FROM Copilot_ByApp WHERE Holders IS NOT NULL OR MicrosoftActive IS NOT NULL ORDER BY Ord",
+          "queryText": "SELECT App, Holders AS \"Seats with a recorded use\", MicrosoftActive AS \"Microsoft's own count\" FROM Copilot_ByApp WHERE Holders IS NOT NULL OR MicrosoftActive IS NOT NULL ORDER BY Ord",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Seats with a recorded use"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Microsoft's own count"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7e8a97"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "App",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "auto",
+        "stacking": "none",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "barchart",
+      "title": "Seats by entity and state",
+      "description": "Seats of each entity by state (Copilot_ByEntity). An entity with fewer seats than SmallGroupFloor is not in the chart: it is in the table below as \"group too small to show\".",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT EntityLabel AS Entity, Used AS \"Recorded use\", NoRecentUse AS \"No recent use\", NeverUsed AS \"Never used\", NotKnown AS \"Not known\" FROM Copilot_ByEntity WHERE Shown = 1 ORDER BY Seats DESC, EntityLabel LIMIT 12",
+          "queryText": "SELECT EntityLabel AS Entity, Used AS \"Recorded use\", NoRecentUse AS \"No recent use\", NeverUsed AS \"Never used\", NotKnown AS \"Not known\" FROM Copilot_ByEntity WHERE Shown = 1 ORDER BY Seats DESC, EntityLabel LIMIT 12",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Recorded use"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "No recent use"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#fbb315"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Never used"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Not known"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a3a3a3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Entity",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "auto",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 10
+    },
+    {
+      "type": "timeseries",
+      "title": "Users enabled and active, as Microsoft counts them",
+      "description": "Microsoft's own trend (Copilot_Trend): the users enabled for Copilot and the users who used any app, for each day of the report period. Days under SmallGroupFloor enabled users are left out.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "time series",
+          "rawQueryText": "SELECT t.Day || 'T00:00:00Z' AS time, m.metric AS metric, CASE m.n WHEN 1 THEN t.EnabledUsers ELSE t.ActiveUsers END AS value FROM Copilot_Trend AS t CROSS JOIN (SELECT 1 AS n, 'Enabled users' AS metric UNION ALL SELECT 2, 'Active users') AS m ORDER BY 1, 2",
+          "queryText": "SELECT t.Day || 'T00:00:00Z' AS time, m.metric AS metric, CASE m.n WHEN 1 THEN t.EnabledUsers ELSE t.ActiveUsers END AS value FROM Copilot_Trend AS t CROSS JOIN (SELECT 1 AS n, 'Enabled users' AS metric UNION ALL SELECT 2, 'Active users') AS m ORDER BY 1, 2",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Enabled users"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Active users"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          }
+        ],
+        "defaults": {
+          "custom": {
+            "showPoints": "never",
+            "spanNulls": false,
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "drawStyle": "line",
+            "axisPlacement": "auto"
+          },
+          "unit": "locale",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "decimals": 0,
+          "displayName": "${__field.labels.metric}",
+          "noValue": "no data"
+        }
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "table",
+      "title": "Seats by entity",
+      "description": "Every entity with its seats and their states (Copilot_ByEntity). Below SmallGroupFloor seats a breakdown would name a person: the states read \"group too small to show\". The entity comes from the entity dimension, as in the licences pack.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN k = 0 THEN Entity ELSE 'Showing the first 20 of ' || N || ' entities' END AS Entity, CASE WHEN k = 0 THEN \"Entity group\" END AS \"Entity group\", CASE WHEN k = 0 THEN Seats END AS Seats, CASE WHEN k = 0 THEN \"Recorded use\" END AS \"Recorded use\", CASE WHEN k = 0 THEN \"No recent use\" END AS \"No recent use\", CASE WHEN k = 0 THEN \"Never used\" END AS \"Never used\", CASE WHEN k = 0 THEN \"Not known\" END AS \"Not known\", CASE WHEN k = 0 THEN Note END AS Note FROM (SELECT EntityLabel AS Entity, EntityGroupLabel AS \"Entity group\", Seats, Used AS \"Recorded use\", NoRecentUse AS \"No recent use\", NeverUsed AS \"Never used\", NotKnown AS \"Not known\", Note, ROW_NUMBER() OVER (ORDER BY Seats DESC, EntityLabel) AS rn, COUNT(*) OVER () AS N FROM Copilot_ByEntity) CROSS JOIN (SELECT 0 AS k UNION ALL SELECT 1) WHERE (k = 0 AND rn <= 20) OR (k = 1 AND rn = 1 AND N > 20) ORDER BY k, rn",
+          "queryText": "SELECT CASE WHEN k = 0 THEN Entity ELSE 'Showing the first 20 of ' || N || ' entities' END AS Entity, CASE WHEN k = 0 THEN \"Entity group\" END AS \"Entity group\", CASE WHEN k = 0 THEN Seats END AS Seats, CASE WHEN k = 0 THEN \"Recorded use\" END AS \"Recorded use\", CASE WHEN k = 0 THEN \"No recent use\" END AS \"No recent use\", CASE WHEN k = 0 THEN \"Never used\" END AS \"Never used\", CASE WHEN k = 0 THEN \"Not known\" END AS \"Not known\", CASE WHEN k = 0 THEN Note END AS Note FROM (SELECT EntityLabel AS Entity, EntityGroupLabel AS \"Entity group\", Seats, Used AS \"Recorded use\", NoRecentUse AS \"No recent use\", NeverUsed AS \"Never used\", NotKnown AS \"Not known\", Note, ROW_NUMBER() OVER (ORDER BY Seats DESC, EntityLabel) AS rn, COUNT(*) OVER () AS N FROM Copilot_ByEntity) CROSS JOIN (SELECT 0 AS k UNION ALL SELECT 1) WHERE (k = 0 AND rn <= 20) OR (k = 1 AND rn = 1 AND N > 20) ORDER BY k, rn",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Entity"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Entity group"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Note"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Recorded use"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "group too small to show"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "No recent use"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "group too small to show"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Never used"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "group too small to show"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Not known"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "group too small to show"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        }
+      },
+      "id": 12
+    },
+    {
+      "id": 13,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 44
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

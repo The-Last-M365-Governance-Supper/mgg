@@ -1,0 +1,1501 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "barchart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-grp-hygiene",
+  "title": "2 Hygiene",
+  "description": "Which groups are empty, without an owner, with one owner, with disabled owners, shared with guests, holding unknown members, hidden or nested too deep?",
+  "tags": [
+    "mgg",
+    "mgg-groups"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Group pages",
+      "tags": [
+        "mgg-groups"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "query",
+        "name": "kind",
+        "label": "Group kind",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT Kind FROM Group_Directory ORDER BY 1",
+        "definition": "SELECT DISTINCT Kind FROM Group_Directory ORDER BY 1",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "reason",
+        "label": "Reason",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT 'Empty' UNION ALL SELECT 'No owner' UNION ALL SELECT 'One owner' UNION ALL SELECT 'Owners disabled' UNION ALL SELECT 'Guests inside' UNION ALL SELECT 'Unknown members' UNION ALL SELECT 'Hidden' UNION ALL SELECT 'Deep nesting' UNION ALL SELECT 'Circular'",
+        "definition": "SELECT 'Empty' UNION ALL SELECT 'No owner' UNION ALL SELECT 'One owner' UNION ALL SELECT 'Owners disabled' UNION ALL SELECT 'Guests inside' UNION ALL SELECT 'Unknown members' UNION ALL SELECT 'Hidden' UNION ALL SELECT 'Deep nesting' UNION ALL SELECT 'Circular'",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "allValue": "'*'"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Hygiene\nWhich groups are empty, without an owner, with one owner, with owners who are disabled, shared with guests, holding people the directory does not know, hidden or nested too deep? Each reason is a filter; groups with several reasons come first. Nothing is left out; new groups are marked.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-group-owners'),('graph-groups'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH x(Feed) AS (VALUES ('graph-group-owners'),('graph-groups'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Groups with each reason",
+      "description": "Groups with each clean-up reason, for the chosen kinds (Group_Flag). Green at 0, amber from 1, red for circular nesting; the last card counts groups that are empty and without an owner (not new). Empty: no direct members. No owner: the owner feed read it and found none (a group synced from a local directory is not counted). One owner: exactly one. Owners disabled: every owner is a disabled account. Guests inside: a guest user is a direct member. Unknown members: a user member the directory does not hold. Hidden: the membership is hidden. Deep nesting: groups nested 4 levels or more (DeepNestingDepth). Circular: a group contains itself through nested groups.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Empty\" = 0 THEN 'Partly collected' ELSE q.\"Empty\" END AS \"Empty\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"No owner\" = 0 THEN 'Partly collected' ELSE q.\"No owner\" END AS \"No owner\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"One owner\" = 0 THEN 'Partly collected' ELSE q.\"One owner\" END AS \"One owner\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Owners disabled\" = 0 THEN 'Partly collected' ELSE q.\"Owners disabled\" END AS \"Owners disabled\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Guests inside\" = 0 THEN 'Partly collected' ELSE q.\"Guests inside\" END AS \"Guests inside\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Unknown members\" = 0 THEN 'Partly collected' ELSE q.\"Unknown members\" END AS \"Unknown members\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Hidden\" = 0 THEN 'Partly collected' ELSE q.\"Hidden\" END AS \"Hidden\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Deep nesting\" = 0 THEN 'Partly collected' ELSE q.\"Deep nesting\" END AS \"Deep nesting\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Circular\" = 0 THEN 'Partly collected' ELSE q.\"Circular\" END AS \"Circular\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Abandoned\" = 0 THEN 'Partly collected' ELSE q.\"Abandoned\" END AS \"Abandoned\" FROM (SELECT * FROM (SELECT COALESCE(SUM(Empty), 0) AS \"Empty\", COALESCE(SUM(Ownerless), 0) AS \"No owner\", COALESCE(SUM(SingleOwner), 0) AS \"One owner\", COALESCE(SUM(OwnersDisabled), 0) AS \"Owners disabled\", COALESCE(SUM(GuestsInside), 0) AS \"Guests inside\", COALESCE(SUM(Unresolved), 0) AS \"Unknown members\", COALESCE(SUM(Hidden), 0) AS \"Hidden\", COALESCE(SUM(DeepNesting), 0) AS \"Deep nesting\", COALESCE(SUM(Circular), 0) AS \"Circular\", COALESCE(SUM(Abandoned), 0) AS \"Abandoned\" FROM Group_Flag WHERE Kind IN (${kind:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Kind FROM Group_Directory ORDER BY 1) WHERE \"Kind\" IN (${kind:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Flag')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Empty\" = 0 THEN 'Partly collected' ELSE q.\"Empty\" END AS \"Empty\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"No owner\" = 0 THEN 'Partly collected' ELSE q.\"No owner\" END AS \"No owner\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"One owner\" = 0 THEN 'Partly collected' ELSE q.\"One owner\" END AS \"One owner\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Owners disabled\" = 0 THEN 'Partly collected' ELSE q.\"Owners disabled\" END AS \"Owners disabled\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Guests inside\" = 0 THEN 'Partly collected' ELSE q.\"Guests inside\" END AS \"Guests inside\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Unknown members\" = 0 THEN 'Partly collected' ELSE q.\"Unknown members\" END AS \"Unknown members\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Hidden\" = 0 THEN 'Partly collected' ELSE q.\"Hidden\" END AS \"Hidden\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Deep nesting\" = 0 THEN 'Partly collected' ELSE q.\"Deep nesting\" END AS \"Deep nesting\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Circular\" = 0 THEN 'Partly collected' ELSE q.\"Circular\" END AS \"Circular\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Abandoned\" = 0 THEN 'Partly collected' ELSE q.\"Abandoned\" END AS \"Abandoned\" FROM (SELECT * FROM (SELECT COALESCE(SUM(Empty), 0) AS \"Empty\", COALESCE(SUM(Ownerless), 0) AS \"No owner\", COALESCE(SUM(SingleOwner), 0) AS \"One owner\", COALESCE(SUM(OwnersDisabled), 0) AS \"Owners disabled\", COALESCE(SUM(GuestsInside), 0) AS \"Guests inside\", COALESCE(SUM(Unresolved), 0) AS \"Unknown members\", COALESCE(SUM(Hidden), 0) AS \"Hidden\", COALESCE(SUM(DeepNesting), 0) AS \"Deep nesting\", COALESCE(SUM(Circular), 0) AS \"Circular\", COALESCE(SUM(Abandoned), 0) AS \"Abandoned\" FROM Group_Flag WHERE Kind IN (${kind:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT Kind FROM Group_Directory ORDER BY 1) WHERE \"Kind\" IN (${kind:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Flag')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Empty"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#0aac23",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "No owner"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#0aac23",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "One owner"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#0aac23",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Owners disabled"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#0aac23",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Guests inside"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#0aac23",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unknown members"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#0aac23",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hidden"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#0aac23",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Deep nesting"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#0aac23",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Circular"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#0aac23",
+                      "value": null
+                    },
+                    {
+                      "color": "#dc3c3d",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Abandoned"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "barchart",
+      "title": "Reasons by kind of group",
+      "description": "The same counts by the kind of group, to see which kind carries which problem (Group_Flag, the chosen kinds).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 10,
+        "x": 0,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH f AS MATERIALIZED (SELECT * FROM Group_Flag WHERE Kind IN (${kind:sqlstring}))\nSELECT 'Empty' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN Empty END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN Empty END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN Empty END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN Empty END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN Empty END) AS \"Other\" FROM f\nUNION ALL SELECT 'No owner' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN Ownerless END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN Ownerless END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN Ownerless END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN Ownerless END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN Ownerless END) AS \"Other\" FROM f\nUNION ALL SELECT 'One owner' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN SingleOwner END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN SingleOwner END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN SingleOwner END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN SingleOwner END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN SingleOwner END) AS \"Other\" FROM f\nUNION ALL SELECT 'Owners disabled' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN OwnersDisabled END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN OwnersDisabled END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN OwnersDisabled END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN OwnersDisabled END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN OwnersDisabled END) AS \"Other\" FROM f\nUNION ALL SELECT 'Guests inside' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN GuestsInside END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN GuestsInside END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN GuestsInside END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN GuestsInside END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN GuestsInside END) AS \"Other\" FROM f\nUNION ALL SELECT 'Unknown members' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN Unresolved END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN Unresolved END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN Unresolved END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN Unresolved END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN Unresolved END) AS \"Other\" FROM f\nUNION ALL SELECT 'Hidden' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN Hidden END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN Hidden END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN Hidden END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN Hidden END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN Hidden END) AS \"Other\" FROM f\nUNION ALL SELECT 'Deep nesting' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN DeepNesting END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN DeepNesting END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN DeepNesting END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN DeepNesting END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN DeepNesting END) AS \"Other\" FROM f\nUNION ALL SELECT 'Circular' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN Circular END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN Circular END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN Circular END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN Circular END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN Circular END) AS \"Other\" FROM f",
+          "queryText": "WITH f AS MATERIALIZED (SELECT * FROM Group_Flag WHERE Kind IN (${kind:sqlstring}))\nSELECT 'Empty' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN Empty END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN Empty END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN Empty END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN Empty END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN Empty END) AS \"Other\" FROM f\nUNION ALL SELECT 'No owner' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN Ownerless END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN Ownerless END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN Ownerless END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN Ownerless END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN Ownerless END) AS \"Other\" FROM f\nUNION ALL SELECT 'One owner' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN SingleOwner END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN SingleOwner END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN SingleOwner END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN SingleOwner END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN SingleOwner END) AS \"Other\" FROM f\nUNION ALL SELECT 'Owners disabled' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN OwnersDisabled END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN OwnersDisabled END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN OwnersDisabled END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN OwnersDisabled END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN OwnersDisabled END) AS \"Other\" FROM f\nUNION ALL SELECT 'Guests inside' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN GuestsInside END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN GuestsInside END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN GuestsInside END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN GuestsInside END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN GuestsInside END) AS \"Other\" FROM f\nUNION ALL SELECT 'Unknown members' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN Unresolved END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN Unresolved END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN Unresolved END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN Unresolved END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN Unresolved END) AS \"Other\" FROM f\nUNION ALL SELECT 'Hidden' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN Hidden END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN Hidden END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN Hidden END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN Hidden END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN Hidden END) AS \"Other\" FROM f\nUNION ALL SELECT 'Deep nesting' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN DeepNesting END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN DeepNesting END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN DeepNesting END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN DeepNesting END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN DeepNesting END) AS \"Other\" FROM f\nUNION ALL SELECT 'Circular' AS Reason, SUM(CASE WHEN Kind = 'Microsoft 365' THEN Circular END) AS \"Microsoft 365\", SUM(CASE WHEN Kind = 'Security' THEN Circular END) AS \"Security\", SUM(CASE WHEN Kind = 'Mail-enabled security' THEN Circular END) AS \"Mail-enabled security\", SUM(CASE WHEN Kind = 'Distribution' THEN Circular END) AS \"Distribution\", SUM(CASE WHEN Kind = 'Other' THEN Circular END) AS \"Other\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Microsoft 365"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Security"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5b7083"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mail-enabled security"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Distribution"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4c8fd6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Other"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a3a3a3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Reason",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "barchart",
+      "title": "Groups by number of reasons",
+      "description": "Groups with none, one, two, three or more reasons (Group_Flag, the chosen kinds). The groups with several reasons are first in the table below.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 6,
+        "x": 10,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT CASE WHEN FlagCount >= 3 THEN '3 or more' ELSE CAST(FlagCount AS TEXT) END AS Reasons, COUNT(*) AS Groups FROM Group_Flag WHERE Kind IN (${kind:sqlstring}) GROUP BY 1 ORDER BY 1\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No group yet', NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT CASE WHEN FlagCount >= 3 THEN '3 or more' ELSE CAST(FlagCount AS TEXT) END AS Reasons, COUNT(*) AS Groups FROM Group_Flag WHERE Kind IN (${kind:sqlstring}) GROUP BY 1 ORDER BY 1\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No group yet', NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Reasons",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "barchart",
+      "title": "People who own the most groups",
+      "description": "The 10 owners with the most groups, and for how many of them they are the only owner (Group_OwnerSummary). A disabled or departing person here leaves many groups without an owner. Needs the owner feed. Click for the person.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT OwnerName AS \"Person\", OwnerKey AS PersonKey, GroupsOwned AS \"Groups owned\", SoleOwnerOf AS \"Only owner of\" FROM Group_OwnerSummary ORDER BY GroupsOwned DESC, OwnerName LIMIT 10\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No owners read yet (graph-group-owners)', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT OwnerName AS \"Person\", OwnerKey AS PersonKey, GroupsOwned AS \"Groups owned\", SoleOwnerOf AS \"Only owner of\" FROM Group_OwnerSummary ORDER BY GroupsOwned DESC, OwnerName LIMIT 10\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No owners read yet (graph-group-owners)', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "links": [
+            {
+              "title": "Groups of this person",
+              "url": "/d/mgg-grp-person?var-who=${__data.fields.PersonKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Groups owned"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4f6d9a"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Only owner of"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#c2761b"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Person",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "none",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "table",
+      "title": "Groups to clean up",
+      "description": "Groups with at least one reason, the groups with most reasons first (up to 500; narrow with the kind and reason choices above). Every group is in the list; a new group (created within NewGroupDays) is marked, not hidden. Click the name for the Look-up.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 24,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT DisplayName AS \"Group\", GroupKey, Kind, Reasons AS \"Reasons\", FlagCount AS \"Reasons (n)\", Members AS \"Members\", Owners AS \"Owners\", GuestMembers AS \"Guests\", CASE WHEN IsNew = 1 THEN 'new' ELSE '' END AS \"New\", substr(Created, 1, 10) AS \"Created\"\nFROM Group_Flag WHERE FlagCount > 0 AND Kind IN (${kind:sqlstring}) AND ('*' IN (${reason:sqlstring}) OR (Empty = 1 AND 'Empty' IN (${reason:sqlstring})) OR (Ownerless = 1 AND 'No owner' IN (${reason:sqlstring})) OR (SingleOwner = 1 AND 'One owner' IN (${reason:sqlstring})) OR (OwnersDisabled = 1 AND 'Owners disabled' IN (${reason:sqlstring})) OR (GuestsInside = 1 AND 'Guests inside' IN (${reason:sqlstring})) OR (Unresolved = 1 AND 'Unknown members' IN (${reason:sqlstring})) OR (Hidden = 1 AND 'Hidden' IN (${reason:sqlstring})) OR (DeepNesting = 1 AND 'Deep nesting' IN (${reason:sqlstring})) OR (Circular = 1 AND 'Circular' IN (${reason:sqlstring})))\nORDER BY FlagCount DESC, Members DESC, DisplayName LIMIT 500\n) SELECT * FROM r UNION ALL SELECT 'No group has a reason for the chosen kinds and reasons', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT DisplayName AS \"Group\", GroupKey, Kind, Reasons AS \"Reasons\", FlagCount AS \"Reasons (n)\", Members AS \"Members\", Owners AS \"Owners\", GuestMembers AS \"Guests\", CASE WHEN IsNew = 1 THEN 'new' ELSE '' END AS \"New\", substr(Created, 1, 10) AS \"Created\"\nFROM Group_Flag WHERE FlagCount > 0 AND Kind IN (${kind:sqlstring}) AND ('*' IN (${reason:sqlstring}) OR (Empty = 1 AND 'Empty' IN (${reason:sqlstring})) OR (Ownerless = 1 AND 'No owner' IN (${reason:sqlstring})) OR (SingleOwner = 1 AND 'One owner' IN (${reason:sqlstring})) OR (OwnersDisabled = 1 AND 'Owners disabled' IN (${reason:sqlstring})) OR (GuestsInside = 1 AND 'Guests inside' IN (${reason:sqlstring})) OR (Unresolved = 1 AND 'Unknown members' IN (${reason:sqlstring})) OR (Hidden = 1 AND 'Hidden' IN (${reason:sqlstring})) OR (DeepNesting = 1 AND 'Deep nesting' IN (${reason:sqlstring})) OR (Circular = 1 AND 'Circular' IN (${reason:sqlstring})))\nORDER BY FlagCount DESC, Members DESC, DisplayName LIMIT 500\n) SELECT * FROM r UNION ALL SELECT 'No group has a reason for the chosen kinds and reasons', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PendingAcceptance": {
+                        "text": "Invitation pending",
+                        "index": 0
+                      },
+                      "HiddenMembership": {
+                        "text": "Hidden membership",
+                        "index": 1
+                      },
+                      "AzureADMyOrg": {
+                        "text": "This organisation only",
+                        "index": 2
+                      },
+                      "AzureADMultipleOrgs": {
+                        "text": "Any organisation",
+                        "index": 3
+                      },
+                      "AzureADandPersonalMicrosoftAccount": {
+                        "text": "Any organisation and personal accounts",
+                        "index": 4
+                      },
+                      "PersonalMicrosoftAccount": {
+                        "text": "Personal accounts only",
+                        "index": 5
+                      },
+                      "ManagedIdentity": {
+                        "text": "Managed identity",
+                        "index": 6
+                      },
+                      "AllPrincipals": {
+                        "text": "All users",
+                        "index": 7
+                      },
+                      "publicClient": {
+                        "text": "Public client",
+                        "index": 8
+                      },
+                      "ProcessingComplete": {
+                        "text": "Processing complete",
+                        "index": 9
+                      },
+                      "ActiveWithError": {
+                        "text": "Active, with an error",
+                        "index": 10
+                      },
+                      "CountViolation": {
+                        "text": "Not enough licences (count violation)",
+                        "index": 11
+                      },
+                      "ProhibitedInUsageLocationViolation": {
+                        "text": "Not allowed in the usage location",
+                        "index": 12
+                      },
+                      "MutuallyExclusiveViolation": {
+                        "text": "Licences that exclude each other",
+                        "index": 13
+                      },
+                      "DependencyViolation": {
+                        "text": "A required licence is missing",
+                        "index": 14
+                      },
+                      "UniquenessViolation": {
+                        "text": "Duplicate assignment (uniqueness violation)",
+                        "index": 15
+                      },
+                      "EquipmentMailbox": {
+                        "text": "Equipment mailbox",
+                        "index": 16
+                      },
+                      "RoomMailbox": {
+                        "text": "Room mailbox",
+                        "index": 17
+                      },
+                      "SharedMailbox": {
+                        "text": "Shared mailbox",
+                        "index": 18
+                      },
+                      "UserMailbox": {
+                        "text": "User mailbox",
+                        "index": 19
+                      },
+                      "SchedulingMailbox": {
+                        "text": "Scheduling mailbox",
+                        "index": 20
+                      },
+                      "serviceInterruption": {
+                        "text": "Service interruption",
+                        "index": 21
+                      },
+                      "serviceDegradation": {
+                        "text": "Service degradation",
+                        "index": 22
+                      },
+                      "restoringService": {
+                        "text": "Restoring service",
+                        "index": 23
+                      },
+                      "extendedRecovery": {
+                        "text": "Extended recovery",
+                        "index": 24
+                      },
+                      "serviceOperational": {
+                        "text": "Operational",
+                        "index": 25
+                      },
+                      "falsePositive": {
+                        "text": "False positive",
+                        "index": 26
+                      },
+                      "postIncidentReviewPublished": {
+                        "text": "Post-incident review published",
+                        "index": 27
+                      },
+                      "GROUP#0": {
+                        "text": "Microsoft 365 group site",
+                        "index": 28
+                      },
+                      "STS#3": {
+                        "text": "Team site (no group)",
+                        "index": 29
+                      },
+                      "STS#0": {
+                        "text": "Team site (classic)",
+                        "index": 30
+                      },
+                      "SITEPAGEPUBLISHING#0": {
+                        "text": "Communication site",
+                        "index": 31
+                      },
+                      "TEAMCHANNEL#0": {
+                        "text": "Teams channel site",
+                        "index": 32
+                      },
+                      "TEAMCHANNEL#1": {
+                        "text": "Teams private channel site",
+                        "index": 33
+                      },
+                      "OwnersGroup": {
+                        "text": "Site owners group",
+                        "index": 34
+                      },
+                      "UserPrincipalName": {
+                        "text": "User principal name",
+                        "index": 35
+                      },
+                      "microsoftAuthenticatorAuthenticationMethod": {
+                        "text": "Microsoft Authenticator",
+                        "index": 36
+                      },
+                      "fido2AuthenticationMethod": {
+                        "text": "Security key (FIDO2)",
+                        "index": 37
+                      },
+                      "windowsHelloForBusinessAuthenticationMethod": {
+                        "text": "Windows Hello for Business",
+                        "index": 38
+                      },
+                      "emailAuthenticationMethod": {
+                        "text": "Email",
+                        "index": 39
+                      },
+                      "phoneAuthenticationMethod": {
+                        "text": "Phone (SMS or voice)",
+                        "index": 40
+                      },
+                      "passwordAuthenticationMethod": {
+                        "text": "Password",
+                        "index": 41
+                      },
+                      "softwareOathAuthenticationMethod": {
+                        "text": "Authenticator app code (OATH)",
+                        "index": 42
+                      },
+                      "temporaryAccessPassAuthenticationMethod": {
+                        "text": "Temporary access pass",
+                        "index": 43
+                      },
+                      "hardwareOathAuthenticationMethod": {
+                        "text": "Hardware token (OATH)",
+                        "index": 44
+                      },
+                      "platformCredentialAuthenticationMethod": {
+                        "text": "Platform credential",
+                        "index": 45
+                      },
+                      "Group": {
+                        "text": "Microsoft 365 group site",
+                        "index": 46
+                      },
+                      "Communication Site": {
+                        "text": "Communication site",
+                        "index": 47
+                      },
+                      "Team Site": {
+                        "text": "Team site (no group)",
+                        "index": 48
+                      },
+                      "ExternalSharing": {
+                        "text": "External sharing",
+                        "index": 49
+                      },
+                      "GroupGone": {
+                        "text": "Group deleted",
+                        "index": 50
+                      },
+                      "OwnersGone": {
+                        "text": "Owners gone",
+                        "index": 51
+                      },
+                      "Label": {
+                        "text": "Sensitivity label",
+                        "index": 52
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reasons"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "New"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Created"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 300
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reasons"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 320
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GroupKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Look-up for this group",
+                    "url": "/d/mgg-grp-lookup?var-group=${__data.fields.GroupKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Microsoft 365": {
+                        "color": "#338ced",
+                        "index": 0
+                      },
+                      "Security": {
+                        "color": "#5b7083",
+                        "index": 1
+                      },
+                      "Mail-enabled security": {
+                        "color": "#9887ef",
+                        "index": 2
+                      },
+                      "Distribution": {
+                        "color": "#4c8fd6",
+                        "index": 3
+                      },
+                      "Other": {
+                        "color": "#a3a3a3",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 8
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 43
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "table",
+          "timeColumns": [],
+          "rawQueryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT DisplayName AS \"Group\", GroupKey, Kind, Reasons AS \"Reasons\", FlagCount AS \"Reasons (n)\", Members AS \"Members\", Owners AS \"Owners\", GuestMembers AS \"Guests\", CASE WHEN IsNew = 1 THEN 'new' ELSE '' END AS \"New\", substr(Created, 1, 10) AS \"Created\"\nFROM Group_Flag WHERE FlagCount > 0 AND Kind IN (${kind:sqlstring}) AND ('*' IN (${reason:sqlstring}) OR (Empty = 1 AND 'Empty' IN (${reason:sqlstring})) OR (Ownerless = 1 AND 'No owner' IN (${reason:sqlstring})) OR (SingleOwner = 1 AND 'One owner' IN (${reason:sqlstring})) OR (OwnersDisabled = 1 AND 'Owners disabled' IN (${reason:sqlstring})) OR (GuestsInside = 1 AND 'Guests inside' IN (${reason:sqlstring})) OR (Unresolved = 1 AND 'Unknown members' IN (${reason:sqlstring})) OR (Hidden = 1 AND 'Hidden' IN (${reason:sqlstring})) OR (DeepNesting = 1 AND 'Deep nesting' IN (${reason:sqlstring})) OR (Circular = 1 AND 'Circular' IN (${reason:sqlstring}))))) SELECT CASE WHEN M > 500 THEN 'Showing the first 500 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20",
+          "queryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT DisplayName AS \"Group\", GroupKey, Kind, Reasons AS \"Reasons\", FlagCount AS \"Reasons (n)\", Members AS \"Members\", Owners AS \"Owners\", GuestMembers AS \"Guests\", CASE WHEN IsNew = 1 THEN 'new' ELSE '' END AS \"New\", substr(Created, 1, 10) AS \"Created\"\nFROM Group_Flag WHERE FlagCount > 0 AND Kind IN (${kind:sqlstring}) AND ('*' IN (${reason:sqlstring}) OR (Empty = 1 AND 'Empty' IN (${reason:sqlstring})) OR (Ownerless = 1 AND 'No owner' IN (${reason:sqlstring})) OR (SingleOwner = 1 AND 'One owner' IN (${reason:sqlstring})) OR (OwnersDisabled = 1 AND 'Owners disabled' IN (${reason:sqlstring})) OR (GuestsInside = 1 AND 'Guests inside' IN (${reason:sqlstring})) OR (Unresolved = 1 AND 'Unknown members' IN (${reason:sqlstring})) OR (Hidden = 1 AND 'Hidden' IN (${reason:sqlstring})) OR (DeepNesting = 1 AND 'Deep nesting' IN (${reason:sqlstring})) OR (Circular = 1 AND 'Circular' IN (${reason:sqlstring}))))) SELECT CASE WHEN M > 500 THEN 'Showing the first 500 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20"
+        }
+      ],
+      "transparent": true
+    },
+    {
+      "id": 9,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 45
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

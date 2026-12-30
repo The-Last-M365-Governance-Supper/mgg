@@ -1,0 +1,37 @@
+# Views of this pack kept as tables (docs\reports.md, "Kept results"), in build order: a kept view may read the ones above it.
+# Format: <ViewName>: (ColA, ColB); (ColC)   each parenthesis is an index; indexes are optional.
+# App_Action is read by every card of the Home page and App_Ownership by every panel of the People page; App_Tier and App_Finding are slow to build at large size and read in no time as tables.
+# App_InventoryBase is the base of the pack (App_Inventory is it plus the age counted when read): kept so that the views built on it stay shallow enough for every SQLite build.
+App_InventoryBase: (AppId); (AppKey)
+# App_RuleBase (the rule list with the customer's mode, priority and scope) is read by App_Action, which the home page unions into Mgg_Action: live it cost 21 cursors in every read of App_Action and took the home Actions panel from 306 to 478 cursors (budget 320); kept, it is one. It reads only the setup tables, so it comes early.
+App_RuleBase
+# App_Rule (App_RuleBase plus DataState, read from the coverage of the inputs) is read by Mgg_RuleTitle, which the home Actions panel reads once per row: live it cost 170 cursors and took that panel to 478. Kept, one cursor. It is built after App_RuleBase and reads the coverage views of the landing tables.
+App_Rule
+# App_Tier rates every service principal of this and other tenants (a join of the permission and directory role views). App_Finding holds every finding of the rules, open and accepted;
+# App_Action and App_Accepted are plain views over it.
+App_Tier: (SpKey)
+# App_HighPrivilege is eight views deep and is read inside nested subqueries by the Overview's Needs attention panel (the plugin's SQLite stops with "VIEWs and/or subqueries nested too deep"); kept, it is a table.
+App_HighPrivilege: (AppId)
+# The expansion of the groups and service principals that own something or hold a role scoped to an object (the only place where membership rows are read), and what it gives per object.
+App_OwnerClosure: (Root)
+# App_EffectiveOwner (one row per object and person who can change it) is read by App_OwnerEffective and by the owner pages; the live view re-expanded the closure, the owner starts and the inventory on every read.
+App_EffectiveOwner: (ObjectType, ObjectKey); (PersonKey)
+App_OwnerEffective: (ObjectKey)
+# App_Person: the people of the owner, consent and notes views, with entity; reads every directory user once (the entity rules), so it is built here and read cheaply everywhere.
+# The values the customer's notes rules found in the notes of the objects (cut up once here; the raw text is never in it).
+App_NotesValue: (AppKey)
+App_Person: (PersonKey)
+App_Finding: (ObjectKey); (Accepted, Rule)
+App_Usage: (AppKey)
+App_Ownership: (PersonKey); (ObjectKey)
+# App_Counter is kept for the same depth reason: the overview cards and the change panels read it, and as stacked views some SQLite builds refuse it as nested too deep.
+App_Counter
+App_Change
+App_StatusCore
+# App_ObjectEntity (the entity contract view) reads the inventory, the owners and every directory user; kept so that Mgg_ObjectEntity can be filtered by key and by entity cheaply.
+App_ObjectEntity: (ObjectKey); (Entity)
+# App_Status (App_StatusCore plus the data-age topic), App_Verdict and App_PackStatus are read by the side rail of every dashboard page, so they are kept tables, one cursor each (the budget is 320 per panel query; a live App_Status costs 39, App_Verdict 43, App_PackStatus 40). They read the tables above, so they come last, in this order. The data age they carry is the age at the build, which the runner refreshes after every pass.
+App_PackStatus
+App_Status
+App_Verdict
+App_Control

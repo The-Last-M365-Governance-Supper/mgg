@@ -1,0 +1,2734 @@
+{
+  "id": null,
+  "uid": "mggp_licences_runway",
+  "title": "Licences: Pool and runway",
+  "description": "How full is each pool, when does it run out, and what does it cost",
+  "tags": [
+    "mgg",
+    "mgg-generated"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "selected": true,
+          "text": "MGG",
+          "value": "mgg"
+        }
+      },
+      {
+        "type": "query",
+        "name": "licence",
+        "label": "Licence",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"SkuId\" AS __value, COALESCE(\"ProductName\", \"SkuId\") AS __text FROM \"Licence_Product\" WHERE \"SkuId\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"SkuId\" AS __value, COALESCE(\"ProductName\", \"SkuId\") AS __text FROM \"Licence_Product\" WHERE \"SkuId\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "licenceclass",
+        "label": "Licence class",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"Class\" AS __value, COALESCE(\"Class\", \"Class\") AS __text FROM \"Licence_Product\" WHERE \"Class\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"Class\" AS __value, COALESCE(\"Class\", \"Class\") AS __text FROM \"Licence_Product\" WHERE \"Class\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasis1",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasish2",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')) END, '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')) END, '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasisd3",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasisstate4",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT CASE \"State\" WHEN 'good' THEN '🟢 ' WHEN 'warn' THEN '🟡 ' WHEN 'crit' THEN '🔴 ' WHEN 'neutral' THEN '🔵 ' END FROM \"Licence_Status\" WHERE \"Topic\" = 'runway'), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT CASE \"State\" WHEN 'good' THEN '🟢 ' WHEN 'warn' THEN '🟡 ' WHEN 'crit' THEN '🔴 ' WHEN 'neutral' THEN '🔵 ' END FROM \"Licence_Status\" WHERE \"Topic\" = 'runway'), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasish5",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')) IS NOT NULL OR NOT EXISTS (SELECT 1 FROM \"Licence_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')) END, '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')) IS NOT NULL OR NOT EXISTS (SELECT 1 FROM \"Licence_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')) END, '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasis6",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Demand')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Demand')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasish7",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Demand')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Demand')) END, '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Demand')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Demand')) END, '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasisd8",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Demand')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Demand')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasis9",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_UserChange')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_UserChange')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasish10",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_UserChange')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_UserChange')) END, '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_UserChange')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_UserChange')) END, '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasisd11",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_UserChange')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_UserChange')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasis12",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_PoolHistory')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_PoolHistory')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasish13",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_PoolHistory')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_PoolHistory')) END, '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_PoolHistory')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_PoolHistory')) END, '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasisd14",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_PoolHistory')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_PoolHistory')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "table",
+      "title": "",
+      "description": "[rail] the pages of the pack; the colour and the sentence come from the status view",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH p(Ord, Name, Topic, Uid, Hint) AS (VALUES (1, 'Briefing', 'briefing', 'mggp_licences_briefing', NULL), (2, 'Pool and runway', 'runway', 'mggp_licences_runway', NULL)), m(Uid, k) AS (VALUES ('mggp_licences_runway', 'Licence_PoolHistory.LoadedUtc')), r(k, a, b) AS (SELECT 'Licence_PoolHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Licence_PoolHistory\"), t(Uid, a, b) AS (SELECT m.Uid, MIN(r.a), MAX(r.b) FROM m JOIN r ON r.k = m.k GROUP BY m.Uid), d(Uid, a, b) AS (SELECT p.Uid, COALESCE(t.a, MIN(t.a) OVER ()), COALESCE(t.b, MAX(t.b) OVER ()) FROM p LEFT JOIN t ON t.Uid = p.Uid) SELECT COALESCE(CASE s.State WHEN 'good' THEN '🟢' WHEN 'warn' THEN '🟡' WHEN 'crit' THEN '🔴' WHEN 'neutral' THEN '🔵' END, ' ') AS \"Dot\", p.Name AS \"Page\", CASE WHEN length(COALESCE(s.Sentence, p.Hint)) > 70 THEN substr(COALESCE(s.Sentence, p.Hint), 1, 69) || '…' ELSE COALESCE(s.Sentence, p.Hint) END AS \"Sentence\", COALESCE(s.Sentence, p.Hint) AS \"Full\", p.Uid AS \"Uid\", CAST(strftime('%s', d.a) AS INTEGER) * 1000 AS \"FromMs\", CAST(strftime('%s', d.b) AS INTEGER) * 1000 AS \"ToMs\", CAST(CASE WHEN d.a IS NULL OR d.b IS NULL THEN '' ELSE '&from=' || (CAST(strftime('%s', d.a) AS INTEGER) * 1000) || '&to=' || (CAST(strftime('%s', d.b) AS INTEGER) * 1000) END AS TEXT) AS \"Range\" FROM p LEFT JOIN \"Licence_Status\" s ON s.Topic = p.Topic LEFT JOIN d ON d.Uid = p.Uid ORDER BY p.Ord",
+          "queryText": "WITH p(Ord, Name, Topic, Uid, Hint) AS (VALUES (1, 'Briefing', 'briefing', 'mggp_licences_briefing', NULL), (2, 'Pool and runway', 'runway', 'mggp_licences_runway', NULL)), m(Uid, k) AS (VALUES ('mggp_licences_runway', 'Licence_PoolHistory.LoadedUtc')), r(k, a, b) AS (SELECT 'Licence_PoolHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Licence_PoolHistory\"), t(Uid, a, b) AS (SELECT m.Uid, MIN(r.a), MAX(r.b) FROM m JOIN r ON r.k = m.k GROUP BY m.Uid), d(Uid, a, b) AS (SELECT p.Uid, COALESCE(t.a, MIN(t.a) OVER ()), COALESCE(t.b, MAX(t.b) OVER ()) FROM p LEFT JOIN t ON t.Uid = p.Uid) SELECT COALESCE(CASE s.State WHEN 'good' THEN '🟢' WHEN 'warn' THEN '🟡' WHEN 'crit' THEN '🔴' WHEN 'neutral' THEN '🔵' END, ' ') AS \"Dot\", p.Name AS \"Page\", CASE WHEN length(COALESCE(s.Sentence, p.Hint)) > 70 THEN substr(COALESCE(s.Sentence, p.Hint), 1, 69) || '…' ELSE COALESCE(s.Sentence, p.Hint) END AS \"Sentence\", COALESCE(s.Sentence, p.Hint) AS \"Full\", p.Uid AS \"Uid\", CAST(strftime('%s', d.a) AS INTEGER) * 1000 AS \"FromMs\", CAST(strftime('%s', d.b) AS INTEGER) * 1000 AS \"ToMs\", CAST(CASE WHEN d.a IS NULL OR d.b IS NULL THEN '' ELSE '&from=' || (CAST(strftime('%s', d.a) AS INTEGER) * 1000) || '&to=' || (CAST(strftime('%s', d.b) AS INTEGER) * 1000) END AS TEXT) AS \"Range\" FROM p LEFT JOIN \"Licence_Status\" s ON s.Topic = p.Topic LEFT JOIN d ON d.Uid = p.Uid ORDER BY p.Ord",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dot"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": " "
+              },
+              {
+                "id": "custom.width",
+                "value": 50
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Page"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open the page",
+                    "url": "/d/${__data.fields.Uid}?orgId=1${__data.fields.Range:raw}&var-ds=${ds}&${licence:queryparam}&${licenceclass:queryparam}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sentence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "noValue",
+                "value": " "
+              },
+              {
+                "id": "custom.inspect",
+                "value": true
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true,
+                  "tooltip": {
+                    "field": "Full"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Full"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uid"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FromMs"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ToMs"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Range"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "noValue",
+                "value": ""
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "lg",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 1
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[head]",
+      "transparent": true,
+      "gridPos": {
+        "h": 3,
+        "w": 18,
+        "x": 6,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Licences** &nbsp; Pool and runway\n\nHow full is each pool, when does it run out, and what does it cost"
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "[head] The oldest last-complete END time among the feeds this page reads that have loaded (the list is derived from the views its queries read, never typed in the definition), the newest, the feed that sets the oldest, and on a line of its own the feeds that never loaded. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 6,
+        "y": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-licenses'),('graph-licensing-groups'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN \"Feed_DataFreshness\" ff ON ff.Feed = x.Feed), g AS (SELECT Feed, E, CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END AS nl, SUM(CASE WHEN typeof(L) = 'null' THEN length(Feed) + 2 ELSE 0 END) OVER (ORDER BY Feed) AS cum, SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) OVER (ORDER BY Feed) AS rn FROM f) SELECT CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MIN(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MAX(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE substr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), instr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), '|') + 1) END AS \"Oldest source\", CASE WHEN SUM(nl) = 0 THEN 'none' ELSE group_concat(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN Feed END, ', ') || CASE WHEN SUM(nl) > SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN 1 ELSE 0 END) THEN ' and ' || (SUM(nl) - SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN 1 ELSE 0 END)) || ' more' ELSE '' END END AS \"Not loaded yet\" FROM g",
+          "queryText": "WITH x(Feed) AS (VALUES ('graph-licenses'),('graph-licensing-groups'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN \"Feed_DataFreshness\" ff ON ff.Feed = x.Feed), g AS (SELECT Feed, E, CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END AS nl, SUM(CASE WHEN typeof(L) = 'null' THEN length(Feed) + 2 ELSE 0 END) OVER (ORDER BY Feed) AS cum, SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) OVER (ORDER BY Feed) AS rn FROM f) SELECT CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MIN(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MAX(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE substr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), instr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), '|') + 1) END AS \"Oldest source\", CASE WHEN SUM(nl) = 0 THEN 'none' ELSE group_concat(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN Feed END, ', ') || CASE WHEN SUM(nl) > SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN 1 ELSE 0 END) THEN ' and ' || (SUM(nl) - SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 54 OR rn = 1)) THEN 1 ELSE 0 END)) || ' more' ELSE '' END END AS \"Not loaded yet\" FROM g",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14,
+          "titleSize": 12
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Money",
+      "description": "[head] the money note of the pack status view",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"MoneyNote\" AS \"Money\" FROM \"Licence_PackStatus\"",
+          "queryText": "SELECT \"MoneyNote\" AS \"Money\" FROM \"Licence_PackStatus\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[timeline] one line on every page with a time series: opened directly it shows the last 90 days",
+      "transparent": true,
+      "gridPos": {
+        "h": 3,
+        "w": 18,
+        "x": 6,
+        "y": 7
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Opened directly, this page shows the last 90 days; the menu on the left opens it on the dates the data covers."
+      },
+      "id": 5
+    },
+    {
+      "type": "table",
+      "title": "",
+      "description": "[4.0] Source: Licence_Verdict",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"State\", \"Sentence\" FROM \"Licence_Verdict\" WHERE \"Verdict\" = 'runway'",
+          "queryText": "SELECT \"State\", \"Sentence\" FROM \"Licence_Verdict\" WHERE \"Verdict\" = 'runway'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": " "
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "good": {
+                        "text": "●",
+                        "color": "#0aac23",
+                        "index": 0
+                      },
+                      "warn": {
+                        "text": "●",
+                        "color": "#fbb315",
+                        "index": 1
+                      },
+                      "crit": {
+                        "text": "●",
+                        "color": "#dc3c3d",
+                        "index": 2
+                      },
+                      "neutral": {
+                        "text": "●",
+                        "color": "#2370cd",
+                        "index": 3
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "-",
+                        "color": "#a3a3a3",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 50
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sentence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "md",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[4.1] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 6,
+        "x": 6,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Consumed over purchased units' AS \"Note\"",
+          "queryText": "SELECT 'Consumed over purchased units' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish2}Fullest pool",
+      "description": "[4.1] Source: Licence_Projection${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 6,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${licence:sqlstring}) AND '*' IN (${licenceclass:sqlstring})) THEN 'nothing matches' ELSE (CAST((MAX(\"UtilisationPercent\")) * 10 AS INTEGER) / 10.0) END) AS \"Value\" FROM \"Licence_Projection\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${licence:sqlstring}) AND '*' IN (${licenceclass:sqlstring})) THEN 'nothing matches' ELSE (CAST((MAX(\"UtilisationPercent\")) * 10 AS INTEGER) / 10.0) END) AS \"Value\" FROM \"Licence_Projection\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[4.2] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 6,
+        "x": 12,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'At the current weekly growth' AS \"Note\"",
+          "queryText": "SELECT 'At the current weekly growth' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish2}${mggbasisstate4}Earliest run-out",
+      "description": "[4.2] Source: Licence_Projection; the circle before the title is the state of topic 'runway' in the status view${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 12,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH st AS (SELECT Sentence FROM \"Licence_Status\" WHERE \"Topic\" = 'runway') SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${licence:sqlstring}) AND '*' IN (${licenceclass:sqlstring})) THEN 'nothing matches' ELSE COALESCE(substr(MIN(\"RunOutDate\"), 1, 10), (SELECT Sentence FROM st)) END) AS \"Value\" FROM \"Licence_Projection\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring}))",
+          "queryText": "WITH st AS (SELECT Sentence FROM \"Licence_Status\" WHERE \"Topic\" = 'runway') SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${licence:sqlstring}) AND '*' IN (${licenceclass:sqlstring})) THEN 'nothing matches' ELSE COALESCE(substr(MIN(\"RunOutDate\"), 1, 10), (SELECT Sentence FROM st)) END) AS \"Value\" FROM \"Licence_Projection\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 10
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[4.3] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 6,
+        "x": 18,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Units to buy at the price table price' AS \"Note\"",
+          "queryText": "SELECT 'Units to buy at the price table price' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 11
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish5}Cost to last three months",
+      "description": "[4.3] Source: Licence_Projection, Licence_PackStatus${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 18,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Licence_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN 'no price list loaded' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${licence:sqlstring}) AND '*' IN (${licenceclass:sqlstring})) THEN 'nothing matches' ELSE CASE WHEN COUNT(DISTINCT CASE WHEN \"Cost3M\" IS NOT NULL THEN \"Currency\" END) > 1 THEN 'more than one currency' WHEN SUM(\"Cost3M\") IS NULL THEN NULL ELSE printf('%,d', CAST(ROUND(SUM(\"Cost3M\")) AS INTEGER)) || COALESCE(' ' || MAX(CASE WHEN \"Cost3M\" IS NOT NULL THEN \"Currency\" END), '') END END END) AS \"Value\" FROM \"Licence_Projection\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Licence_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN 'no price list loaded' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${licence:sqlstring}) AND '*' IN (${licenceclass:sqlstring})) THEN 'nothing matches' ELSE CASE WHEN COUNT(DISTINCT CASE WHEN \"Cost3M\" IS NOT NULL THEN \"Currency\" END) > 1 THEN 'more than one currency' WHEN SUM(\"Cost3M\") IS NULL THEN NULL ELSE printf('%,d', CAST(ROUND(SUM(\"Cost3M\")) AS INTEGER)) || COALESCE(' ' || MAX(CASE WHEN \"Cost3M\" IS NOT NULL THEN \"Currency\" END), '') END END END) AS \"Value\" FROM \"Licence_Projection\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 12
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[4.4] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 6,
+        "x": 6,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Groups ask for more than is bought' AS \"Note\"",
+          "queryText": "SELECT 'Groups ask for more than is bought' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 13
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish7}Licences short of demand",
+      "description": "[4.4] Source: Licence_Demand${mggbasisd8}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 6,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Demand')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${licence:sqlstring}) AND '*' IN (${licenceclass:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Shortfall\" > 0 THEN 1 END) END) AS \"Value\" FROM \"Licence_Demand\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Demand')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${licence:sqlstring}) AND '*' IN (${licenceclass:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Shortfall\" > 0 THEN 1 END) END) AS \"Value\" FROM \"Licence_Demand\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 14
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[4.5] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 6,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Since the previous load' AS \"Note\"",
+          "queryText": "SELECT 'Since the previous load' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 15
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish10}Seats gained",
+      "description": "[4.5] Source: Licence_UserChange${mggbasisd11}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 12,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_UserChange')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${licence:sqlstring}) AND '*' IN (${licenceclass:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Change\" = 'Gained' THEN 1 END) END) AS \"Value\" FROM \"Licence_UserChange\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_UserChange')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${licence:sqlstring}) AND '*' IN (${licenceclass:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Change\" = 'Gained' THEN 1 END) END) AS \"Value\" FROM \"Licence_UserChange\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 16
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[4.6] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 6,
+        "x": 18,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Since the previous load' AS \"Note\"",
+          "queryText": "SELECT 'Since the previous load' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 17
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish10}Seats lost",
+      "description": "[4.6] Source: Licence_UserChange${mggbasisd11}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 18,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_UserChange')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${licence:sqlstring}) AND '*' IN (${licenceclass:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Change\" = 'Lost' THEN 1 END) END) AS \"Value\" FROM \"Licence_UserChange\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_UserChange')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${licence:sqlstring}) AND '*' IN (${licenceclass:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Change\" = 'Lost' THEN 1 END) END) AS \"Value\" FROM \"Licence_UserChange\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 18
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[4.7] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 6,
+        "x": 6,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Percent of purchased units.' AS \"Note\"",
+          "queryText": "SELECT 'Percent of purchased units.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 19
+    },
+    {
+      "type": "barchart",
+      "title": "Pool used, per licence${mggbasis1}",
+      "description": "[4.7] Source: Licence_Projection${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"ProductName\" AS \"ProductName\", (CAST((MAX(\"UtilisationPercent\")) * 10 AS INTEGER) / 10.0) AS \"Pool used\" FROM \"Licence_Projection\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring})) AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')) IS NULL GROUP BY \"ProductName\" ORDER BY \"Pool used\" DESC, \"ProductName\" ASC",
+          "queryText": "SELECT \"ProductName\" AS \"ProductName\", (CAST((MAX(\"UtilisationPercent\")) * 10 AS INTEGER) / 10.0) AS \"Pool used\" FROM \"Licence_Projection\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring})) AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')) IS NULL GROUP BY \"ProductName\" ORDER BY \"Pool used\" DESC, \"ProductName\" ASC",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "noValue": "nothing to show",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2370cd"
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 1,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisWidth": 64
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ProductName"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "ProductName",
+        "showValue": "auto",
+        "stacking": "none",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "xTickLabelRotation": 0,
+        "fullHighlight": false,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 20
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[4.8] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 12,
+        "x": 12,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'One point per load.' AS \"Note\"",
+          "queryText": "SELECT 'One point per load.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 21
+    },
+    {
+      "type": "timeseries",
+      "title": "Consumed units over the stored loads${mggbasis12}",
+      "description": "[4.8] Source: Licence_PoolHistory${mggbasisd14}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "time series",
+          "rawQueryText": "SELECT \"LoadedUtc\" AS time, \"ProductName\" AS metric, SUM(\"ConsumedUnits\") AS value FROM \"Licence_PoolHistory\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring})) AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_PoolHistory')) IS NULL GROUP BY \"LoadedUtc\", \"ProductName\" ORDER BY \"LoadedUtc\", \"ProductName\"",
+          "queryText": "SELECT \"LoadedUtc\" AS time, \"ProductName\" AS metric, SUM(\"ConsumedUnits\") AS value FROM \"Licence_PoolHistory\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring})) AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_PoolHistory')) IS NULL GROUP BY \"LoadedUtc\", \"ProductName\" ORDER BY \"LoadedUtc\", \"ProductName\"",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "showPoints": "always",
+            "spanNulls": true,
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "pointSize": 7,
+            "drawStyle": "line",
+            "axisPlacement": "auto"
+          },
+          "unit": "locale",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "decimals": 0,
+          "noValue": "nothing to show",
+          "displayName": "${__field.labels.metric}"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "right",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 22
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[4.10] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 18,
+        "x": 6,
+        "y": 29
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A straight line through the stored loads: a signal, not a forecast.' AS \"Note\"",
+          "queryText": "SELECT 'A straight line through the stored loads: a signal, not a forecast.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 23
+    },
+    {
+      "type": "table",
+      "title": "Buy or reclaim${mggbasis1}",
+      "description": "[4.10] Source: Licence_Projection${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 18,
+        "x": 6,
+        "y": 30
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"ProductName\" AS \"Licence\", \"RunwayStateKey\" AS \"Pool used (state)\", (CAST((\"UtilisationPercent\") * 10 AS INTEGER) / 10.0) AS \"Pool used\", \"RunwayStateKey\" AS \"State (state)\", \"RunwayState\" AS \"State\", substr(\"RunOutDate\", 1, 10) AS \"Run-out\", \"WeeksToRunOut\" AS \"Weeks\", \"UnitsToBuy3M\" AS \"Buy 3M\", CASE WHEN NOT EXISTS (SELECT 1 FROM \"Licence_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN 'no price list loaded' ELSE \"Cost3MText\" END AS \"Cost 3M\", \"CertainSeats\" AS \"Certain seats\", \"DaysGainedByReclaim\" AS \"Days gained\", \"RunwaySentence\" AS \"In words\" FROM \"Licence_Projection\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring})) AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')) IS NULL ORDER BY (\"WeeksToRunOut\" IS NULL), \"WeeksToRunOut\" ASC, \"ProductName\" ASC LIMIT 50",
+          "queryText": "SELECT \"ProductName\" AS \"Licence\", \"RunwayStateKey\" AS \"Pool used (state)\", (CAST((\"UtilisationPercent\") * 10 AS INTEGER) / 10.0) AS \"Pool used\", \"RunwayStateKey\" AS \"State (state)\", \"RunwayState\" AS \"State\", substr(\"RunOutDate\", 1, 10) AS \"Run-out\", \"WeeksToRunOut\" AS \"Weeks\", \"UnitsToBuy3M\" AS \"Buy 3M\", CASE WHEN NOT EXISTS (SELECT 1 FROM \"Licence_PackStatus\" WHERE (\"Currencies\" IS NOT NULL AND \"Currencies\" <> '')) THEN 'no price list loaded' ELSE \"Cost3MText\" END AS \"Cost 3M\", \"CertainSeats\" AS \"Certain seats\", \"DaysGainedByReclaim\" AS \"Days gained\", \"RunwaySentence\" AS \"In words\" FROM \"Licence_Projection\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring})) AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Licence_Projection')) IS NULL ORDER BY (\"WeeksToRunOut\" IS NULL), \"WeeksToRunOut\" ASC, \"ProductName\" ASC LIMIT 50",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "nothing to show",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pool used (state)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": " "
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "good": {
+                        "text": "●",
+                        "color": "#0aac23",
+                        "index": 0
+                      },
+                      "warn": {
+                        "text": "●",
+                        "color": "#fbb315",
+                        "index": 1
+                      },
+                      "crit": {
+                        "text": "●",
+                        "color": "#dc3c3d",
+                        "index": 2
+                      },
+                      "neutral": {
+                        "text": "●",
+                        "color": "#2370cd",
+                        "index": 3
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "-",
+                        "color": "#a3a3a3",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 50
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pool used"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#2370cd"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State (state)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": " "
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "good": {
+                        "text": "●",
+                        "color": "#0aac23",
+                        "index": 0
+                      },
+                      "warn": {
+                        "text": "●",
+                        "color": "#fbb315",
+                        "index": 1
+                      },
+                      "crit": {
+                        "text": "●",
+                        "color": "#dc3c3d",
+                        "index": 2
+                      },
+                      "neutral": {
+                        "text": "●",
+                        "color": "#2370cd",
+                        "index": 3
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "-",
+                        "color": "#a3a3a3",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 50
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Run-out"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Weeks"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cost 3M"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 24
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 41
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' ELSE M || ' ' || 'rows in all, scroll for the rest' END AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Licence_Projection\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring}))) WHERE M > 9",
+          "queryText": "SELECT CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' ELSE M || ' ' || 'rows in all, scroll for the rest' END AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Licence_Projection\" WHERE ('*' IN (${licence:sqlstring}) OR \"SkuId\" IN (${licence:sqlstring})) AND ('*' IN (${licenceclass:sqlstring}) OR \"Class\" IN (${licenceclass:sqlstring}))) WHERE M > 9",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 25
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 43
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting"
+      },
+      "id": 26
+    }
+  ]
+}

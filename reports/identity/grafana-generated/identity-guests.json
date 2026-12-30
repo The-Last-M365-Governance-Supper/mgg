@@ -1,0 +1,3921 @@
+{
+  "id": null,
+  "uid": "mggp_identity_guests",
+  "title": "Identity: Guests",
+  "description": "Where guests come from, and which are pending, disabled, from an unapproved domain or show no recent use",
+  "tags": [
+    "mgg",
+    "mgg-generated"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "2000-01-01T00:00:00.000Z",
+    "to": "2100-01-01T00:00:00.000Z"
+  },
+  "timepicker": {
+    "hidden": true
+  },
+  "timezone": "utc",
+  "links": [],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "selected": true,
+          "text": "MGG",
+          "value": "mgg"
+        }
+      },
+      {
+        "type": "query",
+        "name": "department",
+        "label": "Department",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"Department\" AS __value, COALESCE(\"Department\", \"Department\") AS __text FROM \"Identity_TierCount\" WHERE \"Department\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"Department\" AS __value, COALESCE(\"Department\", \"Department\") AS __text FROM \"Identity_TierCount\" WHERE \"Department\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "sourcedomain",
+        "label": "Source domain",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"SourceDomain\" AS __value, COALESCE(\"SourceDomain\", \"SourceDomain\") AS __text FROM \"Identity_Guest\" WHERE \"SourceDomain\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"SourceDomain\" AS __value, COALESCE(\"SourceDomain\", \"SourceDomain\") AS __text FROM \"Identity_Guest\" WHERE \"SourceDomain\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "usertype",
+        "label": "Account type",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"UserType\" AS __value, COALESCE(\"UserType\", \"UserType\") AS __text FROM \"Identity_User\" WHERE \"UserType\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"UserType\" AS __value, COALESCE(\"UserType\", \"UserType\") AS __text FROM \"Identity_User\" WHERE \"UserType\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "entitygroup",
+        "label": "Entity group",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"EntityGroupLabel\" AS __value, COALESCE(\"EntityGroupLabel\", \"EntityGroupLabel\") AS __text FROM \"Identity_ObjectEntity\" WHERE \"EntityGroupLabel\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"EntityGroupLabel\" AS __value, COALESCE(\"EntityGroupLabel\", \"EntityGroupLabel\") AS __text FROM \"Identity_ObjectEntity\" WHERE \"EntityGroupLabel\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "entity",
+        "label": "Entity",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"EntityLabel\" AS __value, COALESCE(\"EntityLabel\", \"EntityLabel\") AS __text FROM \"Identity_ObjectEntity\" WHERE \"EntityLabel\" IS NOT NULL AND ('*' IN (${entitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${entitygroup:sqlstring})) ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"EntityLabel\" AS __value, COALESCE(\"EntityLabel\", \"EntityLabel\") AS __text FROM \"Identity_ObjectEntity\" WHERE \"EntityLabel\" IS NOT NULL AND ('*' IN (${entitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${entitygroup:sqlstring})) ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "person",
+        "label": "Person",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"UserId\" AS __value, COALESCE(\"UserPrincipalName\", \"UserId\") AS __text FROM \"Identity_User\" WHERE \"UserId\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"UserId\" AS __value, COALESCE(\"UserPrincipalName\", \"UserId\") AS __text FROM \"Identity_User\" WHERE \"UserId\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasis1",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasish2",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')) END, '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')) END, '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasisd3",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasisstate4",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT CASE \"State\" WHEN 'good' THEN '🟢 ' WHEN 'warn' THEN '🟡 ' WHEN 'crit' THEN '🔴 ' WHEN 'neutral' THEN '🔵 ' END FROM \"Identity_Status\" WHERE \"Topic\" = 'guests'), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT CASE \"State\" WHEN 'good' THEN '🟢 ' WHEN 'warn' THEN '🟡 ' WHEN 'crit' THEN '🔴 ' WHEN 'neutral' THEN '🔵 ' END FROM \"Identity_Status\" WHERE \"Topic\" = 'guests'), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasis5",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasish6",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')) END, '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')) END, '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasisd7",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "table",
+      "title": "",
+      "description": "[rail] the pages of the pack; the colour and the sentence come from the status view",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 34,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH p(Ord, Name, Topic, Uid, Hint) AS (VALUES (1, 'Overview', 'overview', 'mggp_identity_overview', NULL), (2, 'Action list', 'actions', 'mggp_identity_actions', NULL), (3, 'Sign-in strength', 'strength', 'mggp_identity_strength', NULL), (4, 'No protection', 'no-protection', 'mggp_identity_no-protection', NULL), (5, 'Weak methods', NULL, 'mggp_identity_weak-methods', 'Phone, and one method only'), (6, 'Privileged accounts', 'privileged', 'mggp_identity_privileged', NULL), (7, 'Roles', NULL, 'mggp_identity_roles', 'Who holds which role'), (8, 'Methods', 'methods', 'mggp_identity_methods', NULL), (9, 'Guests', 'guests', 'mggp_identity_guests', NULL), (10, 'Guest domains', 'guest-domains', 'mggp_identity_guest-domains', NULL), (11, 'Use by workload', 'use', 'mggp_identity_use', NULL), (12, 'Changes', 'changes', 'mggp_identity_changes', NULL), (13, 'Entities', NULL, 'mggp_identity_entities', 'The entity of each account'), (14, 'Indicators', NULL, 'mggp_identity_indicators', 'The rules and their settings'), (15, 'About', 'data-age', 'mggp_identity_data-age', NULL), (16, 'Export', NULL, 'mggp_identity_export', 'One row per account')), m(Uid, k) AS (VALUES ('mggp_identity_changes', 'Identity_CounterHistory.LoadedUtc')), r(k, a, b) AS (SELECT 'Identity_CounterHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Identity_CounterHistory\"), t(Uid, a, b) AS (SELECT m.Uid, MIN(r.a), MAX(r.b) FROM m JOIN r ON r.k = m.k GROUP BY m.Uid), d(Uid, a, b) AS (SELECT p.Uid, COALESCE(t.a, MIN(t.a) OVER ()), COALESCE(t.b, MAX(t.b) OVER ()) FROM p LEFT JOIN t ON t.Uid = p.Uid) SELECT COALESCE(CASE s.State WHEN 'good' THEN '🟢' WHEN 'warn' THEN '🟡' WHEN 'crit' THEN '🔴' WHEN 'neutral' THEN '🔵' END, ' ') AS \"Dot\", p.Name AS \"Page\", CASE WHEN length(COALESCE(s.Sentence, p.Hint)) > 70 THEN substr(COALESCE(s.Sentence, p.Hint), 1, 69) || '…' ELSE COALESCE(s.Sentence, p.Hint) END AS \"Sentence\", COALESCE(s.Sentence, p.Hint) AS \"Full\", p.Uid AS \"Uid\", CAST(strftime('%s', d.a) AS INTEGER) * 1000 AS \"FromMs\", CAST(strftime('%s', d.b) AS INTEGER) * 1000 AS \"ToMs\", CAST(CASE WHEN d.a IS NULL OR d.b IS NULL THEN '' ELSE '&from=' || (CAST(strftime('%s', d.a) AS INTEGER) * 1000) || '&to=' || (CAST(strftime('%s', d.b) AS INTEGER) * 1000) END AS TEXT) AS \"Range\" FROM p LEFT JOIN \"Identity_Status\" s ON s.Topic = p.Topic LEFT JOIN d ON d.Uid = p.Uid ORDER BY p.Ord",
+          "queryText": "WITH p(Ord, Name, Topic, Uid, Hint) AS (VALUES (1, 'Overview', 'overview', 'mggp_identity_overview', NULL), (2, 'Action list', 'actions', 'mggp_identity_actions', NULL), (3, 'Sign-in strength', 'strength', 'mggp_identity_strength', NULL), (4, 'No protection', 'no-protection', 'mggp_identity_no-protection', NULL), (5, 'Weak methods', NULL, 'mggp_identity_weak-methods', 'Phone, and one method only'), (6, 'Privileged accounts', 'privileged', 'mggp_identity_privileged', NULL), (7, 'Roles', NULL, 'mggp_identity_roles', 'Who holds which role'), (8, 'Methods', 'methods', 'mggp_identity_methods', NULL), (9, 'Guests', 'guests', 'mggp_identity_guests', NULL), (10, 'Guest domains', 'guest-domains', 'mggp_identity_guest-domains', NULL), (11, 'Use by workload', 'use', 'mggp_identity_use', NULL), (12, 'Changes', 'changes', 'mggp_identity_changes', NULL), (13, 'Entities', NULL, 'mggp_identity_entities', 'The entity of each account'), (14, 'Indicators', NULL, 'mggp_identity_indicators', 'The rules and their settings'), (15, 'About', 'data-age', 'mggp_identity_data-age', NULL), (16, 'Export', NULL, 'mggp_identity_export', 'One row per account')), m(Uid, k) AS (VALUES ('mggp_identity_changes', 'Identity_CounterHistory.LoadedUtc')), r(k, a, b) AS (SELECT 'Identity_CounterHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Identity_CounterHistory\"), t(Uid, a, b) AS (SELECT m.Uid, MIN(r.a), MAX(r.b) FROM m JOIN r ON r.k = m.k GROUP BY m.Uid), d(Uid, a, b) AS (SELECT p.Uid, COALESCE(t.a, MIN(t.a) OVER ()), COALESCE(t.b, MAX(t.b) OVER ()) FROM p LEFT JOIN t ON t.Uid = p.Uid) SELECT COALESCE(CASE s.State WHEN 'good' THEN '🟢' WHEN 'warn' THEN '🟡' WHEN 'crit' THEN '🔴' WHEN 'neutral' THEN '🔵' END, ' ') AS \"Dot\", p.Name AS \"Page\", CASE WHEN length(COALESCE(s.Sentence, p.Hint)) > 70 THEN substr(COALESCE(s.Sentence, p.Hint), 1, 69) || '…' ELSE COALESCE(s.Sentence, p.Hint) END AS \"Sentence\", COALESCE(s.Sentence, p.Hint) AS \"Full\", p.Uid AS \"Uid\", CAST(strftime('%s', d.a) AS INTEGER) * 1000 AS \"FromMs\", CAST(strftime('%s', d.b) AS INTEGER) * 1000 AS \"ToMs\", CAST(CASE WHEN d.a IS NULL OR d.b IS NULL THEN '' ELSE '&from=' || (CAST(strftime('%s', d.a) AS INTEGER) * 1000) || '&to=' || (CAST(strftime('%s', d.b) AS INTEGER) * 1000) END AS TEXT) AS \"Range\" FROM p LEFT JOIN \"Identity_Status\" s ON s.Topic = p.Topic LEFT JOIN d ON d.Uid = p.Uid ORDER BY p.Ord",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dot"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": " "
+              },
+              {
+                "id": "custom.width",
+                "value": 50
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Page"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open the page",
+                    "url": "/d/${__data.fields.Uid}?orgId=1${__data.fields.Range:raw}&var-ds=${ds}&${department:queryparam}&${sourcedomain:queryparam}&${usertype:queryparam}&${entitygroup:queryparam}&${entity:queryparam}&${person:queryparam}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sentence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "noValue",
+                "value": " "
+              },
+              {
+                "id": "custom.inspect",
+                "value": true
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true,
+                  "tooltip": {
+                    "field": "Full"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Full"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uid"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FromMs"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ToMs"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Range"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "noValue",
+                "value": ""
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "lg",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 1
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[head]",
+      "transparent": true,
+      "gridPos": {
+        "h": 3,
+        "w": 18,
+        "x": 6,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Identity** &nbsp; Guests\n\nWhere guests come from, and which are pending, disabled, from an unapproved domain or show no recent use"
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "[head] The oldest last-complete END time among the feeds this page reads that have loaded (the list is derived from the views its queries read, never typed in the definition), the newest, the feed that sets the oldest, and on a line of its own the feeds that never loaded. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 18,
+        "x": 6,
+        "y": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('exo-mailbox-statistics'),('exo-mailboxes'),('graph-directory-role-assignments'),('graph-groups'),('graph-licenses'),('graph-report-active-users'),('graph-report-mailbox-usage'),('graph-report-teams-user-activity'),('graph-user-auth-methods'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN \"Feed_DataFreshness\" ff ON ff.Feed = x.Feed), g AS (SELECT Feed, E, CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END AS nl, SUM(CASE WHEN typeof(L) = 'null' THEN length(Feed) + 2 ELSE 0 END) OVER (ORDER BY Feed) AS cum, SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) OVER (ORDER BY Feed) AS rn FROM f) SELECT CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MIN(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MAX(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE substr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), instr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), '|') + 1) END AS \"Oldest source\", CASE WHEN SUM(nl) = 0 THEN 'none' ELSE group_concat(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN Feed END, ', ') || CASE WHEN SUM(nl) > SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END) THEN ' and ' || (SUM(nl) - SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END)) || ' more' ELSE '' END END AS \"Not loaded yet\" FROM g",
+          "queryText": "WITH x(Feed) AS (VALUES ('exo-mailbox-statistics'),('exo-mailboxes'),('graph-directory-role-assignments'),('graph-groups'),('graph-licenses'),('graph-report-active-users'),('graph-report-mailbox-usage'),('graph-report-teams-user-activity'),('graph-user-auth-methods'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN \"Feed_DataFreshness\" ff ON ff.Feed = x.Feed), g AS (SELECT Feed, E, CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END AS nl, SUM(CASE WHEN typeof(L) = 'null' THEN length(Feed) + 2 ELSE 0 END) OVER (ORDER BY Feed) AS cum, SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) OVER (ORDER BY Feed) AS rn FROM f) SELECT CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MIN(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MAX(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE substr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), instr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), '|') + 1) END AS \"Oldest source\", CASE WHEN SUM(nl) = 0 THEN 'none' ELSE group_concat(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN Feed END, ', ') || CASE WHEN SUM(nl) > SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END) THEN ' and ' || (SUM(nl) - SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END)) || ' more' ELSE '' END END AS \"Not loaded yet\" FROM g",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14,
+          "titleSize": 12
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[signals] fixed line of every page that lists findings or reclaim candidates",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 7
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Signals, not proof."
+      },
+      "id": 4
+    },
+    {
+      "type": "table",
+      "title": "",
+      "description": "[IGU.0] Source: Identity_Status",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"State\", \"Sentence\" FROM \"Identity_Status\" WHERE \"Topic\" = 'guests'",
+          "queryText": "SELECT \"State\", \"Sentence\" FROM \"Identity_Status\" WHERE \"Topic\" = 'guests'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": " "
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "good": {
+                        "text": "●",
+                        "color": "#0aac23",
+                        "index": 0
+                      },
+                      "warn": {
+                        "text": "●",
+                        "color": "#fbb315",
+                        "index": 1
+                      },
+                      "crit": {
+                        "text": "●",
+                        "color": "#dc3c3d",
+                        "index": 2
+                      },
+                      "neutral": {
+                        "text": "●",
+                        "color": "#2370cd",
+                        "index": 3
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "-",
+                        "color": "#a3a3a3",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 50
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sentence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "md",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 5
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[IGU.0n]",
+      "transparent": true,
+      "gridPos": {
+        "h": 4,
+        "w": 18,
+        "x": 6,
+        "y": 11
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Guests are not bad by themselves: many work in a Teams team or a shared file. Acceptance of an invitation is one fact, use of the services another. The usage reports list some guests and not others: a guest no report lists is Not known, not unused. Nothing here reads a sign-in. Signals, not proof: ask the person who invited the guest."
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.1] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 6,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Every guest account in view' AS \"Note\"",
+          "queryText": "SELECT 'Every guest account in view' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish2}${mggbasisstate4}Guests",
+      "description": "[IGU.1] Source: Identity_Guest; the circle before the title is the state of topic 'guests' in the status view${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 6,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH st AS (SELECT Sentence FROM \"Identity_Status\" WHERE \"Topic\" = 'guests') SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COALESCE(COUNT(*), (SELECT Sentence FROM st)) END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "queryText": "WITH st AS (SELECT Sentence FROM \"Identity_Status\" WHERE \"Topic\" = 'guests') SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COALESCE(COUNT(*), (SELECT Sentence FROM st)) END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.2] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 15,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Part of the guests' AS \"Note\"",
+          "queryText": "SELECT 'Part of the guests' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish2}Invitation not accepted",
+      "description": "[IGU.2] Source: Identity_Guest${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 15,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"InvitationState\" = 'PendingAcceptance' THEN 1 END) END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"InvitationState\" = 'PendingAcceptance' THEN 1 END) END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 10
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.3] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 6,
+        "y": 19
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Part of the guests' AS \"Note\"",
+          "queryText": "SELECT 'Part of the guests' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 11
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish2}Invitation accepted",
+      "description": "[IGU.3] Source: Identity_Guest${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 6,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"InvitationState\" = 'Accepted' THEN 1 END) END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"InvitationState\" = 'Accepted' THEN 1 END) END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 12
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.4] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 15,
+        "y": 19
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Disabled but still in the directory: kept on purpose or forgotten' AS \"Note\"",
+          "queryText": "SELECT 'Disabled but still in the directory: kept on purpose or forgotten' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 13
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish2}Disabled guests",
+      "description": "[IGU.4] Source: Identity_Guest${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 15,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Enabled\" = 0 THEN 1 END) END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Enabled\" = 0 THEN 1 END) END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 14
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.5] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 5,
+        "x": 6,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Needs the approved list of the customer' AS \"Note\"",
+          "queryText": "SELECT 'Needs the approved list of the customer' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 15
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish2}Not from an approved domain",
+      "description": "[IGU.5] Source: Identity_Guest, Identity_Counter${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 6,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Identity_Counter\" WHERE \"ApprovedDomains\" > 0) THEN 'Not set up' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"DomainApproved\" = 0 THEN 1 END) END END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Identity_Counter\" WHERE \"ApprovedDomains\" > 0) THEN 'Not set up' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"DomainApproved\" = 0 THEN 1 END) END END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 16
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.6] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 4,
+        "x": 11,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Distinct domains the guests come from' AS \"Note\"",
+          "queryText": "SELECT 'Distinct domains the guests come from' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 17
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish2}Source domains",
+      "description": "[IGU.6] Source: Identity_Guest${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 11,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(DISTINCT \"SourceDomain\") END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(DISTINCT \"SourceDomain\") END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 18
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.7] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 5,
+        "x": 15,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'At least one rule that is on' AS \"Note\"",
+          "queryText": "SELECT 'At least one rule that is on' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 19
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish6}Guests with a finding",
+      "description": "[IGU.7] Source: Identity_Guest${mggbasisd7}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 15,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"FlagCount\" > 0 THEN 1 END) END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"FlagCount\" > 0 THEN 1 END) END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 20
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.8] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 4,
+        "x": 20,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Rules that are on, counted per guest and rule' AS \"Note\"",
+          "queryText": "SELECT 'Rules that are on, counted per guest and rule' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 21
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish6}Open findings about guests",
+      "description": "[IGU.8] Source: Identity_Guest${mggbasisd7}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE SUM(\"FlagCount\") END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE SUM(\"FlagCount\") END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 22
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.9] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 6,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Use recorded within the engine''s window of the usage report date' AS \"Note\"",
+          "queryText": "SELECT 'Use recorded within the engine''s window of the usage report date' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 23
+    },
+    {
+      "type": "stat",
+      "title": "Guests with use recorded",
+      "description": "[IGU.9] Source: Identity_Guest, Identity_ActivityStatus",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 6,
+        "y": 31
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-report-active-users' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) THEN 'No use data' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"ActivityState\" = 'Used' THEN 1 END) END END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "queryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-report-active-users' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) THEN 'No use data' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"ActivityState\" = 'Used' THEN 1 END) END END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 24
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.10] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 11,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'The newest recorded use is older than the engine''s window' AS \"Note\"",
+          "queryText": "SELECT 'The newest recorded use is older than the engine''s window' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 25
+    },
+    {
+      "type": "stat",
+      "title": "Guests with no recent use",
+      "description": "[IGU.10] Source: Identity_Guest, Identity_ActivityStatus",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 11,
+        "y": 31
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-report-active-users' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) THEN 'No use data' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"ActivityState\" = 'No recent use' THEN 1 END) END END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "queryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-report-active-users' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) THEN 'No use data' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"ActivityState\" = 'No recent use' THEN 1 END) END END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 26
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.11] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 15,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A report lists the guest and shows no use' AS \"Note\"",
+          "queryText": "SELECT 'A report lists the guest and shows no use' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 27
+    },
+    {
+      "type": "stat",
+      "title": "Guests with no use recorded",
+      "description": "[IGU.11] Source: Identity_Guest, Identity_ActivityStatus",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 5,
+        "x": 15,
+        "y": 31
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-report-active-users' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) THEN 'No use data' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"ActivityState\" = 'No use recorded' THEN 1 END) END END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "queryText": "SELECT COALESCE(COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-report-active-users' AND NOT (\"Collected\" = 'complete')), (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Identity_Action' AND \"Feed\" = 'graph-users' AND NOT (\"Collected\" = 'complete'))), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) THEN 'No use data' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"ActivityState\" = 'No use recorded' THEN 1 END) END END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 28
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.12] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'No report lists the guest, or none is collected: not the same as unused' AS \"Note\"",
+          "queryText": "SELECT 'No report lists the guest, or none is collected: not the same as unused' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 29
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish6}Guests whose use is not known",
+      "description": "[IGU.12] Source: Identity_Guest, Identity_ActivityStatus${mggbasisd7}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 31
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) THEN 'No use data' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"ActivityState\" = 'Not known' THEN 1 END) END END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')), CASE WHEN NOT EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) THEN 'No use data' ELSE CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${sourcedomain:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"ActivityState\" = 'Not known' THEN 1 END) END END) AS \"Value\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 30
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.13] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 6,
+        "y": 34
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'The engine''s state from the usage reports, at their refresh date.' AS \"Note\"",
+          "queryText": "SELECT 'The engine''s state from the usage reports, at their refresh date.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 31
+    },
+    {
+      "type": "barchart",
+      "title": "Guests, by state of use${mggbasis5}",
+      "description": "[IGU.13] Source: Identity_Guest, Identity_ActivityStatus${mggbasisd7}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 6,
+        "y": 35
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"ActivityState\" AS \"ActivityState\", COUNT(*) AS \"Guests\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring})) AND EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')) IS NULL GROUP BY \"ActivityState\" ORDER BY \"Guests\" DESC, \"ActivityState\" ASC",
+          "queryText": "SELECT \"ActivityState\" AS \"ActivityState\", COUNT(*) AS \"Guests\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring})) AND EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')) IS NULL GROUP BY \"ActivityState\" ORDER BY \"Guests\" DESC, \"ActivityState\" ASC",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "nothing to show",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2370cd"
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 1,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ActivityState"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "ActivityState",
+        "showValue": "auto",
+        "stacking": "none",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "xTickLabelRotation": 0,
+        "fullHighlight": false,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 32
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.13] words of the basis of the chart above",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 9,
+        "x": 6,
+        "y": 43
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) THEN 'No use data' END AS \"Unit\"",
+          "queryText": "SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) THEN 'No use data' END AS \"Unit\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 33
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.14] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 15,
+        "y": 34
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'One bar per domain the guests come from; the parts are the state of use.' AS \"Note\"",
+          "queryText": "SELECT 'One bar per domain the guests come from; the parts are the state of use.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 34
+    },
+    {
+      "type": "barchart",
+      "title": "Guests, by source domain and state of use${mggbasis5}",
+      "description": "[IGU.14] Source: Identity_Guest, Identity_ActivityStatus${mggbasisd7}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 15,
+        "y": 35
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"SourceDomain\" AS \"SourceDomain\", \"ActivityState\" AS \"ActivityState\", COUNT(*) AS \"Guests\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring})) AND EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')) IS NULL GROUP BY \"SourceDomain\", \"ActivityState\" ORDER BY SUM(COUNT(*)) OVER (PARTITION BY \"SourceDomain\") DESC, \"SourceDomain\" ASC, \"ActivityState\" ASC",
+          "queryText": "SELECT \"SourceDomain\" AS \"SourceDomain\", \"ActivityState\" AS \"ActivityState\", COUNT(*) AS \"Guests\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring})) AND EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')) IS NULL GROUP BY \"SourceDomain\", \"ActivityState\" ORDER BY SUM(COUNT(*)) OVER (PARTITION BY \"SourceDomain\") DESC, \"SourceDomain\" ASC, \"ActivityState\" ASC",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "nothing to show",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 1,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SourceDomain\\ActivityState"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "SourceDomain\\ActivityState",
+        "showValue": "auto",
+        "stacking": "none",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "xTickLabelRotation": 0,
+        "fullHighlight": false,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "ActivityState",
+            "rowField": "SourceDomain",
+            "valueField": "Guests",
+            "emptyValue": "null"
+          }
+        }
+      ],
+      "id": 35
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.14] words of the basis of the chart above",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 9,
+        "x": 15,
+        "y": 43
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) THEN 'No use data' END AS \"Unit\"",
+          "queryText": "SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM \"Identity_ActivityStatus\" WHERE \"ReportRows\" > 0 AND \"ReportRowsMatched\" > 0) THEN 'No use data' END AS \"Unit\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 36
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.15] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 45
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'One row per guest. Domain approved: one is yes, zero is no, empty is not known (no approved list). Age counts to the data date. Open a guest for the file.' AS \"Note\"",
+          "queryText": "SELECT 'One row per guest. Domain approved: one is yes, zero is no, empty is not known (no approved list). Age counts to the data date. Open a guest for the file.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 37
+    },
+    {
+      "type": "table",
+      "title": "Guests${mggbasis5}",
+      "description": "[IGU.15] Source: Identity_Guest${mggbasisd7}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 18,
+        "x": 6,
+        "y": 47
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"DisplayName\" AS \"Guest\", \"UserPrincipalName\" AS \"User name\", \"SourceDomain\" AS \"Source domain\", \"InvitationStateName\" AS \"Invitation\", substr(\"InvitationChanged\", 1, 10) AS \"Invitation changed\", substr(\"CreatedDateTime\", 1, 10) AS \"Created\", \"AgeDays\" AS \"Age, days\", \"DomainApprovedLabel\" AS \"Domain approved\", \"ActivityState\" AS \"Use of the services\", substr(\"ActivityAsOfUtc\", 1, 10) AS \"Report as of\", \"FlagCount\" AS \"Findings\", \"UserId\" AS \"Drill key\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring})) AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')) IS NULL ORDER BY \"FlagCount\" DESC, \"DisplayName\" ASC, \"DisplayName\" ASC LIMIT 50",
+          "queryText": "SELECT \"DisplayName\" AS \"Guest\", \"UserPrincipalName\" AS \"User name\", \"SourceDomain\" AS \"Source domain\", \"InvitationStateName\" AS \"Invitation\", substr(\"InvitationChanged\", 1, 10) AS \"Invitation changed\", substr(\"CreatedDateTime\", 1, 10) AS \"Created\", \"AgeDays\" AS \"Age, days\", \"DomainApprovedLabel\" AS \"Domain approved\", \"ActivityState\" AS \"Use of the services\", substr(\"ActivityAsOfUtc\", 1, 10) AS \"Report as of\", \"FlagCount\" AS \"Findings\", \"UserId\" AS \"Drill key\" FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring})) AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_Activity')) IS NULL ORDER BY \"FlagCount\" DESC, \"DisplayName\" ASC, \"DisplayName\" ASC LIMIT 50",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "nothing to show",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Invitation changed"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Created"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Report as of"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Guest"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Person file",
+                    "url": "/d/mggp_identity_person-file?orgId=1&${__url_time_range}&var-ds=${ds}&var-person=${__data.fields[\"Drill key\"]}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Drill key"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 38
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 61
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' ELSE M || ' ' || 'rows in all, scroll for the rest' END AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))) WHERE M > 12",
+          "queryText": "SELECT CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' ELSE M || ' ' || 'rows in all, scroll for the rest' END AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Identity_Guest\" WHERE ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))) WHERE M > 12",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 39
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[IGU.16] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 63
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'One row per guest whose invitation is still open. Age counts to the data date, never to today. Ask the inviter whether the guest is still wanted.' AS \"Note\"",
+          "queryText": "SELECT 'One row per guest whose invitation is still open. Age counts to the data date, never to today. Ask the inviter whether the guest is still wanted.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 40
+    },
+    {
+      "type": "table",
+      "title": "Invitations not accepted${mggbasis1}",
+      "description": "[IGU.16] Source: Identity_Guest${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 18,
+        "x": 6,
+        "y": 65
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"DisplayName\" AS \"Guest\", \"UserPrincipalName\" AS \"User name\", \"SourceDomain\" AS \"Source domain\", \"InvitationStateName\" AS \"Invitation\", substr(\"InvitationChanged\", 1, 10) AS \"Invitation changed\", substr(\"CreatedDateTime\", 1, 10) AS \"Created\", \"AgeDays\" AS \"Age, days\", \"UserId\" AS \"Drill key\" FROM \"Identity_Guest\" WHERE \"InvitationState\" = 'PendingAcceptance' AND ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring})) AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')) IS NULL ORDER BY \"AgeDays\" DESC, \"DisplayName\" ASC, \"DisplayName\" ASC LIMIT 50",
+          "queryText": "SELECT \"DisplayName\" AS \"Guest\", \"UserPrincipalName\" AS \"User name\", \"SourceDomain\" AS \"Source domain\", \"InvitationStateName\" AS \"Invitation\", substr(\"InvitationChanged\", 1, 10) AS \"Invitation changed\", substr(\"CreatedDateTime\", 1, 10) AS \"Created\", \"AgeDays\" AS \"Age, days\", \"UserId\" AS \"Drill key\" FROM \"Identity_Guest\" WHERE \"InvitationState\" = 'PendingAcceptance' AND ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring})) AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Identity_ObjectEntity')) IS NULL ORDER BY \"AgeDays\" DESC, \"DisplayName\" ASC, \"DisplayName\" ASC LIMIT 50",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "nothing to show",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Invitation changed"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Created"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Guest"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Person file",
+                    "url": "/d/mggp_identity_person-file?orgId=1&${__url_time_range}&var-ds=${ds}&var-person=${__data.fields[\"Drill key\"]}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Drill key"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 41
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 73
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' ELSE M || ' ' || 'rows in all, scroll for the rest' END AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Identity_Guest\" WHERE \"InvitationState\" = 'PendingAcceptance' AND ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))) WHERE M > 6",
+          "queryText": "SELECT CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' ELSE M || ' ' || 'rows in all, scroll for the rest' END AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Identity_Guest\" WHERE \"InvitationState\" = 'PendingAcceptance' AND ('*' IN (${sourcedomain:sqlstring}) OR \"SourceDomain\" IN (${sourcedomain:sqlstring}))) WHERE M > 6",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 42
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 75
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting"
+      },
+      "id": 43
+    }
+  ]
+}

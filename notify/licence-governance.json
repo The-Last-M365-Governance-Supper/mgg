@@ -1,0 +1,75 @@
+{
+  "enabled": true,
+  "description": "To the licensing team: the licence reconciliation findings (a direct assignment where a group gives the licence, assignment errors, group members without the licence, a new licence that no group gives).",
+  "resultSets": {
+    "findings": {
+      "view": "Notify_LicenceGovernance",
+      "orderBy": [
+        "Priority",
+        "Rule",
+        "ObjectName"
+      ],
+      "maxRows": 20000
+    }
+  },
+  "asOfField": "AsOf",
+  "bodyTemplate": "templates\\owner-list.html",
+  "theme": "light",
+  "attachIfOver": 20,
+  "tokens": {
+    "INTRO": "These licence assignments do not match the licensing rules. Each line says what to do.",
+    "FOOTER": "Sent by Moises Governance Grid. Write to the governance team if an item is listed by mistake."
+  },
+  "sections": [
+    {
+      "id": "findings",
+      "resultSet": "findings",
+      "heading": "Licence reconciliation",
+      "countLabel": "{{COUNT}} findings",
+      "emptyText": "Nothing to reconcile.",
+      "maxRows": 25,
+      "rowClass": {
+        "field": "Priority",
+        "map": {
+          "1": "row-critical",
+          "2": "row-warning",
+          "3": "row-ok"
+        }
+      },
+      "columns": [
+        {
+          "field": "PriorityLabel",
+          "label": "Priority"
+        },
+        {
+          "field": "ObjectName",
+          "label": "Licence or group",
+          "maxLength": 50
+        },
+        {
+          "field": "Detail",
+          "label": "What is wrong",
+          "maxLength": 100
+        },
+        {
+          "field": "WhatToDo",
+          "label": "What to do",
+          "maxLength": 100
+        }
+      ],
+      "attachmentColumns": [
+        "Priority",
+        "Rule",
+        "ObjectName",
+        "Detail",
+        "WhatToDo"
+      ]
+    }
+  ],
+  "tiers": {
+    "all": {
+      "toScope": "Licensing team",
+      "subject": "Licence reconciliation: {{SEC_FINDINGS_COUNT}} finding(s) ({{DATE}})"
+    }
+  }
+}

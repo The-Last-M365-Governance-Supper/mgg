@@ -1,0 +1,2181 @@
+{
+  "id": null,
+  "uid": "mggp_service_major-changes",
+  "title": "Service: Major changes",
+  "description": "Which major changes are announced, and which of them ask for something",
+  "tags": [
+    "mgg",
+    "mgg-generated"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "2000-01-01T00:00:00.000Z",
+    "to": "2100-01-01T00:00:00.000Z"
+  },
+  "timepicker": {
+    "hidden": true
+  },
+  "timezone": "utc",
+  "links": [],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "selected": true,
+          "text": "MGG",
+          "value": "mgg"
+        }
+      },
+      {
+        "type": "query",
+        "name": "issue",
+        "label": "Issue",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"IssueId\" AS __value, COALESCE(\"Title\", \"IssueId\") AS __text FROM \"Svc_Incident\" WHERE \"IssueId\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"IssueId\" AS __value, COALESCE(\"Title\", \"IssueId\") AS __text FROM \"Svc_Incident\" WHERE \"IssueId\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "message",
+        "label": "Message",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"MessageId\" AS __value, COALESCE(\"Title\", \"MessageId\") AS __text FROM \"Svc_MessageList\" WHERE \"MessageId\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"MessageId\" AS __value, COALESCE(\"Title\", \"MessageId\") AS __text FROM \"Svc_MessageList\" WHERE \"MessageId\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasis1",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasish2",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')) END, '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')) END, '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasisd3",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasisstate4",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT CASE \"State\" WHEN 'good' THEN '🟢 ' WHEN 'warn' THEN '🟡 ' WHEN 'crit' THEN '🔴 ' WHEN 'neutral' THEN '🔵 ' END FROM \"Svc_Status\" WHERE \"Topic\" = 'major-changes'), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT CASE \"State\" WHEN 'good' THEN '🟢 ' WHEN 'warn' THEN '🟡 ' WHEN 'crit' THEN '🔴 ' WHEN 'neutral' THEN '🔵 ' END FROM \"Svc_Status\" WHERE \"Topic\" = 'major-changes'), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasis5",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageService')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN ' · ' || lower(b.\"Short\") END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN ' · ' || lower(b.\"Short\") END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageService')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasish6",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageService')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageService')) END, '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE(CASE WHEN (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageService')) IS NOT NULL THEN NULL ELSE (SELECT MAX(CASE WHEN b.\"Basis\" = 'partial' THEN 'partial · ' END) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageService')) END, '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mggbasisd7",
+        "label": "",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageService')), '') AS t)",
+        "definition": "SELECT t AS __value, t AS __text FROM (SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN '; ' || b.\"Sentence\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' THEN '; ' || b.\"Sentence\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageService')), '') AS t)",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "table",
+      "title": "",
+      "description": "[rail] the pages of the pack; the colour and the sentence come from the status view",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 22,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH p(Ord, Name, Topic, Uid, Hint) AS (VALUES (1, 'Overview', 'services', 'mggp_service_services', NULL), (2, 'Action list', 'actions', 'mggp_service_actions', NULL), (3, 'Incidents', 'incidents', 'mggp_service_incidents', NULL), (4, 'Advisories', 'advisories', 'mggp_service_advisories', NULL), (5, 'Messages due', 'messages-due', 'mggp_service_messages-due', NULL), (6, 'Major changes', 'major-changes', 'mggp_service_major-changes', NULL), (7, 'History', 'history', 'mggp_service_history', NULL), (8, 'Indicators', NULL, 'mggp_service_indicators', 'Reads the rules and settings; no status topic of its own'), (9, 'About', 'data-age', 'mggp_service_data-age', NULL), (10, 'Export', NULL, 'mggp_service_export', 'Lists to take away; no status topic of its own')) SELECT COALESCE(CASE s.State WHEN 'good' THEN '🟢' WHEN 'warn' THEN '🟡' WHEN 'crit' THEN '🔴' WHEN 'neutral' THEN '🔵' END, ' ') AS \"Dot\", p.Name AS \"Page\", CASE WHEN length(COALESCE(s.Sentence, p.Hint)) > 70 THEN substr(COALESCE(s.Sentence, p.Hint), 1, 69) || '…' ELSE COALESCE(s.Sentence, p.Hint) END AS \"Sentence\", COALESCE(s.Sentence, p.Hint) AS \"Full\", p.Uid AS \"Uid\" FROM p LEFT JOIN \"Svc_Status\" s ON s.Topic = p.Topic ORDER BY p.Ord",
+          "queryText": "WITH p(Ord, Name, Topic, Uid, Hint) AS (VALUES (1, 'Overview', 'services', 'mggp_service_services', NULL), (2, 'Action list', 'actions', 'mggp_service_actions', NULL), (3, 'Incidents', 'incidents', 'mggp_service_incidents', NULL), (4, 'Advisories', 'advisories', 'mggp_service_advisories', NULL), (5, 'Messages due', 'messages-due', 'mggp_service_messages-due', NULL), (6, 'Major changes', 'major-changes', 'mggp_service_major-changes', NULL), (7, 'History', 'history', 'mggp_service_history', NULL), (8, 'Indicators', NULL, 'mggp_service_indicators', 'Reads the rules and settings; no status topic of its own'), (9, 'About', 'data-age', 'mggp_service_data-age', NULL), (10, 'Export', NULL, 'mggp_service_export', 'Lists to take away; no status topic of its own')) SELECT COALESCE(CASE s.State WHEN 'good' THEN '🟢' WHEN 'warn' THEN '🟡' WHEN 'crit' THEN '🔴' WHEN 'neutral' THEN '🔵' END, ' ') AS \"Dot\", p.Name AS \"Page\", CASE WHEN length(COALESCE(s.Sentence, p.Hint)) > 70 THEN substr(COALESCE(s.Sentence, p.Hint), 1, 69) || '…' ELSE COALESCE(s.Sentence, p.Hint) END AS \"Sentence\", COALESCE(s.Sentence, p.Hint) AS \"Full\", p.Uid AS \"Uid\" FROM p LEFT JOIN \"Svc_Status\" s ON s.Topic = p.Topic ORDER BY p.Ord",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dot"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": " "
+              },
+              {
+                "id": "custom.width",
+                "value": 50
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Page"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open the page",
+                    "url": "/d/${__data.fields.Uid}?orgId=1&${__url_time_range}&var-ds=${ds}&${issue:queryparam}&${message:queryparam}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sentence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "noValue",
+                "value": " "
+              },
+              {
+                "id": "custom.inspect",
+                "value": true
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true,
+                  "tooltip": {
+                    "field": "Full"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Full"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uid"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "lg",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 1
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[head]",
+      "transparent": true,
+      "gridPos": {
+        "h": 3,
+        "w": 18,
+        "x": 6,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Service** &nbsp; Major changes\n\nWhich major changes are announced, and which of them ask for something"
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "[head] The oldest last-complete END time among the feeds this page reads that have loaded (the list is derived from the views its queries read, never typed in the definition), the newest, the feed that sets the oldest, and on a line of its own the feeds that never loaded. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 18,
+        "x": 6,
+        "y": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-service-health'),('graph-service-issues'),('graph-service-messages')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN \"Feed_DataFreshness\" ff ON ff.Feed = x.Feed), g AS (SELECT Feed, E, CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END AS nl, SUM(CASE WHEN typeof(L) = 'null' THEN length(Feed) + 2 ELSE 0 END) OVER (ORDER BY Feed) AS cum, SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) OVER (ORDER BY Feed) AS rn FROM f) SELECT CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MIN(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MAX(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE substr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), instr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), '|') + 1) END AS \"Oldest source\", CASE WHEN SUM(nl) = 0 THEN 'none' ELSE group_concat(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN Feed END, ', ') || CASE WHEN SUM(nl) > SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END) THEN ' and ' || (SUM(nl) - SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END)) || ' more' ELSE '' END END AS \"Not loaded yet\" FROM g",
+          "queryText": "WITH x(Feed) AS (VALUES ('graph-service-health'),('graph-service-issues'),('graph-service-messages')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN \"Feed_DataFreshness\" ff ON ff.Feed = x.Feed), g AS (SELECT Feed, E, CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END AS nl, SUM(CASE WHEN typeof(L) = 'null' THEN length(Feed) + 2 ELSE 0 END) OVER (ORDER BY Feed) AS cum, SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) OVER (ORDER BY Feed) AS rn FROM f) SELECT CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MIN(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MAX(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE substr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), instr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), '|') + 1) END AS \"Oldest source\", CASE WHEN SUM(nl) = 0 THEN 'none' ELSE group_concat(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN Feed END, ', ') || CASE WHEN SUM(nl) > SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END) THEN ' and ' || (SUM(nl) - SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END)) || ' more' ELSE '' END END AS \"Not loaded yet\" FROM g",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14,
+          "titleSize": 12
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "table",
+      "title": "",
+      "description": "[SMC.0] Source: Svc_Status",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"State\", \"Sentence\" FROM \"Svc_Status\" WHERE \"Topic\" = 'major-changes'",
+          "queryText": "SELECT \"State\", \"Sentence\" FROM \"Svc_Status\" WHERE \"Topic\" = 'major-changes'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": " "
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "good": {
+                        "text": "●",
+                        "color": "#0aac23",
+                        "index": 0
+                      },
+                      "warn": {
+                        "text": "●",
+                        "color": "#fbb315",
+                        "index": 1
+                      },
+                      "crit": {
+                        "text": "●",
+                        "color": "#dc3c3d",
+                        "index": 2
+                      },
+                      "neutral": {
+                        "text": "●",
+                        "color": "#2370cd",
+                        "index": 3
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "-",
+                        "color": "#a3a3a3",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 50
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sentence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "md",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 4
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[SMC.n]",
+      "transparent": true,
+      "gridPos": {
+        "h": 4,
+        "w": 18,
+        "x": 6,
+        "y": 9
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Posts that Microsoft marks as a major change and that have not ended. A major change is announced, not necessarily urgent: it is a post to read and to plan for. The ones with an action date also appear on the Messages due page. Signals, not proof."
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[SMC.1] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 6,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Marked as a major change and not ended' AS \"Note\"",
+          "queryText": "SELECT 'Marked as a major change and not ended' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish2}${mggbasisstate4}Major changes announced",
+      "description": "[SMC.1] Source: Svc_MessageList, Svc_Status; the circle before the title is the state of topic 'major-changes' in the status view${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 6,
+        "y": 14
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH st AS (SELECT Sentence FROM \"Svc_Status\" WHERE \"Topic\" = 'major-changes') SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')), COALESCE(COUNT(*), (SELECT Sentence FROM st))) AS \"Value\" FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1",
+          "queryText": "WITH st AS (SELECT Sentence FROM \"Svc_Status\" WHERE \"Topic\" = 'major-changes') SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')), COALESCE(COUNT(*), (SELECT Sentence FROM st))) AS \"Value\" FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[SMC.2] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 15,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'They also ask for something by a date' AS \"Note\"",
+          "queryText": "SELECT 'They also ask for something by a date' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish2}With an action date",
+      "description": "[SMC.2] Source: Svc_MessageList${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 15,
+        "y": 14
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')), COUNT(*)) AS \"Value\" FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1 AND (\"ActionRequiredBy\" IS NOT NULL AND \"ActionRequiredBy\" <> '')",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')), COUNT(*)) AS \"Value\" FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1 AND (\"ActionRequiredBy\" IS NOT NULL AND \"ActionRequiredBy\" <> '')",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[SMC.3] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 6,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'An action date within the window' AS \"Note\"",
+          "queryText": "SELECT 'An action date within the window' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 10
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish2}Major changes that need action soon",
+      "description": "[SMC.3] Source: Svc_MessageList${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 6,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')), COUNT(*)) AS \"Value\" FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1 AND \"ActionBand\" = 'Due soon'",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')), COUNT(*)) AS \"Value\" FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1 AND \"ActionBand\" = 'Due soon'",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 11
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[SMC.4] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 9,
+        "x": 15,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'As the service rates the post' AS \"Note\"",
+          "queryText": "SELECT 'As the service rates the post' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 12
+    },
+    {
+      "type": "stat",
+      "title": "${mggbasish2}Critical or high severity",
+      "description": "[SMC.4] Source: Svc_MessageList${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 9,
+        "x": 15,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')), COUNT(*)) AS \"Value\" FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1 AND \"Severity\" IN ('Critical', 'High')",
+          "queryText": "SELECT COALESCE((SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')), COUNT(*)) AS \"Value\" FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1 AND \"Severity\" IN ('Critical', 'High')",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 13
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[SMC.5] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 6,
+        "x": 6,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'The categories as the service gives them.' AS \"Note\"",
+          "queryText": "SELECT 'The categories as the service gives them.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 14
+    },
+    {
+      "type": "barchart",
+      "title": "Major changes by category${mggbasis1}",
+      "description": "[SMC.5] Source: Svc_MessageList${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"Category\" AS \"Category\", COUNT(*) AS \"Messages\" FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1 AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')) IS NULL GROUP BY \"Category\" ORDER BY \"Messages\" DESC, \"Category\" ASC",
+          "queryText": "SELECT \"Category\" AS \"Category\", COUNT(*) AS \"Messages\" FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1 AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')) IS NULL GROUP BY \"Category\" ORDER BY \"Messages\" DESC, \"Category\" ASC",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "nothing to show",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2370cd"
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 1,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisWidth": 64
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Category"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Category",
+        "showValue": "auto",
+        "stacking": "none",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "xTickLabelRotation": 0,
+        "fullHighlight": false,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 15
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[SMC.6] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 6,
+        "x": 12,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'The severity as the service gives it.' AS \"Note\"",
+          "queryText": "SELECT 'The severity as the service gives it.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 16
+    },
+    {
+      "type": "barchart",
+      "title": "Major changes by severity${mggbasis1}",
+      "description": "[SMC.6] Source: Svc_MessageList${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"Severity\" AS \"Severity\", COUNT(*) AS \"Messages\" FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1 AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')) IS NULL GROUP BY \"Severity\" ORDER BY \"Messages\" DESC, \"Severity\" ASC",
+          "queryText": "SELECT \"Severity\" AS \"Severity\", COUNT(*) AS \"Messages\" FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1 AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')) IS NULL GROUP BY \"Severity\" ORDER BY \"Messages\" DESC, \"Severity\" ASC",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "nothing to show",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2370cd"
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 1,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisWidth": 64
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Severity"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Severity",
+        "showValue": "auto",
+        "stacking": "none",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "xTickLabelRotation": 0,
+        "fullHighlight": false,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 17
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[SMC.7] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 6,
+        "x": 18,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'A post that names several services is counted for each.' AS \"Note\"",
+          "queryText": "SELECT 'A post that names several services is counted for each.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 18
+    },
+    {
+      "type": "barchart",
+      "title": "Major changes by service${mggbasis5}",
+      "description": "[SMC.7] Source: Svc_MessageService${mggbasisd7}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 6,
+        "x": 18,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"Service\" AS \"Service\", COUNT(*) AS \"Messages\" FROM \"Svc_MessageService\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1 AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageService')) IS NULL GROUP BY \"Service\" ORDER BY \"Messages\" DESC, \"Service\" ASC",
+          "queryText": "SELECT \"Service\" AS \"Service\", COUNT(*) AS \"Messages\" FROM \"Svc_MessageService\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1 AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageService')) IS NULL GROUP BY \"Service\" ORDER BY \"Messages\" DESC, \"Service\" ASC",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "nothing to show",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2370cd"
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 1,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisWidth": 64
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Service"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Service",
+        "showValue": "auto",
+        "stacking": "none",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "xTickLabelRotation": 0,
+        "fullHighlight": false,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 19
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[SMC.8] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 18,
+        "x": 6,
+        "y": 34
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'The post opens its file. An empty action date means the post asks for none.' AS \"Note\"",
+          "queryText": "SELECT 'The post opens its file. An empty action date means the post asks for none.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 20
+    },
+    {
+      "type": "table",
+      "title": "Major changes, newest first${mggbasis1}",
+      "description": "[SMC.8] Source: Svc_MessageList${mggbasisd3}",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 18,
+        "x": 6,
+        "y": 35
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"Title\" AS \"Message\", \"Services\" AS \"Services\", \"Category\" AS \"Category\", \"Severity\" AS \"Severity\", substr(\"Started\", 1, 10) AS \"Announced\", substr(\"ActionRequiredBy\", 1, 10) AS \"Action by\", \"ActionInDays\" AS \"Days to go\", \"ActionBand\" AS \"How soon\", \"Tags\" AS \"Tags\", \"MessageId\" AS \"Drill key\" FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1 AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')) IS NULL ORDER BY \"Started\" DESC, \"Title\" ASC, \"Title\" ASC LIMIT 50",
+          "queryText": "SELECT \"Title\" AS \"Message\", \"Services\" AS \"Services\", \"Category\" AS \"Category\", \"Severity\" AS \"Severity\", substr(\"Started\", 1, 10) AS \"Announced\", substr(\"ActionRequiredBy\", 1, 10) AS \"Action by\", \"ActionInDays\" AS \"Days to go\", \"ActionBand\" AS \"How soon\", \"Tags\" AS \"Tags\", \"MessageId\" AS \"Drill key\" FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1 AND (SELECT COALESCE(MAX(CASE WHEN b.\"Basis\" = 'not collected' THEN b.\"Short\" END), MAX(CASE WHEN b.\"Basis\" = 'partial' AND EXISTS (SELECT 1 FROM \"Mgg_ViewFeedState\" AS f WHERE f.\"View\" = b.\"View\" AND f.\"Pack\" = b.\"Pack\" AND f.\"Role\" = 'main' AND f.\"Collected\" <> 'complete') THEN b.\"Short\" END)) FROM \"Mgg_ViewBasis\" AS b WHERE b.\"View\" IN ('Svc_MessageList')) IS NULL ORDER BY \"Started\" DESC, \"Title\" ASC, \"Title\" ASC LIMIT 50",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "nothing to show",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Announced"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Action by"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Message"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Message file",
+                    "url": "/d/mggp_service_message-file?orgId=1&${__url_time_range}&var-ds=${ds}&var-message=${__data.fields[\"Drill key\"]}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Drill key"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 21
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 18,
+        "x": 6,
+        "y": 49
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' ELSE M || ' ' || 'rows in all, scroll for the rest' END AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1) WHERE M > 12",
+          "queryText": "SELECT CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' ELSE M || ' ' || 'rows in all, scroll for the rest' END AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Svc_MessageList\" WHERE \"IsCurrent\" = 1 AND \"IsMajorChange\" = 1) WHERE M > 12",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 22
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 51
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting"
+      },
+      "id": 23
+    }
+  ]
+}

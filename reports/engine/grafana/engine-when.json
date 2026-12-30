@@ -1,0 +1,885 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "barchart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-eng-when",
+  "title": "3 When to run",
+  "description": "When does this tenant refuse least? A heat map of the share of refused calls by hour of day and weekday, in your time zone.",
+  "tags": [
+    "mgg",
+    "mgg-engine"
+  ],
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Engine pages",
+      "tags": [
+        "mgg-engine"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "query",
+        "name": "connector",
+        "label": "Connector",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT Connector FROM Http_ConnectorMinute ORDER BY Connector",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "hide": 0,
+        "sort": 1
+      },
+      {
+        "type": "custom",
+        "name": "utcoffset",
+        "label": "Hours from UTC (your time zone)",
+        "query": "-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14",
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "+0",
+          "value": "0"
+        },
+        "options": [
+          {
+            "selected": false,
+            "text": "-12",
+            "value": "-12"
+          },
+          {
+            "selected": false,
+            "text": "-11",
+            "value": "-11"
+          },
+          {
+            "selected": false,
+            "text": "-10",
+            "value": "-10"
+          },
+          {
+            "selected": false,
+            "text": "-9",
+            "value": "-9"
+          },
+          {
+            "selected": false,
+            "text": "-8",
+            "value": "-8"
+          },
+          {
+            "selected": false,
+            "text": "-7",
+            "value": "-7"
+          },
+          {
+            "selected": false,
+            "text": "-6",
+            "value": "-6"
+          },
+          {
+            "selected": false,
+            "text": "-5",
+            "value": "-5"
+          },
+          {
+            "selected": false,
+            "text": "-4",
+            "value": "-4"
+          },
+          {
+            "selected": false,
+            "text": "-3",
+            "value": "-3"
+          },
+          {
+            "selected": false,
+            "text": "-2",
+            "value": "-2"
+          },
+          {
+            "selected": false,
+            "text": "-1",
+            "value": "-1"
+          },
+          {
+            "selected": true,
+            "text": "+0",
+            "value": "0"
+          },
+          {
+            "selected": false,
+            "text": "+1",
+            "value": "1"
+          },
+          {
+            "selected": false,
+            "text": "+2",
+            "value": "2"
+          },
+          {
+            "selected": false,
+            "text": "+3",
+            "value": "3"
+          },
+          {
+            "selected": false,
+            "text": "+4",
+            "value": "4"
+          },
+          {
+            "selected": false,
+            "text": "+5",
+            "value": "5"
+          },
+          {
+            "selected": false,
+            "text": "+6",
+            "value": "6"
+          },
+          {
+            "selected": false,
+            "text": "+7",
+            "value": "7"
+          },
+          {
+            "selected": false,
+            "text": "+8",
+            "value": "8"
+          },
+          {
+            "selected": false,
+            "text": "+9",
+            "value": "9"
+          },
+          {
+            "selected": false,
+            "text": "+10",
+            "value": "10"
+          },
+          {
+            "selected": false,
+            "text": "+11",
+            "value": "11"
+          },
+          {
+            "selected": false,
+            "text": "+12",
+            "value": "12"
+          },
+          {
+            "selected": false,
+            "text": "+13",
+            "value": "13"
+          },
+          {
+            "selected": false,
+            "text": "+14",
+            "value": "14"
+          }
+        ],
+        "hide": 0
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# When to run\nWhen does this tenant refuse least? The share of calls the service refused, by hour of day and weekday, from everything the engine has recorded. Choose your time zone in *Hours from UTC*: the hours below are then your local hours. Run the heavy feeds in the pale cells. A cell with no value had no calls.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH f AS (SELECT Feed, LastCompleteEndedUtc AS E, LastCompleteLoadId AS L FROM Feed_DataFreshness WHERE Feed IN (SELECT DISTINCT Feed FROM HttpMinute) AND LastCompleteLoadId IS NOT NULL) SELECT CASE WHEN COUNT(*) = 0 THEN 'no calls recorded yet' ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN COUNT(*) = 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN COUNT(*) = 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH f AS (SELECT Feed, LastCompleteEndedUtc AS E, LastCompleteLoadId AS L FROM Feed_DataFreshness WHERE Feed IN (SELECT DISTINCT Feed FROM HttpMinute) AND LastCompleteLoadId IS NOT NULL) SELECT CASE WHEN COUNT(*) = 0 THEN 'no calls recorded yet' ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN COUNT(*) = 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN COUNT(*) = 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no calls recorded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "table",
+      "title": "Refusal share by hour and weekday (heat map)",
+      "description": "Refused calls as a percent of calls, for the connectors chosen, by weekday (columns) and hour of day (rows), in the time zone chosen in \"Hours from UTC\" (Http_HourOfWeek). The colour is a scale from white (0 %) to dark blue (20 % or more); the number is in the cell. Pale = quiet. A cell with no value had no calls. No status colours: this is a measurement, not a verdict. Reading it: the tenant is quiet where several days show pale cells in the same hour.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 27,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH RECURSIVE h(H) AS (SELECT 0 UNION ALL SELECT H + 1 FROM h WHERE H < 23), c AS (SELECT ((Weekday * 24 + HourOfDay + CAST(${utcoffset:sqlstring} AS INTEGER) + 168) % 168) AS Slot, SUM(Calls) AS Calls, SUM(Throttled) AS Throttled FROM Http_HourOfWeek WHERE Connector IN (${connector:sqlstring}) GROUP BY 1)\nSELECT printf('%02d:00', h.H) AS \"Hour\", (SELECT ROUND(100.0 * Throttled / Calls, 1) FROM c WHERE Slot = 1 * 24 + h.H AND Calls > 0) AS \"Mon\", (SELECT ROUND(100.0 * Throttled / Calls, 1) FROM c WHERE Slot = 2 * 24 + h.H AND Calls > 0) AS \"Tue\", (SELECT ROUND(100.0 * Throttled / Calls, 1) FROM c WHERE Slot = 3 * 24 + h.H AND Calls > 0) AS \"Wed\", (SELECT ROUND(100.0 * Throttled / Calls, 1) FROM c WHERE Slot = 4 * 24 + h.H AND Calls > 0) AS \"Thu\", (SELECT ROUND(100.0 * Throttled / Calls, 1) FROM c WHERE Slot = 5 * 24 + h.H AND Calls > 0) AS \"Fri\", (SELECT ROUND(100.0 * Throttled / Calls, 1) FROM c WHERE Slot = 6 * 24 + h.H AND Calls > 0) AS \"Sat\", (SELECT ROUND(100.0 * Throttled / Calls, 1) FROM c WHERE Slot = 0 * 24 + h.H AND Calls > 0) AS \"Sun\" FROM h ORDER BY h.H",
+          "queryText": "WITH RECURSIVE h(H) AS (SELECT 0 UNION ALL SELECT H + 1 FROM h WHERE H < 23), c AS (SELECT ((Weekday * 24 + HourOfDay + CAST(${utcoffset:sqlstring} AS INTEGER) + 168) % 168) AS Slot, SUM(Calls) AS Calls, SUM(Throttled) AS Throttled FROM Http_HourOfWeek WHERE Connector IN (${connector:sqlstring}) GROUP BY 1)\nSELECT printf('%02d:00', h.H) AS \"Hour\", (SELECT ROUND(100.0 * Throttled / Calls, 1) FROM c WHERE Slot = 1 * 24 + h.H AND Calls > 0) AS \"Mon\", (SELECT ROUND(100.0 * Throttled / Calls, 1) FROM c WHERE Slot = 2 * 24 + h.H AND Calls > 0) AS \"Tue\", (SELECT ROUND(100.0 * Throttled / Calls, 1) FROM c WHERE Slot = 3 * 24 + h.H AND Calls > 0) AS \"Wed\", (SELECT ROUND(100.0 * Throttled / Calls, 1) FROM c WHERE Slot = 4 * 24 + h.H AND Calls > 0) AS \"Thu\", (SELECT ROUND(100.0 * Throttled / Calls, 1) FROM c WHERE Slot = 5 * 24 + h.H AND Calls > 0) AS \"Fri\", (SELECT ROUND(100.0 * Throttled / Calls, 1) FROM c WHERE Slot = 6 * 24 + h.H AND Calls > 0) AS \"Sat\", (SELECT ROUND(100.0 * Throttled / Calls, 1) FROM c WHERE Slot = 0 * 24 + h.H AND Calls > 0) AS \"Sun\" FROM h ORDER BY h.H",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mon"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-blues"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 20
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tue"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-blues"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 20
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Wed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-blues"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 20
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Thu"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-blues"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 20
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Fri"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-blues"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 20
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sat"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-blues"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 20
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sun"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-blues"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 20
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "barchart",
+      "title": "Refusal share by hour of day, all weekdays",
+      "description": "Refused calls as a percent of calls for each hour of the day, all weekdays together, in the time zone chosen (Http_HourOfWeek). One series, one axis. Exact values in the table \"Quietest hours\" beside it and in the heat map above. No thresholds: the bars only show a measurement.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 14,
+        "x": 0,
+        "y": 32
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH RECURSIVE h(H) AS (SELECT 0 UNION ALL SELECT H + 1 FROM h WHERE H < 23), c AS (SELECT ((HourOfDay + CAST(${utcoffset:sqlstring} AS INTEGER) + 24) % 24) AS Hr, SUM(Calls) AS Calls, SUM(Throttled) AS Throttled FROM Http_HourOfWeek WHERE Connector IN (${connector:sqlstring}) GROUP BY 1)\nSELECT printf('%02d:00', h.H) AS \"Hour\", (SELECT (CAST((100.0 * Throttled / Calls) * 100 AS INTEGER) / 100.0) FROM c WHERE Hr = h.H AND Calls > 0) AS \"Refused %\" FROM h ORDER BY h.H",
+          "queryText": "WITH RECURSIVE h(H) AS (SELECT 0 UNION ALL SELECT H + 1 FROM h WHERE H < 23), c AS (SELECT ((HourOfDay + CAST(${utcoffset:sqlstring} AS INTEGER) + 24) % 24) AS Hr, SUM(Calls) AS Calls, SUM(Throttled) AS Throttled FROM Http_HourOfWeek WHERE Connector IN (${connector:sqlstring}) GROUP BY 1)\nSELECT printf('%02d:00', h.H) AS \"Hour\", (SELECT (CAST((100.0 * Throttled / Calls) * 100 AS INTEGER) / 100.0) FROM c WHERE Hr = h.H AND Calls > 0) AS \"Refused %\" FROM h ORDER BY h.H",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 1,
+          "max": 100
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Refused %"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Hour",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "none",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "table",
+      "title": "Quietest weekday and hour (single cells)",
+      "description": "The 12 weekday-and-hour cells with the lowest share of refused calls, among cells with at least 100 calls, in the time zone chosen (Http_HourOfWeek). Run heavy feeds in these hours. Thresholds: none. Empty: fewer than 100 calls in every cell.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 10,
+        "x": 14,
+        "y": 32
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH c AS (SELECT ((Weekday * 24 + HourOfDay + CAST(${utcoffset:sqlstring} AS INTEGER) + 168) % 168) AS Slot, SUM(Calls) AS Calls, SUM(Throttled) AS Throttled FROM Http_HourOfWeek WHERE Connector IN (${connector:sqlstring}) GROUP BY 1 HAVING SUM(Calls) >= 100), r AS MATERIALIZED (SELECT CASE Slot / 24 WHEN 0 THEN 'Sunday' WHEN 1 THEN 'Monday' WHEN 2 THEN 'Tuesday' WHEN 3 THEN 'Wednesday' WHEN 4 THEN 'Thursday' WHEN 5 THEN 'Friday' ELSE 'Saturday' END AS \"Weekday\", printf('%02d:00', Slot % 24) AS \"Hour\", Calls AS \"Calls\", Throttled AS \"Refused\", (CAST((100.0 * Throttled / Calls) * 100 AS INTEGER) / 100.0) AS \"Refused %\" FROM c ORDER BY 1.0 * Throttled / Calls, Calls DESC LIMIT 12)\nSELECT * FROM r UNION ALL SELECT 'Not enough calls recorded yet (a cell needs 100)', NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH c AS (SELECT ((Weekday * 24 + HourOfDay + CAST(${utcoffset:sqlstring} AS INTEGER) + 168) % 168) AS Slot, SUM(Calls) AS Calls, SUM(Throttled) AS Throttled FROM Http_HourOfWeek WHERE Connector IN (${connector:sqlstring}) GROUP BY 1 HAVING SUM(Calls) >= 100), r AS MATERIALIZED (SELECT CASE Slot / 24 WHEN 0 THEN 'Sunday' WHEN 1 THEN 'Monday' WHEN 2 THEN 'Tuesday' WHEN 3 THEN 'Wednesday' WHEN 4 THEN 'Thursday' WHEN 5 THEN 'Friday' ELSE 'Saturday' END AS \"Weekday\", printf('%02d:00', Slot % 24) AS \"Hour\", Calls AS \"Calls\", Throttled AS \"Refused\", (CAST((100.0 * Throttled / Calls) * 100 AS INTEGER) / 100.0) AS \"Refused %\" FROM c ORDER BY 1.0 * Throttled / Calls, Calls DESC LIMIT 12)\nSELECT * FROM r UNION ALL SELECT 'Not enough calls recorded yet (a cell needs 100)', NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Refused %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        }
+      },
+      "id": 6
+    },
+    {
+      "id": 7,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 46
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

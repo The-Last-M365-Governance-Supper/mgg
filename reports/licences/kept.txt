@@ -1,0 +1,29 @@
+# Views of this pack kept as tables (docs\reports.md, "Kept results"), in build order: a kept view may read the ones above it.
+# Format: <ViewName>: (ColA, ColB); (ColC)   each parenthesis is an index; indexes are optional.
+# Licence_Action, the licensing-group views and the Overview panels over Licence_Assignment are slow at large size.
+# Licence_Product is read by almost every licence panel (the product name of a licence) and is itself six views deep; kept, every panel that names it reads a table (tools\Get-MggViewDepth.ps1, the dashboard depth rule).
+Licence_PriceRow
+Licence_Product: (SkuPartNumber)
+# Licence_FamilyOverlap (two licences of one family) is read by the Reclaim page's family panel: six views deep, so kept. It stays ABOVE Licence_ActionAll (the family rule reads it): a kept table is built in the order of this file, and a rule that reads a kept table built later would read it empty.
+Licence_FamilyOverlap
+Licence_Activity: (DirectoryId); (ObjectKey)
+Licence_Assignment: (SkuPartNumber, UserId); (UserId)
+Licence_AssignmentError
+Licence_Group: (SkuPartNumber)
+Licence_GroupPlan
+Licence_Demand
+Licence_Reconcile
+Licence_GroupHistory
+Licence_Department
+Licence_Reclaim
+Licence_ReclaimCost
+Licence_Seat: (SkuPartNumber, UserId); (UserId)
+Licence_Person: (UserId)
+Licence_UserChange
+Licence_ActionUnknown
+Licence_ActionAll
+# The status, verdict and pack-status views are read by the side rail of every dashboard page (a state tile reads Licence_Status twice): live, Licence_Status alone opened 515 cursors per query (tools\Get-MggPanelCursors.ps1, budget 320), so they are kept tables, one cursor each. They read the kept tables above, so they come last, in this order (Licence_Status reads the other two).
+# The data age they carry is the age at the build, which the runner refreshes after every pass.
+Licence_PackStatus
+Licence_Verdict
+Licence_Status

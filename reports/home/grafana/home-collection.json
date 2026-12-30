@@ -1,0 +1,1727 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "barchart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-home-collection",
+  "title": "3 Collection",
+  "description": "Did we collect everything, and is it fresh? Every feed with its age and what it collected, the items that need a look, kept results that are stale or failed.",
+  "tags": [
+    "mgg",
+    "mgg-home"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Home pages",
+      "tags": [
+        "mgg-home"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "textbox",
+        "name": "feed",
+        "label": "Feed contains",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Collection\nDid we collect everything, and is it fresh? A feed is Fresh when its newest complete load is no older than twice its cadence. Of the items a visit feed has to collect, some are Collected, some missing for a reason the ledger records (parked, refused, not visited yet), and some missing with no reason: those need a look.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH f AS (SELECT Feed, LastCompleteEndedUtc AS E, LastCompleteLoadId AS L FROM Feed_DataFreshness WHERE Enabled = 1) SELECT CASE WHEN COUNT(*) = 0 THEN 'no feed yet' WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'some feeds not loaded yet' ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE (SELECT Feed FROM f WHERE L IS NOT NULL ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH f AS (SELECT Feed, LastCompleteEndedUtc AS E, LastCompleteLoadId AS L FROM Feed_DataFreshness WHERE Enabled = 1) SELECT CASE WHEN COUNT(*) = 0 THEN 'no feed yet' WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'some feeds not loaded yet' ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE (SELECT Feed FROM f WHERE L IS NOT NULL ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no feed yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Fresh feeds",
+      "description": "Feeds that are switched on and fresh (Home_Freshness).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT (SELECT COUNT(*) FROM Home_Freshness WHERE State = 'Fresh') AS \"Fresh feeds\"",
+          "queryText": "SELECT (SELECT COUNT(*) FROM Home_Freshness WHERE State = 'Fresh') AS \"Fresh feeds\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#0aac23"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Late feeds",
+      "description": "Feeds whose newest complete load is older than twice the cadence (Home_Freshness). Amber from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT (SELECT COUNT(*) FROM Home_Freshness WHERE State = 'Late') AS \"Late feeds\"",
+          "queryText": "SELECT (SELECT COUNT(*) FROM Home_Freshness WHERE State = 'Late') AS \"Late feeds\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Failing feeds",
+      "description": "Feeds whose newest load failed (Home_Freshness). Red from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT (SELECT COUNT(*) FROM Home_Freshness WHERE State = 'Failing') AS \"Failing feeds\"",
+          "queryText": "SELECT (SELECT COUNT(*) FROM Home_Freshness WHERE State = 'Failing') AS \"Failing feeds\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Never loaded",
+      "description": "Feeds that are switched on and have no complete load yet and no failed one (Home_Freshness). Amber from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT (SELECT COUNT(*) FROM Home_Freshness WHERE State = 'Never') AS \"Never loaded\"",
+          "queryText": "SELECT (SELECT COUNT(*) FROM Home_Freshness WHERE State = 'Never') AS \"Never loaded\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Feeds with items to look at",
+      "description": "Feeds with at least one missing item and no recorded reason (Home_Collection.MissingLook). Amber from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT (SELECT COUNT(*) FROM Home_Collection WHERE MissingLook > 0) AS \"Feeds with items to look at\"",
+          "queryText": "SELECT (SELECT COUNT(*) FROM Home_Collection WHERE MissingLook > 0) AS \"Feeds with items to look at\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "Kept results to check",
+      "description": "Kept results that failed, were never built or are stale (Home_KeptProblem). A stale one is rebuilt after the next pass of the runner. Amber from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT (SELECT COUNT(*) FROM Home_KeptProblem) AS \"Kept results to check\"",
+          "queryText": "SELECT (SELECT COUNT(*) FROM Home_KeptProblem) AS \"Kept results to check\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "In one sentence",
+      "description": "The verdict for the whole store (Home_Verdict), the same sentence as on the Home page. Disabled feeds are left out of every count.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT Verdict AS \"Verdict\" FROM Home_Verdict",
+          "queryText": "SELECT Verdict AS \"Verdict\" FROM Home_Verdict",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "No feed is registered yet.",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#7e8a97"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "No feed is registered yet.",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 24,
+          "titleSize": 14
+        }
+      },
+      "id": 10
+    },
+    {
+      "type": "barchart",
+      "title": "Items collected, explained and missing",
+      "description": "For each visit feed (a feed that visits one object at a time): items collected (visited within twice the cadence), missing with a reason the ledger records, missing with no reason (Home_Collection). Empty: no visit feed is registered, or none has items yet.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Feed, Collected AS \"Collected\", MissingKnown AS \"Missing, reason known\", MissingLook AS \"Missing, needs a look\" FROM Home_Collection WHERE Shape = 'visit' AND Total > 0 ORDER BY MissingLook DESC, MissingKnown DESC, Feed LIMIT 20\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No visit feed has items yet', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT Feed, Collected AS \"Collected\", MissingKnown AS \"Missing, reason known\", MissingLook AS \"Missing, needs a look\" FROM Home_Collection WHERE Shape = 'visit' AND Total > 0 ORDER BY MissingLook DESC, MissingKnown DESC, Feed LIMIT 20\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No visit feed has items yet', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Collected"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1f9e89"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Missing, reason known"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8fb8e8"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Missing, needs a look"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#c2761b"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Feed",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "table",
+      "title": "Feeds (sweep feeds: rows of the last complete load)",
+      "description": "Every feed, worst first (Home_Freshness and Home_Collection): its state, the age of its newest complete load against its cadence, and what it collected. Unit says whether Total counts items (visit feeds) or rows of the newest load. Known reason and Needs a look are items not collected. Type part of a feed name in 'Feed contains' to narrow the list. Empty: no feed is registered.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 24,
+        "w": 24,
+        "x": 0,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN sel = 1 THEN \"State\" WHEN anym IS NULL THEN 'No feed is registered in this store yet' ELSE 'No feed matches' END AS \"State\", CASE WHEN sel = 1 THEN \"Feed\" END AS \"Feed\", CASE WHEN sel = 1 THEN \"Shape\" END AS \"Shape\", CASE WHEN sel = 1 THEN \"Age\" END AS \"Age\", CASE WHEN sel = 1 THEN \"Cadence\" END AS \"Cadence\", CASE WHEN sel = 1 THEN \"Unit\" END AS \"Unit\", CASE WHEN sel = 1 THEN \"Total\" END AS \"Total\", CASE WHEN sel = 1 THEN \"Collected\" END AS \"Collected\", CASE WHEN sel = 1 THEN \"Known reason\" END AS \"Known reason\", CASE WHEN sel = 1 THEN \"Needs a look\" END AS \"Needs a look\", CASE WHEN sel = 1 THEN \"Collected %\" END AS \"Collected %\", CASE WHEN sel = 1 THEN \"Note\" END AS \"Note\"\nFROM (SELECT *, MAX(sel) OVER () AS anysel, MAX(m) OVER () AS anym, ROW_NUMBER() OVER () AS rn FROM (SELECT f.m AS m, f.State AS \"State\", f.Feed AS \"Feed\", f.Shape AS \"Shape\", f.AgeText AS \"Age\", f.CadenceText AS \"Cadence\", c.Unit AS \"Unit\", c.Total AS \"Total\", c.Collected AS \"Collected\", c.MissingKnown AS \"Known reason\", c.MissingLook AS \"Needs a look\", c.PercentCollected AS \"Collected %\", COALESCE(NULLIF(c.Note, ''), f.LastLoadError, '') AS \"Note\", f.StateSort AS StateSort, COALESCE(f.m IS NOT NULL AND instr(lower(f.Feed), lower(trim(${feed:sqlstring}))) > 0, 0) AS sel FROM (SELECT 1 AS one) AS d LEFT JOIN (SELECT 1 AS m, * FROM Home_Freshness) AS f ON 1 LEFT JOIN Home_Collection AS c ON c.Feed = f.Feed))\nWHERE sel = 1 OR (anysel = 0 AND rn = 1)\nORDER BY sel DESC, StateSort, \"Needs a look\" DESC, \"Feed\"",
+          "queryText": "SELECT CASE WHEN sel = 1 THEN \"State\" WHEN anym IS NULL THEN 'No feed is registered in this store yet' ELSE 'No feed matches' END AS \"State\", CASE WHEN sel = 1 THEN \"Feed\" END AS \"Feed\", CASE WHEN sel = 1 THEN \"Shape\" END AS \"Shape\", CASE WHEN sel = 1 THEN \"Age\" END AS \"Age\", CASE WHEN sel = 1 THEN \"Cadence\" END AS \"Cadence\", CASE WHEN sel = 1 THEN \"Unit\" END AS \"Unit\", CASE WHEN sel = 1 THEN \"Total\" END AS \"Total\", CASE WHEN sel = 1 THEN \"Collected\" END AS \"Collected\", CASE WHEN sel = 1 THEN \"Known reason\" END AS \"Known reason\", CASE WHEN sel = 1 THEN \"Needs a look\" END AS \"Needs a look\", CASE WHEN sel = 1 THEN \"Collected %\" END AS \"Collected %\", CASE WHEN sel = 1 THEN \"Note\" END AS \"Note\"\nFROM (SELECT *, MAX(sel) OVER () AS anysel, MAX(m) OVER () AS anym, ROW_NUMBER() OVER () AS rn FROM (SELECT f.m AS m, f.State AS \"State\", f.Feed AS \"Feed\", f.Shape AS \"Shape\", f.AgeText AS \"Age\", f.CadenceText AS \"Cadence\", c.Unit AS \"Unit\", c.Total AS \"Total\", c.Collected AS \"Collected\", c.MissingKnown AS \"Known reason\", c.MissingLook AS \"Needs a look\", c.PercentCollected AS \"Collected %\", COALESCE(NULLIF(c.Note, ''), f.LastLoadError, '') AS \"Note\", f.StateSort AS StateSort, COALESCE(f.m IS NOT NULL AND instr(lower(f.Feed), lower(trim(${feed:sqlstring}))) > 0, 0) AS sel FROM (SELECT 1 AS one) AS d LEFT JOIN (SELECT 1 AS m, * FROM Home_Freshness) AS f ON 1 LEFT JOIN Home_Collection AS c ON c.Feed = f.Feed))\nWHERE sel = 1 OR (anysel = 0 AND rn = 1)\nORDER BY sel DESC, StateSort, \"Needs a look\" DESC, \"Feed\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Feed"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Shape"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Age"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cadence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unit"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Note"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Feed"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 260
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Shape"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Age"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cadence"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unit"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 60
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Note"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 340
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Failing": {
+                        "color": "#dc3c3d",
+                        "index": 0
+                      },
+                      "Never": {
+                        "color": "#c2761b",
+                        "index": 1
+                      },
+                      "Late": {
+                        "color": "#fbb315",
+                        "index": 2
+                      },
+                      "Fresh": {
+                        "color": "#0aac23",
+                        "index": 3
+                      },
+                      "Off": {
+                        "color": "#7e8a97",
+                        "index": 4
+                      },
+                      "Stale": {
+                        "color": "#fbb315",
+                        "index": 5
+                      },
+                      "Never built": {
+                        "color": "#c2761b",
+                        "index": 6
+                      },
+                      "Failed": {
+                        "color": "#dc3c3d",
+                        "index": 7
+                      },
+                      "Gone": {
+                        "color": "#dc3c3d",
+                        "index": 8
+                      },
+                      "Disabled": {
+                        "color": "#fbb315",
+                        "index": 9
+                      },
+                      "Guest": {
+                        "color": "#b2478c",
+                        "index": 10
+                      },
+                      "Active": {
+                        "color": "#0aac23",
+                        "index": 11
+                      },
+                      "Alone": {
+                        "color": "#dc3c3d",
+                        "index": 12
+                      },
+                      "Shared": {
+                        "color": "#8fb8e8",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Collected %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 12
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 49
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "table",
+          "timeColumns": [],
+          "rawQueryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT f.State AS \"State\", f.Feed AS \"Feed\", f.Shape AS \"Shape\", f.AgeText AS \"Age\", f.CadenceText AS \"Cadence\", c.Unit AS \"Unit\", c.Total AS \"Total\", c.Collected AS \"Collected\", c.MissingKnown AS \"Known reason\", c.MissingLook AS \"Needs a look\", c.PercentCollected AS \"Collected %\", COALESCE(NULLIF(c.Note, ''), f.LastLoadError, '') AS \"Note\" FROM Home_Freshness f LEFT JOIN Home_Collection c ON c.Feed = f.Feed WHERE instr(lower(f.Feed), lower(trim(${feed:sqlstring}))) > 0 ORDER BY f.StateSort, c.MissingLook DESC, f.Feed)) SELECT CASE WHEN M > 1000000000 THEN '' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20",
+          "queryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT f.State AS \"State\", f.Feed AS \"Feed\", f.Shape AS \"Shape\", f.AgeText AS \"Age\", f.CadenceText AS \"Cadence\", c.Unit AS \"Unit\", c.Total AS \"Total\", c.Collected AS \"Collected\", c.MissingKnown AS \"Known reason\", c.MissingLook AS \"Needs a look\", c.PercentCollected AS \"Collected %\", COALESCE(NULLIF(c.Note, ''), f.LastLoadError, '') AS \"Note\" FROM Home_Freshness f LEFT JOIN Home_Collection c ON c.Feed = f.Feed WHERE instr(lower(f.Feed), lower(trim(${feed:sqlstring}))) > 0 ORDER BY f.StateSort, c.MissingLook DESC, f.Feed)) SELECT CASE WHEN M > 1000000000 THEN '' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20"
+        }
+      ],
+      "transparent": true
+    },
+    {
+      "type": "table",
+      "title": "Kept results to look at",
+      "description": "Kept results (docs\\reports.md) that are not in order (Home_KeptProblem): Failed = the last build failed and the old rows stay; Never built; Stale = a feed or setup table is newer than the table, and the runner rebuilds it after its next pass. Empty: every kept result is current, or no pack keeps results.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 51
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT State AS \"State\", Report AS \"Pack\", Name AS \"Kept result\", CASE WHEN AgeMinutes IS NULL THEN 'never' WHEN AgeMinutes < 120 THEN AgeMinutes || ' min' WHEN AgeMinutes < 2880 THEN (AgeMinutes / 60) || ' h' ELSE (AgeMinutes / 1440) || ' d' END AS \"Built ago\", \"Rows\" AS \"Rows\", COALESCE(Error, '') AS \"Error\" FROM Home_KeptProblem ORDER BY StateSort, Report, Name\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'Every kept result is current', NULL, NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT State AS \"State\", Report AS \"Pack\", Name AS \"Kept result\", CASE WHEN AgeMinutes IS NULL THEN 'never' WHEN AgeMinutes < 120 THEN AgeMinutes || ' min' WHEN AgeMinutes < 2880 THEN (AgeMinutes / 60) || ' h' ELSE (AgeMinutes / 1440) || ' d' END AS \"Built ago\", \"Rows\" AS \"Rows\", COALESCE(Error, '') AS \"Error\" FROM Home_KeptProblem ORDER BY StateSort, Report, Name\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'Every kept result is current', NULL, NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pack"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kept result"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Built ago"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Error"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pack"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kept result"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 240
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Built ago"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Failing": {
+                        "color": "#dc3c3d",
+                        "index": 0
+                      },
+                      "Never": {
+                        "color": "#c2761b",
+                        "index": 1
+                      },
+                      "Late": {
+                        "color": "#fbb315",
+                        "index": 2
+                      },
+                      "Fresh": {
+                        "color": "#0aac23",
+                        "index": 3
+                      },
+                      "Off": {
+                        "color": "#7e8a97",
+                        "index": 4
+                      },
+                      "Stale": {
+                        "color": "#fbb315",
+                        "index": 5
+                      },
+                      "Never built": {
+                        "color": "#c2761b",
+                        "index": 6
+                      },
+                      "Failed": {
+                        "color": "#dc3c3d",
+                        "index": 7
+                      },
+                      "Gone": {
+                        "color": "#dc3c3d",
+                        "index": 8
+                      },
+                      "Disabled": {
+                        "color": "#fbb315",
+                        "index": 9
+                      },
+                      "Guest": {
+                        "color": "#b2478c",
+                        "index": 10
+                      },
+                      "Active": {
+                        "color": "#0aac23",
+                        "index": 11
+                      },
+                      "Alone": {
+                        "color": "#dc3c3d",
+                        "index": 12
+                      },
+                      "Shared": {
+                        "color": "#8fb8e8",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 13
+    },
+    {
+      "type": "table",
+      "title": "Action lists the engine did not join",
+      "description": "Pack views named like an action or ownership list that the engine looked at and left out (Mgg_Contract, Included = 0), with the reason: a missing contract column, or a table behind the view that is not there. A skipped view is not on the Home or Actions pages. Empty is the normal case.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 58
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Contract AS \"List\", ViewName AS \"View\", Reason AS \"Reason\" FROM Mgg_Contract WHERE Included = 0 ORDER BY Contract, ViewName\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'Every pack view was joined', NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT Contract AS \"List\", ViewName AS \"View\", Reason AS \"Reason\" FROM Mgg_Contract WHERE Included = 0 ORDER BY Contract, ViewName\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'Every pack view was joined', NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "List"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "View"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reason"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "List"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 240
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "View"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 200
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 14
+    },
+    {
+      "id": 15,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 63
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

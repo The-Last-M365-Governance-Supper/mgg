@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="mgg-token" content="__MGG_TOKEN__">
+<meta name="mgg-footer" content="__MGG_FOOTER__">
+<title>Mgg console</title>
+<style nonce="__MGG_NONCE__">
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9; --panel: #ffffff; --side: #eef0f4; --text: #1c2128; --muted: #5b6570; --line: #d5dae1;
+  --accent: #0b5cad; --accent-text: #ffffff;
+  --ok: #1a7f37; --warn: #8a5a00; --bad: #c4161c; --info: #0b5cad; --idle: #6a737d;
+  --ok-bg: #dcf3e2; --warn-bg: #fbecc7; --bad-bg: #fbdcdd; --info-bg: #dbe9f8; --idle-bg: #e6e9ed;
+  --focus: #0b5cad;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181d; --panel: #1b2027; --side: #11151a; --text: #e3e8ee; --muted: #9aa5b1; --line: #343c46;
+    --accent: #5aa2f0; --accent-text: #0b1118;
+    --ok: #56d364; --warn: #e3b341; --bad: #ff7b72; --info: #79b8ff; --idle: #9aa5b1;
+    --ok-bg: #12301b; --warn-bg: #3a2c08; --bad-bg: #44181b; --info-bg: #14283f; --idle-bg: #262d36;
+    --focus: #79b8ff;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.app { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 100%; }
+#side { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; background: var(--side); border-right: 1px solid var(--line); padding: 14px 12px; display: flex; flex-direction: column; gap: 14px; }
+.brand { font-size: 15px; font-weight: 650; }
+.sched { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.sched .label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.sched .state { font-weight: 600; }
+.sched .meta { color: var(--muted); font-size: 12px; }
+.sched .buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.menu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.menu a { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; color: var(--text); text-decoration: none; border-left: 3px solid transparent; }
+.menu a:hover { background: var(--idle-bg); }
+.menu a[aria-current="page"] { background: var(--panel); border-left-color: var(--accent); font-weight: 650; }
+.count { min-width: 20px; padding: 0 6px; text-align: center; border-radius: 10px; font-size: 11px; font-weight: 650; background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
+.foot { margin-top: auto; display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 12px; }
+.foot .row { display: flex; justify-content: space-between; gap: 8px; }
+.foot strong { color: var(--text); font-weight: 600; overflow-wrap: anywhere; text-align: right; }
+main { padding: 12px 20px 40px; min-width: 0; }
+h1 { font-size: 18px; margin: 0 0 6px; }
+h2 { font-size: 14px; margin: 18px 0 8px; }
+.summary { padding: 10px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); margin-bottom: 12px; font-size: 14px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.summary.good { border-color: var(--ok); } .summary.attention { border-color: var(--bad); }
+.banner { display: none; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--bad); background: var(--bad-bg); color: var(--text); border-radius: 6px; }
+.banner.show { display: block; }
+.note { color: var(--muted); font-size: 12px; margin: 4px 0 10px; }
+.empty { padding: 18px; border: 1px dashed var(--line); border-radius: 6px; color: var(--muted); background: var(--panel); }
+.proposal { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; margin: 0 0 8px; display: flex; flex-direction: column; gap: 6px; }
+.proposal .buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.grouprow th { background: var(--idle-bg); text-transform: none; letter-spacing: 0; font-size: 12px; }
+details summary { cursor: pointer; font-weight: 600; margin: 8px 0; }
+.tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 6px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; position: sticky; top: 0; background: var(--panel); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.err { max-width: 360px; overflow-wrap: anywhere; color: var(--text); }
+td.keycell { overflow-wrap: anywhere; max-width: 380px; }
+.nowrap { white-space: nowrap; }
+.muted { color: var(--muted); }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px 1px 6px; border-radius: 10px; border: 1px solid currentColor; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badge .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.s-fresh, .s-complete, .s-done { color: var(--ok); background: var(--ok-bg); }
+.s-stale, .s-partial, .s-parked, .s-abandoned { color: var(--warn); background: var(--warn-bg); }
+.s-failing, .s-failed { color: var(--bad); background: var(--bad-bg); }
+.s-held { color: var(--bad); background: var(--warn-bg); }
+.s-running, .s-queued { color: var(--info); background: var(--info-bg); }
+.demobar { background: var(--idle-bg); color: var(--idle); border: 1px solid currentColor; border-radius: 4px; padding: 6px 12px; margin-bottom: 10px; font-weight: 600; }
+.demobar[hidden] { display: none; }
+.s-never-ran, .s-disabled, .s-waiting { color: var(--idle); background: var(--idle-bg); }
+.s-stale .dot, .s-partial .dot, .s-parked .dot { border-radius: 2px; transform: rotate(45deg); }
+.s-failing .dot, .s-failed .dot { border-radius: 0; }
+.s-held .dot { border-radius: 0; background: transparent; border: 3px double currentColor; }
+.s-never-ran .dot, .s-disabled .dot, .s-waiting .dot { background: transparent; border: 2px solid currentColor; }
+button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 3px 9px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+button.primary:disabled { background: var(--panel); color: var(--idle); border-color: var(--line); font-weight: 400; opacity: .75; }      /* a disabled primary button must not keep the colour of an enabled one */
+button.danger { border-color: var(--bad); color: var(--bad); }
+button.link { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; font-weight: 600; text-align: left; }
+.actions { display: flex; gap: 5px; flex-wrap: wrap; min-width: 150px; }
+.bar { display: flex; height: 8px; width: 110px; border-radius: 4px; overflow: hidden; background: var(--idle-bg); border: 1px solid var(--line); }
+.bar span { display: block; height: 100%; }
+.bar .b-done { background: var(--ok); } .bar .b-queued { background: var(--info); } .bar .b-failed { background: var(--bad); } .bar .b-parked { background: var(--warn); }
+.progress { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+.filters { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin-bottom: 10px; }
+.filters label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+select, input[type=text], input[type=number], textarea { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 3px 6px; }
+textarea { width: 100%; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+pre.log, pre.json { margin: 0; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: auto; font: 12px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.log { max-height: calc(100vh - 170px); min-height: 200px; }
+pre.json { max-height: 220px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin-top: 14px; }
+.panel header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.panel h2 { margin: 0; font-size: 15px; }
+dl.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 14px; margin: 0 0 8px; }
+dl.facts dt { color: var(--muted); } dl.facts dd { margin: 0; overflow-wrap: anywhere; }
+.cols3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.requeue-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.requeue-list .line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 6px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+dialog { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); padding: 16px 18px; max-width: min(520px, 92vw); }
+dialog::backdrop { background: rgba(0, 0, 0, .45); }
+dialog h2 { margin: 0 0 8px; }
+dialog .field { display: flex; flex-direction: column; gap: 3px; margin: 10px 0; }
+dialog .field input, dialog .field textarea { width: 100%; }
+dialog .err { color: var(--bad); min-height: 1.4em; }
+dialog .buttons { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+/* Pipeline: one lane per feed, four stage cells (worker, host, table, Grafana) with an arrow between them */
+.pcounters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.pcounter { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.pcounter[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.pcounter .cname { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.pcounter .cbig { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.pcounter .cbad { color: var(--bad); font-weight: 600; }
+.pfilters { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; margin-bottom: 10px; }
+.pfilters label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.pfilters label.inline { flex-direction: row; align-items: center; gap: 6px; font-size: 13px; color: var(--text); text-transform: none; letter-spacing: 0; }
+ul.lanes { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+/* a lane is ONE compact row (about 48 px): name, four stage cells (a status pill and one short line), arrows, Run. The rest is in the detail row under it. */
+.lgrid { display: grid; grid-template-columns: minmax(120px, 170px) minmax(0, 1fr) 14px minmax(0, 1fr) 14px minmax(0, 1fr) 14px minmax(0, 1.2fr) 84px; align-items: center; gap: 0 4px; }
+.lhead { position: sticky; top: 0; z-index: 3; padding: 4px 8px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.lhead .hcell { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 2px 6px; text-align: left; border-color: transparent; background: transparent; min-width: 0; }
+.lhead .hcell[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.lhead .hname { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--text); }
+.lhead .hsub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.lhead .hsub.bad { color: var(--bad); font-weight: 600; }
+.lane { border-bottom: 1px solid var(--line); }
+.lane:last-child { border-bottom: 0; }
+.lane .lrow { padding: 3px 8px; min-height: 48px; cursor: pointer; border-left: 3px solid transparent; }
+.lane .lrow:hover { background: var(--idle-bg); }
+.lane .lrow[aria-expanded="true"] { background: var(--idle-bg); border-left-color: var(--accent); }
+.lane .lname { min-width: 0; overflow: hidden; }
+.lane .lname strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.lane .lname .muted { font-size: 11px; white-space: nowrap; }
+.scell { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 2px 6px; border-left: 4px solid var(--line); border-radius: 3px; }
+.scell .badge { font-size: 11px; padding: 0 7px 0 5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.scell .sline { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.scell.stops { border-left-width: 4px; }
+.arrow { align-self: center; text-align: center; color: var(--muted); font-weight: 700; }
+.arrow::before { content: "\2192"; }
+.lrun { text-align: right; } .lrun button { padding: 1px 8px; }
+.ldetail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 10px 12px 12px; background: var(--bg); border-top: 1px dashed var(--line); }
+.ldetail .sdetail { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; min-width: 0; }
+.ldetail .sdetail h3 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ldetail dl.facts { display: block; font-size: 12px; }
+.ldetail dl.facts dt { margin-top: 5px; font-size: 11px; }
+.ldetail dl.facts dd { margin: 0; }
+.ldetail .note { margin: 4px 0 6px; }
+.cell { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; text-align: left; padding: 6px 8px; border-radius: 5px; border: 1px solid var(--line); border-left-width: 5px; background: var(--panel); min-width: 0; }
+.cell .ctitle { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.cell .cnum { font-size: 12px; color: var(--text); overflow-wrap: anywhere; max-width: 100%; }
+.c-fresh { border-left-color: var(--ok); } .c-stale { border-left-color: var(--warn); } .c-failing { border-left-color: var(--bad); } .c-held { border-left-color: var(--bad); border-left-style: double; }
+.c-waiting, .c-disabled { border-left-color: var(--idle); border-left-style: dashed; }
+.c-waiting, .c-disabled { background: transparent; }
+.c-running { border-left-color: var(--info); } .c-never-ran { border-left-color: var(--idle); }
+.pcounters.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.pcounters.chips .pcounter { flex-direction: row; align-items: baseline; gap: 8px; padding: 3px 12px; }
+.pcounters.chips .cbig { font-size: 15px; }
+.ptop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-bottom: 8px; }
+.ptop #pcounts { flex: 1 1 auto; min-width: 0; }
+.ptop .pcounters.chips { margin-bottom: 0; }
+.ptop #pcounts.wide { flex: 1 1 100%; }
+.ptop #pcounts.wide .pcounters.chips { margin-bottom: 8px; }
+.pfilters { margin-bottom: 8px; }
+.keptline { margin: 6px 0; } .keptline pre { margin: 4px 0 0; max-height: 120px; }
+@media (max-width: 1100px) {
+  .lgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 6px; }
+  .lgrid .arrow { display: none; } .lhead { display: none; }
+  .lane .lrow { padding: 6px 8px; }
+  .ldetail { grid-template-columns: minmax(0, 1fr); }
+  .pcounters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+a.ext { color: var(--accent); font-weight: 600; }
+.pcounters.pc5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.hostnote { max-width: 24ch; overflow-wrap: anywhere; }
+.tag { font-size: 11px; font-weight: 650; padding: 0 6px; border-radius: 8px; border: 1px solid var(--accent); color: var(--accent); white-space: nowrap; }
+table.runs th { white-space: normal; }
+table.runs td.err { max-width: 240px; }
+table.runs td, table.runs th { padding: 6px 6px; }
+.sparkwrap { flex-wrap: wrap; }
+.sparkwrap { display: inline-flex; align-items: flex-end; gap: 6px; }
+svg.spark rect { fill: var(--accent); }
+/* Set up (first start) */
+.menu a.off { color: var(--muted); opacity: .6; cursor: not-allowed; pointer-events: none; }
+.menu li.setupnote { padding: 4px 10px; font-size: 12px; color: var(--muted); }
+.wzsteps { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.wzstep { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 14px; }
+.wzstep[aria-current="step"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 650; }
+.wznum { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); font-size: 11px; font-weight: 650; }
+.wznum.done { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+.wzrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.wzrow:last-of-type { border-bottom: 0; }
+.wzsub { margin: 6px 0 10px; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 6px; }
+.wzform { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; }
+.wzfield { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+.wzfield input { font-size: 13px; max-width: 100%; }
+.wzlist { margin: 6px 0 8px; padding-left: 22px; }
+.wzpacks { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.wzpack { display: flex; gap: 8px; align-items: flex-start; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); cursor: pointer; }
+.wznav { display: flex; justify-content: space-between; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.codebox { display: flex; gap: 8px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 4px 8px; margin: 4px 0; }
+.codebox code { flex: 1; overflow-wrap: anywhere; font: 12px ui-monospace, "Cascadia Mono", Consolas, monospace; }
+label.inline { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0; }
+.panel h3 { font-size: 13px; margin: 14px 0 4px; } .panel h4 { font-size: 12px; margin: 12px 0 4px; }
+svg.spark rect.hot { fill: var(--bad); }
+table.wzperm { table-layout: fixed; } table.wzperm th:nth-child(1) { width: 27%; } table.wzperm th:nth-child(2) { width: 34%; } table.wzperm th:nth-child(4) { width: 80px; }
+[hidden] { display: none !important; }
+ul.plain { margin: 0 0 8px; padding-left: 18px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 800px) {
+  .app { grid-template-columns: 1fr; }
+  #side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+  .menu { flex-direction: row; flex-wrap: wrap; }
+  .menu a { border-left: 0; border-bottom: 3px solid transparent; }
+  .menu a[aria-current="page"] { border-bottom-color: var(--accent); }
+  .foot { margin-top: 0; flex-direction: row; flex-wrap: wrap; gap: 12px; }
+  pre.log { max-height: 60vh; }
+}
+</style>
+</head>
+<body>
+<noscript><p>This console needs JavaScript. It loads nothing from the internet.</p></noscript>
+<div class="app">
+  <nav id="side" aria-label="Console">
+    <div class="brand">Mgg console</div>
+    <section class="sched" id="sched" aria-label="Scheduler"></section>
+    <ul class="menu" id="menu"></ul>
+    <div class="foot" id="foot"></div>
+  </nav>
+  <main id="main">
+    <div id="demobar" class="demobar" role="note" hidden>Demo store: invented data. Collecting is switched off.</div>
+    <div id="banner" class="banner" role="alert"></div>
+    <div id="msg" class="sr" role="status" aria-live="polite"></div>
+    <div id="view"></div>
+  </main>
+</div>
+<script nonce="__MGG_NONCE__">
+'use strict';
+(function () {
+  var TOKEN = document.querySelector('meta[name="mgg-token"]').getAttribute('content');
+  var FOOTER = document.querySelector('meta[name="mgg-footer"]').getAttribute('content');      // the product line, from src\lib\Mgg.Version.psd1 (the server fills it in)
+  var REFRESH_MS = 15000;
+  var TABS = [['pipeline', 'Pipeline'], ['feeds', 'Feeds'], ['items', 'Items'], ['setup', 'Setup'], ['hosts', 'Hosts'], ['notifications', 'Notifications'], ['log', 'Log'], ['config', 'Configuration']];
+  var S = { tab: 'pipeline', setupMode: null, pt: null, status: null, feeds: [], pipe: null, pr: null, psel: null, openPacks: {}, popen: {}, hosts: null, pf: { view: 'worker', stage: '', status: '', pack: '', text: '', onlyBroken: false, rstatus: '', period: '7d', measure: 'avg' }, detail: null, paused: false, busy: false, filters: { runsFeed: '', runsStatus: '', itemsFeed: '', itemsStatus: '', logTail: '200', setupSource: '' }, lastRefresh: null };
+  var view = null;   // { update(): Promise } of the section on screen
+
+  // ---------------------------------------------------------------- small helpers
+  function h(tag, attrs) {
+    var e = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) return;
+        if (k === 'class') e.className = v;
+        else if (k === 'text') e.textContent = v;
+        else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+        else if (k === 'value') e.value = v;
+        else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
+        else if (v === true) e.setAttribute(k, '');
+        else e.setAttribute(k, String(v));
+      });
+    }
+    for (var i = 2; i < arguments.length; i++) add(e, arguments[i]);
+    return e;
+  }
+  function add(e, c) {
+    if (c === null || c === undefined || c === false) return;
+    if (Array.isArray(c)) { c.forEach(function (x) { add(e, x); }); return; }
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  function clear(e) { e.replaceChildren(); return e; }
+
+  function parseUtc(t) { if (!t) return null; var d = new Date(t); return isNaN(d.getTime()) ? null : d; }
+  function timeEl(t) {
+    var d = parseUtc(t);
+    if (!d) return h('span', { class: 'muted', text: 'none' });
+    return h('time', { datetime: t, title: t.replace('T', ' ').replace('Z', ' UTC'), text: d.toLocaleString() });
+  }
+  function human(ms) {
+    var s = Math.round(Math.abs(ms) / 1000);
+    if (s < 45) return 'a few seconds';
+    var m = Math.round(s / 60); if (m < 60) return m + ' min';
+    var hr = Math.round(m / 60); if (hr < 48) return hr + (hr === 1 ? ' hour' : ' hours');
+    var d = Math.round(hr / 24); return d + ' days';
+  }
+  function agoText(t) {
+    var d = parseUtc(t); if (!d) return 'never';
+    var diff = Date.now() - d.getTime();
+    var w = human(diff);
+    if (Math.abs(diff) < 45000) return 'just now';
+    return diff >= 0 ? w + ' ago' : 'in ' + w;
+  }
+  function agoEl(t) {
+    var d = parseUtc(t);
+    if (!d) return h('span', { class: 'muted', text: 'never' });
+    return h('time', { datetime: t, title: t.replace('T', ' ').replace('Z', ' UTC') + ' (local: ' + d.toLocaleString() + ')', text: agoText(t) });
+  }
+  function minutesText(m) {
+    if (m === null || m === undefined) return 'none';
+    if (m % 10080 === 0) return (m / 10080) + (m === 10080 ? ' week' : ' weeks');
+    if (m % 1440 === 0) return (m / 1440) + (m === 1440 ? ' day' : ' days');
+    if (m % 60 === 0) return (m / 60) + (m === 60 ? ' hour' : ' hours');
+    return m + ' min';
+  }
+  function bytesText(n) {
+    if (!n) return '0 B';
+    var u = ['B', 'KB', 'MB', 'GB', 'TB'], i = 0, x = n;
+    while (x >= 1024 && i < u.length - 1) { x /= 1024; i++; }
+    return (i === 0 ? x : x.toFixed(1)) + ' ' + u[i];
+  }
+  function num(n) { return (n === null || n === undefined) ? '' : Number(n).toLocaleString(); }
+
+  var STATE_LABEL = { 'fresh': 'Fresh', 'stale': 'Stale', 'failing': 'Failing', 'held': 'Held', 'never-ran': 'Not collected', 'disabled': 'Disabled', 'waiting': 'Waiting', 'running': 'Running' };
+  var STATE_HINT = {
+    'fresh': 'The newest complete load is recent enough.', 'stale': 'The newest complete load is older than twice the cadence.',
+    'failing': 'The last run failed or ended with errors.', 'held': 'The newest load finished but returned far fewer rows than the previous one, so it is held: the previous data is still shown. Open the feed to accept it or to run again.', 'never-ran': 'Never attempted: no run has finished, so nothing has been collected. Not a failure.', 'disabled': 'Switched off: it does not run.',
+    'waiting': 'A visit feed with no items yet: the feed that lists its items has not delivered.', 'running': 'A run is in progress.'
+  };
+  function badge(kind, label, hint) {
+    return h('span', { class: 'badge s-' + String(kind).toLowerCase(), title: hint || null }, h('span', { class: 'dot', 'aria-hidden': 'true' }), label || kind);
+  }
+  function stateBadge(s) { return badge(s, STATE_LABEL[s] || s, STATE_HINT[s]); }
+
+  function say(text) { document.getElementById('msg').textContent = text; }
+  var DEMO_TIP = 'Demo store: collecting is switched off.';
+  function isDemo() { return !!(S.status && S.status.demo); }
+  function banner(text) {
+    var b = document.getElementById('banner');
+    b.textContent = text || '';
+    b.classList.toggle('show', !!text);
+  }
+
+  async function api(method, path, body) {
+    var opt = { method: method, cache: 'no-store', headers: {} };
+    if (method === 'POST') { opt.headers['X-Mgg-Token'] = TOKEN; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body || {}); }
+    var r;
+    try { r = await fetch(path, opt); } catch (e) { throw new Error('The console is not answering. Is it still running?'); }
+    var j = null;
+    try { j = await r.json(); } catch (e) { j = null; }
+    if (!r.ok) throw new Error((j && j.error) || ('The request failed (status ' + r.status + ').'));
+    return j;
+  }
+  function q(params) {
+    var p = [];
+    Object.keys(params).forEach(function (k) { if (params[k] !== '' && params[k] !== null && params[k] !== undefined) p.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k])); });
+    return p.length ? '?' + p.join('&') : '';
+  }
+
+  // a form in a native dialog. fields: [{name,label,type,value,placeholder,hint,rows}]. validate(values) returns an error text or ''.
+  function ask(o) {
+    return new Promise(function (resolve) {
+      var dlg = h('dialog', { 'aria-labelledby': 'dlg-title' });
+      var err = h('div', { class: 'err', role: 'alert' });
+      var inputs = {};
+      var form = h('form', { method: 'dialog' });
+      form.append(h('h2', { id: 'dlg-title', text: o.title }));
+      if (o.body) form.append(h('p', { text: o.body }));
+      (o.fields || []).forEach(function (f, i) {
+        var id = 'dlg-f' + i;
+        var el = f.type === 'textarea' ? h('textarea', { id: id, rows: f.rows || 6, spellcheck: 'false' }) : (f.type === 'select' ? h('select', { id: id }) : h('input', { id: id, type: f.type || 'text', autocomplete: 'off' }));
+        if (f.type === 'select') (f.options || []).forEach(function (o) { el.append(h('option', { value: o[0], text: o[1] })); });
+        if (f.type === 'number') { el.setAttribute('step', 'any'); }
+        el.value = f.value === null || f.value === undefined ? '' : f.value;
+        if (f.placeholder) el.setAttribute('placeholder', f.placeholder);
+        inputs[f.name] = el;
+        form.append(h('div', { class: 'field' }, h('label', { for: id, text: f.label }), el, f.hint ? h('span', { class: 'muted', text: f.hint }) : null));
+      });
+      form.append(err);
+      var cancel = h('button', { type: 'button', text: 'Cancel', onclick: function () { dlg.close('cancel'); } });
+      var okb = h('button', { type: 'submit', class: o.danger ? 'danger' : 'primary', text: o.ok || 'OK' });
+      form.append(h('div', { class: 'buttons' }, cancel, okb));
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var values = {};
+        Object.keys(inputs).forEach(function (k) { values[k] = inputs[k].value; });
+        var msg = o.validate ? o.validate(values) : '';
+        if (msg) { err.textContent = msg; return; }
+        dlg.dataset.values = JSON.stringify(values); dlg.close('ok');
+      });
+      dlg.addEventListener('close', function () {
+        var ok = dlg.returnValue === 'ok';
+        var v = ok ? JSON.parse(dlg.dataset.values || '{}') : null;
+        dlg.remove(); resolve(ok ? v : null);
+      });
+      dlg.append(form);
+      document.body.append(dlg);
+      dlg.showModal();
+      var first = Object.keys(inputs)[0];
+      (first ? inputs[first] : okb).focus();
+    });
+  }
+
+  async function act(label, fn) {
+    try { banner(''); var r = await fn(); say(label); await refresh(true); return r; }
+    catch (e) { banner(e.message); say('Failed: ' + e.message); return null; }
+  }
+
+  // ---------------------------------------------------------------- the left bar
+  function renderSide() {
+    var st = S.status;
+    var demo = !!(st && st.demo);
+    document.getElementById('demobar').hidden = !demo; document.getElementById('demobar').textContent = (st && st.demoSource === 'unknown') ? 'Demo state unknown: the demo marker of the store could not be read, so everything that collects or writes is switched off. Fix the store or the PowerShell setup and restart.' : 'Demo store: invented data. Collecting is switched off.';
+    document.getElementById('demobar').title = demo ? 'Demo mode from: ' + ((st && st.demoSource) || 'config') + ' (config = "demo": true in the config, store = the demo marker inside the store)' : '';
+    var sched = clear(document.getElementById('sched'));
+    sched.append(h('div', { class: 'label', text: 'Scheduler' }));
+    if (S.setupMode) { sched.append(h('div', { class: 'state' }, badge('never-ran', 'Not set up yet')), h('div', { class: 'meta', text: 'Nothing is collected and no store is open until Set up has written the config.' })); }
+    else if (!st) { sched.append(h('div', { class: 'state', text: 'Waiting for the console...' })); }
+    else {
+      var r = st.runner || {};
+      var text, meta = null;
+      var DEMO_WHY = 'Demo store: collecting is switched off.';
+      if (r.active) {
+        text = r.mode === 'loop' ? 'Running in loop mode' : (r.mode === 'once' ? 'Running a pass' : 'Running');
+        meta = [r.startedUtc ? h('span', null, 'since ', timeEl(r.startedUtc)) : null, r.pid ? ' (pid ' + r.pid + ')' : ''];
+        if (r.stopRequested) text = 'Stopping after the current item';
+      } else if (r.died) { text = 'Stopped unexpectedly'; meta = 'The runner (pid ' + r.pid + ', ' + r.mode + ' mode) is gone without finishing. Check the Log.'; }
+      else text = 'Not running';
+      var dot = h('span', { class: 'badge s-' + (r.active ? 'running' : (r.died ? 'failing' : 'never-ran')) }, h('span', { class: 'dot', 'aria-hidden': 'true' }), text);
+      sched.append(h('div', { class: 'state' }, dot));
+      if (meta) sched.append(h('div', { class: 'meta' }, meta));
+      var b = h('div', { class: 'buttons' });
+      if (!r.active) {
+        b.append(h('button', { type: 'button', class: 'primary', 'data-fid': 'start-pass', text: 'Start pass', disabled: demo, title: demo ? DEMO_WHY : 'Run every due feed once, then stop.', onclick: startPass }));
+        b.append(h('button', { type: 'button', 'data-fid': 'start-loop', text: 'Start loop', disabled: demo, title: demo ? DEMO_WHY : 'Keep running passes until stopped.', onclick: startLoop }));
+      } else {
+        b.append(h('button', { type: 'button', class: 'danger', 'data-fid': 'stop', text: 'Stop', disabled: r.stopRequested, title: 'Ask the runner to stop after the item it is working on.', onclick: stopRunner }));
+      }
+      sched.append(b);
+    }
+
+    var menu = clear(document.getElementById('menu'));
+    if (S.setupMode) {
+      menu.append(h('li', null, h('a', { href: '#wizard', 'data-fid': 'nav-wizard', 'aria-current': 'page' }, h('span', { text: 'Set up' }))));
+      menu.append(h('li', { class: 'setupnote', 'data-fid': 'setup-why', text: 'The other pages need a tenant, a sign-in and a store: set those up first.' }));
+    } else if (S.tab === 'wizard') {
+      menu.append(h('li', null, h('a', { href: '#wizard', 'data-fid': 'nav-wizard', 'aria-current': 'page' }, h('span', { text: 'Set up' }))));
+    }
+    TABS.forEach(function (t) {
+      var n = 0;
+      if (S.setupMode) { menu.append(h('li', null, h('a', { href: '#wizard', class: 'off', 'aria-disabled': 'true', tabindex: '-1', 'data-fid': 'nav-' + t[0], title: 'Available after Set up' }, h('span', { text: t[1] })))); return; }
+      if (st && t[0] === 'feeds') n = st.feeds.stale + st.feeds.failing + (st.feeds.held || 0);
+      if (t[0] === 'pipeline' && S.pipe) n = S.pipe.totals.broken;
+      if (st && t[0] === 'items') n = st.items.failed + st.items.parked;
+      var a = h('a', { href: '#' + t[0], 'data-fid': 'nav-' + t[0] }, h('span', { text: t[1] }),
+        n > 0 ? h('span', { class: 'count', title: n + (t[0] === 'items' ? ' failed or parked items' : (t[0] === 'pipeline' ? ' broken lines' : ' stale or failing feeds')), 'aria-label': n + (t[0] === 'items' ? ' failed or parked items' : (t[0] === 'pipeline' ? ' broken lines' : ' stale or failing feeds')), text: String(n) }) : null);
+      if (S.tab === t[0]) a.setAttribute('aria-current', 'page');
+      menu.append(h('li', null, a));
+    });
+
+    var foot = clear(document.getElementById('foot'));
+    foot.append(h('div', { class: 'row' }, h('span', { text: 'Tenant' }), h('strong', { text: st ? st.tenantName : (S.setupMode ? 'not set up' : '') })));
+    foot.append(h('div', { class: 'row' }, h('span', { text: 'Database' }), h('strong', { text: st ? bytesText(st.database.sizeBytes) : '', title: st ? st.database.path : '' })));
+    var cb = h('input', { type: 'checkbox', id: 'auto', 'data-fid': 'auto' });
+    cb.checked = !S.paused;
+    cb.addEventListener('change', function () { S.paused = !cb.checked; schedule(); say(S.paused ? 'Auto-refresh paused' : 'Auto-refresh on'); });
+    foot.append(h('label', { class: 'switch', for: 'auto' }, cb, h('span', { text: 'Auto-refresh every 15 s' })));
+    foot.append(h('div', { class: 'row' }, h('button', { type: 'button', 'data-fid': 'refresh', text: 'Refresh now', onclick: function () { refresh(true); } }),
+      h('span', { text: S.lastRefresh ? 'at ' + S.lastRefresh.toLocaleTimeString() : '' })));
+    foot.append(h('div', { class: 'muted', 'data-fid': 'footer', text: FOOTER }));
+  }
+
+  async function startPass() { await act('Pass started', async function () { var r = await api('POST', '/api/runner/start', { mode: 'once' }); say('Started a pass (pid ' + r.pid + ').'); }); }
+  async function startLoop() {
+    var v = await ask({ title: 'Start the loop', body: 'The runner keeps running passes, one after another, until you stop it. It ends when this computer restarts. To make collection permanent, an administrator creates a scheduled task (see the documentation).', ok: 'Start loop' });
+    if (!v) return;
+    await act('Loop started', async function () { var r = await api('POST', '/api/runner/start', { mode: 'loop' }); say('Started the loop (pid ' + r.pid + ').'); });
+  }
+  async function stopRunner() {
+    var v = await ask({ title: 'Stop the runner', body: 'The runner finishes the item it is working on, closes its loads and stops.', ok: 'Stop', danger: true });
+    if (!v) return;
+    await act('Stop requested', function () { return api('POST', '/api/runner/stop', {}); });
+  }
+
+  // ---------------------------------------------------------------- Freshness
+  function progressEl(v) {
+    if (!v) return h('span', { class: 'muted', text: '' });
+    var total = v.itemsPresent;
+    if (!total) return h('span', { class: 'muted', text: 'no items yet' });
+    function pct(n) { return (100 * n / total).toFixed(2) + '%'; }
+    var label = v.itemsDone + ' done, ' + v.itemsQueued + ' queued, ' + v.itemsFailed + ' failed, ' + v.itemsParked + ' parked of ' + total;
+    var bar = h('div', { class: 'bar', role: 'img', 'aria-label': label, title: label },
+      h('span', { class: 'b-done', style: { width: pct(v.itemsDone) } }), h('span', { class: 'b-queued', style: { width: pct(v.itemsQueued) } }),
+      h('span', { class: 'b-failed', style: { width: pct(v.itemsFailed) } }), h('span', { class: 'b-parked', style: { width: pct(v.itemsParked) } }));
+    return h('div', { class: 'progress' }, bar, h('span', { text: v.itemsDone + '/' + total + ' done' + (v.itemsQueued ? ', ' + v.itemsQueued + ' queued' : '') + (v.itemsFailed ? ', ' + v.itemsFailed + ' failed' : '') + (v.itemsParked ? ', ' + v.itemsParked + ' parked' : '') }));
+  }
+  function nextDueEl(f) {
+    if (!f.enabled) return h('span', { class: 'muted', text: 'disabled' });
+    if (!f.nextDueUtc) return h('span', { class: 'muted', text: f.shape === 'visit' ? 'when items arrive' : 'unknown' });
+    if (f.dueNow) return h('span', { text: 'due now' });
+    return h('time', { datetime: f.nextDueUtc, title: f.nextDueUtc.replace('T', ' ').replace('Z', ' UTC') + ' (local: ' + parseUtc(f.nextDueUtc).toLocaleString() + ')', text: agoText(f.nextDueUtc) });
+  }
+  function cadenceEl(f) {
+    var c = f.cadence;
+    return h('span', { title: 'Collector: ' + minutesText(c.header) + (c.override ? '; changed here to ' + minutesText(c.override) : '') },
+      'every ' + minutesText(c.effective), c.override ? h('span', { class: 'muted', text: ' (changed)' }) : null);
+  }
+
+  async function toggleEnabled(f) {
+    await act((f.enabled ? 'Disabled ' : 'Enabled ') + f.name, function () { return api('POST', '/api/feeds/' + f.name, { enabled: !f.enabled }); });
+  }
+  async function changeCadence(f) {
+    var v = await ask({
+      title: 'Cadence of ' + f.name,
+      body: 'How often this feed is due, in minutes. The collector asks for ' + minutesText(f.cadence.header) + ' (' + f.cadence.header + ' min). Leave the box empty to use that.',
+      fields: [{ name: 'minutes', label: 'Minutes between runs', type: 'number', value: f.cadence.override || '', placeholder: String(f.cadence.header) }],
+      validate: function (x) { if (x.minutes === '') return ''; var n = Number(x.minutes); return (Number.isInteger(n) && n >= 1 && n <= 525600) ? '' : 'Enter a whole number of minutes from 1 to 525600, or leave it empty.'; },
+      ok: 'Save'
+    });
+    if (!v) return;
+    await act('Cadence of ' + f.name + ' saved', function () { return api('POST', '/api/feeds/' + f.name, { cadenceMinutes: v.minutes === '' ? null : Number(v.minutes) }); });
+  }
+  async function runNow(f) { await requestRun([f.name]); }
+  async function cancelRun(f) { await act('Run request for ' + f.name + ' cancelled', function () { return api('POST', '/api/feeds/' + f.name + '/run/cancel', {}); }); }
+  async function requeue(f, status) {
+    var n = status === 'Failed' ? f.visit.itemsFailed : f.visit.itemsParked;
+    var v = await ask({ title: 'Requeue ' + status.toLowerCase() + ' items', body: n + ' ' + status.toLowerCase() + ' item' + (n === 1 ? '' : 's') + ' of ' + f.name + ' go back in the queue with their attempts reset, and are due now. They run at the next pass.', ok: 'Requeue' });
+    if (!v) return;
+    await act('Requeued ' + status.toLowerCase() + ' items of ' + f.name, async function () { var r = await api('POST', '/api/feeds/' + f.name + '/requeue', { status: status }); say(r.requeued + ' items requeued.'); });
+  }
+
+  function feedRow(f) {
+    var id = f.name;
+    var acts = h('div', { class: 'actions' },
+      h('button', { type: 'button', 'data-fid': 'en-' + id, text: f.enabled ? 'Disable' : 'Enable', onclick: function () { toggleEnabled(f); } }),
+      h('button', { type: 'button', 'data-fid': 'cad-' + id, text: 'Cadence', onclick: function () { changeCadence(f); } }),
+      f.runRequest ? h('button', { type: 'button', 'data-fid': 'run-' + id, text: 'Cancel run request', onclick: function () { cancelRun(f); } })
+                   : h('button', { type: 'button', 'data-fid': 'run-' + id, text: 'Run now', disabled: isDemo(), title: isDemo() ? DEMO_TIP : 'Ask the runner to run this feed at its next pass, due or not.', onclick: function () { runNow(f); } }),
+      (f.visit && f.visit.itemsFailed > 0) ? h('button', { type: 'button', 'data-fid': 'rf-' + id, text: 'Requeue ' + f.visit.itemsFailed + ' failed', onclick: function () { requeue(f, 'Failed'); } }) : null,
+      (f.visit && f.visit.itemsParked > 0) ? h('button', { type: 'button', 'data-fid': 'rp-' + id, text: 'Requeue ' + f.visit.itemsParked + ' parked', onclick: function () { requeue(f, 'Parked'); } }) : null);
+    var last = f.freshness;
+    return h('tr', null,
+      h('td', null, stateBadge(f.state), f.offReason ? h('div', { class: 'muted', 'data-fid': 'off-' + f.name, text: 'off: ' + f.offReason + (f.neededByPacks && f.neededByPacks.length ? ' (would be needed by: ' + f.neededByPacks.join(', ') + ')' : '') }) : null, f.runRequest ? h('div', { class: 'muted', text: 'run requested' }) : null),
+      h('td', null, h('button', { type: 'button', class: 'link', 'data-fid': 'open-' + id, text: f.name, title: 'Show the details of ' + f.name, onclick: function () { openDetail(f.name); } }), h('div', { class: 'muted', text: f.shape + ', ' + f.connector })),
+      h('td', { class: 'nowrap' }, agoEl(last.lastCompleteStartedUtc)),
+      h('td', { class: 'nowrap' }, nextDueEl(f)),
+      h('td', { class: 'nowrap' }, cadenceEl(f)),
+      h('td', { class: 'num' }, num(last.rows)),
+      h('td', null, progressEl(f.visit)),
+      h('td', { class: 'err', text: f.lastError || '' }),
+      h('td', null, acts));
+  }
+
+  function buildFreshness() {
+    var root = h('div', null, h('h1', { text: 'Feeds' }), h('div', { id: 'fsum' }), h('div', { id: 'ftable' }), h('div', { id: 'detail' }));
+    view = {
+      update: async function () {
+        var sum = clear(document.getElementById('fsum')), t = clear(document.getElementById('ftable'));
+        var feeds = S.feeds;
+        if (!feeds.length) {
+          t.append(h('div', { class: 'empty', text: isDemo() ? 'No feed has run yet.' : 'No feed has run yet. Use Start pass in the bar on the left. The runner registers every collector in the collectors folder on its first pass.' }));
+          return;
+        }
+        var on = feeds.filter(function (f) { return f.enabled; });
+        var bad = function (s) { return on.filter(function (f) { return f.state === s; }).length; };
+        var good = on.filter(function (f) { return f.state === 'fresh' || f.state === 'running'; }).length;
+        var attention = bad('failing') + bad('stale') + bad('held');
+        var parts = [];
+        ['failing', 'held', 'stale', 'never-ran', 'waiting'].forEach(function (s) { if (bad(s)) parts.push(bad(s) + ' ' + STATE_LABEL[s].toLowerCase()); });
+        sum.append(h('div', { class: 'summary ' + (attention ? 'attention' : 'good') },
+          h('strong', { text: attention ? 'Needs attention' : 'Healthy' }),
+          h('span', { text: good + ' of ' + on.length + ' enabled feeds fresh' + (parts.length ? '; ' + parts.join(', ') : '') + '.' }),
+          S.status && S.status.newestLoadUtc ? h('span', { class: 'muted' }, 'Newest load started ', agoEl(S.status.newestLoadUtc), '.') : null));
+        var rows = feeds.map(feedRow);
+        t.append(h('div', { class: 'tablewrap' }, h('table', null,
+          h('thead', null, h('tr', null, ['State', 'Feed', 'Last complete load', 'Next due', 'Cadence', 'Rows', 'Items', 'Last error', 'Actions'].map(function (c) { return h('th', { class: c === 'Rows' ? 'num' : null, text: c }); }))),
+          h('tbody', null, rows))));
+      }
+    };
+    return root;
+  }
+
+  async function openDetail(name) {
+    S.detail = name;
+    var box = document.getElementById('detail');
+    if (!box) return;
+    var f = S.feeds.filter(function (x) { return x.name === name; })[0];
+    if (!f) return;
+    clear(box);
+    var panel = h('section', { class: 'panel', 'aria-labelledby': 'detail-title' });
+    panel.append(h('header', null, h('h2', { id: 'detail-title', text: f.name }), h('button', { type: 'button', 'data-fid': 'close-detail', text: 'Close', onclick: function () { S.detail = null; clear(box); } })));
+    var facts = h('dl', { class: 'facts' });
+    function fact(k, v) { facts.append(h('dt', { text: k }), h('dd', null, v)); }
+    fact('Description', f.description || 'none');
+    fact('Shape', f.shape === 'visit' ? 'visit (one run per item)' : f.shape === 'delta' ? 'delta (one run per load; after the first, only what changed)' : 'sweep (one run per load)');
+    fact('What it is', f.completeness === 'list' ? 'a list: what exists, must be whole (a load far smaller than the one before is held)' : f.completeness === 'loop' ? 'a loop: one read per item, arrives over time, each item has its own date' : f.completeness === 'rolling' ? 'rolling: very large, never a full set at one moment, shown as it is with dates' : (f.completeness || ''));
+    if (f.shrink) fact('Shrink limit', 'held when fewer than ' + f.shrink.minPercent + ' percent of the previous rows arrive, if that had at least ' + f.shrink.minRows + ' rows' + (f.shrink.fromHeader ? ' (the collector\'s own limit)' : ' (the engine\'s default)') + '; a config or console setting of the feed wins');
+    fact('Connector', f.connector);
+    fact('Policy', f.policy || 'none');
+    if (f.uri) fact('Address (uri)', f.uri);
+    fact('Cadence', 'every ' + minutesText(f.cadence.effective) + (f.cadence.override ? ' (the collector asks for ' + minutesText(f.cadence.header) + ')' : ''));
+    fact('Tables', f.tables.map(function (t) { return t.name + (t.landed ? '' : ' (no rows yet)'); }).join(', '));
+    panel.append(facts);
+    if (f.state === 'held') panel.append(heldBox(f));
+    panel.append(h('h2', { text: 'Last 20 loads' }));
+    var loadsBox = h('div', { text: 'Loading...' });
+    panel.append(loadsBox);
+    panel.append(h('h2', { text: 'Settings' }));
+    var setBox = h('div', { text: 'Loading...' });
+    panel.append(setBox);
+    box.append(panel);
+    panel.scrollIntoView({ block: 'nearest' });
+    try {
+      var l = await api('GET', '/api/loads' + q({ feed: name, limit: 20 }));
+      clear(loadsBox).append(loadsTable(l.loads, false));
+    } catch (e) { loadsBox.textContent = e.message; }
+    loadSettings(name, setBox);
+  }
+
+  // A held load: the newest load finished without an error but returned far fewer rows than the previous complete one. It is kept out of the current views; the previous data is still shown.
+  function heldBox(f) {
+    var box = h('div', { class: 'summary attention', role: 'alert', 'data-fid': 'held-' + f.name });
+    box.append(h('strong', { text: 'This load is held' }));
+    box.append(h('p', { text: f.lastError || 'The newest load returned far fewer rows than the previous one.' }));
+    box.append(h('p', { text: 'What it means: the list may have been cut short by the service, or the tenant really shrank. Until you decide, the reports show the previous complete load and the findings built on this list are not updated. If the smaller list is right, accept it: the next load of this feed is then used, once, and the console setting is removed afterwards. If it is not right, do nothing: the next load that has a normal size replaces the held one by itself.' }));
+    box.append(h('div', { class: 'actions' },
+      h('button', { type: 'button', class: 'primary', 'data-fid': 'accept-' + f.name, text: 'Accept a smaller load, then run the feed', disabled: isDemo(), title: isDemo() ? DEMO_TIP : 'Sets acceptShrink for this feed in the console settings and asks the runner to run it at its next pass.', onclick: function () { acceptHeld(f); } })));
+    return box;
+  }
+  async function acceptHeld(f) {
+    var cur = await api('GET', '/api/feeds/' + f.name + '/settings');
+    var o = {}; Object.keys(cur.console || {}).forEach(function (k) { o[k] = cur.console[k]; });
+    o.acceptShrink = true;
+    var r = await act('Smaller load of ' + f.name + ' will be accepted at its next run', function () { return api('POST', '/api/feeds/' + f.name + '/settings', { settings: o }); });
+    if (r) { await runNow(f); }
+  }
+
+  async function loadSettings(name, box) {
+    try {
+      var s = await api('GET', '/api/feeds/' + name + '/settings');
+      clear(box);
+      box.append(h('p', { class: 'note', text: 'A collector gets its config settings with the console settings laid over them, key by key. The console never changes the config file. Settings count from the next run of the feed. A property that was not collected before shows up as a new column on the next load.' }));
+      var three = h('div', { class: 'cols3' });
+      [['Config file', s.config], ['Console', s.console], ['Effective (what the collector gets)', s.effective]].forEach(function (p) {
+        var pre = h('pre', { class: 'json', text: Object.keys(p[1]).length ? JSON.stringify(p[1], null, 2) : '(nothing)' });
+        three.append(h('div', null, h('strong', { text: p[0] }), pre));
+      });
+      box.append(three);
+      if (s.problem) box.append(h('p', { class: 'note', text: s.problem }));
+      var rest = {}; Object.keys(s.console).forEach(function (k) { if (!(s.headerOnly && k === 'uri')) rest[k] = s.console[k]; });
+      var uriIn = null;
+      var form = h('form', { class: 'filters', onsubmit: function (ev) { ev.preventDefault(); save(); } });
+      if (s.headerOnly) {
+        uriIn = h('input', { type: 'text', id: 'set-uri', size: '60', placeholder: s.headerUri || '' });
+        uriIn.value = s.console.uri || '';
+        form.append(h('label', { for: 'set-uri' }, h('span', { text: 'Address (uri), empty = the collector\'s own' }), uriIn));
+      }
+      var raw = h('textarea', { id: 'set-raw', rows: 5, spellcheck: 'false', 'aria-label': 'Other console settings as JSON' });
+      raw.value = Object.keys(rest).length ? JSON.stringify(rest, null, 2) : '{}';
+      var left = h('div', { style: { flex: '1 1 320px' } }, h('label', { for: 'set-raw' }, h('span', { text: 'Other console settings (JSON object)' })), raw);
+      var err = h('div', { class: 'muted', role: 'alert' });
+      async function save() {
+        var o;
+        try { o = JSON.parse(raw.value || '{}'); } catch (e) { err.textContent = 'The JSON box does not hold valid JSON.'; return; }
+        if (o === null || typeof o !== 'object' || Array.isArray(o)) { err.textContent = 'The JSON box must hold an object, for example {"folderTypes": ["Inbox"]}.'; return; }
+        if (uriIn && uriIn.value.trim()) o.uri = uriIn.value.trim();
+        err.textContent = '';
+        await act('Settings of ' + name + ' saved', function () { return api('POST', '/api/feeds/' + name + '/settings', { settings: o }); });
+        loadSettings(name, box);
+      }
+      async function wipe() {
+        await act('Console settings of ' + name + ' cleared', function () { return api('POST', '/api/feeds/' + name + '/settings', { settings: {} }); });
+        loadSettings(name, box);
+      }
+      form.append(left, h('div', { class: 'actions' }, h('button', { type: 'submit', class: 'primary', 'data-fid': 'set-save', text: 'Save console settings' }),
+        h('button', { type: 'button', 'data-fid': 'set-clear', text: 'Clear console settings', onclick: wipe })));
+      box.append(form, err);
+    } catch (e) { box.textContent = e.message; }
+  }
+
+  // ---------------------------------------------------------------- Runs
+  function loadsTable(loads, withFeed) {
+    if (!loads.length) return h('div', { class: 'empty', text: isDemo() ? 'No loads match.' : 'No loads match. Loads are written by the runner: use Start pass.' });
+    return h('div', { class: 'tablewrap' }, h('table', null,
+      h('thead', null, h('tr', null, [withFeed ? 'Feed' : null, 'Status', 'Started', 'Duration', 'Host', 'Rows', 'Items', 'Error'].filter(Boolean).map(function (c) { return h('th', { class: c === 'Rows' ? 'num' : null, text: c }); }))),
+      h('tbody', null, loads.map(function (l) {
+        return h('tr', null,
+          withFeed ? h('td', { text: l.feed }) : null,
+          h('td', null, badge(l.status, l.status)),
+          h('td', { class: 'nowrap' }, timeEl(l.startedUtc)),
+          h('td', { class: 'nowrap', text: l.durationSeconds === null ? '' : (l.durationSeconds < 90 ? l.durationSeconds + ' s' : human(l.durationSeconds * 1000)) }),
+          h('td', { text: l.host || 'unknown (before this version)' }),
+          h('td', { class: 'num', text: num(l.rows) }),
+          h('td', { class: 'nowrap', text: l.itemsTotal === null ? '' : (l.itemsDone + ' done, ' + l.itemsFailed + ' failed of ' + l.itemsTotal) }),
+          h('td', { class: 'err', text: l.error || '' }));
+      }))));
+  }
+  function fillFeedSelect(s) {
+    clear(s);
+    s.append(h('option', { value: '', text: 'All feeds' }));
+    S.feeds.forEach(function (f) { s.append(h('option', { value: f.name, text: f.name })); });
+    s.value = s.dataset.want || '';
+  }
+  function feedSelect(id, value, onchange) {
+    var s = h('select', { id: id, 'data-fid': id, 'data-feedsel': '1' });
+    s.dataset.want = value;
+    fillFeedSelect(s);
+    s.addEventListener('change', function () { s.dataset.want = s.value; onchange(s.value); });
+    return s;
+  }
+  function buildLoads(holder) {
+    // The ledger of loads, newest first (it was the "Runs" page): the Loads tab of the Pipeline page.
+    var f = S.filters;
+    var st = h('select', { id: 'runs-status', 'data-fid': 'runs-status' });
+    [['', 'Any status'], ['Complete', 'Complete'], ['Partial', 'Partial'], ['Failed', 'Failed'], ['Held', 'Held (smaller than the previous load)'], ['Running', 'Running'], ['Abandoned', 'Abandoned']].forEach(function (o) { st.append(h('option', { value: o[0], text: o[1] })); });
+    st.value = f.runsStatus;
+    st.addEventListener('change', function () { f.runsStatus = st.value; view.update(); });
+    var box = h('div', null, h('p', { class: 'note', text: 'Every load in the ledger, newest first: one row per run of a feed. The Runs tab sums them up per feed.' }),
+      h('div', { class: 'filters' }, h('label', { for: 'runs-feed' }, h('span', { text: 'Feed' }), feedSelect('runs-feed', f.runsFeed, function (v) { f.runsFeed = v; view.update(); })), h('label', { for: 'runs-status' }, h('span', { text: 'Status' }), st)),
+      holder);
+    return { el: box, update: async function () { var l = await api('GET', '/api/loads' + q({ feed: f.runsFeed, status: f.runsStatus, limit: 100 })); clear(holder).append(loadsTable(l.loads, true)); } };
+  }
+
+  // ---------------------------------------------------------------- Items
+  function buildItems() {
+    var f = S.filters;
+    var st = h('select', { id: 'items-status', 'data-fid': 'items-status' });
+    [['Failed,Parked', 'Failed and parked'], ['Failed', 'Failed'], ['Parked', 'Parked']].forEach(function (o) { st.append(h('option', { value: o[0], text: o[1] })); });
+    st.value = f.itemsStatus || 'Failed,Parked';
+    st.addEventListener('change', function () { f.itemsStatus = st.value; view.update(); });
+    var rq = h('div', { class: 'requeue-list' }), holder = h('div');
+    var root = h('div', null, h('h1', { text: 'Items' }),
+      h('p', { class: 'note', text: 'Visit items that did not succeed. Failed: the collector gave up on the item for this cycle. Parked: it used all its attempts. Both are tried again at their next due time; Requeue makes them due now.' }),
+      rq,
+      h('div', { class: 'filters' }, h('label', { for: 'items-feed' }, h('span', { text: 'Feed' }), feedSelect('items-feed', f.itemsFeed, function (v) { f.itemsFeed = v; view.update(); })), h('label', { for: 'items-status' }, h('span', { text: 'Status' }), st)),
+      holder);
+    view = {
+      update: async function () {
+        clear(rq);
+        S.feeds.filter(function (x) { return x.visit && (x.visit.itemsFailed || x.visit.itemsParked); }).forEach(function (x) {
+          var line = h('div', { class: 'line' }, h('strong', { text: x.name }));
+          if (x.visit.itemsFailed) line.append(h('span', { text: x.visit.itemsFailed + ' failed' }), h('button', { type: 'button', 'data-fid': 'irf-' + x.name, text: 'Requeue failed', onclick: function () { requeue(x, 'Failed'); } }));
+          if (x.visit.itemsParked) line.append(h('span', { text: x.visit.itemsParked + ' parked' }), h('button', { type: 'button', 'data-fid': 'irp-' + x.name, text: 'Requeue parked', onclick: function () { requeue(x, 'Parked'); } }));
+          rq.append(line);
+        });
+        var r = await api('GET', '/api/items' + q({ feed: f.itemsFeed, status: f.itemsStatus || 'Failed,Parked', limit: 300 }));
+        clear(holder);
+        if (!r.items.length) { holder.append(h('div', { class: 'empty', text: 'No failed or parked items. Nothing to fix here.' })); return; }
+        holder.append(h('div', { class: 'tablewrap' }, h('table', null,
+          h('thead', null, h('tr', null, ['Feed', 'Item', 'Status', 'Attempts', 'Due', 'Last success', 'Error'].map(function (c) { return h('th', { class: c === 'Attempts' ? 'num' : null, text: c }); }))),
+          h('tbody', null, r.items.map(function (i) {
+            return h('tr', null, h('td', { text: i.feed }), h('td', { class: 'keycell', text: i.key }), h('td', null, badge(i.status, i.status)), h('td', { class: 'num', text: String(i.attempts) }),
+              h('td', { class: 'nowrap' }, timeEl(i.dueUtc)), h('td', { class: 'nowrap' }, timeEl(i.lastSuccessUtc)), h('td', { class: 'err', text: i.error || '' }));
+          })))));
+        if (r.items.length >= 300) holder.append(h('p', { class: 'note', text: 'Showing the newest 300. Filter by feed to see others.' }));
+      }
+    };
+    return root;
+  }
+
+  // ---------------------------------------------------------------- Setup
+  function deriveName(key) {
+    var n = key.replace(/^OData_/, '').replace(/[^A-Za-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
+    if (!/^[A-Za-z]/.test(n)) n = 'P_' + n;
+    return n.slice(0, 60);
+  }
+  function exampleText(list) {
+    return (list || []).slice(0, 3).map(function (e) { var v = String(e.value); if (v.length > 40) v = v.slice(0, 37) + '...'; return v + ' (' + num(e.count) + ')'; }).join(', ');
+  }
+  function pctText(x) { var p = x * 100; return p <= 0 ? '0%' : (p < 1 ? '<1%' : Math.round(p) + '%'); }
+  function buildSetup() {
+    var f = S.filters;
+    var setupBox = h('div'), propBox = h('div'), asideBox = h('div'), attrBox = h('div'), attrAside = h('div'), srcWrap = h('div', { class: 'filters' });
+    var root = h('div', null, h('h1', { text: 'Setup' }),
+      h('p', { class: 'note', text: 'Which property keys become columns of the wide view. Switching a key or adding one changes the view at the end of the next pass.' }),
+      setupBox,
+      h('h2', { text: 'Keys seen in the tenant that are not in the setup' }),
+      h('p', { class: 'note', text: 'The page says what it sees and asks. It never decides what a key means: nothing becomes a column until you say so. The example values are data of the organisation.' }),
+      srcWrap, propBox, asideBox,
+      h('h2', { text: 'What the columns of the directory and mailbox lists mean' }), attrBox, attrAside);
+    async function addKey(source, key) {
+      var v = await ask({
+        title: 'Add a key to the setup', body: 'Key: ' + key + '. The column name becomes a column of the wide view: letters, digits and _, starting with a letter.',
+        fields: [{ name: 'out', label: 'Column name', value: deriveName(key) }], ok: 'Add',
+        validate: function (x) { return /^[A-Za-z][A-Za-z0-9_]{0,60}$/.test(x.out) ? '' : 'Use letters, digits and _, starting with a letter (at most 61 characters).'; }
+      });
+      if (!v) return;
+      await act('Added ' + key, function () { return api('POST', '/api/setup', { source: source, propertyKey: key, outputName: v.out }); });
+    }
+    function decide(source, key, decision, msg) { return act(msg, function () { return api('POST', '/api/setup/decision', { source: source, propertyKey: key, decision: decision }); }); }
+    async function pickMeaning(a, current) {
+      var meanings = f.meanings || [];
+      var v = await ask({
+        title: a.label + ' (' + a.source + ')', body: 'What does this column mean in your organisation? ' + a.text,
+        fields: [{ name: 'meaning', label: 'It is', type: 'select', options: meanings.map(function (m) { return [m.id, m.label]; }), value: current || 'unit' },
+                 { name: 'label', label: 'Name, only for "something else"', value: '' }], ok: 'Record',
+        validate: function (x) { return x.meaning === 'other' && !x.label.trim() ? 'Give the name of the meaning.' : (x.meaning !== 'other' && x.label.trim() ? 'The name is only for "something else".' : ''); }
+      });
+      if (!v) return;
+      var body = { source: a.source, column: a.column, meaning: v.meaning }; if (v.meaning === 'other') body.label = v.label.trim();
+      await act('Recorded: ' + a.label, function () { return api('POST', '/api/setup/attribute', body); });
+    }
+    function exampleCell(list) { return h('td', { class: 'muted', text: exampleText(list) }); }
+    function asideTable(a, mkAction, cols, mkRow) {
+      var det = h('details', { 'data-fid': 'aside-' + cols.id });
+      det.open = !!f['open_' + cols.id];
+      det.addEventListener('toggle', function () { f['open_' + cols.id] = det.open; });
+      det.append(h('summary', { 'data-fid': 'aside-sum-' + cols.id, text: a.total + ' more ' + cols.what + ' set aside' }));
+      det.append(h('p', { class: 'note', text: 'Nothing is hidden for good: any of them can still be picked by hand. ' + (a.groups || []).map(function (g) { return g.reason + ': ' + g.count; }).join('; ') + '.' }));
+      var last = null, rows = [];
+      (a.keys || []).forEach(function (k) {
+        if (k.class !== last) { last = k.class; rows.push(h('tr', { class: 'grouprow' }, h('th', { colspan: String(cols.heads.length), text: k.reason }))); }
+        rows.push(mkRow(k));
+      });
+      det.append(h('div', { class: 'tablewrap' }, h('table', { 'data-fid': 'aside-table-' + cols.id }, h('thead', null, h('tr', null, cols.heads.map(function (c) { return h('th', { text: c }); }))), h('tbody', null, rows))));
+      if (a.total > a.shown) det.append(h('p', { class: 'note', text: 'Showing the first ' + a.shown + ' of ' + a.total + '.' }));
+      return det;
+    }
+    view = {
+      update: async function () {
+        var s = await api('GET', '/api/setup');
+        clear(setupBox);
+        if (!s.rows.length) setupBox.append(h('div', { class: 'empty', text: isDemo() ? 'The setup is empty.' : 'The setup is empty. The runner imports the setup files at the start of each pass: use Start pass.' }));
+        else setupBox.append(h('div', { class: 'tablewrap' }, h('table', null,
+          h('thead', null, h('tr', null, ['On', 'Source', 'Property key', 'Column name', 'Set'].map(function (c) { return h('th', { text: c }); }))),
+          h('tbody', null, s.rows.map(function (r, i) {
+            var cb = h('input', { type: 'checkbox', role: 'switch', id: 'sw' + i, 'data-fid': 'sw-' + r.source + '-' + r.propertyKey });
+            cb.checked = r.enabled;
+            cb.addEventListener('change', async function () {
+              try { banner(''); await api('POST', '/api/setup/enable', { source: r.source, propertyKey: r.propertyKey, enabled: cb.checked }); say((cb.checked ? 'Enabled ' : 'Disabled ') + r.propertyKey); }
+              catch (e) { cb.checked = !cb.checked; banner(e.message); }
+              lbl.textContent = cb.checked ? 'On' : 'Off';
+            });
+            var lbl = h('span', { text: r.enabled ? 'On' : 'Off' });
+            return h('tr', null, h('td', null, h('label', { class: 'switch', for: 'sw' + i }, cb, lbl)), h('td', { text: r.source }), h('td', { class: 'keycell', text: r.propertyKey }), h('td', { text: r.outputName }), h('td', { class: 'muted', text: r.setupName }));
+          })))));
+        var sources = s.sources.length ? s.sources : ['spo-propertybag'];
+        if (!f.setupSource || sources.indexOf(f.setupSource) < 0) f.setupSource = sources.indexOf('spo-propertybag') >= 0 ? 'spo-propertybag' : sources[0];
+        if (!srcWrap.firstChild) {
+          var sel = h('select', { id: 'setup-source', 'data-fid': 'setup-source' });
+          sources.forEach(function (x) { sel.append(h('option', { value: x, text: x })); });
+          sel.value = f.setupSource;
+          sel.addEventListener('change', function () { f.setupSource = sel.value; view.update(); });
+          srcWrap.append(h('label', { for: 'setup-source' }, h('span', { text: 'Source' }), sel));
+        }
+        var u;
+        try { u = await api('GET', '/api/setup/proposals' + q({ source: f.setupSource })); } catch (e) { clear(propBox).append(h('div', { class: 'empty', text: e.message })); clear(asideBox); u = null; }
+        if (u) {
+          clear(propBox); clear(asideBox);
+          if (!u.tableExists) propBox.append(h('div', { class: 'empty', text: 'The table behind this source does not exist yet. It appears after the feed that fills it has run once.' }));
+          else {
+            var st = u.settings;
+            propBox.append(h('p', { class: 'note', 'data-fid': 'proposal-settings', text: 'Settings: at most ' + st.maxProposals + ' proposals; "on very few" is below ' + st.floorPercent + '% of the ' + u.noun + '; "nearly unique" is ' + st.uniquePercent + '% or more different values over at least ' + st.uniqueMinRows + ' rows; "long" is an average of ' + st.longLength + ' characters or more. ' + st.where }));
+            propBox.append(h('p', { class: 'note', 'data-fid': 'platform-note', text: 'Written by the platform: ' + u.platform.count + ' name patterns (shipped list dated ' + u.platform.asOf + ', plus your own in platform-keys.json next to the config): ' + u.platform.patterns.map(function (p) { return p.pattern + (p.certainty === 'uncertain' ? ' (uncertain)' : ''); }).join(', ') + '.' }));
+            if (!u.proposals.length) propBox.append(h('div', { class: 'empty', 'data-fid': 'no-proposals', text: u.aside.total ? 'Nothing to decide: none of the ' + u.aside.total + ' keys is a candidate.' : 'Every key seen in the tenant is in the setup.' }));
+            u.proposals.forEach(function (p, i) {
+              propBox.append(h('div', { class: 'proposal', 'data-fid': 'proposal-' + p.propertyKey },
+                h('div', null, h('strong', { class: 'keycell', text: p.propertyKey }), h('span', { class: 'muted', text: '  (' + (i + 1) + ' of ' + u.proposals.length + ')' })),
+                h('div', { text: p.text }),
+                h('div', { class: 'buttons' },
+                  h('button', { type: 'button', class: 'primary', 'data-fid': 'use-' + p.propertyKey, text: 'Use it as a column', onclick: function () { addKey(u.source, p.propertyKey); } }),
+                  h('button', { type: 'button', 'data-fid': 'later-' + p.propertyKey, text: 'Not now', onclick: function () { decide(u.source, p.propertyKey, 'later', 'Not now: ' + p.propertyKey); } }),
+                  h('button', { type: 'button', 'data-fid': 'never-' + p.propertyKey, text: 'Never for this key', onclick: function () { decide(u.source, p.propertyKey, 'never', 'Never: ' + p.propertyKey); } }))));
+            });
+            if (u.aside.total) {
+              asideBox.append(asideTable(u.aside, null, { id: 'keys', what: 'keys', heads: ['Property key', 'What was seen', 'Examples', ''] }, function (k) {
+                var again = (k.class === 'later' || k.class === 'never');
+                return h('tr', null, h('td', { class: 'keycell', text: k.name }), h('td', { text: k.text }), exampleCell(k.profile.examples),
+                  h('td', null, h('button', { type: 'button', 'data-fid': 'add-' + k.name, text: 'Add', onclick: function () { addKey(u.source, k.name); } }),
+                    again ? [' ', h('button', { type: 'button', 'data-fid': 'again-' + k.name, text: 'Ask again', onclick: function () { decide(u.source, k.name, 'again', 'Will be proposed again: ' + k.name); } })] : null));
+              }));
+            }
+          }
+        }
+        var a;
+        try { a = await api('GET', '/api/setup/attributes'); } catch (e) { clear(attrBox).append(h('div', { class: 'empty', text: e.message })); clear(attrAside); return; }
+        f.meanings = a.meanings;
+        clear(attrBox); clear(attrAside);
+        attrBox.append(h('p', { class: 'note', 'data-fid': 'attr-note', text: a.note }));
+        attrBox.append(h('p', { class: 'note', text: a.sources.map(function (x) { return x.title + ': ' + (x.tableExists ? num(x.totalObjects) + ' ' + x.noun + ', ' + x.columns + ' columns asked about' : (x.columns ? 'not collected yet' : 'no such columns are collected')) + (x.entityAttribute ? '; the entity setting ' + x.entitySetting + ' names ' + x.entityAttribute : ''); }).join('. ') + '.' }));
+        if (!a.proposals.length) attrBox.append(h('div', { class: 'empty', 'data-fid': 'no-attr-proposals', text: 'Nothing to ask about the attributes.' }));
+        a.proposals.forEach(function (p, i) {
+          attrBox.append(h('div', { class: 'proposal', 'data-fid': 'attr-' + p.source + '-' + p.column },
+            h('div', null, h('strong', { text: p.label }), h('span', { class: 'muted', text: '  (' + p.source + ', ' + (i + 1) + ' of ' + a.proposals.length + ')' })),
+            h('div', { text: p.text }),
+            h('div', { class: 'buttons' }, h('button', { type: 'button', class: 'primary', 'data-fid': 'meaning-' + p.source + '-' + p.column, text: 'What is it?', onclick: function () { pickMeaning(p); } }),
+              h('button', { type: 'button', 'data-fid': 'attr-later-' + p.source + '-' + p.column, text: 'Not now', onclick: function () { act('Not now: ' + p.label, function () { return api('POST', '/api/setup/attribute', { source: p.source, column: p.column, meaning: 'later' }); }); } }),
+              h('button', { type: 'button', 'data-fid': 'attr-never-' + p.source + '-' + p.column, text: 'Nothing: do not ask again', onclick: function () { act('Nothing: ' + p.label, function () { return api('POST', '/api/setup/attribute', { source: p.source, column: p.column, meaning: 'nothing' }); }); } }))));
+        });
+        if (a.decided.length) {
+          attrBox.append(h('h3', { text: 'Decided' }));
+          attrBox.append(h('div', { class: 'tablewrap' }, h('table', { 'data-fid': 'attr-decided' }, h('thead', null, h('tr', null, ['Column', 'Source', 'It is', 'Decided by', 'On', 'Takes effect'].map(function (c) { return h('th', { text: c }); }))),
+            h('tbody', null, a.decided.map(function (d) { return h('tr', null, h('td', { text: d.label }), h('td', { text: d.source }), h('td', { text: d.meaningLabel }), h('td', { text: d.decidedBy }), h('td', { text: d.decidedOn }), h('td', { text: d.takesEffect ? 'Yes, today' : 'Recorded, not used yet' })); })))));
+        }
+        if (a.aside.total) {
+          attrAside.append(asideTable(a.aside, null, { id: 'attrs', what: 'columns', heads: ['Column', 'Source', 'What was seen', 'Examples', ''] }, function (k) {
+            return h('tr', null, h('td', { text: k.label }), h('td', { text: k.source }), h('td', { text: k.text }), exampleCell(k.profile.examples),
+              h('td', null, h('button', { type: 'button', 'data-fid': 'pick-' + k.source + '-' + k.column, text: 'Pick a meaning', onclick: function () { pickMeaning({ source: k.source, column: k.column, label: k.label, text: k.text }); } })));
+          }));
+        }
+      }
+    };
+    return root;
+  }
+
+  // ---------------------------------------------------------------- Hosts
+  // The machines runners run on. An excluded host collects nothing. The same panel is part of the Configuration page.
+  function hostsPanel(box) {
+    async function setHost(row, enabled) {
+      var body = { name: row.name, enabled: enabled };
+      if (!enabled && S.hosts && S.hosts.included <= 1 && row.enabled && row.allowed) {
+        var v = await ask({ title: 'Exclude the last included host?', danger: true, ok: 'Exclude',
+          body: row.name + ' is the only host that may collect. Excluding it stops all data collection until a host is included again.' });
+        if (!v) return;
+        body.confirmLast = true;
+      }
+      await act((enabled ? 'Included ' : 'Excluded ') + row.name, function () { return api('POST', '/api/hosts', body); });
+    }
+    async function editNote(row) {
+      var v = await ask({ title: 'Note for ' + row.name, body: 'A short text for whoever looks at this list next. At most 200 characters.', ok: 'Save',
+        fields: [{ name: 'note', label: 'Note', type: 'text', value: row.note || '' }], validate: function (x) { return x.note.length > 200 ? 'At most 200 characters.' : ''; } });
+      if (!v) return;
+      await act('Note of ' + row.name + ' saved', function () { return api('POST', '/api/hosts', { name: row.name, note: v.note }); });
+    }
+    return {
+      update: async function () {
+        var d = await api('GET', '/api/hosts'); S.hosts = d;
+        clear(box);
+        box.append(h('p', { class: 'note', text: 'A host is a machine a runner runs on. An excluded host collects nothing: its runner logs one line and records nothing as failed, and in loop mode it looks again at every poll, so including the host resumes work without a restart. This console runs on ' + d.ownHost + '.' }));
+        if (d.note) box.append(h('p', { class: 'note', text: d.note }));
+        box.append(h('p', { class: 'note', 'data-fid': 'allowlist', text: d.allowList.active ? 'Allow-list (hosts.allowed): ' + d.allowList.hosts.join(', ') + '. A runner on another host refuses to start, and another host cannot be included here.' : 'No allow-list (hosts.allowed is empty): any host may run.' }));
+        if (!d.hosts.length) { box.append(h('div', { class: 'empty', text: 'No host has run yet.' })); return; }
+        box.append(h('div', { class: 'tablewrap' }, h('table', { 'data-fid': 'hosts-table' },
+          h('thead', null, h('tr', null, ['Host', 'State', 'Last seen', 'Runner', 'Loads, 24 h', 'Note', 'Action'].map(function (c) { return h('th', { text: c }); }))),
+          h('tbody', null, d.hosts.map(function (r) {
+            return h('tr', { 'data-host': r.name },
+              h('td', null, h('strong', { text: r.name }), r.own ? [' ', h('span', { class: 'tag', title: 'The machine this console runs on', text: 'this console' })] : null,
+                !r.registered ? h('div', { class: 'muted', text: r.loads24 > 0 ? 'its loads name it, but it is not in the host list (a runner adds a host there when it starts)' : 'no runner has registered it yet' }) : null, !r.allowed ? h('div', { class: 'muted', text: 'not in hosts.allowed' }) : null),
+              h('td', null, badge(r.enabled ? 'fresh' : 'disabled', r.enabled ? 'Included' : 'Excluded', r.changedUtc ? 'Changed ' + r.changedUtc + ' by ' + (r.changedBy || 'unknown') : null)),
+              h('td', { class: 'nowrap' }, r.lastSeenUtc ? agoEl(r.lastSeenUtc) : h('span', { class: 'muted', text: r.loads24 > 0 ? 'not recorded in the host list' : 'never' })),
+              h('td', null, r.runnerAlive ? badge('running', 'Alive') : h('span', { class: 'muted', text: 'not running' })),
+              h('td', { class: 'num nowrap', text: r.loads24 + (r.failed24 ? ' (' + r.failed24 + ' failed)' : '') }),
+              h('td', { class: 'hostnote' }, r.note || '', ' ', h('button', { type: 'button', class: 'link', 'data-fid': 'hnote-' + r.name, text: r.note ? 'Edit' : 'Add note', onclick: function () { editNote(r); } })),
+              h('td', null, r.enabled
+                ? h('button', { type: 'button', class: 'danger', 'data-fid': 'hex-' + r.name, text: 'Exclude', disabled: !d.keepsHosts, title: 'The runner on this host stops collecting.', onclick: function () { setHost(r, false); } })
+                : h('button', { type: 'button', class: 'primary', 'data-fid': 'hin-' + r.name, text: 'Include', disabled: !d.keepsHosts || !r.allowed, title: r.allowed ? 'The runner on this host collects again at its next poll.' : 'This host is not in hosts.allowed.', onclick: function () { setHost(r, true); } })));
+          })))));
+      }
+    };
+  }
+  function buildHosts() {
+    var box = h('div');
+    var panel = hostsPanel(box);
+    view = { update: panel.update };
+    return h('div', null, h('h1', { text: 'Hosts' }), box);
+  }
+
+  // ---------------------------------------------------------------- Notifications
+  function buildNotifications() {
+    var line = h('p', { class: 'note', 'data-fid': 'notify-line', text: 'MGG builds the mails; it does not send them. Delivery is yours: point your own mail tool at the outbox.' });
+    var info = h('p', { class: 'note', 'data-fid': 'notify-info' });
+    var table = h('div', { 'data-fid': 'notify-list' });
+    var pane = h('pre', { class: 'log', tabindex: '0', 'data-fid': 'notify-pane', 'aria-label': 'Preview or built mail' });
+    var outbox = h('div', { 'data-fid': 'notify-outbox' });
+    var N = { data: null };
+    async function preview(name) {
+      try { banner(''); var r = await api('POST', '/api/notifications/preview', { name: name }); pane.textContent = r.mails.length ? r.mails.map(function (m) { return 'To: ' + m.to.join(', ') + (m.cc.length ? '\nCc: ' + m.cc.join(', ') : '') + '\nSubject: ' + m.subject + '\n(' + m.tier + ' tier, ' + m.rows + ' rows, ' + m.attachments + ' attachment(s))\n\n' + m.text; }).join('\n\n----------------------------------------\n\n') : (r.message || 'No mail.'); say('Preview shown. Nothing was written.'); }
+      catch (e) { banner(e.message); }
+    }
+    async function build(name) {
+      try { banner(''); var r = await api('POST', '/api/notifications/build', { name: name }); say('Built ' + r.mails + ' mail(s) into ' + r.outbox + '.'); pane.textContent = r.tiers.map(function (t) { return t.tier + ': planned ' + t.planned + ', built ' + t.built + ', skipped ' + t.skipped + ', failed ' + t.failed + (t.reasons.length ? ' (' + t.reasons.join('; ') + ')' : ''); }).join('\n') || 'Nothing to build.'; await update(); }
+      catch (e) { banner(e.message); }
+    }
+    async function sendTest(name) {
+      try { banner(''); var r = await api('POST', '/api/notifications/send-test', { name: name }); pane.textContent = r.output.join('\n'); say('Test mode run finished.'); }
+      catch (e) { banner(e.message); }
+    }
+    async function openMail(file) {
+      try { var r = await api('GET', '/api/notifications/outbox/' + encodeURIComponent(file)); pane.textContent = r.text; say('Opened ' + file); } catch (e) { banner(e.message); }
+    }
+    async function update() {
+      var d = await api('GET', '/api/notifications');
+      N.data = d;
+      var dl = d.delivery;
+      info.textContent = 'Outbox: ' + d.outbox + '. Delivery: sender ' + dl.sender + (dl.from ? ' from ' + dl.from : '') + ', mode ' + dl.mode + '. ' + d.liveNote;
+      var rows = d.definitions.map(function (x) {
+        var acts = h('td', null,
+          h('button', { type: 'button', 'data-fid': 'notify-preview-' + x.name, text: 'Preview', disabled: !x.enabled || !x.valid, onclick: function () { preview(x.name); } }), ' ',
+          h('button', { type: 'button', 'data-fid': 'notify-build-' + x.name, text: 'Build to outbox', disabled: !x.enabled || !x.valid, title: 'Writes the mails as files in the outbox folder. Nothing is sent.', onclick: function () { build(x.name); } }));
+        if (dl.canSendTest) acts.append(' ', h('button', { type: 'button', 'data-fid': 'notify-test-' + x.name, text: 'Send in test mode', title: 'Sends every mail of this definition to the test recipient only.', disabled: !x.enabled || !x.valid || d.demo, onclick: function () { sendTest(x.name); } }));
+        return h('tr', null, h('td', null, h('strong', { text: x.name }), h('div', { class: 'muted', text: x.description })), h('td', { text: x.enabled ? (x.valid ? 'yes' : 'invalid') : 'no' }), h('td', { text: x.tiers.join(', ') }), h('td', { text: x.views.join(', ') }), h('td', null, x.lastRunUtc ? timeEl(x.lastRunUtc) : 'never'), acts);
+      });
+      clear(table).append(h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, ['Definition', 'Enabled', 'Audiences', 'Views read', 'Last run', ''].map(function (t) { return h('th', { text: t }); }))), h('tbody', null, rows))));
+      var o = await api('GET', '/api/notifications/outbox');
+      clear(outbox).append(h('h2', { text: 'Outbox (' + o.mails.length + ' newest)' }),
+        o.mails.length ? h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, ['File', 'Recipient', 'Definition', 'Built at', ''].map(function (t) { return h('th', { text: t }); }))),
+          h('tbody', null, o.mails.map(function (m) { return h('tr', null, h('td', { text: m.file }), h('td', { text: m.recipient }), h('td', { text: m.definition }), h('td', { text: m.builtAt }), h('td', null, h('button', { type: 'button', text: 'Open', onclick: function () { openMail(m.file); } }))); })))) : h('p', { class: 'note', text: 'The outbox is empty.' }));
+    }
+    view = { update: update };
+    return h('div', null, h('h1', { text: 'Notifications' }), line, info, table, h('h2', { text: 'Mail' }), pane, outbox);
+  }
+
+  // ---------------------------------------------------------------- Log
+  function buildLog() {
+    var f = S.filters;
+    var pre = h('pre', { class: 'log', tabindex: '0', 'aria-label': 'Tail of today\'s runner log' });
+    var title = h('p', { class: 'note' });
+    var sel = h('select', { id: 'log-tail', 'data-fid': 'log-tail' });
+    ['100', '200', '500', '1000'].forEach(function (n) { sel.append(h('option', { value: n, text: 'last ' + n + ' lines' })); });
+    sel.value = f.logTail;
+    sel.addEventListener('change', function () { f.logTail = sel.value; view.update(); });
+    var root = h('div', null, h('h1', { text: 'Log' }), h('div', { class: 'filters' }, h('label', { for: 'log-tail' }, h('span', { text: 'Show' }), sel)), title, pre);
+    view = {
+      update: async function () {
+        var l = await api('GET', '/api/log' + q({ tail: f.logTail }));
+        var atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 30;
+        title.textContent = l.exists ? l.file + ' (UTC times). Newest line last.' : 'There is no log for today yet (' + l.file + '). The runner writes one when it runs.';
+        pre.textContent = l.lines.join('\n');
+        if (atEnd || !pre.dataset.seen) { pre.scrollTop = pre.scrollHeight; pre.dataset.seen = '1'; }
+      }
+    };
+    return root;
+  }
+
+  // ---------------------------------------------------------------- Pipeline
+  var STAGES = [['worker', 'Worker'], ['host', 'Host'], ['table', 'Table'], ['grafana', 'Grafana']];
+  var SEV_KIND = { OK: 'fresh', WARN: 'stale', FAIL: 'failing', OFF: 'disabled', NOTCOLLECTED: 'never-ran', NOTUSED: 'never-ran' };
+  function sevText(v) { return v === 'NOTCOLLECTED' ? 'Not collected' : (v === 'NOTUSED' ? 'Not used by a report' : v); }
+  function stageKind(s) { return s.state === 'waiting' ? 'waiting' : (s.state === 'none' ? 'never-ran' : (s.state === 'off' ? 'disabled' : (SEV_KIND[s.severity] || 'failing'))); }
+  function durText(m) {
+    if (m === null || m === undefined) return 'unknown';
+    if (m < 90) return m + ' min';
+    if (m < 48 * 60) return Math.round(m / 60) + ' h';
+    return Math.round(m / 1440) + ' d';
+  }
+  function ageVs(age, cadence) { return durText(age) + (cadence ? ', cadence ' + durText(cadence) : ''); }
+  function localTime(t) { var d = parseUtc(t); return d ? d.toLocaleString() : 'never'; }
+  function dashLink(d) {
+    if (d.url && String(d.url).slice(0, 4).toLowerCase() === 'http') return h('a', { class: 'ext', href: d.url, target: '_blank', rel: 'noopener noreferrer', title: 'Opens the dashboard in a new tab', text: d.title || d.uid });
+    return h('span', { text: d.title || d.uid, title: 'No Grafana address is set (grafana.baseUrl in the config), so there is no link.' });
+  }
+  function stageByKey(lane, key) { return lane.stages.filter(function (s) { return s.key === key; })[0]; }
+
+  function cellLines(s, lane) {
+    // the full lines of a stage (the detail row); the lane itself shows only shortLine(s)
+    var L = [];
+    if (s.state === 'waiting') return L;
+    if (s.key === 'worker') {
+      var o = s.ops || {};
+      L.push(s.shape + ', every ' + minutesText(s.cadenceMinutes));
+      L.push('24 h: ' + o.done24 + ' done, ' + o.failed24 + ' failed' + (o.runningNow ? ', running now' : '') + (o.queued ? ', queued' : ''));
+      L.push('last success ' + agoText(o.lastSuccessUtc) + '; next ' + (o.nextDueUtc ? agoText(o.nextDueUtc) : 'none'));
+      if (s.work) L.push('items: due ' + s.work.due + ', done ' + s.work.done + ', failed ' + s.work.failed);
+    } else if (s.key === 'host') {
+      L.push('last run on: ' + s.hostText);
+      L.push('runner: ' + (s.runnerAlive ? 'alive, pid ' + s.runnerPid + ', since ' + agoText(s.runnerStartedUtc) : 'not running'));
+      L.push(s.runningNow ? 'running now' : (s.queued ? 'queued' : 'not queued'));
+    } else if (s.key === 'table') {
+      L.push(s.tables.length + (s.tables.length === 1 ? ' table' : ' tables') + ', ' + s.landedCount + ' registered; ledger rows of the newest complete load: ' + (s.rows === null || s.rows === undefined ? 'none' : num(s.rows)));
+      L.push('newest complete load: ' + (s.newestCompleteUtc ? ageVs(s.ageMinutes, s.cadenceMinutes) : 'none'));
+    } else {
+      L.push(s.packs.length + (s.packs.length === 1 ? ' pack, ' : ' packs, ') + s.dashboardCount + (s.dashboardCount === 1 ? ' dashboard' : ' dashboards'));
+      if (s.packs.length) L.push(s.packs.map(function (p) { return p.name + (p.installed ? '' : ' (not installed)'); }).join(', '));
+    }
+    return L;
+  }
+  // the ONE short line of a stage cell: the single most telling number
+  function shortLine(s) {
+    if (s.state === 'waiting') return '';
+    if (s.key === 'worker') {
+      var o = s.ops || {};
+      if (o.runningNow) return 'running now';
+      return o.lastSuccessUtc ? 'last success ' + agoText(o.lastSuccessUtc) : 'no success yet';
+    }
+    if (s.key === 'host') return s.runnerAlive ? (s.runnerHost || s.hostText) : (s.excluded && s.host ? s.host : 'not running');
+    if (s.key === 'table') {
+      if (s.rows === null || s.rows === undefined) return 'no rows';
+      return num(s.rows) + (s.rows === 1 ? ' row, ' : ' rows, ') + (s.newestCompleteUtc ? durText(s.ageMinutes) + ' old of ' + durText(s.cadenceMinutes) : 'never');
+    }
+    if (!s.packs.length) return 'no pack reads it';
+    return s.packs.map(function (p) { return p.name + (!p.installed ? ' (not installed)' : (p.kept.state === 'stale' ? ' (kept stale)' : '')); }).join(', ');
+  }
+
+  function stageTitle(key) { return (STAGES.filter(function (x) { return x[0] === key; })[0] || [0, key])[1]; }
+  function cellEl(lane, s) {
+    var lines = cellLines(s, lane), short = shortLine(s);
+    var c = h('div', { class: 'scell c-' + stageKind(s) + (lane.brokenAt === s.key ? ' stops' : ''), 'data-stage': s.key, title: s.reason || null },
+      badge(stageKind(s), s.label, s.reason), h('span', { class: 'sline', title: short, text: short }));
+    c.setAttribute('data-summary', stageTitle(s.key) + ': ' + s.label + (short ? ', ' + short : '') + (lane.brokenAt === s.key ? '. The line stops here' : ''));
+    return c;
+  }
+
+  // Run now: the existing run request (POST /api/feeds/<name>/run); the runner reads it at the start of its next pass. The button says why it cannot be used.
+  // A visit feed run on request has every item due again: that restarts its whole work list, so it is confirmed first.
+  function runBlock(feed, enabled, o) {
+    var runner = S.status && S.status.runner;
+    if (isDemo()) return DEMO_TIP;
+    if (!enabled) return 'The feed is disabled.';
+    if (o && o.runRequested) return 'A run is already requested for this feed.';
+    if (o && o.runningNow) return 'The feed is running now.';
+    if (runner && runner.stopRequested) return 'The runner is stopping.';
+    return '';
+  }
+  function shapeOf(feed) {
+    var l = S.pipe && S.pipe.lanes.filter(function (x) { return x.feed === feed; })[0];
+    if (l) return l.shape;
+    var f = S.feeds.filter(function (x) { return x.name === feed; })[0];
+    return f ? f.shape : '';
+  }
+  async function confirmRestart(feeds) {
+    var visit = feeds.filter(function (n) { return shapeOf(n) === 'visit'; });
+    if (!visit.length) return true;
+    var v = await ask({ title: 'Restart the whole work list?', danger: true, ok: 'Run now',
+      body: (visit.length === 1 ? 'The visit feed ' + visit[0] + ' is' : 'The visit feeds ' + visit.join(', ') + ' are') + ' run on request: every item of the work list becomes due again and is worked through from the start. That can take hours and make many calls to the tenant. Items that are only due now would not need this: wait for the next pass instead.' });
+    return !!v;
+  }
+  async function requestRun(feeds) {
+    if (!(await confirmRestart(feeds))) return;
+    await act('Run requested for ' + feeds.join(', '), async function () {
+      for (var i = 0; i < feeds.length; i++) {
+        try { var r = await api('POST', '/api/feeds/' + feeds[i] + '/run', {}); if (i === feeds.length - 1) { say(r.note); if (!r.runnerActive) banner('Run requested for ' + feeds.join(', ') + '. ' + r.note); } }
+        catch (e) { if (feeds.length === 1) throw e; /* a disabled or unknown feed of a pack: go on with the rest */ }
+      }
+    });
+  }
+  function runButton(feed, enabled, o, id) {
+    var why = runBlock(feed, enabled, o);
+    return h('button', { type: 'button', 'data-fid': id, text: 'Run now', disabled: !!why, title: why || 'Ask the runner to run this feed at its next pass, due or not.',
+      'aria-label': 'Run ' + feed + ' now' + (why ? ' (not possible: ' + why + ')' : ''),
+      onclick: function (ev) { ev.stopPropagation(); requestRun([feed]); } });
+  }
+  function laneSummary(lane) { return !lane.enabled ? 'switched off' : (lane.severity === 'NOTCOLLECTED' ? 'not collected' : lane.severity === 'NOTUSED' ? 'not used by a report' : lane.brokenAt ? 'stops at ' + lane.brokenAt : (lane.severity === 'OK' ? 'healthy' : lane.severity)); }
+  function toggleLane(feed) {
+    S.popen[feed] = !S.popen[feed];
+    paintPipeline();
+    var e = document.querySelector('[data-fid="lane-' + CSS.escape(feed) + '"]'); if (e) e.focus();
+  }
+  function laneEl(lane) {
+    var open = !!S.popen[lane.feed];
+    var row = h('div', { class: 'lgrid lrow', role: 'button', tabindex: '0', 'data-fid': 'lane-' + lane.feed, 'aria-expanded': open ? 'true' : 'false', 'aria-controls': 'ld-' + lane.feed,
+      'aria-label': 'Line of ' + lane.feed + ': ' + laneSummary(lane) + '. ' + (open ? 'Collapse' : 'Expand') + ' the details.',
+      onclick: function () { toggleLane(lane.feed); },
+      onkeydown: function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target === row) { ev.preventDefault(); toggleLane(lane.feed); } } },
+      h('div', { class: 'lname' }, h('strong', { text: lane.feed, title: lane.feed }), h('span', { class: 'muted', text: lane.shape + ', ' + laneSummary(lane) })));
+    lane.stages.forEach(function (s, i) {
+      if (i > 0) row.append(h('span', { class: 'arrow', 'aria-hidden': 'true' }));
+      row.append(cellEl(lane, s));
+    });
+    row.append(h('div', { class: 'lrun' }, runButton(lane.feed, lane.enabled, stageByKey(lane, 'worker').ops, 'run-lane-' + lane.feed)));
+    var li = h('li', { class: 'lane', 'data-feed': lane.feed }, row);
+    if (open) {
+      var det = h('div', { class: 'ldetail', id: 'ld-' + lane.feed, role: 'region', 'aria-label': 'Details of ' + lane.feed });
+      lane.stages.forEach(function (s) { det.append(stageDetail(lane, s)); });
+      li.append(det);
+    }
+    return li;
+  }
+
+  function laneVisible(l) {
+    var f = S.pf, t = f.text.trim().toLowerCase();
+    return (!f.stage || l.brokenAt === f.stage) && (!f.status || l.severity === f.status) && (!f.pack || l.packs.indexOf(f.pack) >= 0) && (!t || l.search.indexOf(t) >= 0) && (!f.onlyBroken || l.brokenAt);
+  }
+  function reportVisible(r) {
+    var f = S.pf, t = f.text.trim().toLowerCase();
+    return (!f.status || r.verdict === f.status) && (!f.pack || r.pack === f.pack) && (!t || r.search.indexOf(t) >= 0) && (!f.onlyBroken || (r.verdict !== 'OK' && r.verdict !== 'NOTCOLLECTED'));
+  }
+
+  function detailFacts(rows) {
+    var dl = h('dl', { class: 'facts' });
+    rows.forEach(function (r) { dl.append(h('dt', { text: r[0] }), h('dd', null, r[1])); });
+    return dl;
+  }
+  function goto(tab) { location.hash = '#' + tab; }
+  function jump(label, fn, id) { return h('button', { type: 'button', 'data-fid': id, text: label, onclick: fn }); }
+
+  function stageDetail(lane, s) {
+    var p = h('section', { class: 'sdetail', 'data-stage': s.key, 'aria-label': stageTitle(s.key) + ' of ' + lane.feed },
+      h('h3', null, stageTitle(s.key), badge(stageKind(s), s.label)));
+    if (s.reason) p.append(h('p', { class: 'note', text: s.reason }));
+    var acts = h('div', { class: 'actions' });
+    if (s.key === 'worker') {
+      var o = s.ops;
+      p.append(detailFacts([
+        ['Feed state', s.feedState], ['Shape', s.shape], ['Cadence', 'every ' + minutesText(s.cadenceMinutes)],
+        ['Running now', o.runningNow ? 'yes' : 'no'], ['Queued', o.queued ? 'yes (a run request, or due now)' : 'no'],
+        ['Done, last 24 h', String(o.done24)], ['Failed, last 24 h', String(o.failed24)],
+        ['Last load', (s.lastLoadStatus || 'none') + (s.lastLoadUtc ? ', started ' + localTime(s.lastLoadUtc) : '')],
+        ['Last success', o.lastSuccessUtc ? localTime(o.lastSuccessUtc) + ' (' + agoText(o.lastSuccessUtc) + ')' : 'never'],
+        ['Last error', o.lastErrorUtc ? agoText(o.lastErrorUtc) + ': ' + (o.lastError || '(no text)') : 'none in the ledger'],
+        ['Next run', o.nextDueUtc ? localTime(o.nextDueUtc) + ' (' + agoText(o.nextDueUtc) + ')' : 'none'],
+        ['Rows, newest complete load', s.rows === null || s.rows === undefined ? 'none' : num(s.rows)],
+        ['Items', s.work ? 'due ' + s.work.due + ', done ' + s.work.done + ', failed ' + s.work.failed + ', parked ' + s.work.parked + ' of ' + s.work.present : 'not a visit feed']]));
+      acts.append(jump('Open the feed page', function () { S.detail = lane.feed; goto('feeds'); }, 'pd-feed-' + lane.feed),
+        jump('Loads', function () { S.filters.runsFeed = lane.feed; S.filters.runsStatus = ''; goto('pipeline/loads'); }, 'pd-loads-' + lane.feed),
+        s.work ? jump('Items', function () { S.filters.itemsFeed = lane.feed; goto('items'); }, 'pd-items-' + lane.feed) : null,
+        jump('Log', function () { goto('log'); }, 'pd-log-' + lane.feed));
+    } else if (s.key === 'host') {
+      p.append(detailFacts([
+        ['Machine of the last load', s.hostText], ['Runner alive now', s.runnerAlive ? 'yes' : 'no'],
+        ['Runner machine', s.runnerAlive ? (s.runnerHost || 'unknown (before this version)') : 'none running'],
+        ['Runner process', s.runnerAlive ? 'pid ' + s.runnerPid + ', ' + s.runnerMode + ' mode, started ' + localTime(s.runnerStartedUtc) : 'none'],
+        ['This feed', s.runningNow ? 'running now' : (s.queued ? 'queued' : 'not running, not queued')]]));
+      acts.append(jump('Hosts', function () { goto('hosts'); }, 'pd-hosts-' + lane.feed), jump('Log', function () { goto('log'); }, 'pd-log2-' + lane.feed));
+    } else if (s.key === 'table') {
+      p.append(detailFacts([['Rows, newest complete load', s.rows === null || s.rows === undefined ? 'none' : num(s.rows) + ' (reported by the ledger)'],
+        ['Tables registered', s.landedCount + ' of ' + s.tables.length + ' (a table is registered when its first row is written)'],
+        ['Newest complete load', s.newestCompleteUtc ? localTime(s.newestCompleteUtc) + ' (' + ageVs(s.ageMinutes, s.cadenceMinutes) + ')' : 'none']]));
+      var tb = h('table', null, h('thead', null, h('tr', null, ['Table', 'Registered', '_Current view', 'Read by', 'Rows'].map(function (c) { return h('th', { text: c }); }))),
+        h('tbody', null, s.tables.map(function (t, i) {
+          var cell = h('td', { id: 'trows-' + lane.feed + '-' + i, text: t.landed ? '' : 'none' });
+          if (t.landed) cell.append(h('button', { type: 'button', 'data-fid': 'count-' + t.name, text: 'Count', title: 'Counts the rows of the newest load of this table (once; kept until the next load).', onclick: async function () {
+            try { var r = await api('GET', '/api/pipeline/table' + q({ name: t.name })); cell.textContent = num(r.rows) + (r.cached ? ' (kept)' : ''); say(t.name + ': ' + num(r.rows) + ' rows'); } catch (e) { cell.textContent = e.message; } } }));
+          return h('tr', null, h('td', { text: t.name }), h('td', { text: t.landed ? 'yes' : 'no' }), h('td', { text: t.landed ? (t.currentView ? 'present' : 'missing') : 'none' }), h('td', { text: t.readBy.length ? t.readBy.join(', ') : 'no report' }), cell);
+        })));
+      p.append(h('div', { class: 'tablewrap' }, tb));
+    } else {
+      if (!s.packs.length) p.append(h('div', { class: 'empty', text: 'Not used by any report: no pack lists a table of this feed in its landing-tables.txt.' }));
+      s.packs.forEach(function (pk) {
+        var box = h('div', { class: 'panel' }, h('strong', { text: pk.name }),
+          detailFacts([['Installed', pk.installed ? 'yes' : 'no' + (pk.viewsMissing ? ' (' + pk.viewsMissing + ' views missing)' : '')],
+            ['Kept results', pk.kept.state === 'none' ? 'the pack keeps none' : (pk.kept.state === 'fresh' ? 'fresh (' + pk.kept.total + ')' : 'stale (' + pk.kept.stale + ' of ' + pk.kept.total + ' stale, ' + pk.kept.failed + ' failed)')],
+            ['Last built', pk.kept.newestBuiltUtc ? localTime(pk.kept.newestBuiltUtc) : 'never']]));
+        if (pk.dashboards.length) box.append(h('ul', { class: 'plain' }, pk.dashboards.map(function (d) { return h('li', null, dashLink(d)); })));
+        p.append(box);
+      });
+      if (S.pipe && !S.pipe.grafanaBaseUrl && s.packs.length) p.append(h('p', { class: 'note', text: 'No links: set grafana.baseUrl in the config to get a link for each dashboard.' }));
+    }
+    p.append(acts);
+    return p;
+  }
+
+  async function refreshKept(pack) {
+    await act('Refresh of the kept results of ' + pack + ' started', function () { return api('POST', '/api/reports/' + pack + '/refresh-kept', {}); });
+  }
+  function reportEl(r) {
+    var open = !!S.openPacks[r.pack];
+    var head = h('button', { type: 'button', class: 'cell c-' + SEV_KIND[r.verdict], id: 'rep-' + r.pack, 'data-fid': 'rep-' + r.pack, 'aria-expanded': open ? 'true' : 'false',
+      'aria-label': 'Report ' + r.pack + ': ' + sevText(r.verdict) + ', ' + r.issues + ' open issues. ' + (open ? 'Collapse' : 'Expand') + ' the sources.',
+      onclick: function () { S.openPacks[r.pack] = !S.openPacks[r.pack]; paintPipeline(); } },
+      h('span', { class: 'ctitle', text: 'Report' }),
+      h('span', null, badge(SEV_KIND[r.verdict], sevText(r.verdict)), ' ', h('strong', { text: r.pack }), ' ', h('span', { class: 'muted', text: r.issues + (r.issues === 1 ? ' open issue' : ' open issues') })),
+      h('span', { class: 'cnum', text: 'kept results built: ' + (r.keptBuiltUtc ? agoText(r.keptBuiltUtc) : (r.kept.state === 'none' ? 'the pack keeps none' : 'never')) + '; newest data: ' + (r.newestDataUtc ? localTime(r.newestDataUtc) + ', ' + durText(r.newestAgeMinutes) + ' old' : 'none') }));
+    var li = h('li', { class: 'lane', style: { display: 'block' } }, head);
+    if (open) {
+      var box = h('div', { style: { marginTop: '8px' } });
+      r.packIssues.forEach(function (i) { box.append(h('p', null, badge(SEV_KIND[i.status], i.status), ' ' + i.issue)); });
+      if (!r.sources.length) box.append(h('p', { class: 'note', text: 'This pack reads no landing table directly (landing-tables.txt lists none).' }));
+      else box.append(h('div', { class: 'tablewrap' }, h('table', null,
+        h('thead', null, h('tr', null, ['Status', 'View(s) -> table', 'Feed', 'Host', 'Newest data', 'Age, against cadence', 'Issue'].map(function (c) { return h('th', { text: c }); }))),
+        h('tbody', null, r.sources.map(function (x) {
+          return h('tr', null, h('td', null, badge(SEV_KIND[x.status], sevText(x.status))),
+            h('td', { class: 'keycell', text: (x.views.length ? x.views.slice(0, 3).join(', ') + (x.views.length > 3 ? ' (+' + (x.views.length - 3) + ')' : '') : '(no view named)') + ' -> ' + x.table }),
+            h('td', { text: x.feed || 'none' }), h('td', { text: x.host || '' }), h('td', { class: 'nowrap', text: x.newestUtc ? localTime(x.newestUtc) : 'never' }),
+            h('td', { class: 'nowrap', text: x.newestUtc ? ageVs(x.ageMinutes, x.cadenceMinutes) : '' }), h('td', { class: 'err', text: x.issue || '' }));
+        })))));
+      var feedsOfPack = r.sources.map(function (x) { return x.feed; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+      var kr = S.pipe && S.pipe.keptRefresh, krBusy = !!(kr && kr.running);
+      var acts = h('p', { class: 'actions' });
+      if (feedsOfPack.length) acts.append(h('button', { type: 'button', 'data-fid': 'run-pack-' + r.pack, text: 'Run all ' + feedsOfPack.length + ' feeds of this pack', disabled: isDemo(), title: isDemo() ? DEMO_TIP : 'Ask the runner to run each feed this pack reads, at its next pass. A visit feed restarts its whole work list, so that is asked first.',
+        onclick: function () { requestRun(feedsOfPack); } }));
+      if (r.canRefreshKept) acts.append(h('button', { type: 'button', 'data-fid': 'kept-' + r.pack, text: 'Refresh this pack\'s kept results', disabled: krBusy,
+        title: krBusy ? 'A refresh of ' + kr.pack + ' is running; one at a time.' : 'Rebuilds the pack\'s kept results now (Install-MggReport.ps1 -RefreshKept). Nothing is collected and nothing is reinstalled.',
+        onclick: function () { refreshKept(r.pack); } }));
+      box.append(acts);
+      if (kr && kr.last && kr.last.pack === r.pack) {
+        var kl = h('div', { class: 'keptline', role: 'status' }, badge(kr.last.ok ? 'fresh' : 'failing', kr.last.ok ? 'Refreshed' : 'Refresh failed'), ' ' + r.pack + ', finished ', agoEl(kr.last.endedUtc), ' (exit code ' + kr.last.exitCode + ').');
+        if (kr.last.lines && kr.last.lines.length) kl.append(h('pre', { class: 'log', text: kr.last.lines.join('\n') }));
+        box.append(kl);
+      }
+      if (krBusy && kr.pack === r.pack) box.append(h('div', { class: 'keptline', role: 'status' }, badge('running', 'Refreshing'), ' kept results of ' + r.pack + ' are being rebuilt (started ', agoEl(kr.startedUtc), ').'));
+      box.append(h('h2', { text: 'Dashboards' }));
+      if (r.dashboards.length) box.append(h('ul', { class: 'plain' }, r.dashboards.map(function (d) { return h('li', null, dashLink(d)); })));
+      else box.append(h('p', { class: 'note', text: 'The pack has no dashboard files.' }));
+      if (S.pipe && !S.pipe.grafanaBaseUrl && r.dashboards.length) box.append(h('p', { class: 'note', text: 'No links: set grafana.baseUrl in the config to get a link for each dashboard.' }));
+      li.append(box);
+    }
+    return li;
+  }
+
+  // ---- Runs: the run history of every feed, from the load ledger
+  function secText(s) {
+    if (s === null || s === undefined) return '';
+    if (s < 90) return s + ' s';
+    if (s < 5400) return Math.round(s / 60) + ' min';
+    return (s / 3600).toFixed(1) + ' h';
+  }
+  var SVGNS = 'http' + ':' + '//www.w3.org/2000/svg';      // the XML namespace of SVG, a name and not an address
+  function sparkEl(feed, spark, measure) {
+    var vals = spark.map(function (d) { return d.loads === 0 ? null : (measure === 'rows' ? d.rows : (measure === 'loads' ? d.loads : d.avgSeconds)); });
+    var max = 0; vals.forEach(function (v) { if (v !== null && v !== undefined && v > max) max = v; });
+    var fmt = function (v) { return measure === 'avg' ? secText(v) : num(v); };
+    var unit = measure === 'avg' ? 'average duration' : (measure === 'rows' ? 'rows' : 'loads');
+    var W = 7, H = 22, svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('width', String(spark.length * W)); svg.setAttribute('height', String(H)); svg.setAttribute('class', 'spark');
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', feed + ', ' + unit + ' per day over ' + spark.length + ' days, maximum ' + (max ? fmt(max) : 'none'));
+    spark.forEach(function (d, i) {
+      var v = vals[i];
+      if (v === null || v === undefined) return;                       // no load that day: a gap, not a zero bar
+      var bh = max > 0 ? Math.max(1, Math.round(v / max * (H - 1))) : 1;
+      var r = document.createElementNS(SVGNS, 'rect');
+      r.setAttribute('x', String(i * W)); r.setAttribute('y', String(H - bh)); r.setAttribute('width', '4'); r.setAttribute('height', String(bh));
+      var t = document.createElementNS(SVGNS, 'title'); t.textContent = d.day + ': ' + fmt(v) + ' (' + unit + '), ' + d.loads + (d.loads === 1 ? ' load' : ' loads');
+      r.append(t); svg.append(r);
+    });
+    return h('span', { class: 'sparkwrap' }, svg, h('span', { class: 'muted', text: max ? 'max ' + fmt(max) : 'no loads' }));
+  }
+  function paintRuns() {
+    var R = S.pr, f = S.pf;
+    var cnt = document.getElementById('pcounts'), body = document.getElementById('pbody');
+    if (!R || !cnt) return;
+    clear(cnt);
+    var c = R.counters;
+    var row = h('div', { class: 'pcounters pc5', role: 'group', 'aria-label': 'Filter the run history by the status of the latest load' });
+    [['OK', c.ok, 'OK'], ['WARN', c.warn, 'WARN'], ['FAIL', c.fail, 'FAIL'], ['Running', c.running, 'Running'], ['Hung', c.hung, 'Hung']].forEach(function (x) {
+      row.append(h('button', { type: 'button', class: 'pcounter', 'data-fid': 'rc-' + x[2], 'aria-pressed': f.rstatus === x[2] ? 'true' : 'false', title: 'Show only feeds whose latest load is ' + x[2], onclick: function () { f.rstatus = f.rstatus === x[2] ? '' : x[2]; paintRuns(); } },
+        h('span', { class: 'cname', text: x[0] }), h('span', { class: 'cbig' + (x[0] === 'FAIL' && x[1] ? ' cbad' : (x[0] === 'Hung' && x[1] ? ' cbad' : '')), text: String(x[1]) })));
+    });
+    cnt.append(row);
+    var t = f.text.trim().toLowerCase();
+    var feeds = R.feeds.filter(function (x) {
+      if (t && x.feed.toLowerCase().indexOf(t) < 0) return false;
+      if (f.rstatus === 'Hung') return x.hung;
+      if (f.rstatus) return x.status === f.rstatus;
+      return !f.onlyBroken || x.status === 'FAIL' || x.status === 'WARN' || x.hung;
+    });
+    var body_ = clear(body);
+    say('Showing ' + feeds.length + ' of ' + R.feeds.length + ' feeds');
+    body_.append(h('p', { class: 'note', text: R.hungRule + ' WARN: the latest load completed but some items failed, or it ended partial. FAIL: the latest load failed. Source: ' + (R.source === 'grouped' ? 'two grouped queries of the load ledger.' : 'the newest 20000 loads (this store provider has no grouped summary).') }));
+    if (!feeds.length) { body_.append(h('div', { class: 'empty', text: R.feeds.length ? 'No feed matches the filters.' : 'No feed is registered yet.' })); return; }
+    body_.append(h('div', { class: 'tablewrap' }, h('table', { class: 'runs' },
+      h('thead', null, h('tr', null, ['Latest load', 'Feed', 'Last run', 'Duration', 'Loads (period / 24 h)', 'Complete / item failures / failed', 'Avg', 'Per day', 'Last error or summary', ''].map(function (x) { return h('th', { text: x }); }))),
+      h('tbody', null, feeds.map(function (x) {
+        var kind = { OK: 'fresh', WARN: 'stale', FAIL: 'failing', Running: 'running', None: 'never-ran' }[x.status];
+        return h('tr', null,
+          h('td', null, badge(kind, x.status === 'None' ? 'No run' : x.status), x.hung ? h('div', null, badge('failing', 'Hung', 'Still marked running, but ' + (R.runnerAlive ? 'it started more than ' + R.hungAfterHours + ' hours ago.' : 'no runner is alive.'))) : null),
+          h('td', null, h('strong', { text: x.feed }), h('div', { class: 'muted', text: x.shape })),
+          h('td', { class: 'nowrap' }, x.lastStartedUtc ? [localTime(x.lastStartedUtc), h('div', { class: 'muted', text: agoText(x.lastStartedUtc) })] : 'never'),
+          h('td', { class: 'nowrap', text: x.durationSeconds === null ? '' : secText(x.durationSeconds) + (x.status === 'Running' ? ' so far' : '') }),
+          h('td', { class: 'num nowrap', text: x.loads + ' / ' + x.loads24 }),
+          h('td', { class: 'num nowrap', text: x.complete + ' / ' + x.withItemFailures + ' / ' + x.failed }),
+          h('td', { class: 'nowrap', text: x.avgSeconds === null ? '' : secText(x.avgSeconds) }),
+          h('td', null, sparkEl(x.feed, x.spark, f.measure)),
+          h('td', { class: 'err', title: x.summary, text: x.summary }),
+          h('td', null, runButton(x.feed, x.enabled !== false, { runRequested: x.runRequested, runningNow: x.status === 'Running' }, 'run-row-' + x.feed)));
+      })))));
+  }
+
+  // Throttling tab of the Pipeline page: the engine's own record of its calls (docs\throttling.md), one request, grouped on the server. Bars are small inline SVG.
+  function hourBars(spark, name) {
+    var W = 6, H = 24, max = 0, svg = document.createElementNS(SVGNS, 'svg');
+    spark.forEach(function (d) { if (d.calls > max) max = d.calls; });
+    svg.setAttribute('width', String(spark.length * W)); svg.setAttribute('height', String(H)); svg.setAttribute('class', 'spark');
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', name + ', calls per hour over the last 24 hours, maximum ' + (max ? num(max) : 'none'));
+    spark.forEach(function (d, i) {
+      if (!d.calls) return;
+      var bh = Math.max(1, Math.round(d.calls / max * (H - 1)));
+      var r = document.createElementNS(SVGNS, 'rect');
+      r.setAttribute('x', String(i * W)); r.setAttribute('y', String(H - bh)); r.setAttribute('width', '4'); r.setAttribute('height', String(bh));
+      if (d.throttled) r.setAttribute('class', 'hot');
+      var t = document.createElementNS(SVGNS, 'title'); t.textContent = d.hourUtc.replace('T', ' ').replace('Z', ' UTC') + ': ' + d.calls + ' calls' + (d.throttled ? ', ' + d.throttled + ' refused' : ''); r.append(t); svg.append(r);
+    });
+    return h('span', { class: 'sparkwrap' }, svg, h('span', { class: 'muted', text: max ? 'max ' + num(max) + ' an hour' : 'no calls' }));
+  }
+  function pctText(x) { return x === null || x === undefined ? 'no calls' : (x * 100).toFixed(x > 0 && x < 0.001 ? 2 : 1) + ' %'; }
+  function paintThrottling() {
+    var T = S.pt, body = clear(document.getElementById('pbody'));
+    if (!T) return;
+    if (!T.available) { body.append(h('div', { class: 'empty', text: T.reason })); return; }
+    say('Throttling: ' + T.connectors.length + ' connectors');
+    body.append(h('p', { class: 'note', text: 'From the engine\'s own record of its HTTP calls (table HttpMinute, views Http_*; docs\\throttling.md). "Per active minute" counts only the minutes in which the engine worked on the connector. The share waiting is the seconds the engine waited (a service\'s Retry-After, backoff after errors, the gap between calls) over those seconds plus the time the calls themselves took. Exchange is not counted: it goes through a PowerShell module.' }));
+    body.append(h('div', { class: 'tablewrap' }, h('table', { class: 'runs', 'data-fid': 'throttle-table' },
+      h('thead', null, h('tr', null, ['Connector', 'Calls a minute now (last 15 min)', 'Last 24 h: calls a minute (per active minute, peak)', 'Share refused, 24 h', 'Share of run time waiting, 24 h', 'Headroom: safe pace / refused at (calls a minute)', 'Profile, pacing, learned gap', 'Calls per hour, 24 h'].map(function (x) { return h('th', { text: x }); }))),
+      h('tbody', null, T.connectors.map(function (c) {
+        var none = !c.calls24 && !c.callsLast15;
+        return h('tr', { 'data-connector': c.connector },
+          h('td', null, h('strong', { text: c.connector }), none ? h('div', { class: 'muted', text: 'no calls recorded' }) : null),
+          h('td', { class: 'num nowrap', text: none ? '' : String(c.callsPerMinuteNow) }),
+          h('td', { class: 'nowrap', text: c.callsPerActiveMinute24 === null ? '' : c.callsPerActiveMinute24 + ' avg, ' + c.peakPerMinute24 + ' peak; ' + num(c.calls24) + ' calls' }),
+          h('td', { class: 'nowrap' }, pctText(c.shareRefused), c.refused24 ? h('div', { class: 'muted', text: num(c.refused24) + ' refused' }) : null, c.maxLimitPct !== null ? h('div', { class: 'muted', text: 'limit signal up to ' + c.maxLimitPct }) : null),
+          h('td', { class: 'nowrap' }, pctText(c.shareWaiting), c.waitedSec24 ? h('div', { class: 'muted', text: durText(Math.round(c.waitedSec24 / 60)) + ' waited' }) : null),
+          h('td', { class: 'nowrap', text: (c.safeCallsPerMinute === null ? 'not seen' : c.safeCallsPerMinute) + ' / ' + (c.refusedAtCallsPerMinute === null ? 'never refused' : c.refusedAtCallsPerMinute) }),
+          h('td', null, c.profile + ', ' + c.pacing, c.learnedGap ? h('div', { class: 'muted', text: 'learned gap ' + c.learnedGap.ms + ' ms (' + agoText(c.learnedGap.learnedUtc) + ')' }) : (c.pacing.indexOf('adaptive') === 0 ? h('div', { class: 'muted', text: 'no gap learned yet' }) : null)),
+          h('td', null, hourBars(c.spark, c.connector)));
+      })))));
+    body.append(h('p', { class: 'note', text: 'Read the headroom pair together: when the safe pace is above the pace the service refused at, the tenant refused at a pace it had sustained at another time, so the limit depends on the load of the tenant then, not on your pace alone.' }));
+    body.append(h('h2', { text: 'Last refusals (7 days)' }));
+    if (!T.events.length) body.append(h('div', { class: 'empty', text: 'No refusal recorded in the last 7 days.' }));
+    else body.append(h('div', { class: 'tablewrap' }, h('table', { 'data-fid': 'throttle-events' }, h('thead', null, h('tr', null, ['When', 'Connector', 'Feed', 'Refusals', 'Calls the minute before', 'Told to wait (s)', 'Scope'].map(function (x) { return h('th', { text: x }); }))),
+      h('tbody', null, T.events.map(function (e) { return h('tr', null, h('td', { class: 'nowrap' }, timeEl(e.minuteUtc)), h('td', { text: e.connector }), h('td', { text: e.feed || '(none)' }), h('td', { class: 'num', text: String(e.refusals) }), h('td', { class: 'num', text: String(e.callsMinuteBefore) }), h('td', { class: 'num', text: String(e.toldWaitSec) }), h('td', { class: 'keycell', text: e.scope || '' })); })))));
+    body.append(h('h2', { text: 'Engine dashboards in Grafana' }));
+    if (!T.baseUrlSet) body.append(h('p', { class: 'note', text: 'Set grafana.baseUrl (Configuration) to get links to the engine dashboards' + (T.dashboards.length ? ': ' + T.dashboards.map(function (d) { return d.title; }).join(', ') : '') + '.' }));
+    else body.append(h('ul', { class: 'plain', 'data-fid': 'throttle-dashboards' }, T.dashboards.map(function (d) { return h('li', null, d.url ? h('a', { href: d.url, target: '_blank', rel: 'noopener noreferrer', class: 'ext', text: d.title }) : d.title); })));
+  }
+
+  function chip(label, value, fid, pressed, title, bad, onclick) {
+    return h('button', { type: 'button', class: 'pcounter', 'data-fid': fid, 'aria-pressed': pressed ? 'true' : 'false', title: title, onclick: onclick },
+      h('span', { class: 'cname', text: label }), h('span', { class: 'cbig' + (bad && value ? ' cbad' : ''), text: String(value) }));
+  }
+  function paintPipeline() {
+    var P = S.pipe, f = S.pf;
+    if (f.view === 'runs') { paintRuns(); return; }
+    if (f.view === 'throttling') { paintThrottling(); return; }
+    if (f.view === 'loads') return;
+    var cnt = document.getElementById('pcounts'), body = document.getElementById('pbody');
+    if (!P || !cnt) return;
+    var byReport = f.view === 'report';
+    cnt.className = byReport ? 'wide' : '';
+    clear(cnt);
+    var st = byReport ? P.reportStatus : P.status;
+    var row = h('div', { class: 'pcounters chips', role: 'group', 'aria-label': 'Filter by status' });
+    var list = [['FAIL', st.fail, 'FAIL'], ['WARN', st.warn, 'WARN'], ['OK', st.ok, 'OK']];
+    list.push(['Not collected', st.notCollected || 0, 'NOTCOLLECTED']);
+    if (!byReport) list.push(['Not used by a report', st.notUsed || 0, 'NOTUSED']);
+    if (!byReport) list.push(['Off', st.off, 'OFF']);
+    list.push(['Total', st.total, '']);
+    list.forEach(function (c) {
+      row.append(chip(c[0], c[1], 'cnt-' + (c[2] || 'total'), f.status === c[2], c[2] ? 'Show only ' + (c[2] === 'OFF' ? 'disabled feeds' : c[2] === 'NOTUSED' ? 'feeds that no report reads (a fact about use, not a fault)' : c[2] === 'NOTCOLLECTED' ? (byReport ? 'reports with a feed that has never run' : 'feeds that have never run (not a failure)') : c[2] + (byReport ? ' reports' : ' lines')) : 'Show everything', c[2] === 'FAIL', function () { f.status = c[2]; f.stage = ''; paintPipeline(); }));
+    });
+    cnt.append(row);
+    if (byReport) {
+      var cards = h('div', { class: 'pcounters', role: 'group', 'aria-label': 'Reports; click to jump to one' });
+      P.reports.forEach(function (r) {
+        cards.append(h('button', { type: 'button', class: 'pcounter', 'data-fid': 'card-' + r.pack, title: 'Jump to ' + r.pack,
+          onclick: function () { S.openPacks[r.pack] = true; f.status = ''; f.pack = ''; f.text = ''; paintPipeline(); var e = document.getElementById('rep-' + r.pack); if (e) { e.scrollIntoView({ block: 'center' }); e.focus(); } } },
+          h('span', { class: 'cname', text: r.pack }), h('span', null, badge(SEV_KIND[r.verdict], sevText(r.verdict))),
+          h('span', { class: 'muted', text: r.counts.fail + ' fail, ' + r.counts.warn + ' warn, ' + r.counts.ok + ' ok' + (r.counts.notCollected ? ', ' + r.counts.notCollected + ' not collected' : '') + (r.counts.off ? ', ' + r.counts.off + ' off' : '') })));
+      });
+      cnt.append(cards);
+    }
+    // pack select
+    var sel = document.getElementById('pf-pack');
+    if (sel) { clear(sel).append(h('option', { value: '', text: 'All packs' })); P.packs.forEach(function (p) { sel.append(h('option', { value: p.name, text: p.name })); }); sel.value = f.pack; }
+    clear(body);
+    if (!byReport) {
+      var lanes = P.lanes.filter(laneVisible);
+      say('Showing ' + lanes.length + ' of ' + P.lanes.length + ' lines');
+      if (!P.lanes.length) body.append(h('div', { class: 'empty', text: isDemo() ? 'No feed is registered yet.' : 'No feed is registered yet. Use Start pass in the bar on the left.' }));
+      else if (!lanes.length) body.append(h('div', { class: 'empty', text: 'No line matches the filters.' }));
+      else {
+        // the column header names the four stages once and stays at the top while the lines scroll; each stage name filters to the lines that break there
+        var head = h('div', { class: 'lgrid lhead', 'aria-label': 'Stages' }, h('div', { class: 'hsub', text: lanes.length + ' of ' + P.lanes.length + ' lines' }));
+        P.counters.forEach(function (c, i) {
+          if (i > 0) head.append(h('span', { class: 'arrow', 'aria-hidden': 'true' }));
+          head.append(h('button', { type: 'button', class: 'hcell', 'data-fid': 'stage-' + c.key, 'aria-pressed': f.stage === c.key ? 'true' : 'false', title: 'Show the lines that break at ' + stageTitle(c.key),
+            onclick: function () { f.stage = f.stage === c.key ? '' : c.key; f.status = ''; paintPipeline(); } },
+            h('span', { class: 'hname', text: stageTitle(c.key) }),
+            h('span', { class: 'hsub' + (c.broken ? ' bad' : ''), text: c.healthy + ' of ' + c.total + ' healthy' + (c.broken ? ', ' + c.broken + ' break' : '') })));
+        });
+        head.append(h('span'));
+        body.append(h('ul', { class: 'lanes', 'data-lanes': String(lanes.length) }, head, lanes.map(laneEl)));
+      }
+    } else {
+      var reps = P.reports.filter(reportVisible);
+      say('Showing ' + reps.length + ' of ' + P.reports.length + ' reports');
+      if (!reps.length) body.append(h('div', { class: 'empty', text: P.reports.length ? 'No report matches the filters.' : 'No report pack was found in the reports folder.' }));
+      else body.append(h('ul', { class: 'lanes' }, reps.map(reportEl)));
+      body.append(h('p', { class: 'note', text: P.viewToTable }));
+      if (P.keptRefresh && P.keptRefresh.running) { setTimeout(function () { if (S.tab === 'pipeline' && S.pf.view === 'report') refresh(false); }, 3000); }
+    }
+  }
+
+  function buildPipeline() {
+    var f = S.pf;
+    var loadsBox = h('div'); var loads = buildLoads(loadsBox);
+    function viewBtn(key, label) {
+      return h('button', { type: 'button', 'data-fid': 'pv-' + key, class: f.view === key ? 'primary' : null, 'aria-pressed': f.view === key ? 'true' : 'false', text: label, onclick: function () { f.view = key; f.stage = ''; refreshViewBtns(); setControls(); view.update(); } });
+    }
+    var vb = h('div', { class: 'actions', role: 'group', 'aria-label': 'Reading direction' });
+    function refreshViewBtns() { clear(vb).append(viewBtn('worker', 'By worker'), viewBtn('report', 'By report'), viewBtn('runs', 'Runs'), viewBtn('loads', 'Loads'), viewBtn('throttling', 'Throttling')); var a = document.querySelector('[data-fid="pv-' + f.view + '"]'); if (a && document.activeElement && document.activeElement.dataset && /^pv-/.test(document.activeElement.dataset.fid || '')) a.focus(); }
+    refreshViewBtns();
+    var pack = h('select', { id: 'pf-pack', 'data-fid': 'pf-pack' });
+    pack.addEventListener('change', function () { f.pack = pack.value; paintPipeline(); });
+    var status = h('select', { id: 'pf-status', 'data-fid': 'pf-status' });
+    [['', 'Any status'], ['FAIL', 'FAIL'], ['WARN', 'WARN'], ['OK', 'OK'], ['NOTCOLLECTED', 'Not collected (never ran)'], ['NOTUSED', 'Not used by a report'], ['OFF', 'Off (disabled)']].forEach(function (o) { status.append(h('option', { value: o[0], text: o[1] })); });
+    status.value = f.status;
+    status.addEventListener('change', function () { f.status = status.value; f.stage = ''; paintPipeline(); });
+    var text = h('input', { type: 'text', id: 'pf-text', 'data-fid': 'pf-text', size: '24', placeholder: 'feed, table or pack' });
+    text.value = f.text;
+    text.addEventListener('input', function () { f.text = text.value; paintPipeline(); });
+    var only = h('input', { type: 'checkbox', id: 'pf-broken', 'data-fid': 'pf-broken' });
+    only.checked = f.onlyBroken;
+    only.addEventListener('change', function () { f.onlyBroken = only.checked; paintPipeline(); });
+    var period = h('select', { id: 'pf-period', 'data-fid': 'pf-period' });
+    [['24h', 'Last 24 hours'], ['7d', 'Last 7 days'], ['30d', 'Last 30 days']].forEach(function (o) { period.append(h('option', { value: o[0], text: o[1] })); });
+    period.value = f.period;
+    period.addEventListener('change', function () { f.period = period.value; view.update(); });
+    var measure = h('select', { id: 'pf-measure', 'data-fid': 'pf-measure' });
+    [['avg', 'Average duration'], ['rows', 'Rows'], ['loads', 'Loads']].forEach(function (o) { measure.append(h('option', { value: o[0], text: o[1] })); });
+    measure.value = f.measure;
+    measure.addEventListener('change', function () { f.measure = measure.value; paintPipeline(); });
+    var lPack = h('label', { for: 'pf-pack', 'data-for': 'wr' }, h('span', { text: 'Pack' }), pack), lStatus = h('label', { for: 'pf-status', 'data-for': 'wr' }, h('span', { text: 'Status' }), status);
+    var lPeriod = h('label', { for: 'pf-period', 'data-for': 'runs' }, h('span', { text: 'Period' }), period), lMeasure = h('label', { for: 'pf-measure', 'data-for': 'runs' }, h('span', { text: 'Sparkline shows' }), measure);
+    var lText = h('label', { for: 'pf-text' }, h('span', { text: 'Search feed, table or pack' }), text), lOnly = h('label', { class: 'inline', for: 'pf-broken' }, only, h('span', { text: 'Only broken' }));
+    var cnts = h('div', { id: 'pcounts' }), body = h('div', { id: 'pbody' }), filters = h('div', { class: 'pfilters' }, lPack, lStatus, lPeriod, lMeasure, lText, lOnly);
+    function setControls() {
+      var r = f.view === 'runs', l = f.view === 'loads', th = f.view === 'throttling';
+      lPack.hidden = r || l || th; lStatus.hidden = r || l || th; lPeriod.hidden = !r; lMeasure.hidden = !r; lText.hidden = l || th; lOnly.hidden = l || th;
+      filters.hidden = th; cnts.hidden = l || th; body.hidden = l; loadsBox.hidden = !l;
+    }
+    var root = h('div', null, h('h1', { text: 'Pipeline' }),
+      h('p', { class: 'note', text: 'worker, host, table, Grafana: a line breaks at the first stage that is not healthy. Click a line for its details.' }),
+      h('div', { class: 'ptop' }, vb, cnts), filters, body, loads.el);
+    setControls();
+    view = {
+      update: async function () {
+        setControls();
+        if (f.view === 'loads') { await loads.update(); return; }
+        if (f.view === 'runs') { S.pr = await api('GET', '/api/pipeline/runs' + q({ period: f.period })); paintPipeline(); return; }
+        if (f.view === 'throttling') { S.pt = await api('GET', '/api/pipeline/throttling'); paintPipeline(); return; }
+        S.pipe = await api('GET', '/api/pipeline'); paintPipeline(); renderSide();
+      }
+    };
+    return root;
+  }
+
+  // ---------------------------------------------------------------- Configuration
+  // Read-mostly. The page shows application ids and thumbprints masked to their last 4 characters, never a secret, never sealed text. A short list of
+  // settings can be changed; every change is checked on the server, a backup of the config is kept next to it, and the answer says whether a restart is needed.
+  var SEV_OF = { OK: 'fresh', WARN: 'stale', FAIL: 'failing' };
+  function certLine(c) {
+    if (!c) return h('span', { class: 'muted', text: 'no certificate in the config (a pfx file is used, or the sign-in is not set up)' });
+    var parts = [badge(SEV_OF[c.status], c.status)];
+    if (c.found) parts.push(' found in ' + c.store + '; private key: ' + (c.hasPrivateKey ? 'yes' : 'no') + '; valid ' + localTime(c.validFromUtc) + ' to ' + localTime(c.validToUtc) + '; ' + (c.daysLeft >= 0 ? c.daysLeft + ' days left' : 'expired ' + (-c.daysLeft) + ' days ago'));
+    else parts.push(' not found on this machine');
+    if (c.problem) parts.push(h('div', { class: c.status === 'OK' ? 'muted' : null, text: c.problem }));
+    return h('div', null, parts);
+  }
+  // one setting: its current value (as the server shows it), and a button that opens a form. def: { key, label, shown, type: text | number | bool | list, hint, confirm, placeholder, body }
+  async function changeSetting(def) {
+    var field = { name: 'value', label: def.label, type: def.type === 'number' ? 'number' : (def.type === 'list' ? 'textarea' : (def.type === 'bool' ? 'select' : 'text')), value: def.initial === undefined ? '' : def.initial, placeholder: def.placeholder, hint: def.hint, rows: 5, options: def.type === 'bool' ? [['true', 'true'], ['false', 'false']] : null };
+    var v = await ask({ title: 'Change ' + def.label, danger: !!def.confirm, ok: def.confirm ? 'Confirm and save' : 'Save',
+      body: (def.body || '') + (def.confirm ? ' ' + def.confirm : ''), fields: [field],
+      validate: function (x) {
+        if (def.type === 'number') { var n = Number(x.value); if (x.value === '' || !isFinite(n)) return 'Enter a number.'; if (def.whole && !Number.isInteger(n)) return 'Enter a whole number.'; }
+        if (def.type === 'text' && def.required && !x.value.trim()) return 'Enter a value.';
+        return '';
+      } });
+    if (!v) return;
+    var value = v.value;
+    if (def.type === 'number') value = Number(value);
+    else if (def.type === 'bool') value = (value === 'true');
+    else if (def.type === 'list') value = value.split(/\r?\n|,/).map(function (s) { return s.trim(); }).filter(Boolean);
+    else value = value.trim();
+    var body = { key: def.key, value: value };
+    if (def.confirm) body.confirm = true;
+    var r = await act('Saved ' + def.key, function () { return api('POST', '/api/config', body); });
+    if (r) { S.cfgMsg = def.key + ': ' + (r.changed ? 'saved.' : 'unchanged.') + ' ' + (r.note || '') + (r.backup ? ' Backup of the old config: ' + r.backup + '.' : ''); say(S.cfgMsg); renderCfgMsg(); }
+  }
+  function renderCfgMsg() { var e = document.getElementById('cfgmsg'); if (e) { e.textContent = S.cfgMsg || ''; e.hidden = !S.cfgMsg; } }
+  function settingRow(def, shown) {
+    return h('tr', null, h('td', { text: def.label }), h('td', { class: 'keycell' }, shown === null || shown === undefined || shown === '' ? h('span', { class: 'muted', text: 'not set' }) : String(shown), def.isDefault ? h('span', { class: 'muted', text: ' (default)' }) : null),
+      h('td', null, h('button', { type: 'button', 'data-fid': 'cfg-' + def.key, text: 'Change', onclick: function () { changeSetting(def); } })));
+  }
+  function settingsTable(rows) { return h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, ['Setting', 'Value', ''].map(function (c) { return h('th', { text: c }); }))), h('tbody', null, rows))); }
+
+  function buildConfig() {
+    var msg = h('div', { id: 'cfgmsg', class: 'summary good', role: 'status', hidden: true });
+    var body = h('div');
+    var rendered = false;
+    function section(title, id, status, children) {
+      return h('section', { class: 'panel', id: 'cfg-' + id, 'aria-labelledby': 'cfg-h-' + id },
+        h('header', null, h('h2', { id: 'cfg-h-' + id, text: title }), status ? badge(SEV_OF[status], status) : null), children);
+    }
+    async function render() {
+      var d = await api('GET', '/api/config');
+      clear(body);
+      body.append(h('div', { class: 'actions' }, h('button', { type: 'button', 'data-fid': 'open-setup', text: 'Open Set up again', title: 'The guided steps: this machine, tenant, certificate, packs, a sign-in test, store, pace.', onclick: function () { location.hash = '#wizard'; } })));
+      body.append(h('p', { class: 'note', text: 'The config file: ' + d.configFile + '. Shown masked: application ids and thumbprints show their last 4 characters, secrets are never shown. A change is checked, a backup of the old file is kept next to it (the newest 10; now ' + d.backups + '), and the file is replaced in one step. The file is saved with two-space indentation; keys the console does not know are kept as they are.' }));
+      // ---- 1. sign-in
+      var si = d.signIn, auth = h('div', { class: 'tablewrap' }, h('table', { 'data-fid': 'cfg-signin' }, h('thead', null, h('tr', null, ['Sign-in', 'Application id', 'Method', 'Certificate thumbprint', 'Certificate on this machine', ''].map(function (c) { return h('th', { text: c }); }))),
+        h('tbody', null, si.auth.map(function (a) {
+          var prefix = a.scope === 'default' ? 'auth' : 'connectors.' + a.name + '.auth';
+          var what = a.scope === 'default' ? 'the default sign-in' : 'the connector ' + a.name;
+          return h('tr', { 'data-auth': a.name },
+            h('td', null, h('strong', { text: a.scope === 'default' ? 'Default' : 'Connector ' + a.name }), a.scope !== 'default' && !a.clientIdOwn ? h('div', { class: 'muted', text: 'application id from the default' }) : null),
+            h('td', { class: 'nowrap', text: a.clientId || 'not set' }),
+            h('td', { class: 'nowrap', 'data-method': a.method }, a.method === 'client secret (sealed)' ? 'client secret (sealed)' : (a.method || 'certificate'), a.clientSecret ? h('div', { class: 'muted', text: a.clientSecret + ' (opened with the certificate on the right; never shown)' }) : null),
+            h('td', { class: 'nowrap' }, a.thumbprint || (a.pfx ? 'a pfx file is used' : 'not set'), a.scope !== 'default' && !a.thumbprintOwn && a.thumbprint ? h('div', { class: 'muted', text: 'from the default' }) : null),
+            h('td', null, certLine(a.certificate), a.pfx ? h('div', { class: 'muted', text: 'pfx file ' + (a.pfx.fileExists ? 'exists' : 'is missing') + (a.pfx.passwordFromEnvironment ? '; password from the environment' : '') }) : null),
+            h('td', null, h('div', { class: 'actions' },
+              h('button', { type: 'button', 'data-fid': 'cfg-' + prefix + '.clientId', text: 'Change application id', onclick: function () { changeSetting({ key: prefix + '.clientId', label: 'application id of ' + what, type: 'text', placeholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', hint: 'A GUID. The current one is not shown in full.', confirm: 'This repoints the engine to another application registration.', required: true }); } }),
+              h('button', { type: 'button', 'data-fid': 'cfg-' + prefix + '.thumbprint', text: 'Change certificate', onclick: function () { changeSetting({ key: prefix + '.thumbprint', label: 'certificate thumbprint of ' + what, type: 'text', placeholder: '40 hexadecimal characters', hint: 'The certificate must be in LocalMachine\\My or CurrentUser\\My on this machine and have a private key: that is checked before saving.', confirm: 'This repoints the engine to another certificate.', required: true }); } }))));
+        }))));
+      if (si.demo) body.append(section('Sign-in', 'signin', null, [h('dl', { class: 'facts' }, h('dt', { text: 'Tenant' }), h('dd', { text: si.tenantName || 'not set' })), h('p', { class: 'note', 'data-fid': 'cfg-signin-demo', text: 'Demo config: no sign-in is configured or needed.' })]));
+      else body.append(section('Sign-in', 'signin', si.status, [h('dl', { class: 'facts' }, h('dt', { text: 'Tenant' }), h('dd', { text: si.tenantName || 'not set' })), auth,
+        h('p', { class: 'note', text: 'The certificate is looked at on this machine only (store, private key, validity); nothing is sent anywhere. WARN: it expires in less than 30 days. FAIL: expired, missing or without a private key.' })]));
+      // ---- 2. store
+      var st = d.store, stRows = [];
+      var testOut = h('div', { class: 'muted', id: 'cfg-teststore', role: 'status' });
+      stRows.push(['Provider', st.provider + (st.builtIn ? ' (built in)' : '')]);
+      if (st.provider === 'sqlite') {
+        stRows.push(['Database file', st.database], ['Size', bytesText(st.sizeBytes) + (st.walBytes ? ' (+ ' + bytesText(st.walBytes) + ' write-ahead log)' : '')], ['Driver', st.driver.name + (st.driver.version ? ' ' + st.driver.version : '')]);
+        if (st.sqliteVersion) stRows.push(['SQLite', st.sqliteVersion]);
+      } else {
+        stRows.push(['Provider file', st.providerFile.path + (st.providerFile.exists ? '' : ' (missing)')]);
+      }
+      var setKeys = Object.keys(st.settings);
+      var storeBox = [detailFacts(stRows)];
+      if (st.restartNeeded) storeBox.push(h('p', { class: 'note', text: 'The config names a different provider than the one this console started with: restart the runner and the console for it to take effect.' }));
+      storeBox.push(h('div', { class: 'actions' },
+        h('button', { type: 'button', 'data-fid': 'cfg-store-test', text: 'Test connection', title: 'Opens the store and closes it again, and says how long that took.', onclick: async function () {
+          testOut.textContent = 'Testing...';
+          try { var r = await api('POST', '/api/config/store/test', {}); testOut.textContent = (r.ok ? 'OK: ' : 'Failed: ') + r.message + ' (' + r.milliseconds + ' ms)'; testOut.className = r.ok ? '' : 'muted'; say(testOut.textContent); } catch (e) { testOut.textContent = e.message; } } }),
+        h('button', { type: 'button', 'data-fid': 'cfg-store.provider', text: 'Change provider', onclick: function () { changeSetting({ key: 'store.provider', label: 'store provider', type: 'text', initial: st.configuredProvider, hint: 'sqlite, or the name of another provider (then also set its file).', confirm: 'This repoints the engine to another store. It takes effect after a restart of the runner and the console.', required: true }); } }),
+        h('button', { type: 'button', 'data-fid': 'cfg-store.providerPath', text: 'Change provider file', onclick: function () { changeSetting({ key: 'store.providerPath', label: 'provider file (.psm1)', type: 'text', initial: st.configuredProviderPath || '', hint: 'A relative path counts from the config file\'s folder. The file must exist; it is not loaded now.', confirm: 'This repoints the engine to another store provider module. It takes effect after a restart.', required: true }); } }),
+        h('button', { type: 'button', 'data-fid': 'cfg-store.settings.new', text: 'Add or change a store setting', onclick: async function () {
+          var v = await ask({ title: 'Store setting', body: 'A setting of the store provider that is not a secret. A secret (a password, a connection string with one) is sealed under Secrets instead.', danger: true, ok: 'Confirm and save',
+            fields: [{ name: 'name', label: 'Name (letters, digits, _)', type: 'text' }, { name: 'value', label: 'Value (empty removes the setting)', type: 'text' }],
+            validate: function (x) { return /^[A-Za-z][A-Za-z0-9_]{0,40}$/.test(x.name) ? '' : 'The name must start with a letter and use letters, digits and _.'; } });
+          if (!v) return;
+          var r = await act('Saved store.settings.' + v.name, function () { return api('POST', '/api/config', { key: 'store.settings.' + v.name, value: v.value === '' ? null : v.value, confirm: true }); });
+          if (r) { S.cfgMsg = 'store.settings.' + v.name + ': ' + (r.note || '') + (r.backup ? ' Backup: ' + r.backup + '.' : ''); renderCfgMsg(); } } })));
+      storeBox.push(testOut);
+      storeBox.push(h('h3', { text: 'Settings of the provider' }));
+      storeBox.push(setKeys.length ? detailFacts(setKeys.map(function (k) { return [k, typeof st.settings[k] === 'object' ? JSON.stringify(st.settings[k]) : String(st.settings[k])]; })) : h('p', { class: 'muted', text: 'none. Values under a name like password, secret, token or connection string are never shown.' }));
+      body.append(section('Store', 'store', null, storeBox));
+      // ---- 3. hosts
+      var hostBox = h('div'), hp = hostsPanel(hostBox);
+      var allowDef = { key: 'hosts.allowed', label: 'allow-list of hosts (hosts.allowed)', type: 'list', initial: d.hosts.allowed.join('\n'), hint: 'One machine name per line. Empty = any host may run. A runner on a host that is not in the list refuses to start.', body: 'The runner reads it at start.' };
+      var hostSec = section('Hosts', 'hosts', null, [hostBox, h('div', { class: 'actions' }, h('button', { type: 'button', 'data-fid': 'cfg-hosts.allowed', text: 'Change the allow-list', onclick: function () { changeSetting(allowDef); } }))]);
+      body.append(hostSec);
+      await hp.update();
+      // ---- 4. runner
+      var r = d.runner;
+      function rdef(key, label, o, extra) { return Object.assign({ key: key, label: label, type: 'number', whole: true, initial: String(o.value), isDefault: o.isDefault, body: 'A runner reads this at start.' }, extra || {}); }
+      var defs = [rdef('runner.pollSeconds', 'seconds between passes of the loop (runner.pollSeconds)', r.pollSeconds), rdef('runner.maxItemsPerPass', 'visit items per feed per pass (runner.maxItemsPerPass)', r.maxItemsPerPass),
+        rdef('runner.keepDays', 'days of superseded loads kept (runner.keepDays)', r.keepDays), rdef('runner.keptResults', 'rebuild kept results after a pass (runner.keptResults)', r.keptResults, { type: 'bool', initial: String(r.keptResults.value) }),
+        rdef('runner.keptMinMinutes', 'minutes a kept result waits before it is rebuilt (runner.keptMinMinutes)', r.keptMinMinutes), rdef('visitBudgetMinutes', 'minutes a visit feed may work per pass, 0 = no limit (visitBudgetMinutes)', r.visitBudgetMinutes),
+        rdef('console.hungAfterHours', 'hours before a running sweep or delta load counts as hung (console.hungAfterHours)', r.hungAfterHours, { whole: false, body: 'The console uses the new value at once.' })];
+      body.append(section('Runner', 'runner', null, [settingsTable(defs.map(function (def) { return settingRow(def, def.key === 'runner.keptResults' ? (r.keptResults.value ? 'yes' : 'no') : (def.key === 'runner.pollSeconds' ? r.pollSeconds.value : (def.key === 'runner.maxItemsPerPass' ? r.maxItemsPerPass.value : (def.key === 'runner.keepDays' ? r.keepDays.value : (def.key === 'runner.keptMinMinutes' ? r.keptMinMinutes.value : (def.key === 'visitBudgetMinutes' ? r.visitBudgetMinutes.value : r.hungAfterHours.value)))))); })),
+        d.runnerRunning ? h('p', { class: 'note', text: 'A runner is running now: it keeps the values it started with until it is restarted (Stop, then Start).' }) : null,
+        h('p', { class: 'note' }, 'Settings of one feed (its own cadence, uri and other collector settings) are on the ', h('a', { href: '#feeds', text: 'Feeds page' }), ': open a feed and use its Settings.')]));
+      // ---- 5. Grafana
+      body.append(section('Grafana', 'grafana', null, [settingsTable([settingRow({ key: 'grafana.baseUrl', label: 'Grafana address (grafana.baseUrl)', type: 'text', initial: d.grafana.baseUrl, hint: 'An http or https address with no user name, password, query or fragment. Empty = no dashboard links. The console never connects to it; the links are for your browser.', body: 'It takes effect now.' }, d.grafana.baseUrl)]) ]));
+      // ---- 6. secrets
+      var sc = d.secrets, sealIn = h('input', { type: 'password', id: 'seal-value', autocomplete: 'new-password', 'data-fid': 'seal-value', size: '30' }), nameIn = h('input', { type: 'text', id: 'seal-name', 'data-fid': 'seal-name', size: '44', placeholder: 'connectors.contosoapi.auth.password', spellcheck: 'false' });
+      var sealErr = h('div', { class: 'muted', role: 'alert', id: 'seal-msg' });
+      async function sealIt(ev) {
+        ev.preventDefault();
+        var nm = nameIn.value.trim(), val = sealIn.value;
+        if (!nm || !val) { sealErr.textContent = 'Give the name of the setting and the value.'; return; }
+        sealErr.textContent = '';
+        try {
+          var out = await api('POST', '/api/config/seal', { name: nm, value: val });
+          sealIn.value = ''; val = null;                                      // the input is cleared at once
+          S.cfgMsg = out.name + ' sealed' + (out.replaced ? ' (it replaced an earlier value)' : '') + '. ' + out.note + ' Backup of the old config: ' + out.backup + '.'; say(S.cfgMsg);
+          nameIn.value = ''; await refresh(true); renderCfgMsg();
+        } catch (e) { sealIn.value = ''; sealErr.textContent = e.message; }
+      }
+      var sealRows = sc.sealed.map(function (s) { return h('tr', null, h('td', { class: 'keycell', text: s.name }), h('td', { class: 'nowrap', text: s.sealedWith || 'unknown' }), h('td', null, badge(s.opens ? 'fresh' : 'stale', s.opens ? 'Opens' : 'Does not open')), h('td', { class: 'err', text: s.problem || '' })); });
+      body.append(section('Secrets', 'secrets', sc.status, [
+        sc.plain.map(function (l) { return h('p', { class: 'summary attention', role: 'alert' }, badge('failing', 'FAIL'), ' ', h('strong', { text: l.name }), ' ' + l.problem); }),
+        sc.sealed.length ? h('div', { class: 'tablewrap' }, h('table', { 'data-fid': 'cfg-sealed' }, h('thead', null, h('tr', null, ['Setting holding a sealed value', 'Sealed with certificate', 'With the current certificate', ''].map(function (c) { return h('th', { text: c }); }))), h('tbody', null, sealRows)))
+          : h('p', { class: 'muted', text: 'No setting holds a sealed value yet.' }),
+        h('p', { class: 'note', text: 'Whether a sealed value opens is tried here and the result is thrown away at once: only yes or no is shown. A sealed value opens only on a machine with the certificate and its private key, and only under the setting name it was sealed for.' }),
+        h('h3', { text: 'Seal a new value' }),
+        h('form', { class: 'filters', 'data-fid': 'cfg-seal', onsubmit: sealIt },
+          h('label', { for: 'seal-name' }, h('span', { text: 'Name of the setting' }), nameIn), h('label', { for: 'seal-value' }, h('span', { text: 'Value (not shown again)' }), sealIn),
+          h('button', { type: 'submit', class: 'primary', 'data-fid': 'seal-go', text: 'Seal and save' })),
+        sealErr,
+        h('p', { class: 'note', text: 'The value is sent once to this console on this machine, sealed there with the sign-in certificate, and written to the config as sealed text. It is not logged, not shown and not kept. The name must be the path of a setting under connectors, store, publish, collectors or exo, and its last part must be a secret name (password, secret, token, key, connection string).' })]));
+      renderCfgMsg();
+      rendered = true;
+    }
+    view = { update: async function (force) { if (rendered && !force) return; await render(); } };
+    return h('div', null, h('h1', { text: 'Configuration' }), msg, body);
+  }
+
+  // ---------------------------------------------------------------- Set up (first start): nine steps, one per screen, every step checked by the server
+  // The server keeps the state (a small file next to the config), so a reload comes back to the same step. Ids and thumbprints arrive masked; a field left empty keeps the saved value.
+  var WZ = { w: null, err: '', msg: '', certs: null, packs: null, signIn: null, restoreTimer: null, installTimer: null, install: null, ranFirst: false };
+  function copyText(text) {
+    function fallback() { var t = h('textarea', { 'aria-hidden': 'true', style: { position: 'fixed', left: '-1000px' } }); t.value = text; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch (e) { } t.remove(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(fallback); else fallback();
+    say('Copied to the clipboard');
+  }
+  function copyBtn(text, label, fid) { return h('button', { type: 'button', 'data-fid': fid || null, text: label || 'Copy', title: 'Copy to the clipboard', onclick: function () { copyText(text); } }); }
+  function codeBox(text, fid) { return h('div', { class: 'codebox' }, h('code', { text: text }), copyBtn(text, 'Copy', fid)); }
+  function wzRow(ok, label, text, extra) {
+    return h('div', { class: 'wzrow' }, badge(ok ? 'fresh' : 'failing', ok ? 'OK' : 'Needs attention'), h('strong', { text: label }), h('span', { text: text || '' }), extra || null);
+  }
+  async function wzLoad() { WZ.w = await api('GET', '/api/wizard'); S.setupMode = WZ.w.setupMode; return WZ.w; }
+  function wzDone(n) { return !!(WZ.w && WZ.w.steps[n - 1] && WZ.w.steps[n - 1].done); }
+  function wzReach(n) { for (var i = 1; i < n; i++) { if (!wzDone(i)) return false; } return true; }
+  async function wzCall(path, body, okText) {
+    WZ.err = ''; WZ.msg = '';
+    try { var r = await api('POST', path, body || {}); await wzLoad(); if (okText) { WZ.msg = okText; say(okText); } return r; }
+    catch (e) { WZ.err = e.message; say('Failed: ' + e.message); return null; }
+  }
+  async function wzGo(n) {
+    var r = await wzCall('/api/wizard/step', { step: n });
+    if (r) WZ.w.step = n;
+    await wzRender(); window.scrollTo(0, 0);
+  }
+  function wzField(id, label, value, o) {
+    o = o || {};
+    var inp = h('input', { type: 'text', id: id, 'data-fid': id, autocomplete: 'off', spellcheck: 'false', size: String(o.size || 44), placeholder: o.placeholder || null });
+    inp.value = value || '';
+    return h('label', { for: id, class: 'wzfield' }, h('span', { text: label }), inp, o.hint ? h('span', { class: 'muted', text: o.hint }) : null);
+  }
+  function wzVal(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+
+  // ---- step 1: this machine
+  async function wz1(b) {
+    var r;
+    try { r = await api('POST', '/api/wizard/machine', {}); await wzLoad(); } catch (e) { b.append(h('p', { class: 'summary attention', text: e.message })); return; }
+    b.append(h('p', { class: 'note', text: 'What this machine has and what the engine needs. Nothing is sent anywhere.' }));
+    b.append(wzRow(r.powershell.ok, 'PowerShell', 'version ' + r.powershell.version + ' (needs ' + r.powershell.need + ')', r.powershell.problem ? h('div', { class: 'muted', text: r.powershell.problem }) : null));
+    var drv = r.driver;
+    b.append(wzRow(drv.ok, 'SQLite driver', drv.ok ? 'found in ' + drv.folder : drv.problem + ' It is not part of the download: it is fetched once.'));
+    if (!drv.ok) {
+      var box = h('div', { class: 'wzsub' });
+      box.append(h('p', { text: 'Restore it by hand with this command, started in the folder of this installation:' }), codeBox(drv.restoreCommand, 'copy-restore'));
+      box.append(h('p', { class: 'note', text: drv.restoreText }));
+      var st = h('div', { id: 'wz-restore', class: 'note', role: 'status' });
+      box.append(h('div', { class: 'actions' },
+        h('button', { type: 'button', 'data-fid': 'wz-recheck', text: 'Re-check', onclick: function () { wzRender(); } }),
+        drv.restoreAvailable ? h('button', { type: 'button', class: 'primary', 'data-fid': 'wz-restore-run', text: 'Run it for me', onclick: wzRestore }) : h('span', { class: 'muted', text: 'The restore script is not in this folder.' })), st);
+      b.append(box);
+    }
+    b.append(wzRow(r.storeFolder.ok, 'Store folder', r.storeFolder.path + (r.storeFolder.ok ? ' (a file can be written there)' : ''), r.storeFolder.problem ? h('div', { class: 'muted', text: r.storeFolder.problem }) : null));
+    b.append(wzRow(r.logFolder.ok, 'Log folder', r.logFolder.path + (r.logFolder.ok ? ' (a file can be written there)' : ''), r.logFolder.problem ? h('div', { class: 'muted', text: r.logFolder.problem }) : null));
+    b.append(h('div', { class: 'wzrow' }, badge('fresh', 'Info'), h('strong', { text: 'Host name' }), h('span', { text: r.hostName + ': the name this machine is registered under (Hosts page) when the first run starts.' })));
+    if (drv.ok) b.append(h('div', { class: 'actions' }, h('button', { type: 'button', 'data-fid': 'wz-recheck', text: 'Re-check', onclick: function () { wzRender(); } })));
+  }
+  async function wzRestore() {
+    var v = await ask({ title: 'Download the SQLite driver', ok: 'Download', body: 'This downloads five pinned packages (Microsoft.Data.Sqlite and its helpers, versions fixed in tools\\Restore-Dependencies.ps1) from api.nuget.org over HTTPS into the lib\\sqlite folder of this installation. It installs nothing system-wide and checks no signature. It is the only download Set up can start.' });
+    if (!v) return;
+    var r = await wzCall('/api/wizard/restore', { confirm: true });
+    if (!r) { await wzRender(); return; }
+    var st = document.getElementById('wz-restore');
+    if (st) st.textContent = 'Downloading...';
+    (function poll() {
+      WZ.restoreTimer = setTimeout(async function () {
+        if (S.tab !== 'wizard') return;
+        var s; try { s = await api('GET', '/api/wizard/restore'); } catch (e) { return; }
+        if (s.running) { poll(); return; }
+        WZ.err = s.last && !s.last.ok ? 'The restore failed (exit ' + s.last.exitCode + '): ' + s.last.lines.join(' | ') : '';
+        await wzRender();
+      }, 1000);
+    })();
+  }
+
+  // ---- step 2: tenant and application
+  function wz2(b) {
+    var w = WZ.w, d = w.data;
+    b.append(h('p', { text: 'The engine signs in as an application of your tenant, with a certificate: no password, no person, no redirect address. You create that application once in Entra.' }));
+    b.append(h('ol', { class: 'wzlist' },
+      h('li', { text: 'Open the Entra admin centre (the button opens a new tab): Applications, App registrations, New registration.' }),
+      h('li', { text: 'Name it as you like, for example "Mgg collector". Supported account types: this organisation only.' }),
+      h('li', { text: 'Leave the Redirect URI empty. This application never signs a person in.' }),
+      h('li', { text: 'Create it, and do not add a client secret: the next step uses a certificate instead.' }),
+      h('li', { text: 'On its Overview page copy the Application (client) ID and the Directory (tenant) ID into the fields below.' })));
+    b.append(h('p', null, h('a', { href: w.links.entra, target: '_blank', rel: 'noopener noreferrer', class: 'ext', 'data-fid': 'wz-entra-link', text: 'Open the Entra app registrations (new tab)' })));
+    b.append(h('div', { class: 'wzform' },
+      wzField('wz-tid', 'Tenant id (a GUID) or a domain of the tenant', '', { placeholder: d.tenantId ? 'saved: ' + d.tenantId + ' (leave empty to keep)' : 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx or contoso.onmicrosoft.com' }),
+      wzField('wz-cid', 'Application (client) id', '', { placeholder: d.clientId ? 'saved: ' + d.clientId + ' (leave empty to keep)' : 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' }),
+      wzField('wz-tname', 'SharePoint name of the tenant', d.tenantName || d.tenantNameGuess, { size: 24, placeholder: 'contoso', hint: 'The part before .sharepoint.com in your SharePoint address (contoso for contoso.sharepoint.com).' })));
+    var tid = document.getElementById('wz-tid');
+    b.append(h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', 'data-fid': 'wz-tenant-save', text: 'Check and save', onclick: async function () {
+      var body = {}; ['tenantId:wz-tid', 'clientId:wz-cid', 'tenantName:wz-tname'].forEach(function (p) { var kv = p.split(':'); var v = wzVal(kv[1]); if (v) body[kv[0]] = v; });
+      var r = await wzCall('/api/wizard/tenant', body, 'Saved.'); await wzRender();
+    } })));
+    var t1 = document.getElementById('wz-tid');
+    setTimeout(function () {
+      var a = document.getElementById('wz-tid'), n = document.getElementById('wz-tname');
+      if (a && n) a.addEventListener('input', function () { var m = /^([a-z0-9][a-z0-9-]*)\.onmicrosoft\.com$/i.exec(a.value.trim()); if (m && !n.dataset.touched) n.value = m[1].toLowerCase(); });
+      if (n) n.addEventListener('input', function () { n.dataset.touched = '1'; });
+    }, 0);
+    if (d.tenantId || d.clientId) b.append(h('p', { class: 'note', text: 'Saved: tenant ' + (d.tenantId || 'none') + ', application ' + (d.clientId || 'none') + ', SharePoint name ' + (d.tenantName || 'none') + '. They are shown masked; the full values are never shown again.' }));
+  }
+
+  // ---- step 3: certificate
+  async function wz3(b) {
+    var w = WZ.w, d = w.data, list;
+    try { list = await api('GET', '/api/wizard/certificates'); } catch (e) { b.append(h('p', { class: 'summary attention', text: e.message })); return; }
+    b.append(h('p', { text: 'The certificate proves that a sign-in comes from this installation. The private key stays on this machine; Entra only gets the public part (a .cer file) that you upload under the application\'s Certificates & secrets.' }));
+    if (d.certificate) {
+      var c = d.certificate;
+      b.append(h('div', { class: 'summary ' + (c.status === 'FAIL' ? 'attention' : 'good') }, badge(SEV_OF[c.status], c.status), ' Chosen: ' + (d.certSubject || 'a certificate') + ', thumbprint ' + c.thumbprint + (c.found ? ', in ' + c.store + ', private key ' + (c.hasPrivateKey ? 'yes' : 'no') + (c.daysLeft !== null ? ', ' + c.daysLeft + ' days left' : '') : ', not found on this machine') + (c.problem ? '. ' + c.problem : '')));
+    }
+    if (d.cerPath) {
+      b.append(h('div', { class: 'wzsub' }, h('strong', { text: 'The public part is saved here' }), ' (no private key in it):', codeBox(d.cerPath, 'copy-cer'),
+        h('p', { text: 'Upload this file in the Entra admin centre: your application, Certificates & secrets, Certificates, Upload certificate. Until you have, the test in step 5 says the certificate is not uploaded yet.' }), d.cerSaved ? null : h('p', { class: 'summary attention', text: 'The file is not there any more.' })));
+    }
+    var exp = h('input', { type: 'checkbox', id: 'wz-export', 'data-fid': 'wz-export' }); exp.checked = true;
+    b.append(h('h3', { text: 'Choose one that is already on this machine' }));
+    b.append(h('p', { class: 'note', text: 'Certificates with a private key in LocalMachine\\My and CurrentUser\\My. The thumbprint is shown masked.' }));
+    if (!list.certificates.length) b.append(h('div', { class: 'empty', text: 'No certificate with a private key was found.' }));
+    else b.append(h('div', { class: 'tablewrap' }, h('table', { 'data-fid': 'wz-certs' }, h('thead', null, h('tr', null, ['Subject', 'Valid to', 'Store', 'Thumbprint', ''].map(function (x) { return h('th', { text: x }); }))),
+      h('tbody', null, list.certificates.map(function (c) {
+        return h('tr', null, h('td', { class: 'keycell', text: c.subject }), h('td', { class: 'nowrap' }, localTime(c.validToUtc), h('div', { class: 'muted', text: c.status === 'valid' ? c.daysLeft + ' days left' : c.status })), h('td', { text: c.store }), h('td', { class: 'nowrap', text: c.thumbprint }),
+          h('td', null, c.selected ? badge('fresh', 'Chosen') : h('button', { type: 'button', 'data-fid': 'wz-cert-' + c.id, text: 'Use this one', disabled: c.status !== 'valid', onclick: async function () { await wzCall('/api/wizard/certificate', { mode: 'choose', id: c.id, export: document.getElementById('wz-export').checked }, 'Certificate chosen.'); await wzRender(); } })));
+      })))));
+    b.append(h('label', { class: 'inline', for: 'wz-export' }, exp, h('span', { text: ' Also save its public part as a .cer file next to the config (to upload to Entra)' })));
+    b.append(h('h3', { text: 'Or create a new one' }));
+    b.append(h('p', { class: 'note', text: 'A self-signed certificate for signing: RSA 3072 with SHA-256, the key cannot be exported, valid 2 years, kept in ' + list.createStore + (list.createStore === 'CurrentUser\\My' ? ' (it goes to LocalMachine\\My when the console runs as administrator)' : '') + '. Only its public part is written to a .cer file. The engine must run under the same account.' }));
+    b.append(h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', 'data-fid': 'wz-cert-create', text: 'Create a new certificate', disabled: !list.canCreate || !w.data.tenantName, title: list.canCreate ? null : 'Offered on Windows only', onclick: async function () {
+      var v = await ask({ title: 'Create a certificate', ok: 'Create', body: 'A new self-signed certificate is added to ' + list.createStore + ' on this machine (private key not exportable). Its public part is saved as a .cer file next to the config.' });
+      if (!v) return; await wzCall('/api/wizard/certificate', { mode: 'create' }, 'Certificate created.'); await wzRender();
+    } })));
+  }
+
+  // ---- step 4: what to collect
+  function permissionsEl(plan, tenant) {
+    var box = h('div', { 'data-fid': 'wz-perms' });
+    if (!plan.permissions.length) { box.append(h('p', { class: 'muted', text: 'Pick at least one pack to see the permissions it needs.' })); return box; }
+    var apis = []; plan.permissions.forEach(function (p) { if (apis.indexOf(p.api) < 0) apis.push(p.api); });
+    box.append(h('h3', { text: 'Application permissions to grant' }));
+    box.append(h('p', { text: 'In the Entra admin centre: your application, API permissions, Add a permission, then Application permissions (not Delegated). Add exactly these. An administrator must then grant admin consent ("Grant admin consent for your organisation"): until then every call is refused.' }));
+    apis.forEach(function (api_) {
+      var rows = plan.permissions.filter(function (p) { return p.api === api_; });
+      var req = rows.filter(function (p) { return p.role === 'required'; }).map(function (p) { return p.permission; });
+      box.append(h('h4', null, rows[0].apiLabel + ' ', h('span', { class: 'muted', text: '(under "APIs my organisation uses": ' + rows[0].entraApi + ')' })));
+      box.append(h('div', { class: 'tablewrap' }, h('table', { class: 'wzperm' }, h('thead', null, h('tr', null, ['Permission', 'Kind', 'Needed by', ''].map(function (x) { return h('th', { text: x }); }))),
+        h('tbody', null, rows.map(function (p) {
+          return h('tr', null,
+            h('td', { class: 'nowrap' }, h('code', { text: p.permission }), p.role !== 'required' ? h('div', { class: 'muted', text: p.role === 'alternative' ? 'alternative: grant one of the options' : 'optional: only for the owner names' }) : null),
+            h('td', null, p.readOnly ? badge('fresh', 'Read-only') : badge('stale', 'Broader than read'), p.reason ? h('div', { class: 'muted', text: p.reason }) : null),
+            h('td', { class: 'keycell', text: p.feeds.join(', ') }),
+            h('td', null, copyBtn(p.permission, 'Copy', 'copy-perm-' + p.permission)));
+        })))));
+      if (req.length > 1) box.append(h('div', { class: 'actions' }, copyBtn(req.join('\n'), 'Copy all required', 'copy-all-' + api_)));
+    });
+    (plan.notes || []).forEach(function (n) { box.append(h('p', { class: 'note', text: (n.feed ? n.feed + ': ' : '') + n.note })); });
+    return box;
+  }
+  async function wz4(b) {
+    var d = WZ.w.data, list;
+    try { list = (await api('GET', '/api/wizard/packs')).packs; } catch (e) { b.append(h('p', { class: 'summary attention', text: e.message })); return; }
+    b.append(h('p', { text: 'A report pack is a set of Grafana dashboards over the data. Pick the packs you want; the engine then collects only the feeds those packs read.' }));
+    var chosen = {}; d.packs.forEach(function (p) { chosen[p] = true; });
+    var rows = h('div', { class: 'wzpacks', 'data-fid': 'wz-packs' });
+    list.forEach(function (p) {
+      var cb = h('input', { type: 'checkbox', id: 'wz-pack-' + p.name, 'data-fid': 'wz-pack-' + p.name, 'data-pack': p.name });
+      cb.checked = !!chosen[p.name] || p.alwaysInstalled; cb.disabled = p.alwaysInstalled;
+      rows.append(h('label', { class: 'wzpack', for: 'wz-pack-' + p.name }, cb, h('span', null, h('strong', { text: p.name }), ' ' + p.text,
+        h('span', { class: 'muted', text: p.feeds.length ? ' ' + p.feeds.length + ' feeds' + (p.needsExchange ? '; needs Exchange Online' : '') : '' }))));
+    });
+    b.append(rows);
+    b.append(h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', 'data-fid': 'wz-packs-save', text: 'Use these packs', onclick: async function () {
+      var names = []; rows.querySelectorAll('input[data-pack]').forEach(function (c) { if (c.checked && !c.disabled) names.push(c.dataset.pack); });
+      await wzCall('/api/wizard/packs', { packs: names }, 'Packs saved.'); await wzRender();
+    } })));
+    b.append(h('p', { class: 'note', text: d.feeds.length ? 'Chosen: ' + d.packs.join(', ') + '. Feeds that will run: ' + d.feeds.join(', ') + '.' : 'No pack chosen yet.' }));
+    b.append(permissionsEl(WZ.w.plan, d.tenantName));
+  }
+
+  // ---- step 5: test sign-in
+  function wz5(b) {
+    var w = WZ.w, d = w.data, apis = w.plan.apis;
+    b.append(h('p', { text: 'This is the only step that talks to Microsoft. For each service your feeds use it asks for a token with the certificate and makes one small read. It changes nothing in your tenant.' }));
+    var calls = { graph: 'Microsoft Graph: GET /organization?$select=id', spo: 'SharePoint: GET /_api/web?$select=Id on your tenant\'s root site', powerbi: 'Power BI: GET /admin/groups?$top=1', exo: 'Exchange Online: no call; says whether the PowerShell module is installed' };
+    b.append(h('ul', { class: 'plain' }, apis.map(function (a) { return h('li', { text: calls[a] || a }); })));
+    b.append(h('p', { class: 'note', text: 'Addresses used: login.microsoftonline.com for the token, then the service itself. The engine\'s own HTTP rules apply (https only, GET only, a token only to its own service).' }));
+    var out = h('div', { id: 'wz-signin' });
+    function paint(res) {
+      clear(out);
+      out.append(h('div', { class: 'tablewrap' }, h('table', { 'data-fid': 'wz-signin-table' }, h('thead', null, h('tr', null, ['Service', 'Token', 'Read', 'What it says'].map(function (x) { return h('th', { text: x }); }))),
+        h('tbody', null, res.results.map(function (r) {
+          return h('tr', { 'data-api': r.api },
+            h('td', null, h('strong', { text: r.label }), r.call ? h('div', { class: 'muted', text: r.call }) : null),
+            h('td', null, r.skipped ? badge('never-ran', 'Skipped') : (r.token === 'ok' ? badge('fresh', 'OK') : badge('failing', 'Failed'))),
+            h('td', null, r.skipped ? badge('never-ran', 'Skipped') : (r.read === 'ok' ? badge('fresh', 'OK') : (r.read === 'failed' ? badge('failing', 'Failed') : badge('never-ran', 'Not tried')))),
+            h('td', { class: 'keycell' }, r.ok && !r.skipped ? 'Token and read both worked.' : null, r.message ? h('div', { text: r.message }) : null, r.cause ? h('div', { class: 'muted', text: 'Usual cause: ' + r.cause }) : null, r.detail ? h('div', { class: 'muted', text: 'The service said: ' + r.detail }) : null));
+        })))));
+    }
+    var btn = h('button', { type: 'button', class: 'primary', 'data-fid': 'wz-signin-run', text: (WZ.signIn || d.signInLast) ? 'Test again' : 'Test sign-in', disabled: !apis.length, onclick: async function () {
+      btn.disabled = true; btn.textContent = 'Testing...'; WZ.err = '';
+      try { WZ.signIn = await api('POST', '/api/wizard/signin', {}); await wzLoad(); } catch (e) { WZ.err = e.message; }
+      await wzRender();
+    } });
+    b.append(h('div', { class: 'actions' }, btn));
+    var lastRes = WZ.signIn || d.signInLast;
+    if (lastRes) paint(lastRes);
+    else if (d.signIn.ran) out.append(h('p', { class: 'note', text: 'Last result (saved): ' + d.signIn.apis.map(function (a) { return a.api + ' ' + (a.ok ? 'ok' : (a.kind || 'failed')); }).join(', ') + '. Test again to see the details.' }));
+    b.append(out);
+    var skip = h('input', { type: 'checkbox', id: 'wz-skip', 'data-fid': 'wz-skip' }); skip.checked = !!d.signIn.skipped;
+    skip.addEventListener('change', async function () { await wzCall('/api/wizard/signin/skip', { skip: skip.checked }); await wzRender(); });
+    b.append(h('label', { class: 'inline', for: 'wz-skip' }, skip, h('span', { text: ' Continue without a passing test (for example while an administrator has not granted consent yet). The first run will then show the same errors.' })));
+  }
+
+  // ---- step 6: store
+  function wz6(b) {
+    var d = WZ.w.data;
+    b.append(h('p', { text: 'Everything the engine collects goes into one store. The built-in store is a single SQLite file, which Grafana reads through its SQLite data source.' }));
+    b.append(h('div', { class: 'wzrow' }, badge('fresh', 'Provider'), h('strong', { text: 'sqlite (built in)' }), h('span', { text: 'The only provider offered here, unless you type the path of a provider module below.' })));
+    b.append(h('div', { class: 'wzform' }, wzField('wz-store', 'Path of the SQLite file', d.storePath, { size: 70, hint: 'The default is under the store folder of this installation. A relative path counts from the folder of the config file. Not on a network share.' })));
+    var det = h('details', null, h('summary', { text: 'Another store provider (advanced)' }),
+      h('div', { class: 'wzform' }, wzField('wz-pname', 'Provider name', d.providerName, { size: 24, placeholder: 'mystore' }), wzField('wz-ppath', 'Provider module (.psm1)', d.providerPath, { size: 60, placeholder: '<folder>\\providers\\Mgg.Store.MyStore.psm1' }),
+        h('p', { class: 'note', text: 'A provider module is code that runs with the rights of the engine (docs\\security-assessment.md). Use one you wrote or reviewed.' })));
+    if (d.providerName) det.open = true;
+    b.append(det);
+    b.append(h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', 'data-fid': 'wz-store-save', text: 'Check and save', onclick: async function () {
+      var body = {}; var pn = wzVal('wz-pname'), pp = wzVal('wz-ppath');
+      if (pn || pp) { body.providerName = pn; body.providerPath = pp; } else body.path = wzVal('wz-store');
+      await wzCall('/api/wizard/store', body, 'Saved.'); await wzRender();
+    } })));
+  }
+
+  // ---- step 7: pace
+  function wz7(b) {
+    var w = WZ.w, d = w.data;
+    b.append(h('p', { text: 'How hard may the engine push the services? One question. It never takes a wait away: when a service says "wait", the engine waits as long as it is told.' }));
+    var grp = h('div', { class: 'wzpacks', role: 'radiogroup', 'aria-label': 'Aggressiveness' });
+    w.paceChoices.forEach(function (c) {
+      var r = h('input', { type: 'radio', name: 'wz-pace', id: 'wz-pace-' + c.name, 'data-fid': 'wz-pace-' + c.name, value: c.name }); r.checked = (d.profile === c.name);
+      grp.append(h('label', { class: 'wzpack', for: 'wz-pace-' + c.name }, r, h('span', null, h('strong', { text: c.name + (c.name === 'balanced' ? ' (default)' : '') }), ' ' + c.text)));
+    });
+    b.append(grp);
+    var ad = h('input', { type: 'checkbox', id: 'wz-adaptive', 'data-fid': 'wz-adaptive' }); ad.checked = !!d.adaptive;
+    b.append(h('label', { class: 'inline', for: 'wz-adaptive' }, ad, h('span', { text: ' Adaptive pacing: the engine slows down after a refusal and speeds up again when quiet (off by default).' })));
+    b.append(h('p', { class: 'note', text: w.adaptiveWarning }));
+    b.append(h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', 'data-fid': 'wz-pace-save', text: 'Save', onclick: async function () {
+      var sel = document.querySelector('input[name="wz-pace"]:checked');
+      await wzCall('/api/wizard/pace', { profile: sel ? sel.value : 'balanced', adaptive: ad.checked }, 'Saved.'); await wzRender();
+    } })));
+  }
+
+  // ---- step 8: write, install, first collection
+  function wz8(b) {
+    var w = WZ.w, d = w.data;
+    b.append(h('p', { text: 'Everything is checked. The next button writes the config, installs the chosen report packs (and the home page pack) into the store, and offers a first small collection.' }));
+    b.append(h('dl', { class: 'facts' },
+      h('dt', { text: 'Config file' }), h('dd', { text: w.configFile + (w.configExists ? ' (exists: a backup is kept)' : ' (will be created)') }),
+      h('dt', { text: 'Tenant' }), h('dd', { text: d.tenantName + ', ids ' + d.tenantId + ' / ' + d.clientId }),
+      h('dt', { text: 'Certificate' }), h('dd', { text: d.certificate ? d.certificate.thumbprint + ' in ' + d.certificate.store : '' }),
+      h('dt', { text: 'Packs' }), h('dd', { text: d.packs.join(', ') + ' (and home)' }),
+      h('dt', { text: 'Feeds' }), h('dd', { text: d.feeds.join(', ') }),
+      h('dt', { text: 'Store' }), h('dd', { text: d.providerName ? 'provider ' + d.providerName : d.storePath }),
+      h('dt', { text: 'Pace' }), h('dd', { text: d.profile + (d.adaptive ? ', adaptive' : ', fixed') })));
+    var area = h('div', { id: 'wz-install' });
+    b.append(h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', 'data-fid': 'wz-finish', text: w.finished ? 'Write the config again' : 'Write the config and install the packs', onclick: async function () {
+      var body = {};
+      if (!w.setupMode || w.finished) { var v = await ask({ title: 'Write the config', ok: 'Confirm and write', danger: true, body: 'The config already has a tenant and a sign-in. Writing replaces the tenant id, the application id, the certificate and the pace of the connectors. A backup of the old file is kept next to it.' }); if (!v) return; body.confirm = true; }
+      var r = await wzCall('/api/wizard/finish', body, 'The config was written.');
+      if (r) { WZ.install = null; await refresh(true); }
+      await wzRender();
+    } })));
+    b.append(area);
+    if (w.finished) wzInstall(area);
+  }
+  async function wzInstall(area) {
+    var s; try { s = await api('GET', '/api/wizard/install'); } catch (e) { return; }
+    var cur = document.getElementById('wz-install'); if (!cur || S.tab !== 'wizard') return; clear(cur);
+    cur.append(h('h3', { text: 'Report packs' }));
+    if (!s.started) cur.append(h('p', { class: 'note', text: 'Written earlier. The packs are installed in the store; install them again from the By report page if needed.' }));
+    else {
+      cur.append(h('ul', { class: 'plain', 'data-fid': 'wz-install-list' }, s.results.map(function (r) { return h('li', null, badge(r.ok ? 'fresh' : 'failing', r.ok ? 'Installed' : 'Failed'), ' ' + r.pack + (r.ok ? '' : ': ' + r.lines.join(' | '))); }),
+        s.current ? h('li', null, badge('running', 'Installing'), ' ' + s.current) : null, s.queue.map(function (p) { return h('li', null, badge('never-ran', 'Waiting'), ' ' + p); })));
+    }
+    if (!s.started || s.done) {
+      var items = h('input', { type: 'number', id: 'wz-items', min: '1', max: '1000', 'data-fid': 'wz-items' }); items.value = '50';
+      cur.append(h('h3', { text: 'First collection' }));
+      cur.append(h('p', { text: 'Run the chosen feeds once now, with a small limit for the feeds that visit one item at a time (sites, users), so the first run ends in minutes. The rest is collected later by the normal passes.' }));
+      cur.append(h('div', { class: 'filters' }, h('label', { for: 'wz-items' }, h('span', { text: 'Items per visit feed' }), items),
+        h('button', { type: 'button', class: 'primary', 'data-fid': 'wz-run', text: 'Run the first collection now', disabled: s.failed > 0 && false, onclick: async function () {
+          var n = Number(items.value);
+          if (!Number.isInteger(n) || n < 1 || n > 1000) { WZ.err = 'Items must be a whole number from 1 to 1000.'; await wzRender(); return; }
+          var r = await wzCall('/api/wizard/run', { maxItems: n }, 'The first collection started.');
+          if (r) { S.popen = {}; location.hash = '#pipeline'; return; }
+          await wzRender();
+        } }),
+        h('button', { type: 'button', 'data-fid': 'wz-skip-run', text: 'Not now', onclick: function () { location.hash = '#pipeline'; } })));
+    } else { WZ.installTimer = setTimeout(function () { if (S.tab === 'wizard' && WZ.w.step === 8) wzInstall(); }, 1500); }
+  }
+
+  // ---- step 9: Grafana
+  function wz9(b) {
+    var g = WZ.w.grafana;
+    b.append(h('p', { text: 'The data is in the store. Grafana shows it. Nothing here is done for you: Grafana is a separate program, and the engine never talks to it except through the import command below.' }));
+    b.append(h('h3', { text: '1. Install' }));
+    b.append(h('ul', { class: 'plain' }, h('li', { text: 'Grafana (tested: OSS 13.4 with the plugin 4.1.3; older versions have not been tried). grafana.com/grafana/download, or your package manager.' }), h('li', null, 'The data source plugin ', h('strong', { text: g.pluginName }), ': ', codeBox('grafana cli plugins install ' + g.pluginId, 'copy-plugin'))));
+    b.append(h('h3', { text: '2. Add the data source' }));
+    b.append(h('p', { class: 'note', text: 'In Grafana: Connections, Data sources, Add data source, SQLite. Type these settings:' }));
+    var rows = [['Name', 'mgg'], ['Path', g.database], ['Path prefix', 'file:'], ['Path options (jsonData.pathOptions)', g.pathOptions]];
+    b.append(h('div', { class: 'tablewrap' }, h('table', { 'data-fid': 'wz-ds' }, h('tbody', null, rows.map(function (r) { return h('tr', null, h('th', { text: r[0] }), h('td', { class: 'keycell' }, h('code', { text: r[1] })), h('td', null, copyBtn(r[1], 'Copy', 'copy-ds-' + r[0].split(' ')[0].toLowerCase()))); })))));
+    b.append(h('p', { class: 'note', text: 'The path option temp_store(2) keeps temporary data in memory. Without it the plugin fails on larger queries with "unable to open database file", because it cannot create temporary files. query_only(1) makes the connection unable to change anything, busy_timeout(10000) waits for a lock. Do not use mode=ro: a strictly read-only connection cannot recover a WAL and fails with "database is locked (261)". The account Grafana runs as needs write access to the store folder (SQLite creates the -shm and -wal files there).' }));
+    b.append(h('h3', { text: '3. Import the dashboards' }));
+    b.append(h('p', { class: 'note', text: 'Create a service account token in Grafana (Administration, Users and access, Service accounts, role Editor), save it in a file, then run in the folder of this installation:' }));
+    b.append(codeBox(g.importCommand, 'copy-import'));
+    b.append(h('h3', { text: '4. Tell the console where Grafana is' }));
+    b.append(h('p', { class: 'note', text: 'grafana.baseUrl: with it the Pipeline page links to the dashboards. The console never connects to this address; your browser does.' }));
+    b.append(h('div', { class: 'wzform' }, wzField('wz-gurl', 'grafana.baseUrl', g.baseUrl, { size: 40, placeholder: 'the address of Grafana, scheme first (http or https)' })));
+    b.append(h('div', { class: 'actions' },
+      h('button', { type: 'button', 'data-fid': 'wz-gurl-save', text: 'Save the address', onclick: async function () {
+        try { var r = await api('POST', '/api/config', { key: 'grafana.baseUrl', value: wzVal('wz-gurl') }); WZ.err = ''; WZ.msg = 'Saved. ' + (r.note || ''); await wzLoad(); } catch (e) { WZ.err = e.message; }
+        await wzRender(); } }),
+      h('button', { type: 'button', class: 'primary', 'data-fid': 'wz-done', text: 'Finish: go to the Pipeline page', onclick: function () { location.hash = '#pipeline'; } })));
+  }
+
+  var WZ_STEPS = { 1: wz1, 2: wz2, 3: wz3, 4: wz4, 5: wz5, 6: wz6, 7: wz7, 8: wz8, 9: wz9 };
+  async function wzRender() {
+    var root = document.getElementById('wz'); if (!root || !WZ.w) return;
+    if (WZ.restoreTimer) { clearTimeout(WZ.restoreTimer); WZ.restoreTimer = null; }
+    if (WZ.installTimer) { clearTimeout(WZ.installTimer); WZ.installTimer = null; }
+    var w = WZ.w, n = w.step;
+    if (isDemo()) { clear(root).append(h('section', { class: 'panel', 'aria-labelledby': 'wz-h' }, h('header', null, h('h2', { id: 'wz-h', text: 'Set up is not available on a demo store' })), h('p', { text: 'This is a demo store with invented data. Nothing on this machine is looked at here: no certificate store, no folder, no host name. To set up a real installation, start the console on a real config (src\\Start-MggConsole.ps1 with no demo config), which opens on Set up.' }))); return; }
+    var rootNew = h('div');
+    rootNew.append(h('p', { class: 'note', text: w.finished && !w.setupMode ? 'The config is written and the console is out of Set up mode. What is left: the first collection (step 8) and Grafana (step 9). Every step can still be opened to look at what was chosen; step 8 writes again only after you confirm, and keeps a backup of the config.' : w.setupMode ? 'This console has no config with a tenant and a sign-in yet, so it opens here. Follow the nine steps: each one is checked before the next opens, and nothing is written until step 8. If you reload the page, you come back to this step.' : 'Set up, opened again. It starts from what the config says (ids masked). Steps 1 to 7 only check and collect your choices; step 8 writes, after you confirm, and keeps a backup of the config.' }));
+    var steps = h('ol', { class: 'wzsteps', 'aria-label': 'Steps' });
+    w.steps.forEach(function (s) {
+      var ok = wzReach(s.n);
+      steps.append(h('li', null, h('button', { type: 'button', class: 'wzstep', 'data-fid': 'wz-step-' + s.n, 'aria-current': s.n === n ? 'step' : null, disabled: !ok, title: s.title, onclick: function () { wzGo(s.n); } },
+        h('span', { class: 'wznum' + (s.done ? ' done' : ''), text: s.done ? '\u2713' : String(s.n) }), h('span', { class: 'wzname', text: s.title }))));
+    });
+    rootNew.append(steps);
+    var panel = h('section', { class: 'panel', 'aria-labelledby': 'wz-h' }, h('header', null, h('h2', { id: 'wz-h', text: 'Step ' + n + ' of 9: ' + w.steps[n - 1].title }), wzDone(n) ? badge('fresh', 'Done') : (n === 9 ? null : badge('never-ran', 'Not done yet'))));
+    var body = h('div', { id: 'wz-body' }); panel.append(body);
+    clear(root).append(rootNew, panel);
+    await WZ_STEPS[n](body);
+    w = WZ.w;
+    var err = h('div', { class: 'summary attention', role: 'alert', id: 'wz-err', hidden: !WZ.err, text: WZ.err });
+    var okm = h('div', { class: 'summary good', role: 'status', id: 'wz-msg', hidden: !WZ.msg || !!WZ.err, text: WZ.msg });
+    panel.append(err, okm);
+    var nextOk = wzDone(n) && n < 9;
+    var nav = h('div', { class: 'wznav' },
+      h('button', { type: 'button', 'data-fid': 'wz-back', text: 'Back', disabled: n <= 1, onclick: function () { wzGo(n - 1); } }),
+      n < 9 ? h('button', { type: 'button', class: 'primary', 'data-fid': 'wz-next', text: n === 8 ? 'Next: Grafana' : 'Next', disabled: !nextOk, title: nextOk ? null : 'The server has not accepted this step yet.', onclick: async function () {
+        if (n === 7) { var sel = document.querySelector('input[name="wz-pace"]:checked'), ad = document.getElementById('wz-adaptive'); if (sel) await wzCall('/api/wizard/pace', { profile: sel.value, adaptive: !!(ad && ad.checked) }); }
+        wzGo(n + 1); } }) : null);
+    panel.append(nav);
+    WZ.err = ''; WZ.msg = '';
+  }
+  function buildWizard() {
+    var root = h('div', { id: 'wz' });
+    view = { update: async function (force) { if (!WZ.w || force) { try { await wzLoad(); } catch (e) { banner(e.message); return; } await wzRender(); } } };
+    return h('div', null, h('h1', { text: 'Set up' }), root);
+  }
+
+  // ---------------------------------------------------------------- loop
+  var BUILDERS = { wizard: buildWizard, pipeline: buildPipeline, feeds: buildFreshness, items: buildItems, setup: buildSetup, hosts: buildHosts, notifications: buildNotifications, log: buildLog, config: buildConfig };
+  function show(tab) {
+    var parts = String(tab).split('/'); tab = parts[0];                                  // #pipeline/report, /runs and /loads open that tab of the Pipeline page
+    if (tab === 'runs') { tab = 'pipeline'; parts = ['pipeline', 'loads']; }              // the old Runs page is the Loads tab now
+    if (tab === 'freshness') tab = 'feeds';                                              // the old name of the Feeds page
+    if (tab === 'pipeline' && ['worker', 'report', 'runs', 'loads', 'throttling'].indexOf(parts[1]) >= 0) S.pf.view = parts[1];
+    if (tab === 'pipeline' && parts[1] === 'worker' && /^[a-z][a-z0-9-]*$/.test(parts[2] || '')) S.popen[parts[2]] = true;      // #pipeline/worker/<feed> opens that line's details
+    S.tab = BUILDERS[tab] ? tab : 'pipeline';
+    if (S.setupMode) S.tab = 'wizard';                                                    // nothing else works before Set up has written the config
+    if (S.tab === 'wizard' && location.hash !== '#wizard') history.replaceState(null, '', '#wizard');
+    var v = clear(document.getElementById('view'));
+    v.append(BUILDERS[S.tab]());
+    banner('');
+    renderSide();
+    refresh(true).then(function () { if (S.tab === 'feeds' && S.detail) openDetail(S.detail); });
+  }
+
+  async function refresh(force) {
+    if (S.busy) return;
+    if (!force && document.querySelector('dialog[open]')) return;
+    S.busy = true;
+    var active = document.activeElement, fid = active && active.dataset ? active.dataset.fid : null;
+    try {
+      if (S.setupMode) { S.status = null; S.feeds = []; renderSide(); if (view && force) await view.update(true); return; }
+      var r = await Promise.all([api('GET', '/api/status'), api('GET', '/api/feeds')]);
+      S.status = r[0]; S.feeds = r[1].feeds; S.lastRefresh = new Date();
+      document.querySelectorAll('select[data-feedsel]').forEach(fillFeedSelect);
+      var needs = S.status.feeds.failing + S.status.feeds.stale + (S.status.feeds.held || 0);
+      document.title = (needs ? '(' + needs + ') ' : '') + 'Mgg console';
+      if (!document.querySelector('dialog[open]')) {
+        renderSide();
+        if (view) await view.update(!!force);
+        banner('');
+      }
+    } catch (e) { banner(e.message); }
+    finally {
+      S.busy = false;
+      if (fid && document.activeElement !== active) {
+        var again = document.querySelector('[data-fid="' + CSS.escape(fid) + '"]');
+        if (again) again.focus();
+      }
+    }
+  }
+
+  var timer = null;
+  function schedule() {
+    if (timer) clearInterval(timer);
+    timer = S.paused ? null : setInterval(function () { refresh(false); }, REFRESH_MS);
+  }
+
+  window.addEventListener('hashchange', function () { show(location.hash.replace('#', '')); });
+  schedule();
+  api('GET', '/api/wizard').then(function (w) { WZ.w = w; S.setupMode = !!w.setupMode; }, function () { S.setupMode = false; }).then(function () { show(location.hash.replace('#', '') || (S.setupMode ? 'wizard' : 'pipeline')); });
+})();
+</script>
+</body>
+</html>

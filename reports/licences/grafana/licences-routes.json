@@ -1,0 +1,1224 @@
+{
+ "__requires": [
+  {
+   "type": "grafana",
+   "id": "grafana",
+   "name": "Grafana",
+   "version": "11.0.0"
+  },
+  {
+   "type": "datasource",
+   "id": "frser-sqlite-datasource",
+   "name": "SQLite",
+   "version": "4.1.0"
+  },
+  {
+   "type": "panel",
+   "id": "barchart",
+   "name": "Bar chart",
+   "version": ""
+  },
+  {
+   "type": "panel",
+   "id": "bargauge",
+   "name": "Bar gauge",
+   "version": ""
+  },
+  {
+   "type": "panel",
+   "id": "piechart",
+   "name": "Pie chart",
+   "version": ""
+  },
+  {
+   "type": "panel",
+   "id": "stat",
+   "name": "Stat",
+   "version": ""
+  },
+  {
+   "type": "panel",
+   "id": "table",
+   "name": "Table",
+   "version": ""
+  },
+  {
+   "type": "panel",
+   "id": "text",
+   "name": "Text",
+   "version": ""
+  }
+ ],
+ "uid": "mgg-lic-routes",
+ "title": "5 Routes",
+ "description": "How did each licence reach its holder: through a group or directly?",
+ "tags": [
+  "mgg",
+  "mgg-licences"
+ ],
+ "editable": true,
+ "graphTooltip": 0,
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "",
+ "time": {
+  "from": "now-30d",
+  "to": "now"
+ },
+ "timepicker": {
+  "hidden": false
+ },
+ "timezone": "utc",
+ "links": [
+  {
+   "type": "dashboards",
+   "title": "Licence pages",
+   "tags": [
+    "mgg-licences"
+   ],
+   "asDropdown": false,
+   "includeVars": true,
+   "keepTime": true,
+   "icon": "external link",
+   "tooltip": "",
+   "url": "",
+   "targetBlank": false
+  }
+ ],
+ "annotations": {
+  "list": []
+ },
+ "templating": {
+  "list": [
+   {
+    "type": "datasource",
+    "name": "ds",
+    "label": "Data source",
+    "query": "frser-sqlite-datasource",
+    "refresh": 1,
+    "regex": "",
+    "hide": 0,
+    "current": {}
+   },
+   {
+    "type": "query",
+    "name": "licence_class",
+    "label": "Licence class",
+    "datasource": {
+     "type": "frser-sqlite-datasource",
+     "uid": "${ds}"
+    },
+    "query": "SELECT DISTINCT Class FROM Licence_Class ORDER BY Class",
+    "definition": "SELECT DISTINCT Class FROM Licence_Class ORDER BY Class",
+    "multi": true,
+    "includeAll": true,
+    "refresh": 1,
+    "sort": 0,
+    "regex": "",
+    "hide": 0,
+    "current": {
+     "text": [
+      "Paid"
+     ],
+     "value": [
+      "Paid"
+     ]
+    },
+    "options": []
+   },
+   {
+    "type": "query",
+    "name": "licence",
+    "label": "Licence",
+    "datasource": {
+     "type": "frser-sqlite-datasource",
+     "uid": "${ds}"
+    },
+    "query": "SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber",
+    "definition": "SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber",
+    "multi": true,
+    "includeAll": true,
+    "refresh": 1,
+    "sort": 0,
+    "regex": "",
+    "hide": 0,
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "options": []
+   }
+  ]
+ },
+ "panels": [
+  {
+   "type": "text",
+   "title": "",
+   "transparent": true,
+   "gridPos": {
+    "h": 5,
+    "w": 24,
+    "x": 0,
+    "y": 0
+   },
+   "options": {
+    "mode": "markdown",
+    "content": "**Routes** &nbsp; How did each licence reach its holder: through a group or directly?",
+    "code": {
+     "language": "plaintext",
+     "showLineNumbers": false,
+     "showMiniMap": false
+    }
+   },
+   "id": 1
+  },
+  {
+   "type": "stat",
+   "title": "Assignments",
+   "description": "Assignments of the selected licences (Licence_PathSummary).",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 3,
+    "w": 8,
+    "x": 0,
+    "y": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Assignments\" = 0 THEN 'Partly collected' ELSE q.\"Assignments\" END AS \"Assignments\" FROM (SELECT * FROM (SELECT COALESCE(SUM(Assignments), 0) AS \"Assignments\" FROM Licence_PathSummary WHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_PathSummary')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Assignments\" = 0 THEN 'Partly collected' ELSE q.\"Assignments\" END AS \"Assignments\" FROM (SELECT * FROM (SELECT COALESCE(SUM(Assignments), 0) AS \"Assignments\" FROM Licence_PathSummary WHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_PathSummary')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true
+   },
+   "id": 2
+  },
+  {
+   "type": "stat",
+   "title": "Through a listed group",
+   "description": "Assigned by a group on the list of licensing groups.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 3,
+    "w": 8,
+    "x": 8,
+    "y": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Through a listed group\" = 0 THEN 'Partly collected' ELSE q.\"Through a listed group\" END AS \"Through a listed group\" FROM (SELECT * FROM (SELECT COALESCE(SUM(ListedGroup), 0) AS \"Through a listed group\" FROM Licence_PathSummary WHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_PathSummary')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Through a listed group\" = 0 THEN 'Partly collected' ELSE q.\"Through a listed group\" END AS \"Through a listed group\" FROM (SELECT * FROM (SELECT COALESCE(SUM(ListedGroup), 0) AS \"Through a listed group\" FROM Licence_PathSummary WHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_PathSummary')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true
+   },
+   "id": 3
+  },
+  {
+   "type": "stat",
+   "title": "Direct",
+   "description": "Assigned to the user directly.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 3,
+    "w": 8,
+    "x": 16,
+    "y": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Direct\" = 0 THEN 'Partly collected' ELSE q.\"Direct\" END AS \"Direct\" FROM (SELECT * FROM (SELECT COALESCE(SUM(Direct), 0) AS \"Direct\" FROM Licence_PathSummary WHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_PathSummary')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Direct\" = 0 THEN 'Partly collected' ELSE q.\"Direct\" END AS \"Direct\" FROM (SELECT * FROM (SELECT COALESCE(SUM(Direct), 0) AS \"Direct\" FROM Licence_PathSummary WHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_PathSummary')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true
+   },
+   "id": 4
+  },
+  {
+   "type": "stat",
+   "title": "Through another group",
+   "description": "Assigned by a group that is not on the list.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 3,
+    "w": 12,
+    "x": 0,
+    "y": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Through another group\" = 0 THEN 'Partly collected' ELSE q.\"Through another group\" END AS \"Through another group\" FROM (SELECT * FROM (SELECT COALESCE(SUM(UnlistedGroup), 0) AS \"Through another group\" FROM Licence_PathSummary WHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_PathSummary')) AS b /* mgg-basis-guard */",
+     "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Through another group\" = 0 THEN 'Partly collected' ELSE q.\"Through another group\" END AS \"Through another group\" FROM (SELECT * FROM (SELECT COALESCE(SUM(UnlistedGroup), 0) AS \"Through another group\" FROM Licence_PathSummary WHERE SkuPartNumber IN (${licence:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT SkuPartNumber FROM Licence_Class WHERE SkuPartNumber IS NOT NULL AND Class IN (${licence_class:sqlstring}) ORDER BY SkuPartNumber) WHERE \"SkuPartNumber\" IN (${licence:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Class', 'Licence_PathSummary')) AS b /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "no data",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Partly collected": {
+         "text": "Partly collected",
+         "color": "text"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "auto",
+    "textMode": "value",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true
+   },
+   "id": 5
+  },
+  {
+   "type": "stat",
+   "title": "Data as of",
+   "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 12,
+    "x": 12,
+    "y": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-licenses'),('graph-licensing-groups'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+     "queryText": "WITH x(Feed) AS (VALUES ('graph-licenses'),('graph-licensing-groups'),('graph-user-licenses'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "string",
+     "decimals": 0,
+     "noValue": "not loaded yet",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "not loaded yet",
+         "color": "#a3a3a3",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "fields": "/.*/",
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "orientation": "vertical",
+    "textMode": "value_and_name",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true,
+    "text": {
+     "valueSize": 20,
+     "titleSize": 14
+    }
+   },
+   "id": 6
+  },
+  {
+   "type": "piechart",
+   "title": "Assignment path, selected licences",
+   "description": "Assignments by path: through a listed group, through a group that is not on the list, or directly.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 10,
+    "w": 8,
+    "x": 0,
+    "y": 11
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT COALESCE(SUM(ListedGroup), 0) AS \"Listed group\", COALESCE(SUM(UnlistedGroup), 0) AS \"Unlisted group\", COALESCE(SUM(Direct), 0) AS \"Direct\"\nFROM Licence_PathSummary\nWHERE SkuPartNumber IN (${licence:sqlstring})",
+     "queryText": "SELECT COALESCE(SUM(ListedGroup), 0) AS \"Listed group\", COALESCE(SUM(UnlistedGroup), 0) AS \"Unlisted group\", COALESCE(SUM(Direct), 0) AS \"Direct\"\nFROM Licence_PathSummary\nWHERE SkuPartNumber IN (${licence:sqlstring})",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "palette-classic"
+     },
+     "unit": "locale",
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Listed group"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Direct"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Unlisted group"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#9887ef"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "displayLabels": [
+     "name"
+    ],
+    "tooltip": {
+     "mode": "single",
+     "sort": "none"
+    },
+    "pieType": "donut",
+    "reduceOptions": {
+     "fields": "",
+     "values": false,
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "placement": "bottom",
+     "displayMode": "table",
+     "values": [
+      "value"
+     ],
+     "showLegend": true
+    }
+   },
+   "id": 7
+  },
+  {
+   "type": "barchart",
+   "title": "Path by licence",
+   "description": "Assignments per licence by path. The 12 licences with the most assignments.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 10,
+    "w": 16,
+    "x": 8,
+    "y": 13
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "SELECT COALESCE((SELECT pr.ProductName FROM (SELECT SkuPartNumber AS K, ProductName FROM Licence_Product) pr WHERE pr.K = SkuPartNumber), SkuPartNumber) AS \"Licence\", ListedGroup AS \"Listed group\", Direct AS \"Direct\", UnlistedGroup AS \"Unlisted group\"\nFROM Licence_PathSummary\nWHERE SkuPartNumber IN (${licence:sqlstring})\nORDER BY Assignments DESC, SkuPartNumber\nLIMIT 12",
+     "queryText": "SELECT COALESCE((SELECT pr.ProductName FROM (SELECT SkuPartNumber AS K, ProductName FROM Licence_Product) pr WHERE pr.K = SkuPartNumber), SkuPartNumber) AS \"Licence\", ListedGroup AS \"Listed group\", Direct AS \"Direct\", UnlistedGroup AS \"Unlisted group\"\nFROM Licence_PathSummary\nWHERE SkuPartNumber IN (${licence:sqlstring})\nORDER BY Assignments DESC, SkuPartNumber\nLIMIT 12",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "min": 0,
+     "custom": {
+      "stacking": {
+       "mode": "normal",
+       "group": "A"
+      },
+      "fillOpacity": 85,
+      "lineWidth": 1,
+      "axisPlacement": "auto",
+      "gradientMode": "none"
+     },
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Listed group"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Direct"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Unlisted group"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#9887ef"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "orientation": "horizontal",
+    "xField": "Licence",
+    "barWidth": 0.7,
+    "groupWidth": 0.7,
+    "showValue": "never",
+    "stacking": "normal",
+    "xTickLabelRotation": 0,
+    "xTickLabelSpacing": 0,
+    "legend": {
+     "showLegend": true,
+     "placement": "bottom",
+     "displayMode": "list",
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "id": 8
+  },
+  {
+   "type": "table",
+   "title": "Direct assignments by department (all licences, not filtered)",
+   "description": "Per department: assignments, direct ones and the direct share. Click a department to open it in Look-up. Not filtered by licence.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 15,
+    "w": 12,
+    "x": 0,
+    "y": 23
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Department AS \"Department\", Assignments AS \"Assignments\", DirectAssignments AS \"Direct\",\n       CASE WHEN Assignments > 0 THEN (CAST((100.0 * DirectAssignments / Assignments) * 10 AS INTEGER) / 10.0) ELSE 0 END AS \"Direct share\"\nFROM Licence_Department\nORDER BY DirectAssignments DESC, Department\nLIMIT 100\n) SELECT * FROM r UNION ALL SELECT 'No licensed users in the data', NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+     "queryText": "WITH r AS MATERIALIZED (\nSELECT Department AS \"Department\", Assignments AS \"Assignments\", DirectAssignments AS \"Direct\",\n       CASE WHEN Assignments > 0 THEN (CAST((100.0 * DirectAssignments / Assignments) * 10 AS INTEGER) / 10.0) ELSE 0 END AS \"Direct share\"\nFROM Licence_Department\nORDER BY DirectAssignments DESC, Department\nLIMIT 100\n) SELECT * FROM r UNION ALL SELECT 'No licensed users in the data', NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "-",
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "cellOptions": {
+       "type": "auto"
+      },
+      "minWidth": 60
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Department"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Direct share"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "gauge",
+         "mode": "lcd",
+         "valueDisplayMode": "text"
+        }
+       },
+       {
+        "id": "min",
+        "value": 0
+       },
+       {
+        "id": "max",
+        "value": 100
+       },
+       {
+        "id": "unit",
+        "value": "percent"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       },
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "blue",
+           "value": null
+          }
+         ]
+        }
+       },
+       {
+        "id": "custom.width",
+        "value": 200
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Department"
+      },
+      "properties": [
+       {
+        "id": "links",
+        "value": [
+         {
+          "title": "Look-up for this department",
+          "url": "/d/mgg-lic-lookup?var-department=${__data.fields.Department:percentencode}&${ds:queryparam}&${licence_class:queryparam}&${licence:queryparam}&${__url_time_range}&var-path=Direct",
+          "targetBlank": false
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Direct share"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percent"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false,
+     "reducer": [
+      "sum"
+     ],
+     "fields": ""
+    },
+    "sortBy": []
+   },
+   "id": 9
+  },
+  {
+   "type": "bargauge",
+   "title": "Group-assigned, by licensing group (failed assignments left out)",
+   "description": "Users licensed through each listed group (all its licences, members or not), the 15 largest.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 10,
+    "w": 12,
+    "x": 12,
+    "y": 23
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT GroupName AS \"Group\", SUM(Licensed + LicensedNotMember) AS \"Licensed\"\nFROM Licence_Group\nWHERE SkuPartNumber IN (${licence:sqlstring})\nGROUP BY GroupId, GroupName\nORDER BY SUM(Licensed + LicensedNotMember) DESC, GroupName\nLIMIT 15\n)\nSELECT * FROM r WHERE (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Group')) = 0 OR ((SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Group')) = 1 AND r.\"Licensed\" <> 0)\nUNION ALL\nSELECT 'No licensing group assigns the selected licences', 0\nWHERE NOT EXISTS (SELECT 1 FROM r) AND (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Group')) = 0 /* mgg-basis-guard */",
+     "queryText": "WITH r AS MATERIALIZED (\nSELECT GroupName AS \"Group\", SUM(Licensed + LicensedNotMember) AS \"Licensed\"\nFROM Licence_Group\nWHERE SkuPartNumber IN (${licence:sqlstring})\nGROUP BY GroupId, GroupName\nORDER BY SUM(Licensed + LicensedNotMember) DESC, GroupName\nLIMIT 15\n)\nSELECT * FROM r WHERE (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Group')) = 0 OR ((SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Group')) = 1 AND r.\"Licensed\" <> 0)\nUNION ALL\nSELECT 'No licensing group assigns the selected licences', 0\nWHERE NOT EXISTS (SELECT 1 FROM r) AND (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) FROM Mgg_ViewBasis WHERE \"View\" IN ('Licence_Group')) = 0 /* mgg-basis-guard */",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
+     },
+     "min": 0,
+     "unit": "locale",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "Not collected",
+         "color": "text"
+        }
+       }
+      }
+     ],
+     "noValue": "Not collected"
+    },
+    "overrides": []
+   },
+   "options": {
+    "valueMode": "text",
+    "reduceOptions": {
+     "fields": "",
+     "values": true,
+     "calcs": [
+      "lastNotNull"
+     ],
+     "limit": 15
+    },
+    "namePlacement": "left",
+    "orientation": "horizontal",
+    "legend": {
+     "placement": "bottom",
+     "displayMode": "list",
+     "calcs": [],
+     "showLegend": false
+    },
+    "minVizWidth": 8,
+    "sizing": "auto",
+    "showUnfilled": true,
+    "maxVizHeight": 300,
+    "minVizHeight": 16,
+    "displayMode": "gradient"
+   },
+   "id": 10
+  },
+  {
+   "type": "table",
+   "title": "Path by licence (drill)",
+   "description": "Per licence: assignments by path and the direct share. Click a licence to open it in Look-up.",
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 24,
+    "x": 0,
+    "y": 38
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "${ds}"
+     },
+     "queryType": "table",
+     "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT SkuPartNumber AS \"Licence\", Direct AS \"Direct\", ListedGroup AS \"Listed group\", UnlistedGroup AS \"Unlisted group\",\n       Assignments AS \"Total\", (CAST((100.0 * Direct / Assignments) * 10 AS INTEGER) / 10.0) AS \"Direct share\"\nFROM Licence_PathSummary\nWHERE SkuPartNumber IN (${licence:sqlstring})\nORDER BY Assignments DESC, SkuPartNumber\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No assignments for the selected licences', NULL, NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+     "queryText": "WITH r AS MATERIALIZED (\nSELECT SkuPartNumber AS \"Licence\", Direct AS \"Direct\", ListedGroup AS \"Listed group\", UnlistedGroup AS \"Unlisted group\",\n       Assignments AS \"Total\", (CAST((100.0 * Direct / Assignments) * 10 AS INTEGER) / 10.0) AS \"Direct share\"\nFROM Licence_PathSummary\nWHERE SkuPartNumber IN (${licence:sqlstring})\nORDER BY Assignments DESC, SkuPartNumber\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No assignments for the selected licences', NULL, NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+     "timeColumns": []
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "noValue": "-",
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "cellOptions": {
+       "type": "auto"
+      },
+      "minWidth": 60
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Licence"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       },
+       {
+        "id": "custom.width",
+        "value": 260
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Licence"
+      },
+      "properties": [
+       {
+        "id": "links",
+        "value": [
+         {
+          "title": "Look-up for this licence",
+          "url": "/d/mgg-lic-lookup?var-licence=${__data.fields.Licence:percentencode}&${ds:queryparam}&${licence_class:queryparam}&${__url_time_range}",
+          "targetBlank": false
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Direct share"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percent"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false,
+     "reducer": [
+      "sum"
+     ],
+     "fields": ""
+    },
+    "sortBy": []
+   },
+   "id": 11
+  },
+  {
+   "id": 12,
+   "type": "text",
+   "title": "",
+   "description": "mgg-footer",
+   "transparent": true,
+   "gridPos": {
+    "h": 2,
+    "w": 24,
+    "x": 0,
+    "y": 47
+   },
+   "options": {
+    "mode": "markdown",
+    "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+    "code": {
+     "language": "plaintext",
+     "showLineNumbers": false,
+     "showMiniMap": false
+    }
+   }
+  }
+ ]
+}

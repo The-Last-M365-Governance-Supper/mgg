@@ -1,0 +1,11 @@
+# Views of this pack kept as tables (docs\reports.md, "Kept results"), in build order: a kept view may read the ones above it.
+# Format: <ViewName>: (ColA, ColB); (ColC)   each parenthesis is an index; indexes are optional.
+# PowerBi_Ownership is read by the engine's ownership contract (Mgg_Ownership), which the home people pages read several times; kept, it costs one table read instead of its whole text.
+# PowerBi_Exposure joins the lists of shared items to the scan, and PowerBi_ActionAll reads it five times; kept, the tables are rebuilt after a load of any feed behind them.
+PowerBi_Exposure: (ArtifactKey); (Exposure)
+PowerBi_ActionAll: (ObjectKey); (Priority)
+PowerBi_Ownership: (ObjectKey); (PersonKey)
+# The pack status, status and verdict views are read by the side rail of every dashboard page, so they are kept tables, one cursor each (the same rule as the licences pack). They read the kept tables above, so they come last, in this order (PowerBi_Status reads PowerBi_PackStatus, PowerBi_Verdict reads PowerBi_Status). The data age they carry is the age at the build, which the runner refreshes after every pass.
+PowerBi_PackStatus
+PowerBi_Status
+PowerBi_Verdict

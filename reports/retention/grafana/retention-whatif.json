@@ -1,0 +1,1186 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "barchart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "timeseries",
+      "name": "timeseries",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-ret-whatif",
+  "title": "4 What if",
+  "description": "What would be released, and when, under a different retention period?",
+  "tags": [
+    "mgg",
+    "mgg-retention"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-1M",
+    "to": "now+13M"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Retention pages",
+      "tags": [
+        "mgg-retention"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "query",
+        "name": "scenario",
+        "label": "Scenario",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT Scenario FROM Retention_Scenario WHERE Scenario <> 'In force' ORDER BY Scenario",
+        "definition": "SELECT Scenario FROM Retention_Scenario WHERE Scenario <> 'In force' ORDER BY Scenario",
+        "multi": false,
+        "includeAll": false,
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# What if\nWhat would be released, and when, if a different retention period applied? Choose a scenario (rows of RetentionScenario) and read it against the retention in force. A scenario adds rows to the retention in force: where its rows are more specific or later they win, everything else stays as it is.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('spo-site-preservation-hold'),('spo-sites')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH x(Feed) AS (VALUES ('spo-site-preservation-hold'),('spo-sites')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Freed now",
+      "description": "Bytes with a release date up to the as-of date under the chosen scenario (Retention_WhatIfTotal.FreedNowBytes).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Freed now\" = 0 THEN 'Partly collected' ELSE q.\"Freed now\" END AS \"Freed now\" FROM (SELECT * FROM (SELECT FreedNowBytes AS \"Freed now\" FROM Retention_WhatIfTotal WHERE Scenario IN (${scenario:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT Scenario FROM Retention_Scenario WHERE Scenario <> 'In force' ORDER BY Scenario) WHERE \"Scenario\" IN (${scenario:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Scenario', 'Retention_WhatIfTotal')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Freed now\" = 0 THEN 'Partly collected' ELSE q.\"Freed now\" END AS \"Freed now\" FROM (SELECT * FROM (SELECT FreedNowBytes AS \"Freed now\" FROM Retention_WhatIfTotal WHERE Scenario IN (${scenario:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT Scenario FROM Retention_Scenario WHERE Scenario <> 'In force' ORDER BY Scenario) WHERE \"Scenario\" IN (${scenario:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Scenario', 'Retention_WhatIfTotal')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 0,
+          "noValue": "choose a scenario",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e76624"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a scenario",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Freed within 12 months",
+      "description": "Bytes with a release date up to 12 months after the as-of date under the chosen scenario, what is freed now included.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 8,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Freed within 12 months\" = 0 THEN 'Partly collected' ELSE q.\"Freed within 12 months\" END AS \"Freed within 12 months\" FROM (SELECT * FROM (SELECT Freed12Bytes AS \"Freed within 12 months\" FROM Retention_WhatIfTotal WHERE Scenario IN (${scenario:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT Scenario FROM Retention_Scenario WHERE Scenario <> 'In force' ORDER BY Scenario) WHERE \"Scenario\" IN (${scenario:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Scenario', 'Retention_WhatIfTotal')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Freed within 12 months\" = 0 THEN 'Partly collected' ELSE q.\"Freed within 12 months\" END AS \"Freed within 12 months\" FROM (SELECT * FROM (SELECT Freed12Bytes AS \"Freed within 12 months\" FROM Retention_WhatIfTotal WHERE Scenario IN (${scenario:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT Scenario FROM Retention_Scenario WHERE Scenario <> 'In force' ORDER BY Scenario) WHERE \"Scenario\" IN (${scenario:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Scenario', 'Retention_WhatIfTotal')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 0,
+          "noValue": "choose a scenario",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e76624"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a scenario",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Difference now",
+      "description": "Freed now under the scenario minus freed now under the retention in force. Positive = the scenario frees more.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 16,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Difference now\" = 0 THEN 'Partly collected' ELSE q.\"Difference now\" END AS \"Difference now\" FROM (SELECT * FROM (SELECT GainNowBytes AS \"Difference now\" FROM Retention_WhatIfTotal WHERE Scenario IN (${scenario:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT Scenario FROM Retention_Scenario WHERE Scenario <> 'In force' ORDER BY Scenario) WHERE \"Scenario\" IN (${scenario:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Scenario', 'Retention_WhatIfTotal')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Difference now\" = 0 THEN 'Partly collected' ELSE q.\"Difference now\" END AS \"Difference now\" FROM (SELECT * FROM (SELECT GainNowBytes AS \"Difference now\" FROM Retention_WhatIfTotal WHERE Scenario IN (${scenario:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT Scenario FROM Retention_Scenario WHERE Scenario <> 'In force' ORDER BY Scenario) WHERE \"Scenario\" IN (${scenario:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Scenario', 'Retention_WhatIfTotal')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 0,
+          "noValue": "choose a scenario",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a scenario",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Difference within 12 months",
+      "description": "Freed within 12 months under the scenario minus the same under the retention in force.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 0,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Difference within 12 months\" = 0 THEN 'Partly collected' ELSE q.\"Difference within 12 months\" END AS \"Difference within 12 months\" FROM (SELECT * FROM (SELECT Gain12Bytes AS \"Difference within 12 months\" FROM Retention_WhatIfTotal WHERE Scenario IN (${scenario:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT Scenario FROM Retention_Scenario WHERE Scenario <> 'In force' ORDER BY Scenario) WHERE \"Scenario\" IN (${scenario:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Scenario', 'Retention_WhatIfTotal')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Difference within 12 months\" = 0 THEN 'Partly collected' ELSE q.\"Difference within 12 months\" END AS \"Difference within 12 months\" FROM (SELECT * FROM (SELECT Gain12Bytes AS \"Difference within 12 months\" FROM Retention_WhatIfTotal WHERE Scenario IN (${scenario:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT Scenario FROM Retention_Scenario WHERE Scenario <> 'In force' ORDER BY Scenario) WHERE \"Scenario\" IN (${scenario:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Scenario', 'Retention_WhatIfTotal')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 0,
+          "noValue": "choose a scenario",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a scenario",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Cost avoided per year",
+      "description": "The difference within 12 months in GB (1024 x 1024 x 1024 bytes) times StoragePricePerGbYear: the yearly storage cost that stops once the extra content is released. Empty until the price is set in RetentionSetting.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 12,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Currency\" = 0 THEN 'Partly collected' ELSE q.\"Currency\" END AS \"Currency\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Cost avoided per year\" = 0 THEN 'Partly collected' ELSE q.\"Cost avoided per year\" END AS \"Cost avoided per year\" FROM (SELECT * FROM (SELECT Currency AS \"Currency\", PricePerYear AS \"Cost avoided per year\" FROM Retention_WhatIfTotal WHERE PricePerYear IS NOT NULL AND Scenario IN (${scenario:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT Scenario FROM Retention_Scenario WHERE Scenario <> 'In force' ORDER BY Scenario) WHERE \"Scenario\" IN (${scenario:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Scenario', 'Retention_WhatIfTotal')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Currency\" = 0 THEN 'Partly collected' ELSE q.\"Currency\" END AS \"Currency\", CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Cost avoided per year\" = 0 THEN 'Partly collected' ELSE q.\"Cost avoided per year\" END AS \"Cost avoided per year\" FROM (SELECT * FROM (SELECT Currency AS \"Currency\", PricePerYear AS \"Cost avoided per year\" FROM Retention_WhatIfTotal WHERE PricePerYear IS NOT NULL AND Scenario IN (${scenario:sqlstring})) WHERE EXISTS (SELECT 1 FROM (SELECT Scenario FROM Retention_Scenario WHERE Scenario <> 'In force' ORDER BY Scenario) WHERE \"Scenario\" IN (${scenario:sqlstring})) /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Retention_Scenario', 'Retention_WhatIfTotal')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 2,
+          "noValue": "set StoragePricePerGbYear",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "set StoragePricePerGbYear",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": true,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "timeseries",
+      "title": "Released so far: scenario against the retention in force (next 13 months)",
+      "description": "Running total of released bytes by month, scenario and retention in force. What is already due is in the as-of month (Retention_WhatIf).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "time series",
+          "rawQueryText": "SELECT time, metric, SUM(value) OVER (PARTITION BY metric ORDER BY time) AS value FROM (\nSELECT CASE WHEN ReleaseMonth < s.M THEN s.M ELSE ReleaseMonth END || '-01T00:00:00Z' AS time, CASE k.n WHEN 0 THEN 'Scenario' ELSE 'In force' END AS metric, SUM(CASE k.n WHEN 0 THEN ReleasedBytes ELSE InForceBytes END) AS value FROM (SELECT 0 AS n UNION ALL SELECT 1) k CROSS JOIN Retention_WhatIf CROSS JOIN (SELECT substr(AsOfDate, 1, 7) AS M, AsOfDate AS A FROM Retention_Setting) s WHERE Scenario IN (${scenario:sqlstring}) AND ReleaseMonth <= strftime('%Y-%m', date(s.A, '+13 months')) GROUP BY 1, 2) ORDER BY time",
+          "queryText": "SELECT time, metric, SUM(value) OVER (PARTITION BY metric ORDER BY time) AS value FROM (\nSELECT CASE WHEN ReleaseMonth < s.M THEN s.M ELSE ReleaseMonth END || '-01T00:00:00Z' AS time, CASE k.n WHEN 0 THEN 'Scenario' ELSE 'In force' END AS metric, SUM(CASE k.n WHEN 0 THEN ReleasedBytes ELSE InForceBytes END) AS value FROM (SELECT 0 AS n UNION ALL SELECT 1) k CROSS JOIN Retention_WhatIf CROSS JOIN (SELECT substr(AsOfDate, 1, 7) AS M, AsOfDate AS A FROM Retention_Setting) s WHERE Scenario IN (${scenario:sqlstring}) AND ReleaseMonth <= strftime('%Y-%m', date(s.A, '+13 months')) GROUP BY 1, 2) ORDER BY time",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "In force"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7e8a97"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Scenario"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Difference"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4c8fd6"
+                }
+              }
+            ]
+          }
+        ],
+        "defaults": {
+          "custom": {
+            "showPoints": "always",
+            "spanNulls": true,
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "pointSize": 7,
+            "drawStyle": "line",
+            "axisPlacement": "auto"
+          },
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "noValue": "Choose a scenario (rows of RetentionScenario)",
+          "displayName": "${__field.labels.metric}"
+        }
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "timeseries",
+      "title": "Difference by month (next 13 months)",
+      "description": "Bytes released in the month under the scenario minus under the retention in force. Positive = earlier release, negative = later (Retention_WhatIf.DifferenceBytes).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "time series",
+          "rawQueryText": "SELECT time, 'Difference' AS metric, SUM(value) AS value FROM (SELECT CASE WHEN ReleaseMonth < s.M THEN s.M ELSE ReleaseMonth END || '-01T00:00:00Z' AS time, DifferenceBytes AS value FROM Retention_WhatIf CROSS JOIN (SELECT substr(AsOfDate, 1, 7) AS M, AsOfDate AS A FROM Retention_Setting) s WHERE Scenario IN (${scenario:sqlstring}) AND ReleaseMonth <= strftime('%Y-%m', date(s.A, '+13 months'))) GROUP BY time ORDER BY time",
+          "queryText": "SELECT time, 'Difference' AS metric, SUM(value) AS value FROM (SELECT CASE WHEN ReleaseMonth < s.M THEN s.M ELSE ReleaseMonth END || '-01T00:00:00Z' AS time, DifferenceBytes AS value FROM Retention_WhatIf CROSS JOIN (SELECT substr(AsOfDate, 1, 7) AS M, AsOfDate AS A FROM Retention_Setting) s WHERE Scenario IN (${scenario:sqlstring}) AND ReleaseMonth <= strftime('%Y-%m', date(s.A, '+13 months'))) GROUP BY time ORDER BY time",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "In force"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7e8a97"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Scenario"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Difference"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4c8fd6"
+                }
+              }
+            ]
+          }
+        ],
+        "defaults": {
+          "custom": {
+            "showPoints": "never",
+            "spanNulls": true,
+            "fillOpacity": 85,
+            "lineWidth": 1,
+            "lineInterpolation": "linear",
+            "pointSize": 7,
+            "drawStyle": "bars",
+            "axisPlacement": "auto",
+            "barAlignment": 0
+          },
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "noValue": "Choose a scenario",
+          "displayName": "${__field.labels.metric}"
+        }
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 10
+    },
+    {
+      "type": "barchart",
+      "title": "Top sites by gain",
+      "description": "The fifteen sites that free most under the scenario compared with the retention in force, within 12 months and now (Retention_WhatIfSite). Click a site for the Look-up.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", MAX(Gain12Bytes, 0) AS \"Gain within 12 months\", MAX(GainNowBytes, 0) AS \"Gain now\", SiteUrl FROM Retention_WhatIfSite WHERE Scenario IN (${scenario:sqlstring}) AND (Gain12Bytes > 0 OR GainNowBytes > 0) ORDER BY Gain12Bytes DESC, GainNowBytes DESC LIMIT 15\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No site frees more under this scenario than under the retention in force', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT SiteName AS \"Site\", MAX(Gain12Bytes, 0) AS \"Gain within 12 months\", MAX(GainNowBytes, 0) AS \"Gain now\", SiteUrl FROM Retention_WhatIfSite WHERE Scenario IN (${scenario:sqlstring}) AND (Gain12Bytes > 0 OR GainNowBytes > 0) ORDER BY Gain12Bytes DESC, GainNowBytes DESC LIMIT 15\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No site frees more under this scenario than under the retention in force', NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "links": [
+            {
+              "title": "Look-up for this site",
+              "url": "/d/mgg-ret-lookup?var-site=${__data.fields.SiteUrl:percentencode}&${ds:queryparam}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gain now"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#dc3c3d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gain within 12 months"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Site",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "none",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "table",
+      "title": "All scenarios",
+      "description": "Every scenario against the retention in force (Retention_WhatIfTotal): bytes freed now and within 12 months, the difference, and the money when a price is set.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT w.Scenario AS \"Scenario\", (SELECT s.Rules FROM Retention_Scenario s WHERE s.Scenario = w.Scenario) AS \"Rows\", w.FreedNowBytes AS \"Freed now\", w.Freed12Bytes AS \"Within 12 months\", w.GainNowBytes AS \"Difference now\", w.Gain12Bytes AS \"Difference within 12 months\", w.PricePerYear AS \"Cost avoided per year\", w.Currency AS \"Currency\" FROM Retention_WhatIfTotal w ORDER BY w.SortOrder, w.Scenario\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No scenario rows yet', NULL, NULL, NULL, NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT w.Scenario AS \"Scenario\", (SELECT s.Rules FROM Retention_Scenario s WHERE s.Scenario = w.Scenario) AS \"Rows\", w.FreedNowBytes AS \"Freed now\", w.Freed12Bytes AS \"Within 12 months\", w.GainNowBytes AS \"Difference now\", w.Gain12Bytes AS \"Difference within 12 months\", w.PricePerYear AS \"Cost avoided per year\", w.Currency AS \"Currency\" FROM Retention_WhatIfTotal w ORDER BY w.SortOrder, w.Scenario\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'No scenario rows yet', NULL, NULL, NULL, NULL, NULL, NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Scenario"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Scenario"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 200
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Freed now"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Within 12 months"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Difference now"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Difference within 12 months"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cost avoided per year"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 12
+    },
+    {
+      "id": 13,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 33
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

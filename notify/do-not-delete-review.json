@@ -1,0 +1,90 @@
+{
+  "enabled": true,
+  "description": "Per requesting entity and per current entity: do-not-delete entries that need a decision (past review date, entity changed since the request, no review date for longer than the setting, account not found).",
+  "resultSets": {
+    "entries": {
+      "view": "Notify_DoNotDeleteReview",
+      "orderBy": [
+        "Entity",
+        "Signal",
+        "Account"
+      ],
+      "maxRows": 20000
+    }
+  },
+  "asOfField": "AsOf",
+  "bodyTemplate": "templates\\owner-list.html",
+  "theme": "light",
+  "attachIfOver": 20,
+  "tokens": {
+    "INTRO": "These entries keep an account out of a clean-up. Each one needs a decision. The entry keeps protecting the account until it is changed.",
+    "FOOTER": "Sent by Moises Governance Grid. Write to the governance team if an item is listed by mistake."
+  },
+  "sections": [
+    {
+      "id": "entries",
+      "resultSet": "entries",
+      "heading": "Do-not-delete entries that need a decision",
+      "countLabel": "{{COUNT}} entries",
+      "emptyText": "No entry needs a decision.",
+      "maxRows": 25,
+      "columns": [
+        {
+          "field": "Account",
+          "label": "Entry",
+          "maxLength": 40
+        },
+        {
+          "field": "YourPart",
+          "label": "Your part",
+          "maxLength": 30
+        },
+        {
+          "field": "Signal",
+          "label": "Signal",
+          "maxLength": 40
+        },
+        {
+          "field": "Reason",
+          "label": "Reason on the list",
+          "maxLength": 50
+        },
+        {
+          "field": "ReviewOn",
+          "label": "Review date",
+          "format": "date"
+        },
+        {
+          "field": "WhatToDo",
+          "label": "What to do",
+          "maxLength": 90
+        }
+      ],
+      "attachmentColumns": [
+        "Entity",
+        "YourPart",
+        "Account",
+        "Name",
+        "Signal",
+        "Reason",
+        "Reference",
+        "ReviewOn",
+        "DaysOnList",
+        "RequestedByEntity",
+        "CurrentEntity",
+        "WhatToDo"
+      ]
+    }
+  ],
+  "tiers": {
+    "all": {
+      "toScope": "Governance team",
+      "listUnresolved": true,
+      "subject": "Do-not-delete list: {{SEC_ENTRIES_COUNT}} entries need a decision ({{DATE}})"
+    },
+    "scope": {
+      "scopeColumn": "Entity",
+      "subject": "Do-not-delete list for {{SCOPE}}: {{SEC_ENTRIES_COUNT}} entries need a decision ({{DATE}})"
+    }
+  }
+}

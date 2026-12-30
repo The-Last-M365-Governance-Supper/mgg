@@ -1,0 +1,2073 @@
+{
+  "id": null,
+  "uid": "mggp_mailboxes_entities",
+  "title": "Mailboxes: Entities",
+  "description": "Which entity each mailbox belongs to, and where the delegates come from another one",
+  "tags": [
+    "mgg",
+    "mgg-generated"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "2000-01-01T00:00:00.000Z",
+    "to": "2100-01-01T00:00:00.000Z"
+  },
+  "timepicker": {
+    "hidden": true
+  },
+  "timezone": "utc",
+  "links": [],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "selected": true,
+          "text": "MGG",
+          "value": "mgg"
+        }
+      },
+      {
+        "type": "query",
+        "name": "entitygroup",
+        "label": "Entity group",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"EntityGroupLabel\" AS __value, COALESCE(\"EntityGroupLabel\", \"EntityGroupLabel\") AS __text FROM \"Mailbox_Entity\" WHERE \"EntityGroupLabel\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"EntityGroupLabel\" AS __value, COALESCE(\"EntityGroupLabel\", \"EntityGroupLabel\") AS __text FROM \"Mailbox_Entity\" WHERE \"EntityGroupLabel\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "entity",
+        "label": "Entity",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"EntityLabel\" AS __value, COALESCE(\"EntityLabel\", \"EntityLabel\") AS __text FROM \"Mailbox_Entity\" WHERE \"EntityLabel\" IS NOT NULL AND ('*' IN (${entitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${entitygroup:sqlstring})) ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"EntityLabel\" AS __value, COALESCE(\"EntityLabel\", \"EntityLabel\") AS __text FROM \"Mailbox_Entity\" WHERE \"EntityLabel\" IS NOT NULL AND ('*' IN (${entitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${entitygroup:sqlstring})) ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "rule",
+        "label": "Finding",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"Rule\" AS __value, COALESCE(\"Title\", \"Rule\") AS __text FROM \"Mailbox_Rule\" WHERE \"Rule\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"Rule\" AS __value, COALESCE(\"Title\", \"Rule\") AS __text FROM \"Mailbox_Rule\" WHERE \"Rule\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "priority",
+        "label": "Priority",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"Priority\" AS __value, COALESCE(\"Priority\", \"Priority\") AS __text FROM \"Mailbox_Rule\" WHERE \"Priority\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"Priority\" AS __value, COALESCE(\"Priority\", \"Priority\") AS __text FROM \"Mailbox_Rule\" WHERE \"Priority\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mailboxtype",
+        "label": "Type of mailbox",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"MailboxType\" AS __value, COALESCE(\"MailboxType\", \"MailboxType\") AS __text FROM \"Mailbox_Inventory\" WHERE \"MailboxType\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"MailboxType\" AS __value, COALESCE(\"MailboxType\", \"MailboxType\") AS __text FROM \"Mailbox_Inventory\" WHERE \"MailboxType\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mailbox",
+        "label": "Mailbox",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"MailboxKey\" AS __value, COALESCE(\"UserPrincipalName\", \"MailboxKey\") AS __text FROM \"Mailbox_Inventory\" WHERE \"MailboxKey\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"MailboxKey\" AS __value, COALESCE(\"UserPrincipalName\", \"MailboxKey\") AS __text FROM \"Mailbox_Inventory\" WHERE \"MailboxKey\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 2,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "objectentitygroup",
+        "label": "Entity group",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"EntityGroupLabel\" AS __value, COALESCE(\"EntityGroupLabel\", \"EntityGroupLabel\") AS __text FROM \"Mailbox_ObjectEntity\" WHERE \"EntityGroupLabel\" IS NOT NULL ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"EntityGroupLabel\" AS __value, COALESCE(\"EntityGroupLabel\", \"EntityGroupLabel\") AS __text FROM \"Mailbox_ObjectEntity\" WHERE \"EntityGroupLabel\" IS NOT NULL ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "objectentity",
+        "label": "Entity",
+        "description": "An empty list means the data behind it was not collected (see Data as of).",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "${ds}"
+        },
+        "query": "SELECT DISTINCT \"EntityLabel\" AS __value, COALESCE(\"EntityLabel\", \"EntityLabel\") AS __text FROM \"Mailbox_ObjectEntity\" WHERE \"EntityLabel\" IS NOT NULL AND ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) ORDER BY __text, __value",
+        "definition": "SELECT DISTINCT \"EntityLabel\" AS __value, COALESCE(\"EntityLabel\", \"EntityLabel\") AS __text FROM \"Mailbox_ObjectEntity\" WHERE \"EntityLabel\" IS NOT NULL AND ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) ORDER BY __text, __value",
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'*'",
+        "refresh": 1,
+        "sort": 0,
+        "regex": "",
+        "hide": 0,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "table",
+      "title": "",
+      "description": "[rail] the pages of the pack; the colour and the sentence come from the status view",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 42,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH p(Ord, Name, Topic, Uid, Hint) AS (VALUES (1, 'Briefing', NULL, 'mggp_mailboxes_briefing', 'What to read first'), (2, 'Overview', 'overview', 'mggp_mailboxes_overview', NULL), (3, 'Action list', 'actions', 'mggp_mailboxes_actions', NULL), (4, 'Who can open', 'access', 'mggp_mailboxes_access', NULL), (5, 'Shared without delegate', 'shared-no-delegate', 'mggp_mailboxes_shared-no-delegate', NULL), (6, 'Through groups', NULL, 'mggp_mailboxes_through-groups', 'Not available: groups are not opened'), (7, 'Access to clean up', 'orphan-access', 'mggp_mailboxes_orphan-access', NULL), (8, 'Outside and everyone', 'outside', 'mggp_mailboxes_outside', NULL), (9, 'Wide reach', 'reach', 'mggp_mailboxes_reach', NULL), (10, 'Still used', 'unused', 'mggp_mailboxes_unused', NULL), (11, 'Size and archive', 'quota', 'mggp_mailboxes_quota', NULL), (12, 'Licence need', NULL, 'mggp_mailboxes_licence-need', 'Judged in the Licences report'), (13, 'Sign-in account', NULL, 'mggp_mailboxes_sign-in-account', 'The state of the mailbox''s own account'), (14, 'Responsible', NULL, 'mggp_mailboxes_responsible', 'Not available: not collected'), (15, 'Forwarding and hold', NULL, 'mggp_mailboxes_forwarding-and-hold', 'Not available: not in any view'), (16, 'Entities', NULL, 'mggp_mailboxes_entities', 'The entity of each mailbox'), (17, 'Changes', 'changes', 'mggp_mailboxes_changes', NULL), (18, 'Indicators', NULL, 'mggp_mailboxes_indicators', 'What each figure means, and its limits'), (19, 'About', 'data-age', 'mggp_mailboxes_data-age', NULL), (20, 'Export', NULL, 'mggp_mailboxes_export', 'One row per mailbox')), m(Uid, k) AS (VALUES ('mggp_mailboxes_changes', 'Mailbox_CounterHistory.LoadedUtc')), r(k, a, b) AS (SELECT 'Mailbox_CounterHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Mailbox_CounterHistory\"), t(Uid, a, b) AS (SELECT m.Uid, MIN(r.a), MAX(r.b) FROM m JOIN r ON r.k = m.k GROUP BY m.Uid), d(Uid, a, b) AS (SELECT p.Uid, COALESCE(t.a, MIN(t.a) OVER ()), COALESCE(t.b, MAX(t.b) OVER ()) FROM p LEFT JOIN t ON t.Uid = p.Uid) SELECT COALESCE(CASE s.State WHEN 'good' THEN '🟢' WHEN 'warn' THEN '🟡' WHEN 'crit' THEN '🔴' WHEN 'neutral' THEN '🔵' END, ' ') AS \"Dot\", p.Name AS \"Page\", CASE WHEN length(COALESCE(s.Sentence, p.Hint)) > 70 THEN substr(COALESCE(s.Sentence, p.Hint), 1, 69) || '…' ELSE COALESCE(s.Sentence, p.Hint) END AS \"Sentence\", COALESCE(s.Sentence, p.Hint) AS \"Full\", p.Uid AS \"Uid\", CAST(strftime('%s', d.a) AS INTEGER) * 1000 AS \"FromMs\", CAST(strftime('%s', d.b) AS INTEGER) * 1000 AS \"ToMs\", CAST(CASE WHEN d.a IS NULL OR d.b IS NULL THEN '' ELSE '&from=' || (CAST(strftime('%s', d.a) AS INTEGER) * 1000) || '&to=' || (CAST(strftime('%s', d.b) AS INTEGER) * 1000) END AS TEXT) AS \"Range\" FROM p LEFT JOIN \"Mailbox_Status\" s ON s.Topic = p.Topic LEFT JOIN d ON d.Uid = p.Uid ORDER BY p.Ord",
+          "queryText": "WITH p(Ord, Name, Topic, Uid, Hint) AS (VALUES (1, 'Briefing', NULL, 'mggp_mailboxes_briefing', 'What to read first'), (2, 'Overview', 'overview', 'mggp_mailboxes_overview', NULL), (3, 'Action list', 'actions', 'mggp_mailboxes_actions', NULL), (4, 'Who can open', 'access', 'mggp_mailboxes_access', NULL), (5, 'Shared without delegate', 'shared-no-delegate', 'mggp_mailboxes_shared-no-delegate', NULL), (6, 'Through groups', NULL, 'mggp_mailboxes_through-groups', 'Not available: groups are not opened'), (7, 'Access to clean up', 'orphan-access', 'mggp_mailboxes_orphan-access', NULL), (8, 'Outside and everyone', 'outside', 'mggp_mailboxes_outside', NULL), (9, 'Wide reach', 'reach', 'mggp_mailboxes_reach', NULL), (10, 'Still used', 'unused', 'mggp_mailboxes_unused', NULL), (11, 'Size and archive', 'quota', 'mggp_mailboxes_quota', NULL), (12, 'Licence need', NULL, 'mggp_mailboxes_licence-need', 'Judged in the Licences report'), (13, 'Sign-in account', NULL, 'mggp_mailboxes_sign-in-account', 'The state of the mailbox''s own account'), (14, 'Responsible', NULL, 'mggp_mailboxes_responsible', 'Not available: not collected'), (15, 'Forwarding and hold', NULL, 'mggp_mailboxes_forwarding-and-hold', 'Not available: not in any view'), (16, 'Entities', NULL, 'mggp_mailboxes_entities', 'The entity of each mailbox'), (17, 'Changes', 'changes', 'mggp_mailboxes_changes', NULL), (18, 'Indicators', NULL, 'mggp_mailboxes_indicators', 'What each figure means, and its limits'), (19, 'About', 'data-age', 'mggp_mailboxes_data-age', NULL), (20, 'Export', NULL, 'mggp_mailboxes_export', 'One row per mailbox')), m(Uid, k) AS (VALUES ('mggp_mailboxes_changes', 'Mailbox_CounterHistory.LoadedUtc')), r(k, a, b) AS (SELECT 'Mailbox_CounterHistory.LoadedUtc' AS k, MIN(\"LoadedUtc\") AS a, MAX(\"LoadedUtc\") AS b FROM \"Mailbox_CounterHistory\"), t(Uid, a, b) AS (SELECT m.Uid, MIN(r.a), MAX(r.b) FROM m JOIN r ON r.k = m.k GROUP BY m.Uid), d(Uid, a, b) AS (SELECT p.Uid, COALESCE(t.a, MIN(t.a) OVER ()), COALESCE(t.b, MAX(t.b) OVER ()) FROM p LEFT JOIN t ON t.Uid = p.Uid) SELECT COALESCE(CASE s.State WHEN 'good' THEN '🟢' WHEN 'warn' THEN '🟡' WHEN 'crit' THEN '🔴' WHEN 'neutral' THEN '🔵' END, ' ') AS \"Dot\", p.Name AS \"Page\", CASE WHEN length(COALESCE(s.Sentence, p.Hint)) > 70 THEN substr(COALESCE(s.Sentence, p.Hint), 1, 69) || '…' ELSE COALESCE(s.Sentence, p.Hint) END AS \"Sentence\", COALESCE(s.Sentence, p.Hint) AS \"Full\", p.Uid AS \"Uid\", CAST(strftime('%s', d.a) AS INTEGER) * 1000 AS \"FromMs\", CAST(strftime('%s', d.b) AS INTEGER) * 1000 AS \"ToMs\", CAST(CASE WHEN d.a IS NULL OR d.b IS NULL THEN '' ELSE '&from=' || (CAST(strftime('%s', d.a) AS INTEGER) * 1000) || '&to=' || (CAST(strftime('%s', d.b) AS INTEGER) * 1000) END AS TEXT) AS \"Range\" FROM p LEFT JOIN \"Mailbox_Status\" s ON s.Topic = p.Topic LEFT JOIN d ON d.Uid = p.Uid ORDER BY p.Ord",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dot"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": " "
+              },
+              {
+                "id": "custom.width",
+                "value": 50
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Page"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open the page",
+                    "url": "/d/${__data.fields.Uid}?orgId=1${__data.fields.Range:raw}&var-ds=${ds}&${entitygroup:queryparam}&${entity:queryparam}&${rule:queryparam}&${priority:queryparam}&${mailboxtype:queryparam}&${mailbox:queryparam}&${objectentitygroup:queryparam}&${objectentity:queryparam}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sentence"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "noValue",
+                "value": " "
+              },
+              {
+                "id": "custom.inspect",
+                "value": true
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true,
+                  "tooltip": {
+                    "field": "Full"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Full"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uid"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FromMs"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ToMs"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Range"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "noValue",
+                "value": ""
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "lg",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 1
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[head]",
+      "transparent": true,
+      "gridPos": {
+        "h": 3,
+        "w": 18,
+        "x": 6,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Mailboxes** &nbsp; Entities\n\nWhich entity each mailbox belongs to, and where the delegates come from another one"
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "[head] The oldest last-complete END time among the feeds this page reads that have loaded (the list is derived from the views its queries read, never typed in the definition), the newest, the feed that sets the oldest, and on a line of its own the feeds that never loaded. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 18,
+        "x": 6,
+        "y": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('exo-mailbox-folder-permissions'),('exo-mailbox-permissions'),('exo-mailbox-statistics'),('exo-mailboxes'),('exo-recipient-permissions'),('graph-report-mailbox-usage'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN \"Feed_DataFreshness\" ff ON ff.Feed = x.Feed), g AS (SELECT Feed, E, CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END AS nl, SUM(CASE WHEN typeof(L) = 'null' THEN length(Feed) + 2 ELSE 0 END) OVER (ORDER BY Feed) AS cum, SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) OVER (ORDER BY Feed) AS rn FROM f) SELECT CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MIN(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MAX(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE substr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), instr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), '|') + 1) END AS \"Oldest source\", CASE WHEN SUM(nl) = 0 THEN 'none' ELSE group_concat(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN Feed END, ', ') || CASE WHEN SUM(nl) > SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END) THEN ' and ' || (SUM(nl) - SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END)) || ' more' ELSE '' END END AS \"Not loaded yet\" FROM g",
+          "queryText": "WITH x(Feed) AS (VALUES ('exo-mailbox-folder-permissions'),('exo-mailbox-permissions'),('exo-mailbox-statistics'),('exo-mailboxes'),('exo-recipient-permissions'),('graph-report-mailbox-usage'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN \"Feed_DataFreshness\" ff ON ff.Feed = x.Feed), g AS (SELECT Feed, E, CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END AS nl, SUM(CASE WHEN typeof(L) = 'null' THEN length(Feed) + 2 ELSE 0 END) OVER (ORDER BY Feed) AS cum, SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) OVER (ORDER BY Feed) AS rn FROM f) SELECT CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MIN(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE replace(substr(MAX(CASE WHEN nl = 0 THEN E END), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(1 - nl) = 0 THEN '-' ELSE substr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), instr(MIN(CASE WHEN nl = 0 THEN E || '|' || Feed END), '|') + 1) END AS \"Oldest source\", CASE WHEN SUM(nl) = 0 THEN 'none' ELSE group_concat(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN Feed END, ', ') || CASE WHEN SUM(nl) > SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END) THEN ' and ' || (SUM(nl) - SUM(CASE WHEN (nl = 1 AND (cum - 2 <= 87 OR rn = 1)) THEN 1 ELSE 0 END)) || ' more' ELSE '' END END AS \"Not loaded yet\" FROM g",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14,
+          "titleSize": 12
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "[EN.0]",
+      "transparent": true,
+      "gridPos": {
+        "h": 4,
+        "w": 18,
+        "x": 6,
+        "y": 7
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "An entity is the organisational unit a mailbox belongs to. It is found from an exception, or from the department of the account behind the mailbox when the map of departments knows it. A shared, room or equipment mailbox has no account of its own and is unknown unless an exception says otherwise. Confidence says how the entity was found."
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[EN.1] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 6,
+        "x": 6,
+        "y": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'One row per mailbox' AS \"Note\"",
+          "queryText": "SELECT 'One row per mailbox' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Mailboxes",
+      "description": "[EN.1] Source: Mailbox_ObjectEntity",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 6,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" = 'exo-mailboxes' AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${objectentitygroup:sqlstring}) AND '*' IN (${objectentity:sqlstring})) THEN 'nothing matches' ELSE COUNT(*) END) AS \"Value\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" = 'exo-mailboxes' AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${objectentitygroup:sqlstring}) AND '*' IN (${objectentity:sqlstring})) THEN 'nothing matches' ELSE COUNT(*) END) AS \"Value\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[EN.2] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 6,
+        "x": 12,
+        "y": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Part of the mailboxes: an exception says it' AS \"Note\"",
+          "queryText": "SELECT 'Part of the mailboxes: an exception says it' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Entity set explicitly",
+      "description": "[EN.2] Source: Mailbox_ObjectEntity",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 12,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" = 'exo-mailboxes' AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${objectentitygroup:sqlstring}) AND '*' IN (${objectentity:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Confidence\" = '1 Set explicitly' THEN 1 END) END) AS \"Value\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" = 'exo-mailboxes' AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${objectentitygroup:sqlstring}) AND '*' IN (${objectentity:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Confidence\" = '1 Set explicitly' THEN 1 END) END) AS \"Value\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[EN.3] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 6,
+        "x": 18,
+        "y": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Part of the mailboxes: the department of the account is in the map' AS \"Note\"",
+          "queryText": "SELECT 'Part of the mailboxes: the department of the account is in the map' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "Entity from the account",
+      "description": "[EN.3] Source: Mailbox_ObjectEntity",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 18,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${objectentitygroup:sqlstring}) AND '*' IN (${objectentity:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Confidence\" = '2 Own attribute' THEN 1 END) END) AS \"Value\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${objectentitygroup:sqlstring}) AND '*' IN (${objectentity:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Confidence\" = '2 Own attribute' THEN 1 END) END) AS \"Value\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 10
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[EN.4] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 6,
+        "x": 6,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Part of the mailboxes: the account has a department the map does not know' AS \"Note\"",
+          "queryText": "SELECT 'Part of the mailboxes: the account has a department the map does not know' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 11
+    },
+    {
+      "type": "stat",
+      "title": "Department not in the map",
+      "description": "[EN.4] Source: Mailbox_ObjectEntity",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 6,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${objectentitygroup:sqlstring}) AND '*' IN (${objectentity:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Confidence\" = '6 Unmapped' THEN 1 END) END) AS \"Value\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${objectentitygroup:sqlstring}) AND '*' IN (${objectentity:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Confidence\" = '6 Unmapped' THEN 1 END) END) AS \"Value\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 12
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[EN.5] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 6,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'Part of the mailboxes: nothing answers' AS \"Note\"",
+          "queryText": "SELECT 'Part of the mailboxes: nothing answers' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 13
+    },
+    {
+      "type": "stat",
+      "title": "Entity unknown",
+      "description": "[EN.5] Source: Mailbox_ObjectEntity",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 12,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${objectentitygroup:sqlstring}) AND '*' IN (${objectentity:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Confidence\" = '7 Unknown' THEN 1 END) END) AS \"Value\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${objectentitygroup:sqlstring}) AND '*' IN (${objectentity:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN \"Confidence\" = '7 Unknown' THEN 1 END) END) AS \"Value\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 14
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[EN.6] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 6,
+        "x": 18,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'No entity name: the department is not in the map, or nothing answers' AS \"Note\"",
+          "queryText": "SELECT 'No entity name: the department is not in the map, or nothing answers' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 15
+    },
+    {
+      "type": "stat",
+      "title": "Without an entity",
+      "description": "[EN.6] Source: Mailbox_ObjectEntity",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 18,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${objectentitygroup:sqlstring}) AND '*' IN (${objectentity:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN (\"Entity\" IS NULL OR \"Entity\" = '') THEN 1 END) END) AS \"Value\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring}))",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')), CASE WHEN COUNT(*) = 0 AND NOT ('*' IN (${objectentitygroup:sqlstring}) AND '*' IN (${objectentity:sqlstring})) THEN 'nothing matches' ELSE COUNT(CASE WHEN (\"Entity\" IS NULL OR \"Entity\" = '') THEN 1 END) END) AS \"Value\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring}))",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "-",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {}
+      },
+      "id": 16
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[EN.7] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 8,
+        "x": 6,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'One bar per confidence.' AS \"Note\"",
+          "queryText": "SELECT 'One bar per confidence.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 17
+    },
+    {
+      "type": "barchart",
+      "title": "Mailboxes, by how the entity was found",
+      "description": "[EN.7] Source: Mailbox_ObjectEntity",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 8,
+        "x": 6,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"Confidence\" AS \"Confidence\", COUNT(*) AS \"Mailboxes\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring})) AND (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NULL GROUP BY \"Confidence\" ORDER BY \"Mailboxes\" DESC, \"Confidence\" ASC",
+          "queryText": "SELECT \"Confidence\" AS \"Confidence\", COUNT(*) AS \"Mailboxes\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring})) AND (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NULL GROUP BY \"Confidence\" ORDER BY \"Mailboxes\" DESC, \"Confidence\" ASC",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "nothing to show",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2370cd"
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 1,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisWidth": 64
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Confidence"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Confidence",
+        "showValue": "auto",
+        "stacking": "none",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "xTickLabelRotation": 0,
+        "fullHighlight": false,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 18
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[EN.7] words of the basis of the chart above",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 8,
+        "x": 6,
+        "y": 34
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT (SELECT CASE WHEN t IS NULL OR instr(t, '. ') = 0 THEN t ELSE substr(t, 1, instr(t, '. ')) || ' (and ' || ((length(t) - length(replace(t, '. ', ''))) / 2) || ' more: all in the info mark)' END FROM (SELECT (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')) AS t)) AS \"Unit\"",
+          "queryText": "SELECT (SELECT CASE WHEN t IS NULL OR instr(t, '. ') = 0 THEN t ELSE substr(t, 1, instr(t, '. ')) || ' (and ' || ((length(t) - length(replace(t, '. ', ''))) / 2) || ' more: all in the info mark)' END FROM (SELECT (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')) AS t)) AS \"Unit\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 19
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "[EN.8] note shown above the visual",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 10,
+        "x": 14,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT 'One row per mailbox. Found by says how the entity was found. The first rows are shown.' AS \"Note\"",
+          "queryText": "SELECT 'One row per mailbox. Found by says how the entity was found. The first rows are shown.' AS \"Note\"",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "no note",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 12
+        }
+      },
+      "transparent": true,
+      "id": 20
+    },
+    {
+      "type": "table",
+      "title": "Each mailbox and its entity",
+      "description": "[EN.8] Source: Mailbox_ObjectEntity",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 10,
+        "x": 14,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"ObjectName\" AS \"Mailbox\", \"EntityGroupLabel\" AS \"Entity group\", \"EntityLabel\" AS \"Entity\", \"Confidence\" AS \"Found by\", \"Source\" AS \"Source\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring})) AND (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NULL ORDER BY \"EntityGroupLabel\" ASC, \"EntityLabel\" ASC, \"ObjectName\" ASC, \"ObjectName\" ASC LIMIT 50",
+          "queryText": "SELECT \"ObjectName\" AS \"Mailbox\", \"EntityGroupLabel\" AS \"Entity group\", \"EntityLabel\" AS \"Entity\", \"Confidence\" AS \"Found by\", \"Source\" AS \"Source\" FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring})) AND (SELECT CASE WHEN COUNT(*) > 0 THEN 'Not collected' END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NULL ORDER BY \"EntityGroupLabel\" ASC, \"EntityLabel\" ASC, \"ObjectName\" ASC, \"ObjectName\" ASC LIMIT 50",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "nothing matches",
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": []
+      },
+      "id": 21
+    },
+    {
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 10,
+        "x": 14,
+        "y": 34
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')) || CASE WHEN CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 9 THEN M || ' ' || 'rows in all, scroll for the rest' END IS NULL THEN '' ELSE ' | ' END, '') || COALESCE(CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 9 THEN M || ' ' || 'rows in all, scroll for the rest' END, '') AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring}))) WHERE M > 9 OR (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NOT NULL",
+          "queryText": "SELECT COALESCE((SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')) || CASE WHEN CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 9 THEN M || ' ' || 'rows in all, scroll for the rest' END IS NULL THEN '' ELSE ' | ' END, '') || COALESCE(CASE WHEN M > 50 THEN 'Showing the first 50 of ' || M || ' rows' WHEN M > 9 THEN M || ' ' || 'rows in all, scroll for the rest' END, '') AS \"Rows\" FROM (SELECT COUNT(*) AS M FROM \"Mailbox_ObjectEntity\" WHERE ('*' IN (${objectentitygroup:sqlstring}) OR \"EntityGroupLabel\" IN (${objectentitygroup:sqlstring})) AND ('*' IN (${objectentity:sqlstring}) OR \"EntityLabel\" IN (${objectentity:sqlstring}))) WHERE M > 9 OR (SELECT CASE WHEN COUNT(*) > 0 THEN COALESCE(MAX(\"Sentence\"), 'Not collected') END FROM \"Mgg_ViewFeedState\" WHERE \"View\" = 'Mailbox_ObjectEntity' AND \"Feed\" IN ('exo-mailboxes', 'graph-users') AND NOT (\"Collected\" = 'complete')) IS NOT NULL",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": " ",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "transparent": true,
+      "id": 22
+    },
+    {
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 42
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting"
+      },
+      "id": 23
+    }
+  ]
+}

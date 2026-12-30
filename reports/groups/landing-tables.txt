@@ -1,0 +1,17 @@
+# Landing tables (and the columns of their _Current views) that views.sql reads. Each is made empty when no feed has landed it yet,
+# so every view is readable on a store where some or all feeds have not run (an optional feed, a table that is legitimately empty).
+# The first real load of the feed replaces the empty table; a table that exists is never changed. Keep this file in step with views.sql:
+# tests\Test-GroupReport.ps1 installs on an empty store and reads every view, so a column missing here is found there.
+# Format: <Table>: <Column>, <Column>, ... (docs\reports.md)
+Entra_Group: id, displayName, mail, mailNickname, mailEnabled, securityEnabled, groupTypes, visibility, createdDateTime, onPremisesSyncEnabled, membershipRule, description
+Entra_GroupMember: groupId, memberId, ODataType
+Entra_GroupOwner: GroupId, OwnerId, OwnerType, DisplayName, UserPrincipalName, AccountEnabled
+Entra_GroupOwnerVisit: GroupId, State, OwnerCount
+Entra_User: Id, UserPrincipalName, DisplayName, Mail, UserType, AccountEnabled, Department, CompanyName, JobTitle, ExternalUserState, OfficeLocation, City, Country, UsageLocation, EmployeeType, ExtensionAttribute1, ExtensionAttribute2, ExtensionAttribute3, ExtensionAttribute4, ExtensionAttribute5, ExtensionAttribute6, ExtensionAttribute7, ExtensionAttribute8, ExtensionAttribute9, ExtensionAttribute10, ExtensionAttribute11, ExtensionAttribute12, ExtensionAttribute13, ExtensionAttribute14, ExtensionAttribute15
+# What the groups pack knows about the USE of a group (Group_UsedFor): a licence assigned to it, a site or a team on it, a directory role it holds. The feeds are optional; Group_UsedForCheck says
+# which of them have landed, and the rules ABANDONED and EMPTY say what was NOT checked. Column lists are the ones of the packs that declare the same table.
+Entra_LicensingGroupLicense: GroupId, SkuId, DisabledPlans    # evidence-only
+Spo_SiteWeb: SiteId, SiteUrl, State, GroupId, Title, Language, Created, LastItemModifiedDate    # evidence-only
+Teams_Team: id, displayName    # evidence-only
+Entra_DirectoryRoleAssignment: Id, PrincipalId, RoleDefinitionId, DirectoryScopeId, PrincipalType, PrincipalDisplayName    # evidence-only
+Entra_DirectoryRoleDefinition: Id, DisplayName, IsBuiltIn, IsPrivileged    # evidence-only

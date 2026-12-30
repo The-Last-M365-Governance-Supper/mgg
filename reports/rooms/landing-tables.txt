@@ -1,0 +1,21 @@
+# Landing tables (and the columns of their _Current views) that views.sql reads. Each is made empty when no feed has landed it yet,
+# so every view is readable on a store where some or all feeds have not run (an optional feed, a table that is legitimately empty).
+# The first real load of the feed replaces the empty table; a table that exists is never changed. Keep this file in step with views.sql:
+# tests\Test-RoomReport.ps1 installs on an empty store and reads every view, so a column missing here is found there.
+# Format: <Table>: <Column>, <Column>, ... (docs\reports.md)
+Exo_Mailbox: ExternalDirectoryObjectId, UserPrincipalName, PrimarySmtpAddress, DisplayName, RecipientTypeDetails, WhenCreated, AccountDisabled, Office, ResourceCapacity, Alias, Name, HiddenFromAddressListsEnabled
+Exo_CalendarProcessing: Mailbox, AutomateProcessing, AllowConflicts, BookingWindowInDays, MaximumDurationInMinutes, AllBookInPolicy, AllRequestInPolicy, AllRequestOutOfPolicy, BookInPolicy, RequestInPolicy, RequestOutOfPolicy, ResourceDelegates, AllowRecurringMeetings, ScheduleOnlyDuringWorkHours, EnforceSchedulingHorizon, ForwardRequestsToDelegates, DeleteSubject, AddOrganizerToSubject, RemovePrivateProperty, DeleteComments, DeleteNonCalendarItems, ConflictPercentageAllowed, MaximumConflictInstances, ProcessExternalMeetingMessages, AddAdditionalResponse, AdditionalResponse
+Exo_CalendarProcessingVisit: Mailbox, State
+Exo_MailboxPermission: Mailbox, User, AccessRights, IsInherited, Deny
+Exo_MailboxPermissionVisit: Mailbox, State
+Exo_FolderPermission: Mailbox, FolderType, User, UserType, AccessRights
+Exo_FolderPermissionVisit: Mailbox, State
+Exo_RecipientPermission: Identity, Trustee, AccessControlType, AccessRights, IsInherited
+Entra_User: Id, UserPrincipalName, Mail, MailNickname, OnPremisesSamAccountName, DisplayName, UserType, AccountEnabled, Department, City, Country, OfficeLocation, UsageLocation
+Entra_UserLicense: UserId, UserPrincipalName, SkuId, AssignedByGroup, State, Error
+Entra_License: skuId, skuPartNumber
+Place_Room: Id, PlaceId, DisplayName, EmailAddress, Capacity, Building, FloorNumber, FloorLabel, BookingType, Street, City, State, CountryOrRegion, PostalCode, AudioDeviceName, VideoDeviceName, DisplayDeviceName, TeamsEnabledState
+Place_RoomList: Id, DisplayName, EmailAddress, City, CountryOrRegion
+Place_RoomListMember: RoomListEmail, RoomListName, RoomEmail, RoomDisplayName
+Place_RoomSchedule: RoomEmail, FirstDay, DayCount, IntervalMinutes, AvailabilityView, WorkTimeZone, WorkDays, WorkStart, WorkEnd
+Place_RoomScheduleVisit: RoomEmail, State, ErrorCode

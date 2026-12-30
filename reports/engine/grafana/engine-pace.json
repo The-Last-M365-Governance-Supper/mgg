@@ -1,0 +1,849 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "barchart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-eng-pace",
+  "title": "2 Feed pace",
+  "description": "How fast does each feed go, how long does a load wait, and what would it reach without waiting?",
+  "tags": [
+    "mgg",
+    "mgg-engine"
+  ],
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Engine pages",
+      "tags": [
+        "mgg-engine"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "textbox",
+        "name": "feed",
+        "label": "Feed contains",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Feed pace\nHow fast does each feed go, and how much of its load time is spent waiting? A *load* is one run of a feed. Items an hour is for visit feeds (the ones that visit one object at a time). *Without waiting* is what the load would have reached if it had not waited at all: the most that a higher pace could gain.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH f AS (SELECT Feed, LastCompleteEndedUtc AS E, LastCompleteLoadId AS L FROM Feed_DataFreshness WHERE Feed IN (SELECT DISTINCT Feed FROM HttpMinute) AND LastCompleteLoadId IS NOT NULL) SELECT CASE WHEN COUNT(*) = 0 THEN 'no calls recorded yet' ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN COUNT(*) = 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN COUNT(*) = 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH f AS (SELECT Feed, LastCompleteEndedUtc AS E, LastCompleteLoadId AS L FROM Feed_DataFreshness WHERE Feed IN (SELECT DISTINCT Feed FROM HttpMinute) AND LastCompleteLoadId IS NOT NULL) SELECT CASE WHEN COUNT(*) = 0 THEN 'no calls recorded yet' ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN COUNT(*) = 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN COUNT(*) = 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no calls recorded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Loads in range",
+      "description": "Loads of the feeds shown that made calls, in the time range (Http_FeedLoad).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT * FROM (SELECT COUNT(*) AS \"Loads in range\" FROM Http_FeedLoad WHERE instr(lower(Feed), lower(trim(${feed:sqlstring}))) > 0 AND COALESCE(StartedUtc, '') >= strftime('%Y-%m-%dT%H:%M:%SZ', $__from / 1000, 'unixepoch') HAVING COUNT(*) > 0) /* mgg-nomatch */",
+          "queryText": "SELECT * FROM (SELECT COUNT(*) AS \"Loads in range\" FROM Http_FeedLoad WHERE instr(lower(Feed), lower(trim(${feed:sqlstring}))) > 0 AND COALESCE(StartedUtc, '') >= strftime('%Y-%m-%dT%H:%M:%SZ', $__from / 1000, 'unixepoch') HAVING COUNT(*) > 0) /* mgg-nomatch */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Hours spent waiting (summed over all calls of the loads in range)",
+      "description": "The seconds all these loads waited, in hours: for a Retry-After, between retries after errors, and for the pacing gap.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT * FROM (SELECT COALESCE(ROUND(SUM(WaitedSec) / 3600.0, 2), 0) AS \"Hours spent waiting\" FROM Http_FeedLoad WHERE instr(lower(Feed), lower(trim(${feed:sqlstring}))) > 0 AND COALESCE(StartedUtc, '') >= strftime('%Y-%m-%dT%H:%M:%SZ', $__from / 1000, 'unixepoch') HAVING COUNT(*) > 0) /* mgg-nomatch */",
+          "queryText": "SELECT * FROM (SELECT COALESCE(ROUND(SUM(WaitedSec) / 3600.0, 2), 0) AS \"Hours spent waiting\" FROM Http_FeedLoad WHERE instr(lower(Feed), lower(trim(${feed:sqlstring}))) > 0 AND COALESCE(StartedUtc, '') >= strftime('%Y-%m-%dT%H:%M:%SZ', $__from / 1000, 'unixepoch') HAVING COUNT(*) > 0) /* mgg-nomatch */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Share refused",
+      "description": "Refused calls divided by calls over these loads. Colours: green below 1 %, amber from 1 % to below 5 %, red from 5 %.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT * FROM (SELECT COALESCE(1.0 * SUM(Throttled) / NULLIF(SUM(Calls), 0), 0) AS \"Share refused\" FROM Http_FeedLoad WHERE instr(lower(Feed), lower(trim(${feed:sqlstring}))) > 0 AND COALESCE(StartedUtc, '') >= strftime('%Y-%m-%dT%H:%M:%SZ', $__from / 1000, 'unixepoch') HAVING COUNT(*) > 0) /* mgg-nomatch */",
+          "queryText": "SELECT * FROM (SELECT COALESCE(1.0 * SUM(Throttled) / NULLIF(SUM(Calls), 0), 0) AS \"Share refused\" FROM Http_FeedLoad WHERE instr(lower(Feed), lower(trim(${feed:sqlstring}))) > 0 AND COALESCE(StartedUtc, '') >= strftime('%Y-%m-%dT%H:%M:%SZ', $__from / 1000, 'unixepoch') HAVING COUNT(*) > 0) /* mgg-nomatch */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 0.01,
+                "color": "#fbb315"
+              },
+              {
+                "value": 0.05,
+                "color": "red"
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 40,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "barchart",
+      "title": "Items an hour, by visit feed",
+      "description": "For each visit feed, its newest finished load: items done an hour of wall-clock time, and the same if the waiting is taken out (Http_FeedLoad). Both are items an hour, one axis. The gap between the two bars is what waiting cost. Exact values in the Loads table below. Empty: no visit feed has finished a load that made calls.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE(x.Feed, 'No visit feed has finished a load yet') AS Feed, x.ItemsPerHour AS \"Items an hour\", x.ItemsPerHourWithoutWaiting AS \"Without waiting\" FROM (SELECT 1 AS one) AS d LEFT JOIN (SELECT *, MAX(CASE WHEN Shape = 'visit' AND ItemsPerHour IS NOT NULL AND instr(lower(Feed), lower(trim(${feed:sqlstring}))) > 0 THEN LoadId END) OVER (PARTITION BY Feed) AS ml FROM Http_FeedLoad) AS x ON x.Shape = 'visit' AND x.ItemsPerHour IS NOT NULL AND instr(lower(x.Feed), lower(trim(${feed:sqlstring}))) > 0 AND x.LoadId = x.ml ORDER BY x.Feed",
+          "queryText": "SELECT COALESCE(x.Feed, 'No visit feed has finished a load yet') AS Feed, x.ItemsPerHour AS \"Items an hour\", x.ItemsPerHourWithoutWaiting AS \"Without waiting\" FROM (SELECT 1 AS one) AS d LEFT JOIN (SELECT *, MAX(CASE WHEN Shape = 'visit' AND ItemsPerHour IS NOT NULL AND instr(lower(Feed), lower(trim(${feed:sqlstring}))) > 0 THEN LoadId END) OVER (PARTITION BY Feed) AS ml FROM Http_FeedLoad) AS x ON x.Shape = 'visit' AND x.ItemsPerHour IS NOT NULL AND instr(lower(x.Feed), lower(trim(${feed:sqlstring}))) > 0 AND x.LoadId = x.ml ORDER BY x.Feed",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Items an hour"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Without waiting"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8fb8e8"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Feed",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "none",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "barchart",
+      "title": "Time waited per load, by cause (seconds, summed over all calls of the load)",
+      "description": "For each feed, its newest load: seconds waited for what the service asked (Retry-After), between retries after errors, and for the pacing gap between calls (Http_FeedLoad). Stacked, one axis in seconds. Exact values in the Loads table below. The seconds are summed over every call of the load, so a load that ran for two minutes can show more waiting than that when calls of many minutes are attributed to it; the table says so on the row.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT COALESCE(x.Feed, 'No feed has made a call yet') AS Feed, ROUND(x.WaitCooldownSec) AS \"Waited for the service\", ROUND(x.WaitBackoffSec) AS \"Waited after errors\", ROUND(x.WaitPacingSec) AS \"Waited for pacing\" FROM (SELECT 1 AS one) AS d LEFT JOIN (SELECT *, MAX(CASE WHEN instr(lower(Feed), lower(trim(${feed:sqlstring}))) > 0 THEN LoadId END) OVER (PARTITION BY Feed) AS ml FROM Http_FeedLoad) AS x ON instr(lower(x.Feed), lower(trim(${feed:sqlstring}))) > 0 AND x.LoadId = x.ml ORDER BY x.WaitedSec DESC, x.Feed LIMIT 25",
+          "queryText": "SELECT COALESCE(x.Feed, 'No feed has made a call yet') AS Feed, ROUND(x.WaitCooldownSec) AS \"Waited for the service\", ROUND(x.WaitBackoffSec) AS \"Waited after errors\", ROUND(x.WaitPacingSec) AS \"Waited for pacing\" FROM (SELECT 1 AS one) AS d LEFT JOIN (SELECT *, MAX(CASE WHEN instr(lower(Feed), lower(trim(${feed:sqlstring}))) > 0 THEN LoadId END) OVER (PARTITION BY Feed) AS ml FROM Http_FeedLoad) AS x ON instr(lower(x.Feed), lower(trim(${feed:sqlstring}))) > 0 AND x.LoadId = x.ml ORDER BY x.WaitedSec DESC, x.Feed LIMIT 25",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Waited for the service"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Waited after errors"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a3a3a3"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Waited for pacing"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8fb8e8"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Feed",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "table",
+      "title": "Loads",
+      "description": "Every load that made calls, newest first, at most 200 (Http_FeedLoad): the numbers behind both charts. Load time = wall-clock time from start to end of the load (empty while it runs). Without waiting = load time minus seconds waited: what the load would have taken with no waiting at all. Items an hour only for visit feeds. Thresholds: none, the table only shows numbers. Type part of a feed name in \"Feed contains\" to narrow the list.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 24,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT Feed AS \"Feed\", LoadId AS \"Load\", COALESCE(replace(substr(StartedUtc, 1, 16), 'T', ' '), '') AS \"Started (UTC)\", Calls AS \"Calls\", Throttled AS \"Refused\", CASE WHEN 100.0 * ThrottledShare >= 99.95 AND 100.0 * ThrottledShare < 100 THEN 99.9 ELSE ROUND(100.0 * ThrottledShare, 2) END AS \"Refused %\", ROUND(WaitCooldownSec) AS \"Waited for the service (s)\", ROUND(WaitBackoffSec) AS \"Waited after errors (s)\", ROUND(WaitPacingSec) AS \"Waited for pacing (s)\", WallSec AS \"Load time (s)\", WithoutWaitingSec AS \"Without waiting (s)\", Items AS \"Items\", ItemsPerHour AS \"Items an hour\", ItemsPerHourWithoutWaiting AS \"Without waiting, items an hour\", (SELECT COUNT(*) FROM HttpMinute m WHERE m.LoadId = fl.LoadId) AS \"Minutes with calls\", CASE WHEN WaitedSec > COALESCE(WallSec, 0) THEN 'Waits exceed the load time: calls of ' || (SELECT COUNT(*) FROM HttpMinute m WHERE m.LoadId = fl.LoadId) || ' minutes are attributed to this load, which ran ' || ROUND(COALESCE(WallSec, 0) / 60.0, 1) || ' minutes' ELSE '' END AS \"Why waits exceed the load time\" FROM Http_FeedLoad AS fl WHERE instr(lower(Feed), lower(trim(${feed:sqlstring}))) > 0 AND COALESCE(StartedUtc, '') >= strftime('%Y-%m-%dT%H:%M:%SZ', $__from / 1000, 'unixepoch') ORDER BY LoadId DESC LIMIT 200",
+          "queryText": "SELECT Feed AS \"Feed\", LoadId AS \"Load\", COALESCE(replace(substr(StartedUtc, 1, 16), 'T', ' '), '') AS \"Started (UTC)\", Calls AS \"Calls\", Throttled AS \"Refused\", CASE WHEN 100.0 * ThrottledShare >= 99.95 AND 100.0 * ThrottledShare < 100 THEN 99.9 ELSE ROUND(100.0 * ThrottledShare, 2) END AS \"Refused %\", ROUND(WaitCooldownSec) AS \"Waited for the service (s)\", ROUND(WaitBackoffSec) AS \"Waited after errors (s)\", ROUND(WaitPacingSec) AS \"Waited for pacing (s)\", WallSec AS \"Load time (s)\", WithoutWaitingSec AS \"Without waiting (s)\", Items AS \"Items\", ItemsPerHour AS \"Items an hour\", ItemsPerHourWithoutWaiting AS \"Without waiting, items an hour\", (SELECT COUNT(*) FROM HttpMinute m WHERE m.LoadId = fl.LoadId) AS \"Minutes with calls\", CASE WHEN WaitedSec > COALESCE(WallSec, 0) THEN 'Waits exceed the load time: calls of ' || (SELECT COUNT(*) FROM HttpMinute m WHERE m.LoadId = fl.LoadId) || ' minutes are attributed to this load, which ran ' || ROUND(COALESCE(WallSec, 0) / 60.0, 1) || ' minutes' ELSE '' END AS \"Why waits exceed the load time\" FROM Http_FeedLoad AS fl WHERE instr(lower(Feed), lower(trim(${feed:sqlstring}))) > 0 AND COALESCE(StartedUtc, '') >= strftime('%Y-%m-%dT%H:%M:%SZ', $__from / 1000, 'unixepoch') ORDER BY LoadId DESC LIMIT 200",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Refused %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        }
+      },
+      "id": 9
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 51
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "table",
+          "timeColumns": [],
+          "rawQueryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT Feed AS \"Feed\", LoadId AS \"Load\", COALESCE(replace(substr(StartedUtc, 1, 16), 'T', ' '), '') AS \"Started (UTC)\", Calls AS \"Calls\", Throttled AS \"Refused\", (CAST((100.0 * ThrottledShare) * 10 AS INTEGER) / 10.0) AS \"Refused %\", ROUND(WaitCooldownSec) AS \"Waited for the service (s)\", ROUND(WaitBackoffSec) AS \"Waited after errors (s)\", ROUND(WaitPacingSec) AS \"Waited for pacing (s)\", WallSec AS \"Load time (s)\", WithoutWaitingSec AS \"Without waiting (s)\", Items AS \"Items\", ItemsPerHour AS \"Items an hour\", ItemsPerHourWithoutWaiting AS \"Without waiting, items an hour\" FROM Http_FeedLoad WHERE instr(lower(Feed), lower(trim(${feed:sqlstring}))) > 0 AND COALESCE(StartedUtc, '') >= strftime('%Y-%m-%dT%H:%M:%SZ', $__from / 1000, 'unixepoch'))) SELECT CASE WHEN M > 200 THEN 'Showing the first 200 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20",
+          "queryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT Feed AS \"Feed\", LoadId AS \"Load\", COALESCE(replace(substr(StartedUtc, 1, 16), 'T', ' '), '') AS \"Started (UTC)\", Calls AS \"Calls\", Throttled AS \"Refused\", (CAST((100.0 * ThrottledShare) * 10 AS INTEGER) / 10.0) AS \"Refused %\", ROUND(WaitCooldownSec) AS \"Waited for the service (s)\", ROUND(WaitBackoffSec) AS \"Waited after errors (s)\", ROUND(WaitPacingSec) AS \"Waited for pacing (s)\", WallSec AS \"Load time (s)\", WithoutWaitingSec AS \"Without waiting (s)\", Items AS \"Items\", ItemsPerHour AS \"Items an hour\", ItemsPerHourWithoutWaiting AS \"Without waiting, items an hour\" FROM Http_FeedLoad WHERE instr(lower(Feed), lower(trim(${feed:sqlstring}))) > 0 AND COALESCE(StartedUtc, '') >= strftime('%Y-%m-%dT%H:%M:%SZ', $__from / 1000, 'unixepoch'))) SELECT CASE WHEN M > 200 THEN 'Showing the first 200 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20"
+        }
+      ],
+      "transparent": true
+    },
+    {
+      "id": 10,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 53
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

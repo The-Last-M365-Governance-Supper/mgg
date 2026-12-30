@@ -1,0 +1,369 @@
+{
+  "enabled": true,
+  "description": "Per site owner: exposure findings on their sites (everyone grants, a private group with an everyone grant, the group gone, inactive). A site with no owner who can be written to goes to the governance team, with the reason (owner data not collected counts as that reason).",
+  "resultSets": {
+    "sites": {
+      "view": "Notify_SiteFinding",
+      "orderBy": [
+        "Priority",
+        "Site"
+      ],
+      "maxRows": 20000
+    }
+  },
+  "asOfField": "AsOf",
+  "bodyTemplate": "templates\\owner-list.html",
+  "theme": "light",
+  "attachIfOver": 20,
+  "tokens": {
+    "INTRO": "These sites are exposed more widely than they should be, or have lost their group, or are inactive. Each line says what to do.",
+    "FOOTER": "Sent by Moises Governance Grid. Write to the governance team if an item is listed by mistake."
+  },
+  "sections": [
+    {
+      "id": "mine",
+      "resultSet": "sites",
+      "where": {
+        "Resolved": "Yes"
+      },
+      "heading": "Your sites",
+      "countLabel": "{{COUNT}} items",
+      "emptyText": "None of your sites has an exposure finding.",
+      "maxRows": 25,
+      "rowClass": {
+        "field": "Priority",
+        "map": {
+          "1": "row-critical",
+          "2": "row-warning",
+          "3": "row-ok"
+        }
+      },
+      "columns": [
+        {
+          "field": "Site",
+          "label": "Site",
+          "maxLength": 50
+        },
+        {
+          "field": "Detail",
+          "label": "What is wrong",
+          "maxLength": 100
+        },
+        {
+          "field": "OpenDays",
+          "label": "Open (days)",
+          "format": "number"
+        },
+        {
+          "field": "Notice",
+          "label": "Notice no.",
+          "format": "number"
+        },
+        {
+          "field": "WhatToDo",
+          "label": "What to do",
+          "maxLength": 90
+        }
+      ],
+      "attachmentColumns": [
+        "Priority",
+        "Rule",
+        "Site",
+        "Detail",
+        "OpenDays",
+        "Notice",
+        "WhatToDo"
+      ]
+    },
+    {
+      "id": "noowner",
+      "resultSet": "sites",
+      "where": {
+        "Resolved": "No"
+      },
+      "heading": "Sites with nobody to write to",
+      "countLabel": "{{COUNT}} items",
+      "emptyText": "Every site has an owner who can be written to.",
+      "maxRows": 15,
+      "rowClass": {
+        "field": "Priority",
+        "map": {
+          "1": "row-critical",
+          "2": "row-warning",
+          "3": "row-ok"
+        }
+      },
+      "columns": [
+        {
+          "field": "Site",
+          "label": "Site",
+          "maxLength": 50
+        },
+        {
+          "field": "WhyUnresolved",
+          "label": "Why",
+          "maxLength": 60
+        },
+        {
+          "field": "Detail",
+          "label": "What is wrong",
+          "maxLength": 90
+        },
+        {
+          "field": "WhatToDo",
+          "label": "What to do",
+          "maxLength": 90
+        }
+      ],
+      "attachmentColumns": [
+        "Priority",
+        "Rule",
+        "Site",
+        "WhyUnresolved",
+        "Detail",
+        "WhatToDo"
+      ]
+    },
+    {
+      "id": "byrule",
+      "resultSet": "byrule",
+      "heading": "Your items by kind",
+      "countLabel": "{{COUNT}} kinds",
+      "emptyText": "Nothing.",
+      "maxRows": 20,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "RuleTitle",
+          "label": "Rule"
+        },
+        {
+          "field": "Findings",
+          "label": "Items",
+          "format": "number"
+        }
+      ]
+    },
+    {
+      "id": "escalated",
+      "resultSet": "escalated",
+      "heading": "Open longer than 21 days",
+      "countLabel": "{{COUNT}} findings",
+      "emptyText": "Nothing has been open that long.",
+      "maxRows": 15,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "ObjectName",
+          "label": "What",
+          "maxLength": 50
+        },
+        {
+          "field": "OpenDays",
+          "label": "Open (days)",
+          "format": "number"
+        },
+        {
+          "field": "Notices",
+          "label": "Notices sent below",
+          "format": "number"
+        },
+        {
+          "field": "LowerAudience",
+          "label": "Told first"
+        },
+        {
+          "field": "WhatToDo",
+          "label": "What to do",
+          "maxLength": 80
+        }
+      ]
+    },
+    {
+      "id": "held",
+      "resultSet": "held",
+      "heading": "Findings held back",
+      "countLabel": "{{COUNT}} packs",
+      "emptyText": "Nothing is held.",
+      "maxRows": 10,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "Findings",
+          "label": "Findings held",
+          "format": "number"
+        },
+        {
+          "field": "Why",
+          "label": "Why",
+          "maxLength": 120
+        }
+      ]
+    },
+    {
+      "id": "observed",
+      "resultSet": "observed",
+      "heading": "Observed only (not sent to anyone)",
+      "countLabel": "{{COUNT}} rules",
+      "emptyText": "No rule is only observed.",
+      "maxRows": 10,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "RuleTitle",
+          "label": "Rule"
+        },
+        {
+          "field": "Findings",
+          "label": "Findings",
+          "format": "number"
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "resultSet": "unknown",
+      "heading": "Could not be judged",
+      "countLabel": "{{COUNT}} findings",
+      "emptyText": "Every finding could be judged.",
+      "maxRows": 10,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "RuleTitle",
+          "label": "Rule"
+        },
+        {
+          "field": "ObjectName",
+          "label": "What",
+          "maxLength": 50
+        },
+        {
+          "field": "Why",
+          "label": "Why",
+          "maxLength": 60
+        }
+      ]
+    },
+    {
+      "id": "exceptions",
+      "resultSet": "exceptions",
+      "heading": "Accepted exceptions that end soon or have ended",
+      "countLabel": "{{COUNT}} exceptions",
+      "emptyText": "No exception is ending.",
+      "maxRows": 10,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "ObjectName",
+          "label": "What",
+          "maxLength": 50
+        },
+        {
+          "field": "ExceptionReason",
+          "label": "Reason",
+          "maxLength": 60
+        },
+        {
+          "field": "ExceptionApprovedBy",
+          "label": "Approved by"
+        },
+        {
+          "field": "ExceptionEndsOn",
+          "label": "Ends",
+          "format": "date"
+        },
+        {
+          "field": "Status",
+          "label": "Status"
+        }
+      ]
+    },
+    {
+      "id": "closed",
+      "resultSet": "closed",
+      "heading": "Closed since the last run",
+      "countLabel": "{{COUNT}} rules",
+      "emptyText": "Nothing was closed.",
+      "maxRows": 10,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "RuleTitle",
+          "label": "Rule"
+        },
+        {
+          "field": "Closed",
+          "label": "Closed",
+          "format": "number"
+        }
+      ]
+    }
+  ],
+  "tiers": {
+    "all": {
+      "toScope": "Governance team",
+      "subject": "Site exposure: {{SEC_NOOWNER_COUNT}} finding(s) with nobody to write to ({{DATE}})",
+      "sections": [
+        "noowner",
+        "escalated",
+        "held",
+        "observed",
+        "unknown",
+        "exceptions",
+        "closed"
+      ]
+    },
+    "owner": {
+      "groupBy": "OwnerMail",
+      "toFields": [
+        "OwnerMail"
+      ],
+      "nameField": "OwnerName",
+      "subject": "Your sites: {{SEC_MINE_COUNT}} item(s) need attention ({{DATE}})",
+      "sections": [
+        "mine",
+        "byrule"
+      ]
+    }
+  },
+  "ledger": {
+    "resultSet": "sites",
+    "pack": "Pack",
+    "rule": "Rule",
+    "key": "ObjectKey",
+    "remindEveryDays": 7,
+    "escalateAfterDays": 21,
+    "whenStale": "hold",
+    "digestOver": 25,
+    "exceptionWarnDays": 14
+  }
+}

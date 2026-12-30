@@ -1,0 +1,414 @@
+{
+  "enabled": true,
+  "description": "Per entity (unit): the open findings on the unit's objects, the count per area and the worst ten, how long each has been open. Findings that belong to no unit, and units nobody can be written to, go to the governance team.",
+  "resultSets": {
+    "findings": {
+      "view": "Notify_EntityFinding",
+      "orderBy": [
+        "Priority",
+        "Pack",
+        "ObjectName"
+      ],
+      "maxRows": 20000
+    },
+    "bypack": {
+      "view": "Notify_EntityPack",
+      "orderBy": [
+        "Entity",
+        "Pack"
+      ],
+      "maxRows": 5000
+    }
+  },
+  "asOfField": "AsOf",
+  "bodyTemplate": "templates\\owner-list.html",
+  "theme": "light",
+  "attachIfOver": 20,
+  "tokens": {
+    "INTRO": "These are the open findings on the objects of your unit. The worst ten are listed; the attachment has every one.",
+    "FOOTER": "Sent by Moises Governance Grid. Write to the governance team if an item is listed by mistake."
+  },
+  "sections": [
+    {
+      "id": "bypack",
+      "resultSet": "bypack",
+      "heading": "Open findings by area",
+      "countLabel": "{{COUNT}} areas",
+      "emptyText": "Nothing is open.",
+      "maxRows": 12,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "Findings",
+          "label": "Open",
+          "format": "number"
+        },
+        {
+          "field": "Priority1",
+          "label": "Act now",
+          "format": "number"
+        }
+      ]
+    },
+    {
+      "id": "worst",
+      "resultSet": "findings",
+      "where": {
+        "Scoped": "Yes"
+      },
+      "heading": "The worst ten",
+      "countLabel": "{{COUNT}} items",
+      "emptyText": "Nothing is open.",
+      "maxRows": 10,
+      "rowClass": {
+        "field": "Priority",
+        "map": {
+          "1": "row-critical",
+          "2": "row-warning",
+          "3": "row-ok"
+        }
+      },
+      "columns": [
+        {
+          "field": "PriorityLabel",
+          "label": "Priority"
+        },
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "ObjectName",
+          "label": "What",
+          "maxLength": 50
+        },
+        {
+          "field": "Detail",
+          "label": "What is wrong",
+          "maxLength": 90
+        },
+        {
+          "field": "OpenDays",
+          "label": "Open (days)",
+          "format": "number"
+        },
+        {
+          "field": "Notice",
+          "label": "Notice no.",
+          "format": "number"
+        },
+        {
+          "field": "WhatToDo",
+          "label": "What to do",
+          "maxLength": 90
+        }
+      ],
+      "attachmentColumns": [
+        "Priority",
+        "Pack",
+        "Rule",
+        "ObjectName",
+        "Detail",
+        "OpenDays",
+        "Notice",
+        "WhatToDo",
+        "Entity"
+      ],
+      "attachIfOver": 10
+    },
+    {
+      "id": "tenantwide",
+      "resultSet": "findings",
+      "where": {
+        "Scoped": "No"
+      },
+      "heading": "Findings that belong to no unit",
+      "countLabel": "{{COUNT}} items",
+      "emptyText": "Every finding belongs to a unit.",
+      "maxRows": 15,
+      "rowClass": {
+        "field": "Priority",
+        "map": {
+          "1": "row-critical",
+          "2": "row-warning",
+          "3": "row-ok"
+        }
+      },
+      "columns": [
+        {
+          "field": "PriorityLabel",
+          "label": "Priority"
+        },
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "ObjectName",
+          "label": "What",
+          "maxLength": 50
+        },
+        {
+          "field": "Detail",
+          "label": "What is wrong",
+          "maxLength": 90
+        },
+        {
+          "field": "WhatToDo",
+          "label": "What to do",
+          "maxLength": 90
+        }
+      ],
+      "attachmentColumns": [
+        "Priority",
+        "Pack",
+        "Rule",
+        "ObjectName",
+        "Detail",
+        "WhatToDo"
+      ]
+    },
+    {
+      "id": "byrule",
+      "resultSet": "byrule",
+      "heading": "Your items by kind",
+      "countLabel": "{{COUNT}} kinds",
+      "emptyText": "Nothing.",
+      "maxRows": 20,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "RuleTitle",
+          "label": "Rule"
+        },
+        {
+          "field": "Findings",
+          "label": "Items",
+          "format": "number"
+        }
+      ]
+    },
+    {
+      "id": "escalated",
+      "resultSet": "escalated",
+      "heading": "Open longer than 21 days",
+      "countLabel": "{{COUNT}} findings",
+      "emptyText": "Nothing has been open that long.",
+      "maxRows": 15,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "ObjectName",
+          "label": "What",
+          "maxLength": 50
+        },
+        {
+          "field": "OpenDays",
+          "label": "Open (days)",
+          "format": "number"
+        },
+        {
+          "field": "Notices",
+          "label": "Notices sent below",
+          "format": "number"
+        },
+        {
+          "field": "LowerAudience",
+          "label": "Told first"
+        },
+        {
+          "field": "WhatToDo",
+          "label": "What to do",
+          "maxLength": 80
+        }
+      ]
+    },
+    {
+      "id": "held",
+      "resultSet": "held",
+      "heading": "Findings held back",
+      "countLabel": "{{COUNT}} packs",
+      "emptyText": "Nothing is held.",
+      "maxRows": 10,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "Findings",
+          "label": "Findings held",
+          "format": "number"
+        },
+        {
+          "field": "Why",
+          "label": "Why",
+          "maxLength": 120
+        }
+      ]
+    },
+    {
+      "id": "observed",
+      "resultSet": "observed",
+      "heading": "Observed only (not sent to anyone)",
+      "countLabel": "{{COUNT}} rules",
+      "emptyText": "No rule is only observed.",
+      "maxRows": 10,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "RuleTitle",
+          "label": "Rule"
+        },
+        {
+          "field": "Findings",
+          "label": "Findings",
+          "format": "number"
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "resultSet": "unknown",
+      "heading": "Could not be judged",
+      "countLabel": "{{COUNT}} findings",
+      "emptyText": "Every finding could be judged.",
+      "maxRows": 10,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "RuleTitle",
+          "label": "Rule"
+        },
+        {
+          "field": "ObjectName",
+          "label": "What",
+          "maxLength": 50
+        },
+        {
+          "field": "Why",
+          "label": "Why",
+          "maxLength": 60
+        }
+      ]
+    },
+    {
+      "id": "exceptions",
+      "resultSet": "exceptions",
+      "heading": "Accepted exceptions that end soon or have ended",
+      "countLabel": "{{COUNT}} exceptions",
+      "emptyText": "No exception is ending.",
+      "maxRows": 10,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "ObjectName",
+          "label": "What",
+          "maxLength": 50
+        },
+        {
+          "field": "ExceptionReason",
+          "label": "Reason",
+          "maxLength": 60
+        },
+        {
+          "field": "ExceptionApprovedBy",
+          "label": "Approved by"
+        },
+        {
+          "field": "ExceptionEndsOn",
+          "label": "Ends",
+          "format": "date"
+        },
+        {
+          "field": "Status",
+          "label": "Status"
+        }
+      ]
+    },
+    {
+      "id": "closed",
+      "resultSet": "closed",
+      "heading": "Closed since the last run",
+      "countLabel": "{{COUNT}} rules",
+      "emptyText": "Nothing was closed.",
+      "maxRows": 10,
+      "hideIfEmpty": true,
+      "columns": [
+        {
+          "field": "Pack",
+          "label": "Area"
+        },
+        {
+          "field": "RuleTitle",
+          "label": "Rule"
+        },
+        {
+          "field": "Closed",
+          "label": "Closed",
+          "format": "number"
+        }
+      ]
+    }
+  ],
+  "tiers": {
+    "all": {
+      "toScope": "Governance team",
+      "listUnresolved": true,
+      "subject": "Governance: {{SEC_TENANTWIDE_COUNT}} finding(s) that belong to no unit ({{DATE}})",
+      "sections": [
+        "tenantwide",
+        "escalated",
+        "held",
+        "observed",
+        "unknown",
+        "exceptions",
+        "closed"
+      ]
+    },
+    "scope": {
+      "scopeColumn": "Entity",
+      "subject": "Open findings for {{SCOPE}}: {{SEC_WORST_COUNT}} shown ({{DATE}})",
+      "sections": [
+        "bypack",
+        "worst",
+        "escalated"
+      ]
+    }
+  },
+  "ledger": {
+    "resultSet": "findings",
+    "pack": "Pack",
+    "rule": "Rule",
+    "key": "ObjectKey",
+    "remindEveryDays": 7,
+    "escalateAfterDays": 21,
+    "whenStale": "hold",
+    "digestOver": 25,
+    "exceptionWarnDays": 14
+  }
+}

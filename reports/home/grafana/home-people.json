@@ -1,0 +1,1885 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "barchart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-home-people",
+  "title": "4 People",
+  "description": "Who owns what? Pick a person to see everything they own and what they own alone; the leaver list shows people who left and still own something.",
+  "tags": [
+    "mgg",
+    "mgg-home"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Home pages",
+      "tags": [
+        "mgg-home"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "textbox",
+        "name": "who",
+        "label": "Person",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# People\nWho owns what? Type a name (or part of it, or the person key) in Person to see everything that person owns, and what they own alone. The leaver list shows people who are disabled or gone and still own something, those who own something alone first.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH f AS (SELECT Feed, LastCompleteEndedUtc AS E, LastCompleteLoadId AS L FROM Feed_DataFreshness WHERE Enabled = 1) SELECT CASE WHEN COUNT(*) = 0 THEN 'no feed yet' WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'some feeds not loaded yet' ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE (SELECT Feed FROM f WHERE L IS NOT NULL ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH f AS (SELECT Feed, LastCompleteEndedUtc AS E, LastCompleteLoadId AS L FROM Feed_DataFreshness WHERE Enabled = 1) SELECT CASE WHEN COUNT(*) = 0 THEN 'no feed yet' WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'some feeds not loaded yet' ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN COUNT(L) = 0 THEN '-' ELSE (SELECT Feed FROM f WHERE L IS NOT NULL ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no feed yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Leavers who still own something",
+      "description": "People whose account is disabled or gone (in any pack) and who still own at least one object (Home_Leaver). Amber from 1. Empty or 0: no pack that offers owner data is installed, or nobody who left owns anything.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Leavers who still own something\" = 0 THEN 'Partly collected' ELSE q.\"Leavers who still own something\" END AS \"Leavers who still own something\" FROM (SELECT COUNT(*) AS \"Leavers who still own something\" FROM Home_Leaver) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_Leaver')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Leavers who still own something\" = 0 THEN 'Partly collected' ELSE q.\"Leavers who still own something\" END AS \"Leavers who still own something\" FROM (SELECT COUNT(*) AS \"Leavers who still own something\" FROM Home_Leaver) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_Leaver')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Leavers owning something alone",
+      "description": "Leavers who are the only owner of at least one object (Home_Leaver.SoleOwned > 0): those objects lose their only owner. Red from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Leavers owning something alone\" = 0 THEN 'Partly collected' ELSE q.\"Leavers owning something alone\" END AS \"Leavers owning something alone\" FROM (SELECT COUNT(*) AS \"Leavers owning something alone\" FROM Home_Leaver WHERE SoleOwned > 0) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_Leaver')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Leavers owning something alone\" = 0 THEN 'Partly collected' ELSE q.\"Leavers owning something alone\" END AS \"Leavers owning something alone\" FROM (SELECT COUNT(*) AS \"Leavers owning something alone\" FROM Home_Leaver WHERE SoleOwned > 0) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_Leaver')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "People who own something",
+      "description": "People with at least one owned object in any pack (Home_Person). 0: no pack that offers owner data is installed, or no owner has been read yet.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"People who own something\" = 0 THEN 'Partly collected' ELSE q.\"People who own something\" END AS \"People who own something\" FROM (SELECT COUNT(*) AS \"People who own something\" FROM Home_Person) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_Person')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"People who own something\" = 0 THEN 'Partly collected' ELSE q.\"People who own something\" END AS \"People who own something\" FROM (SELECT COUNT(*) AS \"People who own something\" FROM Home_Person) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_Person')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Packs with owner data",
+      "description": "How many packs give their owners to this page (Home_OwnerRows). 0: none of the installed packs offers an ownership list; the groups, sites and apps packs do.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Packs with owner data\" = 0 THEN 'Partly collected' ELSE q.\"Packs with owner data\" END AS \"Packs with owner data\" FROM (SELECT COUNT(DISTINCT Pack) AS \"Packs with owner data\" FROM Home_OwnerRows) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_OwnerRows')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Packs with owner data\" = 0 THEN 'Partly collected' ELSE q.\"Packs with owner data\" END AS \"Packs with owner data\" FROM (SELECT COUNT(DISTINCT Pack) AS \"Packs with owner data\" FROM Home_OwnerRows) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_OwnerRows')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "Not collected",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "table",
+      "title": "Leavers",
+      "description": "People who are Disabled or Gone in any pack and still own something, those who own something alone first (Home_Leaver). Gone = the directory no longer holds the person. Click a person to see what they own. Empty: nobody who left owns anything, or no pack that offers owner data is installed.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 24,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT PersonName AS \"Person\", PersonState AS \"State\", SoleOwned AS \"Owned alone\", Owned AS \"Owned\", PackList AS \"Packs\", PersonKey AS PersonKey FROM Home_Leaver ORDER BY LeaverRank LIMIT 200\n) SELECT * FROM r UNION ALL SELECT CASE WHEN (SELECT COUNT(*) FROM Home_OwnerRows) = 0 THEN 'No pack that offers owner data is installed, or no owner has been read yet' ELSE 'Nobody who left owns anything' END, NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT PersonName AS \"Person\", PersonState AS \"State\", SoleOwned AS \"Owned alone\", Owned AS \"Owned\", PackList AS \"Packs\", PersonKey AS PersonKey FROM Home_Leaver ORDER BY LeaverRank LIMIT 200\n) SELECT * FROM r UNION ALL SELECT CASE WHEN (SELECT COUNT(*) FROM Home_OwnerRows) = 0 THEN 'No pack that offers owner data is installed, or no owner has been read yet' ELSE 'Nobody who left owns anything' END, NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Person"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Packs"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Person"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 280
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PersonKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Person"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "What this person owns",
+                    "url": "/d/mgg-home-people?var-who=${__data.fields.PersonKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Failing": {
+                        "color": "#dc3c3d",
+                        "index": 0
+                      },
+                      "Never": {
+                        "color": "#c2761b",
+                        "index": 1
+                      },
+                      "Late": {
+                        "color": "#fbb315",
+                        "index": 2
+                      },
+                      "Fresh": {
+                        "color": "#0aac23",
+                        "index": 3
+                      },
+                      "Off": {
+                        "color": "#7e8a97",
+                        "index": 4
+                      },
+                      "Stale": {
+                        "color": "#fbb315",
+                        "index": 5
+                      },
+                      "Never built": {
+                        "color": "#c2761b",
+                        "index": 6
+                      },
+                      "Failed": {
+                        "color": "#dc3c3d",
+                        "index": 7
+                      },
+                      "Gone": {
+                        "color": "#dc3c3d",
+                        "index": 8
+                      },
+                      "Disabled": {
+                        "color": "#fbb315",
+                        "index": 9
+                      },
+                      "Guest": {
+                        "color": "#b2478c",
+                        "index": 10
+                      },
+                      "Active": {
+                        "color": "#0aac23",
+                        "index": 11
+                      },
+                      "Alone": {
+                        "color": "#dc3c3d",
+                        "index": 12
+                      },
+                      "Shared": {
+                        "color": "#8fb8e8",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 8
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "",
+      "description": "mgg-table-note",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 33
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": " ",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5b7083"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "left",
+        "text": {
+          "valueSize": 14
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "table",
+          "timeColumns": [],
+          "rawQueryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT PersonName AS \"Person\", PersonState AS \"State\", SoleOwned AS \"Owned alone\", Owned AS \"Owned\", PackList AS \"Packs\", PersonKey AS PersonKey FROM Home_Leaver)) SELECT CASE WHEN M > 200 THEN 'Showing the first 200 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20",
+          "queryText": "WITH tot AS (SELECT COUNT(*) AS M FROM (SELECT PersonName AS \"Person\", PersonState AS \"State\", SoleOwned AS \"Owned alone\", Owned AS \"Owned\", PackList AS \"Packs\", PersonKey AS PersonKey FROM Home_Leaver)) SELECT CASE WHEN M > 200 THEN 'Showing the first 200 of ' || M || ' rows' ELSE M || ' rows in all, scroll for the rest' END AS \"Rows\" FROM tot WHERE M > 20"
+        }
+      ],
+      "transparent": true
+    },
+    {
+      "type": "stat",
+      "title": "Person",
+      "description": "The person chosen in Person (Home_Person): name. 'Choose a person' until one is chosen, 'No match' when the text matches nobody who owns something, 'Several match' when it matches more than one (pick from the list below).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 35
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Person\" = 0 THEN 'Partly collected' ELSE q.\"Person\" END AS \"Person\" FROM (SELECT CASE WHEN trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN c = 0 THEN 'no match for ''' || trim(${who:sqlstring}) || '''' WHEN c > 1 THEN 'Several match' ELSE nm END AS \"Person\" FROM (SELECT COUNT(*) AS c, MAX(PersonName) AS nm FROM Home_Person WHERE (trim(${who:sqlstring}) <> '' AND instr(lower(PersonName || ' ' || PersonKey), lower(trim(${who:sqlstring}))) > 0))) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_Person')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Person\" = 0 THEN 'Partly collected' ELSE q.\"Person\" END AS \"Person\" FROM (SELECT CASE WHEN trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN c = 0 THEN 'no match for ''' || trim(${who:sqlstring}) || '''' WHEN c > 1 THEN 'Several match' ELSE nm END AS \"Person\" FROM (SELECT COUNT(*) AS c, MAX(PersonName) AS nm FROM Home_Person WHERE (trim(${who:sqlstring}) <> '' AND instr(lower(PersonName || ' ' || PersonKey), lower(trim(${who:sqlstring}))) > 0))) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_Person')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "Not collected",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#7e8a97"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 24,
+          "titleSize": 14
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "State",
+      "description": "The worst state any pack reports for the chosen person (Home_Person): Gone, Disabled, Guest or Active; empty when no pack can tell.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 35
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"State\" = 0 THEN 'Partly collected' ELSE q.\"State\" END AS \"State\" FROM (SELECT \"State\" FROM (SELECT COALESCE(CASE WHEN c = 1 THEN pv END, '-') AS \"State\", CASE WHEN trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN c = 0 THEN 'no match for ''' || trim(${who:sqlstring}) || '''' WHEN c > 1 THEN 'Several match' ELSE nm END AS \"Person\" FROM (SELECT COUNT(*) AS c, MAX(PersonState) AS pv, MAX(PersonName) AS nm FROM Home_Person WHERE (trim(${who:sqlstring}) <> '' AND instr(lower(PersonName || ' ' || PersonKey), lower(trim(${who:sqlstring}))) > 0))) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_Person')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"State\" = 0 THEN 'Partly collected' ELSE q.\"State\" END AS \"State\" FROM (SELECT \"State\" FROM (SELECT COALESCE(CASE WHEN c = 1 THEN pv END, '-') AS \"State\", CASE WHEN trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN c = 0 THEN 'no match for ''' || trim(${who:sqlstring}) || '''' WHEN c > 1 THEN 'Several match' ELSE nm END AS \"Person\" FROM (SELECT COUNT(*) AS c, MAX(PersonState) AS pv, MAX(PersonName) AS nm FROM Home_Person WHERE (trim(${who:sqlstring}) <> '' AND instr(lower(PersonName || ' ' || PersonKey), lower(trim(${who:sqlstring}))) > 0))) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_Person')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "choose a person above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#7e8a97"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "value",
+              "options": {
+                "Gone": {
+                  "color": "#dc3c3d",
+                  "index": 0
+                },
+                "Disabled": {
+                  "color": "#fbb315",
+                  "index": 1
+                },
+                "Guest": {
+                  "color": "#b2478c",
+                  "index": 2
+                },
+                "Active": {
+                  "color": "#0aac23",
+                  "index": 3
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a person above",
+                  "color": "#a3a3a3",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 30,
+          "titleSize": 14
+        }
+      },
+      "id": 10
+    },
+    {
+      "type": "stat",
+      "title": "Objects owned",
+      "description": "How many objects the chosen person owns, in all packs (Home_Person.Owned). 0 until one person is chosen.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 35
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Objects owned\" = 0 THEN 'Partly collected' ELSE q.\"Objects owned\" END AS \"Objects owned\" FROM (SELECT \"Objects owned\" FROM (SELECT COALESCE(CASE WHEN c = 1 THEN pv END, 0) AS \"Objects owned\", CASE WHEN trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN c = 0 THEN 'no match for ''' || trim(${who:sqlstring}) || '''' WHEN c > 1 THEN 'Several match' ELSE nm END AS \"Person\" FROM (SELECT COUNT(*) AS c, MAX(Owned) AS pv, MAX(PersonName) AS nm FROM Home_Person WHERE (trim(${who:sqlstring}) <> '' AND instr(lower(PersonName || ' ' || PersonKey), lower(trim(${who:sqlstring}))) > 0))) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_Person')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Objects owned\" = 0 THEN 'Partly collected' ELSE q.\"Objects owned\" END AS \"Objects owned\" FROM (SELECT \"Objects owned\" FROM (SELECT COALESCE(CASE WHEN c = 1 THEN pv END, 0) AS \"Objects owned\", CASE WHEN trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN c = 0 THEN 'no match for ''' || trim(${who:sqlstring}) || '''' WHEN c > 1 THEN 'Several match' ELSE nm END AS \"Person\" FROM (SELECT COUNT(*) AS c, MAX(Owned) AS pv, MAX(PersonName) AS nm FROM Home_Person WHERE (trim(${who:sqlstring}) <> '' AND instr(lower(PersonName || ' ' || PersonKey), lower(trim(${who:sqlstring}))) > 0))) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_Person')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "choose a person above",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a person above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "stat",
+      "title": "Owned alone",
+      "description": "How many of those the chosen person owns alone (Home_Person.SoleOwned): objects that have no other owner. Red from 1.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 35
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Owned alone\" = 0 THEN 'Partly collected' ELSE q.\"Owned alone\" END AS \"Owned alone\" FROM (SELECT \"Owned alone\" FROM (SELECT COALESCE(CASE WHEN c = 1 THEN pv END, 0) AS \"Owned alone\", CASE WHEN trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN c = 0 THEN 'no match for ''' || trim(${who:sqlstring}) || '''' WHEN c > 1 THEN 'Several match' ELSE nm END AS \"Person\" FROM (SELECT COUNT(*) AS c, MAX(SoleOwned) AS pv, MAX(PersonName) AS nm FROM Home_Person WHERE (trim(${who:sqlstring}) <> '' AND instr(lower(PersonName || ' ' || PersonKey), lower(trim(${who:sqlstring}))) > 0))) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_Person')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Owned alone\" = 0 THEN 'Partly collected' ELSE q.\"Owned alone\" END AS \"Owned alone\" FROM (SELECT \"Owned alone\" FROM (SELECT COALESCE(CASE WHEN c = 1 THEN pv END, 0) AS \"Owned alone\", CASE WHEN trim(${who:sqlstring}) = '' THEN 'Choose a person' WHEN c = 0 THEN 'no match for ''' || trim(${who:sqlstring}) || '''' WHEN c > 1 THEN 'Several match' ELSE nm END AS \"Person\" FROM (SELECT COUNT(*) AS c, MAX(SoleOwned) AS pv, MAX(PersonName) AS nm FROM Home_Person WHERE (trim(${who:sqlstring}) <> '' AND instr(lower(PersonName || ' ' || PersonKey), lower(trim(${who:sqlstring}))) > 0))) WHERE \"Person\" NOT LIKE 'Choose a%' AND \"Person\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Home_Person')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "choose a person above",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "choose a person above",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 12
+    },
+    {
+      "type": "barchart",
+      "title": "Owned by pack",
+      "description": "What the chosen person owns, by pack and kind of object, split into owned alone and shared (Home_PersonPack). Empty: no person is chosen, or the text matches nobody who owns something.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 39
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT Pack || ': ' || ObjectType AS Owned, SoleOwned AS \"Alone\", Owned - SoleOwned AS \"Shared\" FROM Home_PersonPack WHERE PersonKey = (SELECT CASE WHEN COUNT(*) = 1 THEN MAX(PersonKey) END FROM Home_Person WHERE (trim(${who:sqlstring}) <> '' AND instr(lower(PersonName || ' ' || PersonKey), lower(trim(${who:sqlstring}))) > 0)) ORDER BY Pack, ObjectType\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'Choose one person', NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT Pack || ': ' || ObjectType AS Owned, SoleOwned AS \"Alone\", Owned - SoleOwned AS \"Shared\" FROM Home_PersonPack WHERE PersonKey = (SELECT CASE WHEN COUNT(*) = 1 THEN MAX(PersonKey) END FROM Home_Person WHERE (trim(${who:sqlstring}) <> '' AND instr(lower(PersonName || ' ' || PersonKey), lower(trim(${who:sqlstring}))) > 0)) ORDER BY Pack, ObjectType\n)\nSELECT * FROM r\nUNION ALL\nSELECT 'Choose one person', NULL, NULL\nWHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alone"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#dc3c3d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Shared"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8fb8e8"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Owned",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 13
+    },
+    {
+      "type": "table",
+      "title": "Matching people",
+      "description": "People who own something and whose name or key contains the text in Person (Home_Person), the ones who own most first; 50 at most. Click one to choose them. Empty: no text, or nobody matches.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 8,
+        "y": 39
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH r AS MATERIALIZED (\nSELECT PersonName AS \"Person\", COALESCE(PersonState, '') AS \"State\", Owned AS \"Owned\", SoleOwned AS \"Owned alone\", PackList AS \"Packs\", PersonKey AS PersonKey FROM Home_Person WHERE trim(${who:sqlstring}) <> '' AND instr(lower(PersonName || ' ' || PersonKey), lower(trim(${who:sqlstring}))) > 0 ORDER BY Owned DESC, PersonName LIMIT 50\n) SELECT * FROM r UNION ALL SELECT CASE WHEN trim(${who:sqlstring}) = '' THEN 'Type a name in Person' ELSE 'Nobody who owns something matches' END, NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "queryText": "WITH r AS MATERIALIZED (\nSELECT PersonName AS \"Person\", COALESCE(PersonState, '') AS \"State\", Owned AS \"Owned\", SoleOwned AS \"Owned alone\", PackList AS \"Packs\", PersonKey AS PersonKey FROM Home_Person WHERE trim(${who:sqlstring}) <> '' AND instr(lower(PersonName || ' ' || PersonKey), lower(trim(${who:sqlstring}))) > 0 ORDER BY Owned DESC, PersonName LIMIT 50\n) SELECT * FROM r UNION ALL SELECT CASE WHEN trim(${who:sqlstring}) = '' THEN 'Type a name in Person' ELSE 'Nobody who owns something matches' END, NULL, NULL, NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM r)",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Person"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Packs"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Person"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 260
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PersonKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Person"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "What this person owns",
+                    "url": "/d/mgg-home-people?var-who=${__data.fields.PersonKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Failing": {
+                        "color": "#dc3c3d",
+                        "index": 0
+                      },
+                      "Never": {
+                        "color": "#c2761b",
+                        "index": 1
+                      },
+                      "Late": {
+                        "color": "#fbb315",
+                        "index": 2
+                      },
+                      "Fresh": {
+                        "color": "#0aac23",
+                        "index": 3
+                      },
+                      "Off": {
+                        "color": "#7e8a97",
+                        "index": 4
+                      },
+                      "Stale": {
+                        "color": "#fbb315",
+                        "index": 5
+                      },
+                      "Never built": {
+                        "color": "#c2761b",
+                        "index": 6
+                      },
+                      "Failed": {
+                        "color": "#dc3c3d",
+                        "index": 7
+                      },
+                      "Gone": {
+                        "color": "#dc3c3d",
+                        "index": 8
+                      },
+                      "Disabled": {
+                        "color": "#fbb315",
+                        "index": 9
+                      },
+                      "Guest": {
+                        "color": "#b2478c",
+                        "index": 10
+                      },
+                      "Active": {
+                        "color": "#0aac23",
+                        "index": 11
+                      },
+                      "Alone": {
+                        "color": "#dc3c3d",
+                        "index": 12
+                      },
+                      "Shared": {
+                        "color": "#8fb8e8",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 14
+    },
+    {
+      "type": "table",
+      "title": "What this person owns",
+      "description": "Every object the chosen person owns, those owned alone first (Home_Owned): the pack, the kind of object, its name and how many owners it has. 500 at most. Empty: no person is chosen (the first row says so), or the text matches nobody who owns something.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 48
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN o.PersonKey IS NULL THEN CASE WHEN trim(${who:sqlstring}) = '' THEN 'Choose a person above, or type a name in Person' WHEN p.pc > 1 THEN 'Several people match: click one in Matching people' ELSE 'Nobody who owns something matches' END WHEN o.IsSoleOwner = 1 THEN 'Alone' ELSE 'Shared' END AS \"Owned\", o.Pack AS \"Pack\", o.ObjectType AS \"Type\", COALESCE(o.ObjectName, o.ObjectKey) AS \"Object\", o.OwnerCount AS \"Owners\" FROM (SELECT COUNT(*) AS pc FROM Home_Person WHERE (trim(${who:sqlstring}) <> '' AND instr(lower(PersonName || ' ' || PersonKey), lower(trim(${who:sqlstring}))) > 0)) AS p LEFT JOIN Home_Owned AS o ON p.pc = 1 AND (trim(${who:sqlstring}) <> '' AND instr(lower(o.PersonName || ' ' || o.PersonKey), lower(trim(${who:sqlstring}))) > 0) ORDER BY o.IsSoleOwner DESC, o.Pack, o.ObjectType, o.ObjectName LIMIT 500",
+          "queryText": "SELECT CASE WHEN o.PersonKey IS NULL THEN CASE WHEN trim(${who:sqlstring}) = '' THEN 'Choose a person above, or type a name in Person' WHEN p.pc > 1 THEN 'Several people match: click one in Matching people' ELSE 'Nobody who owns something matches' END WHEN o.IsSoleOwner = 1 THEN 'Alone' ELSE 'Shared' END AS \"Owned\", o.Pack AS \"Pack\", o.ObjectType AS \"Type\", COALESCE(o.ObjectName, o.ObjectKey) AS \"Object\", o.OwnerCount AS \"Owners\" FROM (SELECT COUNT(*) AS pc FROM Home_Person WHERE (trim(${who:sqlstring}) <> '' AND instr(lower(PersonName || ' ' || PersonKey), lower(trim(${who:sqlstring}))) > 0)) AS p LEFT JOIN Home_Owned AS o ON p.pc = 1 AND (trim(${who:sqlstring}) <> '' AND instr(lower(o.PersonName || ' ' || o.PersonKey), lower(trim(${who:sqlstring}))) > 0) ORDER BY o.IsSoleOwner DESC, o.Pack, o.ObjectType, o.ObjectName LIMIT 500",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Owned"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pack"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Type"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Object"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Owned"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pack"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Type"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Object"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 400
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Owned"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Failing": {
+                        "color": "#dc3c3d",
+                        "index": 0
+                      },
+                      "Never": {
+                        "color": "#c2761b",
+                        "index": 1
+                      },
+                      "Late": {
+                        "color": "#fbb315",
+                        "index": 2
+                      },
+                      "Fresh": {
+                        "color": "#0aac23",
+                        "index": 3
+                      },
+                      "Off": {
+                        "color": "#7e8a97",
+                        "index": 4
+                      },
+                      "Stale": {
+                        "color": "#fbb315",
+                        "index": 5
+                      },
+                      "Never built": {
+                        "color": "#c2761b",
+                        "index": 6
+                      },
+                      "Failed": {
+                        "color": "#dc3c3d",
+                        "index": 7
+                      },
+                      "Gone": {
+                        "color": "#dc3c3d",
+                        "index": 8
+                      },
+                      "Disabled": {
+                        "color": "#fbb315",
+                        "index": 9
+                      },
+                      "Guest": {
+                        "color": "#b2478c",
+                        "index": 10
+                      },
+                      "Active": {
+                        "color": "#0aac23",
+                        "index": 11
+                      },
+                      "Alone": {
+                        "color": "#dc3c3d",
+                        "index": 12
+                      },
+                      "Shared": {
+                        "color": "#8fb8e8",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 15
+    },
+    {
+      "id": 16,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 60
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}

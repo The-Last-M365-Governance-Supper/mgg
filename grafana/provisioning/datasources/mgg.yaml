@@ -1,0 +1,29 @@
+# MGG data source for Grafana provisioning (drop this file into <grafana>/provisioning/datasources/).
+#
+# One frser-sqlite-datasource that reads the MGG store. Every pack dashboard picks it up through its "Data source" variable
+# (the export script tools\Export-MggDashboardsForProvisioning.ps1 defaults that variable to the uid below, so nothing has to be chosen by hand).
+#
+# HOW TO SET THE STORE PATH (pick one):
+#   1. Environment variable: start Grafana with MGG_STORE_PATH=<full path of the store file>, forward slashes are safest on Windows,
+#      for example  MGG_STORE_PATH=E:/mgg/store/mgg.db   or, for the invented demo store,  MGG_STORE_PATH=E:/mgg/demo/mgg-demo.db
+#      (Grafana expands ${...} in provisioning files; for a Windows service set it as a system environment variable and restart the service).
+#   2. Or replace ${MGG_STORE_PATH} below with the literal path.
+# The path must be readable by the account Grafana runs as. Grafana only ever reads the data (query_only), but its account needs write access to the store's FOLDER (SQLite creates the -shm and -wal side files there): see grafana\README.md.
+#
+# WHY pathOptions IS REQUIRED: the plugin cannot create temporary files. Any heavier query (sorts, GROUP BY, joins over the kept results)
+# then fails with  "unable to open database file (14)".  The option  _pragma=temp_store(2)  keeps SQLite's temporary data in memory and fixes it;
+# query_only(1) makes the connection unable to change anything, busy_timeout(10000) waits for a lock instead of failing. NOT mode=ro: a strictly read-only connection cannot recover a WAL and fails with "database is locked (261)". Leave all three in place.
+apiVersion: 1
+
+datasources:
+  - name: MGG
+    uid: mgg
+    type: frser-sqlite-datasource
+    access: proxy
+    isDefault: true
+    editable: true
+    jsonData:
+      path: ${MGG_STORE_PATH}
+      pathPrefix: "file:"
+      pathOptions: "_pragma=query_only(1)&_pragma=busy_timeout(10000)&_pragma=temp_store(2)"
+      attachLimit: 0

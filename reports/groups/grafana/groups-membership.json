@@ -1,0 +1,1649 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "11.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite",
+      "version": "4.1.0"
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "barchart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "piechart",
+      "name": "piechart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "text",
+      "version": ""
+    }
+  ],
+  "uid": "mgg-grp-membership",
+  "title": "3 Membership",
+  "description": "Who is in a group, in which role, directly or through nested groups, and along which path?",
+  "tags": [
+    "mgg",
+    "mgg-groups"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "utc",
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Group pages",
+      "tags": [
+        "mgg-groups"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "icon": "external link",
+      "tooltip": "",
+      "url": "",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "frser-sqlite-datasource",
+        "refresh": 1,
+        "regex": "",
+        "hide": 0,
+        "current": {}
+      },
+      {
+        "type": "textbox",
+        "name": "group",
+        "label": "Group",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Membership\nWho is in a group, in which role, directly or through nested groups, and along which path? Type a group (its address, its name as written, or its id) in Group. Nested groups are followed up to 10 levels; a person in the group through two paths is listed once per path.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Data as of",
+      "description": "The oldest last-complete END time among the feeds this page reads (the list is in the query and is checked against the tables the page's views read), the newest, and the feed that sets the oldest. A row can be stamped later than the oldest time, never earlier.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "WITH x(Feed) AS (VALUES ('graph-group-owners'),('graph-groups'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "queryText": "WITH x(Feed) AS (VALUES ('graph-group-owners'),('graph-groups'),('graph-users')), f AS (SELECT x.Feed AS Feed, ff.LastCompleteEndedUtc AS E, ff.LastCompleteLoadId AS L FROM x LEFT JOIN Feed_DataFreshness ff ON ff.Feed = x.Feed) SELECT CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN 'not loaded yet: ' || group_concat(CASE WHEN typeof(L) = 'null' THEN Feed END, ', ') ELSE replace(substr(MIN(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Oldest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE replace(substr(MAX(E), 1, 16), 'T', ' ') || ' UTC' END AS \"Newest data\", CASE WHEN SUM(CASE WHEN typeof(L) = 'null' THEN 1 ELSE 0 END) > 0 THEN '-' ELSE (SELECT Feed FROM f ORDER BY E LIMIT 1) END AS \"Oldest source\" FROM f",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "not loaded yet",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not loaded yet",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 20,
+          "titleSize": 14
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Group",
+      "description": "The group you chose, or how many groups match the text (the page then adds them together).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Group\" = 0 THEN 'Partly collected' ELSE q.\"Group\" END AS \"Group\" FROM (WITH RECURSIVE sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM sel) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Group\" = 0 THEN 'Partly collected' ELSE q.\"Group\" END AS \"Group\" FROM (WITH RECURSIVE sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM sel) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "decimals": 0,
+          "noValue": "Not collected",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#a9b4c2"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Not collected",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "/.*/",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 26,
+          "titleSize": 14
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Direct members",
+      "description": "Members written in the group itself (a nested group is one member).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 6,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Direct members\" = 0 THEN 'Partly collected' ELSE q.\"Direct members\" END AS \"Direct members\" FROM (SELECT \"Direct members\" FROM (WITH RECURSIVE sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(SUM(n), 0) AS \"Direct members\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM (SELECT DisplayName, (SELECT COUNT(*) FROM Group_Link l WHERE l.GroupId = sel.GroupId COLLATE NOCASE) AS n FROM sel)) WHERE \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Link')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Direct members\" = 0 THEN 'Partly collected' ELSE q.\"Direct members\" END AS \"Direct members\" FROM (SELECT \"Direct members\" FROM (WITH RECURSIVE sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(SUM(n), 0) AS \"Direct members\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM (SELECT DisplayName, (SELECT COUNT(*) FROM Group_Link l WHERE l.GroupId = sel.GroupId COLLATE NOCASE) AS n FROM sel)) WHERE \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Link')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#1757ac"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "People",
+      "description": "Different users in the group and in every group nested in it.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 9,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"People\" = 0 THEN 'Partly collected' ELSE q.\"People\" END AS \"People\" FROM (SELECT \"People\" FROM (WITH RECURSIVE u AS MATERIALIZED (SELECT src, k1, k2, GroupId, DisplayName, cid, cname FROM (SELECT x.*, MAX(CASE WHEN x.src = 'D' THEN 1 END) OVER (PARTITION BY x.k2) AS cex, MAX(CASE WHEN x.src = 'D' THEN x.GroupId END) OVER (PARTITION BY x.k2) AS cid, MAX(CASE WHEN x.src = 'D' THEN x.DisplayName END) OVER (PARTITION BY x.k2) AS cname\n  FROM (SELECT y.*, ROW_NUMBER() OVER () AS sq FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, GroupId, DisplayName, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, ChildId, NULL, NULL FROM Group_Edge) y) x)\n  WHERE (src = 'D' AND sel = 1) OR (src = 'E' AND cex = 1) ORDER BY sq),\nt(RootId, GroupId, Depth, Path, Ids, Sd) AS (\n  SELECT NULL, NULL, 0, NULL, '|', 0\n  UNION ALL\n  SELECT CASE WHEN t.Sd = 0 THEN u.GroupId ELSE t.RootId END, CASE WHEN t.Sd = 0 THEN u.GroupId ELSE u.cid END, CASE WHEN t.Sd = 0 THEN 0 ELSE t.Depth + 1 END,\n         CASE WHEN t.Sd = 0 THEN u.DisplayName ELSE t.Path || ' > ' || COALESCE(u.cname, u.k2) END, CASE WHEN t.Sd = 0 THEN '|' || u.k2 || '|' ELSE t.Ids || u.k2 || '|' END, 1\n  FROM t JOIN u ON (t.Sd = 0 AND u.src = 'D') OR (t.Sd = 1 AND u.src = 'E' AND u.k1 = lower(t.GroupId))\n  WHERE t.Sd = 0 OR (t.Depth < 10 AND instr(t.Ids, '|' || u.k2 || '|') = 0))\nSELECT COUNT(DISTINCT CASE WHEN CASE WHEN mm.MemberType = 'User' AND lower(COALESCE(mm.UserType, '')) = 'guest' THEN 'Guest' ELSE mm.MemberType END IN ('User', 'Guest') THEN mm.MemberKey END) AS \"People\", CASE WHEN COUNT(DISTINCT CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN t.RootId END) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(DISTINCT CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN t.RootId END) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(DISTINCT CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN t.RootId END) = 1 THEN MIN(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN t.Path END) ELSE COUNT(DISTINCT CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN t.RootId END) || ' groups match' END AS \"Group\" FROM t LEFT JOIN Group_Member mm ON mm.GroupId = t.GroupId COLLATE NOCASE) WHERE \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Edge', 'Group_Member')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"People\" = 0 THEN 'Partly collected' ELSE q.\"People\" END AS \"People\" FROM (SELECT \"People\" FROM (WITH RECURSIVE u AS MATERIALIZED (SELECT src, k1, k2, GroupId, DisplayName, cid, cname FROM (SELECT x.*, MAX(CASE WHEN x.src = 'D' THEN 1 END) OVER (PARTITION BY x.k2) AS cex, MAX(CASE WHEN x.src = 'D' THEN x.GroupId END) OVER (PARTITION BY x.k2) AS cid, MAX(CASE WHEN x.src = 'D' THEN x.DisplayName END) OVER (PARTITION BY x.k2) AS cname\n  FROM (SELECT y.*, ROW_NUMBER() OVER () AS sq FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, GroupId, DisplayName, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, ChildId, NULL, NULL FROM Group_Edge) y) x)\n  WHERE (src = 'D' AND sel = 1) OR (src = 'E' AND cex = 1) ORDER BY sq),\nt(RootId, GroupId, Depth, Path, Ids, Sd) AS (\n  SELECT NULL, NULL, 0, NULL, '|', 0\n  UNION ALL\n  SELECT CASE WHEN t.Sd = 0 THEN u.GroupId ELSE t.RootId END, CASE WHEN t.Sd = 0 THEN u.GroupId ELSE u.cid END, CASE WHEN t.Sd = 0 THEN 0 ELSE t.Depth + 1 END,\n         CASE WHEN t.Sd = 0 THEN u.DisplayName ELSE t.Path || ' > ' || COALESCE(u.cname, u.k2) END, CASE WHEN t.Sd = 0 THEN '|' || u.k2 || '|' ELSE t.Ids || u.k2 || '|' END, 1\n  FROM t JOIN u ON (t.Sd = 0 AND u.src = 'D') OR (t.Sd = 1 AND u.src = 'E' AND u.k1 = lower(t.GroupId))\n  WHERE t.Sd = 0 OR (t.Depth < 10 AND instr(t.Ids, '|' || u.k2 || '|') = 0))\nSELECT COUNT(DISTINCT CASE WHEN CASE WHEN mm.MemberType = 'User' AND lower(COALESCE(mm.UserType, '')) = 'guest' THEN 'Guest' ELSE mm.MemberType END IN ('User', 'Guest') THEN mm.MemberKey END) AS \"People\", CASE WHEN COUNT(DISTINCT CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN t.RootId END) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(DISTINCT CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN t.RootId END) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(DISTINCT CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN t.RootId END) = 1 THEN MIN(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN t.Path END) ELSE COUNT(DISTINCT CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN t.RootId END) || ' groups match' END AS \"Group\" FROM t LEFT JOIN Group_Member mm ON mm.GroupId = t.GroupId COLLATE NOCASE) WHERE \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Edge', 'Group_Member')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Nested groups",
+      "description": "Groups nested in the group, at any level.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 12,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Nested groups\" = 0 THEN 'Partly collected' ELSE q.\"Nested groups\" END AS \"Nested groups\" FROM (SELECT \"Nested groups\" FROM (WITH RECURSIVE u AS MATERIALIZED (SELECT src, k1, k2, GroupId, DisplayName, cid, cname FROM (SELECT x.*, MAX(CASE WHEN x.src = 'D' THEN 1 END) OVER (PARTITION BY x.k2) AS cex, MAX(CASE WHEN x.src = 'D' THEN x.GroupId END) OVER (PARTITION BY x.k2) AS cid, MAX(CASE WHEN x.src = 'D' THEN x.DisplayName END) OVER (PARTITION BY x.k2) AS cname\n  FROM (SELECT y.*, ROW_NUMBER() OVER () AS sq FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, GroupId, DisplayName, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, ChildId, NULL, NULL FROM Group_Edge) y) x)\n  WHERE (src = 'D' AND sel = 1) OR (src = 'E' AND cex = 1) ORDER BY sq),\nt(RootId, GroupId, Depth, Path, Ids, Sd) AS (\n  SELECT NULL, NULL, 0, NULL, '|', 0\n  UNION ALL\n  SELECT CASE WHEN t.Sd = 0 THEN u.GroupId ELSE t.RootId END, CASE WHEN t.Sd = 0 THEN u.GroupId ELSE u.cid END, CASE WHEN t.Sd = 0 THEN 0 ELSE t.Depth + 1 END,\n         CASE WHEN t.Sd = 0 THEN u.DisplayName ELSE t.Path || ' > ' || COALESCE(u.cname, u.k2) END, CASE WHEN t.Sd = 0 THEN '|' || u.k2 || '|' ELSE t.Ids || u.k2 || '|' END, 1\n  FROM t JOIN u ON (t.Sd = 0 AND u.src = 'D') OR (t.Sd = 1 AND u.src = 'E' AND u.k1 = lower(t.GroupId))\n  WHERE t.Sd = 0 OR (t.Depth < 10 AND instr(t.Ids, '|' || u.k2 || '|') = 0))\nSELECT COUNT(DISTINCT CASE WHEN t.Sd = 1 AND t.Depth > 0 THEN t.GroupId END) AS \"Nested groups\", CASE WHEN COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) = 1 THEN MIN(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN t.Path END) ELSE COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) || ' groups match' END AS \"Group\" FROM t) WHERE \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Edge')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Nested groups\" = 0 THEN 'Partly collected' ELSE q.\"Nested groups\" END AS \"Nested groups\" FROM (SELECT \"Nested groups\" FROM (WITH RECURSIVE u AS MATERIALIZED (SELECT src, k1, k2, GroupId, DisplayName, cid, cname FROM (SELECT x.*, MAX(CASE WHEN x.src = 'D' THEN 1 END) OVER (PARTITION BY x.k2) AS cex, MAX(CASE WHEN x.src = 'D' THEN x.GroupId END) OVER (PARTITION BY x.k2) AS cid, MAX(CASE WHEN x.src = 'D' THEN x.DisplayName END) OVER (PARTITION BY x.k2) AS cname\n  FROM (SELECT y.*, ROW_NUMBER() OVER () AS sq FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, GroupId, DisplayName, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, ChildId, NULL, NULL FROM Group_Edge) y) x)\n  WHERE (src = 'D' AND sel = 1) OR (src = 'E' AND cex = 1) ORDER BY sq),\nt(RootId, GroupId, Depth, Path, Ids, Sd) AS (\n  SELECT NULL, NULL, 0, NULL, '|', 0\n  UNION ALL\n  SELECT CASE WHEN t.Sd = 0 THEN u.GroupId ELSE t.RootId END, CASE WHEN t.Sd = 0 THEN u.GroupId ELSE u.cid END, CASE WHEN t.Sd = 0 THEN 0 ELSE t.Depth + 1 END,\n         CASE WHEN t.Sd = 0 THEN u.DisplayName ELSE t.Path || ' > ' || COALESCE(u.cname, u.k2) END, CASE WHEN t.Sd = 0 THEN '|' || u.k2 || '|' ELSE t.Ids || u.k2 || '|' END, 1\n  FROM t JOIN u ON (t.Sd = 0 AND u.src = 'D') OR (t.Sd = 1 AND u.src = 'E' AND u.k1 = lower(t.GroupId))\n  WHERE t.Sd = 0 OR (t.Depth < 10 AND instr(t.Ids, '|' || u.k2 || '|') = 0))\nSELECT COUNT(DISTINCT CASE WHEN t.Sd = 1 AND t.Depth > 0 THEN t.GroupId END) AS \"Nested groups\", CASE WHEN COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) = 1 THEN MIN(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN t.Path END) ELSE COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) || ' groups match' END AS \"Group\" FROM t) WHERE \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Edge')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#c2761b"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Levels",
+      "description": "How many levels of nested groups there are below the group (0 = none).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 16,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Levels\" = 0 THEN 'Partly collected' ELSE q.\"Levels\" END AS \"Levels\" FROM (SELECT \"Levels\" FROM (WITH RECURSIVE u AS MATERIALIZED (SELECT src, k1, k2, GroupId, DisplayName, cid, cname FROM (SELECT x.*, MAX(CASE WHEN x.src = 'D' THEN 1 END) OVER (PARTITION BY x.k2) AS cex, MAX(CASE WHEN x.src = 'D' THEN x.GroupId END) OVER (PARTITION BY x.k2) AS cid, MAX(CASE WHEN x.src = 'D' THEN x.DisplayName END) OVER (PARTITION BY x.k2) AS cname\n  FROM (SELECT y.*, ROW_NUMBER() OVER () AS sq FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, GroupId, DisplayName, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, ChildId, NULL, NULL FROM Group_Edge) y) x)\n  WHERE (src = 'D' AND sel = 1) OR (src = 'E' AND cex = 1) ORDER BY sq),\nt(RootId, GroupId, Depth, Path, Ids, Sd) AS (\n  SELECT NULL, NULL, 0, NULL, '|', 0\n  UNION ALL\n  SELECT CASE WHEN t.Sd = 0 THEN u.GroupId ELSE t.RootId END, CASE WHEN t.Sd = 0 THEN u.GroupId ELSE u.cid END, CASE WHEN t.Sd = 0 THEN 0 ELSE t.Depth + 1 END,\n         CASE WHEN t.Sd = 0 THEN u.DisplayName ELSE t.Path || ' > ' || COALESCE(u.cname, u.k2) END, CASE WHEN t.Sd = 0 THEN '|' || u.k2 || '|' ELSE t.Ids || u.k2 || '|' END, 1\n  FROM t JOIN u ON (t.Sd = 0 AND u.src = 'D') OR (t.Sd = 1 AND u.src = 'E' AND u.k1 = lower(t.GroupId))\n  WHERE t.Sd = 0 OR (t.Depth < 10 AND instr(t.Ids, '|' || u.k2 || '|') = 0))\nSELECT COALESCE(MAX(CASE WHEN t.Sd = 1 THEN t.Depth END), 0) AS \"Levels\", CASE WHEN COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) = 1 THEN MIN(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN t.Path END) ELSE COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) || ' groups match' END AS \"Group\" FROM t) WHERE \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Edge')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Levels\" = 0 THEN 'Partly collected' ELSE q.\"Levels\" END AS \"Levels\" FROM (SELECT \"Levels\" FROM (WITH RECURSIVE u AS MATERIALIZED (SELECT src, k1, k2, GroupId, DisplayName, cid, cname FROM (SELECT x.*, MAX(CASE WHEN x.src = 'D' THEN 1 END) OVER (PARTITION BY x.k2) AS cex, MAX(CASE WHEN x.src = 'D' THEN x.GroupId END) OVER (PARTITION BY x.k2) AS cid, MAX(CASE WHEN x.src = 'D' THEN x.DisplayName END) OVER (PARTITION BY x.k2) AS cname\n  FROM (SELECT y.*, ROW_NUMBER() OVER () AS sq FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, GroupId, DisplayName, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, ChildId, NULL, NULL FROM Group_Edge) y) x)\n  WHERE (src = 'D' AND sel = 1) OR (src = 'E' AND cex = 1) ORDER BY sq),\nt(RootId, GroupId, Depth, Path, Ids, Sd) AS (\n  SELECT NULL, NULL, 0, NULL, '|', 0\n  UNION ALL\n  SELECT CASE WHEN t.Sd = 0 THEN u.GroupId ELSE t.RootId END, CASE WHEN t.Sd = 0 THEN u.GroupId ELSE u.cid END, CASE WHEN t.Sd = 0 THEN 0 ELSE t.Depth + 1 END,\n         CASE WHEN t.Sd = 0 THEN u.DisplayName ELSE t.Path || ' > ' || COALESCE(u.cname, u.k2) END, CASE WHEN t.Sd = 0 THEN '|' || u.k2 || '|' ELSE t.Ids || u.k2 || '|' END, 1\n  FROM t JOIN u ON (t.Sd = 0 AND u.src = 'D') OR (t.Sd = 1 AND u.src = 'E' AND u.k1 = lower(t.GroupId))\n  WHERE t.Sd = 0 OR (t.Depth < 10 AND instr(t.Ids, '|' || u.k2 || '|') = 0))\nSELECT COALESCE(MAX(CASE WHEN t.Sd = 1 THEN t.Depth END), 0) AS \"Levels\", CASE WHEN COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) = 1 THEN MIN(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN t.Path END) ELSE COUNT(CASE WHEN t.Sd = 1 AND t.Depth = 0 THEN 1 END) || ' groups match' END AS \"Group\" FROM t) WHERE \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_Edge')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "Owners",
+      "description": "Owners of the group itself (the owner feed).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 20,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Owners\" = 0 THEN 'Partly collected' ELSE q.\"Owners\" END AS \"Owners\" FROM (SELECT \"Owners\" FROM (WITH RECURSIVE sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(SUM(n), 0) AS \"Owners\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM (SELECT DisplayName, (SELECT COUNT(*) FROM Group_OwnerLink o WHERE o.GroupId = sel.GroupId COLLATE NOCASE) AS n FROM sel)) WHERE \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_OwnerLink')) AS b /* mgg-basis-guard */",
+          "queryText": "SELECT CASE WHEN b.w = 2 THEN NULL WHEN b.w = 1 AND q.\"Owners\" = 0 THEN 'Partly collected' ELSE q.\"Owners\" END AS \"Owners\" FROM (SELECT \"Owners\" FROM (WITH RECURSIVE sel AS (SELECT GroupId, GroupKey, DisplayName, Mail, Kind, Visibility, Source, Created FROM Group_Directory\n       WHERE ${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE))\nSELECT COALESCE(SUM(n), 0) AS \"Owners\", CASE WHEN COUNT(*) = 0 AND trim(${group:sqlstring}) = '' THEN 'Choose a group' WHEN COUNT(*) = 0 THEN 'no match for ''' || ${group:sqlstring} || '''' WHEN COUNT(*) = 1 THEN MIN(DisplayName) ELSE COUNT(*) || ' groups match' END AS \"Group\" FROM (SELECT DisplayName, (SELECT COUNT(*) FROM Group_OwnerLink o WHERE o.GroupId = sel.GroupId COLLATE NOCASE) AS n FROM sel)) WHERE \"Group\" NOT LIKE 'Choose a%' AND \"Group\" NOT LIKE 'no match for%' /* mgg-nomatch */) AS q, (SELECT COALESCE(MAX(CASE \"Basis\" WHEN 'not collected' THEN 2 WHEN 'partial' THEN 1 ELSE 0 END), 0) AS w FROM Mgg_ViewBasis WHERE \"View\" IN ('Group_Directory', 'Group_OwnerLink')) AS b /* mgg-basis-guard */",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "no data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Partly collected": {
+                  "text": "Partly collected",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "no data",
+                  "color": "#a3a3a3",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "fields": "",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48,
+          "titleSize": 14
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "piechart",
+      "title": "Direct or nested",
+      "description": "Member entries of the group: written in the group itself, or reached through nested groups.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 6,
+        "x": 0,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT How, Members FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a group' ELSE x.How END AS How, x.Members AS Members, ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.How DESC) AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE u AS MATERIALIZED (SELECT src, k1, k2, GroupId, DisplayName, cid, cname FROM (SELECT x.*, MAX(CASE WHEN x.src = 'D' THEN 1 END) OVER (PARTITION BY x.k2) AS cex, MAX(CASE WHEN x.src = 'D' THEN x.GroupId END) OVER (PARTITION BY x.k2) AS cid, MAX(CASE WHEN x.src = 'D' THEN x.DisplayName END) OVER (PARTITION BY x.k2) AS cname\n  FROM (SELECT y.*, ROW_NUMBER() OVER () AS sq FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, GroupId, DisplayName, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, ChildId, NULL, NULL FROM Group_Edge) y) x)\n  WHERE (src = 'D' AND sel = 1) OR (src = 'E' AND cex = 1) ORDER BY sq),\nt(RootId, GroupId, Depth, Path, Ids, Sd) AS (\n  SELECT NULL, NULL, 0, NULL, '|', 0\n  UNION ALL\n  SELECT CASE WHEN t.Sd = 0 THEN u.GroupId ELSE t.RootId END, CASE WHEN t.Sd = 0 THEN u.GroupId ELSE u.cid END, CASE WHEN t.Sd = 0 THEN 0 ELSE t.Depth + 1 END,\n         CASE WHEN t.Sd = 0 THEN u.DisplayName ELSE t.Path || ' > ' || COALESCE(u.cname, u.k2) END, CASE WHEN t.Sd = 0 THEN '|' || u.k2 || '|' ELSE t.Ids || u.k2 || '|' END, 1\n  FROM t JOIN u ON (t.Sd = 0 AND u.src = 'D') OR (t.Sd = 1 AND u.src = 'E' AND u.k1 = lower(t.GroupId))\n  WHERE t.Sd = 0 OR (t.Depth < 10 AND instr(t.Ids, '|' || u.k2 || '|') = 0))\nSELECT CASE WHEN t.Depth = 0 THEN 'Direct' ELSE 'Nested' END AS How, COUNT(*) AS Members, 1 AS isr FROM t JOIN Group_Member mm ON mm.GroupId = t.GroupId COLLATE NOCASE GROUP BY 1) x ON 1) ORDER BY rn",
+          "queryText": "SELECT How, Members FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a group' ELSE x.How END AS How, x.Members AS Members, ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.How DESC) AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE u AS MATERIALIZED (SELECT src, k1, k2, GroupId, DisplayName, cid, cname FROM (SELECT x.*, MAX(CASE WHEN x.src = 'D' THEN 1 END) OVER (PARTITION BY x.k2) AS cex, MAX(CASE WHEN x.src = 'D' THEN x.GroupId END) OVER (PARTITION BY x.k2) AS cid, MAX(CASE WHEN x.src = 'D' THEN x.DisplayName END) OVER (PARTITION BY x.k2) AS cname\n  FROM (SELECT y.*, ROW_NUMBER() OVER () AS sq FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, GroupId, DisplayName, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, ChildId, NULL, NULL FROM Group_Edge) y) x)\n  WHERE (src = 'D' AND sel = 1) OR (src = 'E' AND cex = 1) ORDER BY sq),\nt(RootId, GroupId, Depth, Path, Ids, Sd) AS (\n  SELECT NULL, NULL, 0, NULL, '|', 0\n  UNION ALL\n  SELECT CASE WHEN t.Sd = 0 THEN u.GroupId ELSE t.RootId END, CASE WHEN t.Sd = 0 THEN u.GroupId ELSE u.cid END, CASE WHEN t.Sd = 0 THEN 0 ELSE t.Depth + 1 END,\n         CASE WHEN t.Sd = 0 THEN u.DisplayName ELSE t.Path || ' > ' || COALESCE(u.cname, u.k2) END, CASE WHEN t.Sd = 0 THEN '|' || u.k2 || '|' ELSE t.Ids || u.k2 || '|' END, 1\n  FROM t JOIN u ON (t.Sd = 0 AND u.src = 'D') OR (t.Sd = 1 AND u.src = 'E' AND u.k1 = lower(t.GroupId))\n  WHERE t.Sd = 0 OR (t.Depth < 10 AND instr(t.Ids, '|' || u.k2 || '|') = 0))\nSELECT CASE WHEN t.Depth = 0 THEN 'Direct' ELSE 'Nested' END AS How, COUNT(*) AS Members, 1 AS isr FROM t JOIN Group_Member mm ON mm.GroupId = t.GroupId COLLATE NOCASE GROUP BY 1) x ON 1) ORDER BY rn",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Direct"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Nested"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#c2761b"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "displayLabels": [
+          "name"
+        ],
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "fields": "",
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "legend": {
+          "placement": "bottom",
+          "displayMode": "table",
+          "values": [
+            "value"
+          ],
+          "showLegend": true
+        }
+      },
+      "id": 10
+    },
+    {
+      "type": "barchart",
+      "title": "People by department",
+      "description": "The 10 departments with most people in the group (the department as the directory holds it; no department when it is empty).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 9,
+        "x": 6,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT Department, People FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a group' ELSE x.Department END AS Department, x.People AS People, ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.People DESC, x.Department) AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE u AS MATERIALIZED (SELECT src, k1, k2, GroupId, DisplayName, cid, cname FROM (SELECT x.*, MAX(CASE WHEN x.src = 'D' THEN 1 END) OVER (PARTITION BY x.k2) AS cex, MAX(CASE WHEN x.src = 'D' THEN x.GroupId END) OVER (PARTITION BY x.k2) AS cid, MAX(CASE WHEN x.src = 'D' THEN x.DisplayName END) OVER (PARTITION BY x.k2) AS cname\n  FROM (SELECT y.*, ROW_NUMBER() OVER () AS sq FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, GroupId, DisplayName, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, ChildId, NULL, NULL FROM Group_Edge) y) x)\n  WHERE (src = 'D' AND sel = 1) OR (src = 'E' AND cex = 1) ORDER BY sq),\nt(RootId, GroupId, Depth, Path, Ids, Sd) AS (\n  SELECT NULL, NULL, 0, NULL, '|', 0\n  UNION ALL\n  SELECT CASE WHEN t.Sd = 0 THEN u.GroupId ELSE t.RootId END, CASE WHEN t.Sd = 0 THEN u.GroupId ELSE u.cid END, CASE WHEN t.Sd = 0 THEN 0 ELSE t.Depth + 1 END,\n         CASE WHEN t.Sd = 0 THEN u.DisplayName ELSE t.Path || ' > ' || COALESCE(u.cname, u.k2) END, CASE WHEN t.Sd = 0 THEN '|' || u.k2 || '|' ELSE t.Ids || u.k2 || '|' END, 1\n  FROM t JOIN u ON (t.Sd = 0 AND u.src = 'D') OR (t.Sd = 1 AND u.src = 'E' AND u.k1 = lower(t.GroupId))\n  WHERE t.Sd = 0 OR (t.Depth < 10 AND instr(t.Ids, '|' || u.k2 || '|') = 0))\nSELECT COALESCE(NULLIF(mm.Department, ''), 'No department') AS Department, COUNT(DISTINCT mm.MemberKey) AS People, 1 AS isr FROM t JOIN Group_Member mm ON mm.GroupId = t.GroupId COLLATE NOCASE WHERE CASE WHEN mm.MemberType = 'User' AND lower(COALESCE(mm.UserType, '')) = 'guest' THEN 'Guest' ELSE mm.MemberType END IN ('User', 'Guest') GROUP BY 1) x ON 1) WHERE rn <= 10 ORDER BY rn",
+          "queryText": "SELECT Department, People FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a group' ELSE x.Department END AS Department, x.People AS People, ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.People DESC, x.Department) AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE u AS MATERIALIZED (SELECT src, k1, k2, GroupId, DisplayName, cid, cname FROM (SELECT x.*, MAX(CASE WHEN x.src = 'D' THEN 1 END) OVER (PARTITION BY x.k2) AS cex, MAX(CASE WHEN x.src = 'D' THEN x.GroupId END) OVER (PARTITION BY x.k2) AS cid, MAX(CASE WHEN x.src = 'D' THEN x.DisplayName END) OVER (PARTITION BY x.k2) AS cname\n  FROM (SELECT y.*, ROW_NUMBER() OVER () AS sq FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, GroupId, DisplayName, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, ChildId, NULL, NULL FROM Group_Edge) y) x)\n  WHERE (src = 'D' AND sel = 1) OR (src = 'E' AND cex = 1) ORDER BY sq),\nt(RootId, GroupId, Depth, Path, Ids, Sd) AS (\n  SELECT NULL, NULL, 0, NULL, '|', 0\n  UNION ALL\n  SELECT CASE WHEN t.Sd = 0 THEN u.GroupId ELSE t.RootId END, CASE WHEN t.Sd = 0 THEN u.GroupId ELSE u.cid END, CASE WHEN t.Sd = 0 THEN 0 ELSE t.Depth + 1 END,\n         CASE WHEN t.Sd = 0 THEN u.DisplayName ELSE t.Path || ' > ' || COALESCE(u.cname, u.k2) END, CASE WHEN t.Sd = 0 THEN '|' || u.k2 || '|' ELSE t.Ids || u.k2 || '|' END, 1\n  FROM t JOIN u ON (t.Sd = 0 AND u.src = 'D') OR (t.Sd = 1 AND u.src = 'E' AND u.k1 = lower(t.GroupId))\n  WHERE t.Sd = 0 OR (t.Depth < 10 AND instr(t.Ids, '|' || u.k2 || '|') = 0))\nSELECT COALESCE(NULLIF(mm.Department, ''), 'No department') AS Department, COUNT(DISTINCT mm.MemberKey) AS People, 1 AS isr FROM t JOIN Group_Member mm ON mm.GroupId = t.GroupId COLLATE NOCASE WHERE CASE WHEN mm.MemberType = 'User' AND lower(COALESCE(mm.UserType, '')) = 'guest' THEN 'Guest' ELSE mm.MemberType END IN ('User', 'Guest') GROUP BY 1) x ON 1) WHERE rn <= 10 ORDER BY rn",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4f6d9a"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Department",
+        "barWidth": 0.75,
+        "groupWidth": 0.75,
+        "showValue": "always",
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "piechart",
+      "title": "Members by type",
+      "description": "Member entries by what they are: user, guest, nested group, device, service principal, contact.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 9,
+        "x": 15,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT Type, Members FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a group' ELSE x.Type END AS Type, x.Members AS Members, ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.Members DESC, x.Type DESC) AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE u AS MATERIALIZED (SELECT src, k1, k2, GroupId, DisplayName, cid, cname FROM (SELECT x.*, MAX(CASE WHEN x.src = 'D' THEN 1 END) OVER (PARTITION BY x.k2) AS cex, MAX(CASE WHEN x.src = 'D' THEN x.GroupId END) OVER (PARTITION BY x.k2) AS cid, MAX(CASE WHEN x.src = 'D' THEN x.DisplayName END) OVER (PARTITION BY x.k2) AS cname\n  FROM (SELECT y.*, ROW_NUMBER() OVER () AS sq FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, GroupId, DisplayName, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, ChildId, NULL, NULL FROM Group_Edge) y) x)\n  WHERE (src = 'D' AND sel = 1) OR (src = 'E' AND cex = 1) ORDER BY sq),\nt(RootId, GroupId, Depth, Path, Ids, Sd) AS (\n  SELECT NULL, NULL, 0, NULL, '|', 0\n  UNION ALL\n  SELECT CASE WHEN t.Sd = 0 THEN u.GroupId ELSE t.RootId END, CASE WHEN t.Sd = 0 THEN u.GroupId ELSE u.cid END, CASE WHEN t.Sd = 0 THEN 0 ELSE t.Depth + 1 END,\n         CASE WHEN t.Sd = 0 THEN u.DisplayName ELSE t.Path || ' > ' || COALESCE(u.cname, u.k2) END, CASE WHEN t.Sd = 0 THEN '|' || u.k2 || '|' ELSE t.Ids || u.k2 || '|' END, 1\n  FROM t JOIN u ON (t.Sd = 0 AND u.src = 'D') OR (t.Sd = 1 AND u.src = 'E' AND u.k1 = lower(t.GroupId))\n  WHERE t.Sd = 0 OR (t.Depth < 10 AND instr(t.Ids, '|' || u.k2 || '|') = 0))\nSELECT CASE WHEN mm.MemberType = 'User' AND lower(COALESCE(mm.UserType, '')) = 'guest' THEN 'Guest' ELSE mm.MemberType END AS Type, COUNT(*) AS Members, 1 AS isr FROM t JOIN Group_Member mm ON mm.GroupId = t.GroupId COLLATE NOCASE GROUP BY 1) x ON 1) ORDER BY rn",
+          "queryText": "SELECT Type, Members FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a group' ELSE x.Type END AS Type, x.Members AS Members, ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.Members DESC, x.Type DESC) AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE u AS MATERIALIZED (SELECT src, k1, k2, GroupId, DisplayName, cid, cname FROM (SELECT x.*, MAX(CASE WHEN x.src = 'D' THEN 1 END) OVER (PARTITION BY x.k2) AS cex, MAX(CASE WHEN x.src = 'D' THEN x.GroupId END) OVER (PARTITION BY x.k2) AS cid, MAX(CASE WHEN x.src = 'D' THEN x.DisplayName END) OVER (PARTITION BY x.k2) AS cname\n  FROM (SELECT y.*, ROW_NUMBER() OVER () AS sq FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, GroupId, DisplayName, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, ChildId, NULL, NULL FROM Group_Edge) y) x)\n  WHERE (src = 'D' AND sel = 1) OR (src = 'E' AND cex = 1) ORDER BY sq),\nt(RootId, GroupId, Depth, Path, Ids, Sd) AS (\n  SELECT NULL, NULL, 0, NULL, '|', 0\n  UNION ALL\n  SELECT CASE WHEN t.Sd = 0 THEN u.GroupId ELSE t.RootId END, CASE WHEN t.Sd = 0 THEN u.GroupId ELSE u.cid END, CASE WHEN t.Sd = 0 THEN 0 ELSE t.Depth + 1 END,\n         CASE WHEN t.Sd = 0 THEN u.DisplayName ELSE t.Path || ' > ' || COALESCE(u.cname, u.k2) END, CASE WHEN t.Sd = 0 THEN '|' || u.k2 || '|' ELSE t.Ids || u.k2 || '|' END, 1\n  FROM t JOIN u ON (t.Sd = 0 AND u.src = 'D') OR (t.Sd = 1 AND u.src = 'E' AND u.k1 = lower(t.GroupId))\n  WHERE t.Sd = 0 OR (t.Depth < 10 AND instr(t.Ids, '|' || u.k2 || '|') = 0))\nSELECT CASE WHEN mm.MemberType = 'User' AND lower(COALESCE(mm.UserType, '')) = 'guest' THEN 'Guest' ELSE mm.MemberType END AS Type, COUNT(*) AS Members, 1 AS isr FROM t JOIN Group_Member mm ON mm.GroupId = t.GroupId COLLATE NOCASE GROUP BY 1) x ON 1) ORDER BY rn",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4f6d9a"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Guest"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#b2478c"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#c2761b"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Device"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8a8f3c"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Service principal"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7e8a97"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Contact"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#b5527a"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Other"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a3a3a3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "displayLabels": [
+          "name"
+        ],
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "fields": "",
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "legend": {
+          "placement": "bottom",
+          "displayMode": "table",
+          "values": [
+            "value"
+          ],
+          "showLegend": true
+        }
+      },
+      "id": 12
+    },
+    {
+      "type": "table",
+      "title": "Members and owners",
+      "description": "Every member and owner of the group (up to 2000 rows), owners first: the member, its type, its role, whether it is written in the group itself (Direct) or comes through a nested group (Nested, with the level), and the path of groups that explains why. Click the name for the person.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${ds}"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT \"Member\", PersonKey, \"Type\", \"Role\", \"How\", \"Level\", \"Path\", \"Department\", \"State\" FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a group: type its address, its name as written or its id in Group above' ELSE x.\"Member\" END AS \"Member\", x.PersonKey AS PersonKey, x.\"Type\" AS \"Type\", x.\"Role\" AS \"Role\", x.\"How\" AS \"How\", x.\"Level\" AS \"Level\", x.\"Path\" AS \"Path\", x.\"Department\" AS \"Department\", x.\"State\" AS \"State\", ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.\"Role\" DESC, x.\"Level\", x.\"Member\") AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE u AS MATERIALIZED (SELECT src, k1, k2, GroupId, DisplayName, cid, cname FROM (SELECT x.*, MAX(CASE WHEN x.src = 'D' THEN 1 END) OVER (PARTITION BY x.k2) AS cex, MAX(CASE WHEN x.src = 'D' THEN x.GroupId END) OVER (PARTITION BY x.k2) AS cid, MAX(CASE WHEN x.src = 'D' THEN x.DisplayName END) OVER (PARTITION BY x.k2) AS cname\n  FROM (SELECT y.*, ROW_NUMBER() OVER () AS sq FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, GroupId, DisplayName, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, ChildId, NULL, NULL FROM Group_Edge) y) x)\n  WHERE (src = 'D' AND sel = 1) OR (src = 'E' AND cex = 1) ORDER BY sq),\nt(RootId, GroupId, Depth, Path, Ids, Sd) AS (\n  SELECT NULL, NULL, 0, NULL, '|', 0\n  UNION ALL\n  SELECT CASE WHEN t.Sd = 0 THEN u.GroupId ELSE t.RootId END, CASE WHEN t.Sd = 0 THEN u.GroupId ELSE u.cid END, CASE WHEN t.Sd = 0 THEN 0 ELSE t.Depth + 1 END,\n         CASE WHEN t.Sd = 0 THEN u.DisplayName ELSE t.Path || ' > ' || COALESCE(u.cname, u.k2) END, CASE WHEN t.Sd = 0 THEN '|' || u.k2 || '|' ELSE t.Ids || u.k2 || '|' END, 1\n  FROM t JOIN u ON (t.Sd = 0 AND u.src = 'D') OR (t.Sd = 1 AND u.src = 'E' AND u.k1 = lower(t.GroupId))\n  WHERE t.Sd = 0 OR (t.Depth < 10 AND instr(t.Ids, '|' || u.k2 || '|') = 0))\nSELECT CASE rl.role WHEN 0 THEN mm.MemberName ELSE o.OwnerName END AS \"Member\", CASE rl.role WHEN 0 THEN mm.MemberKey ELSE o.OwnerKey END AS PersonKey, CASE rl.role WHEN 0 THEN CASE WHEN mm.MemberType = 'User' AND lower(COALESCE(mm.UserType, '')) = 'guest' THEN 'Guest' ELSE mm.MemberType END ELSE CASE WHEN lower(COALESCE(o.UserType, '')) = 'guest' THEN 'Guest' WHEN lower(o.OwnerType) LIKE '%serviceprincipal' THEN 'Service principal' ELSE 'User' END END AS \"Type\",\n       CASE rl.role WHEN 0 THEN 'Member' ELSE 'Owner' END AS \"Role\", CASE rl.role WHEN 0 THEN CASE WHEN t.Depth = 0 THEN 'Direct' ELSE 'Nested' END ELSE 'Direct' END AS \"How\", CASE rl.role WHEN 0 THEN t.Depth ELSE 0 END AS \"Level\",\n       CASE rl.role WHEN 0 THEN t.Path || ' > ' || COALESCE(mm.MemberName, mm.MemberKey) ELSE t.Path || ' > ' || COALESCE(o.OwnerName, o.OwnerKey) END AS \"Path\", CASE rl.role WHEN 0 THEN mm.Department ELSE o.Department END AS \"Department\",\n       CASE rl.role WHEN 0 THEN CASE WHEN mm.Enabled = 0 THEN 'disabled' WHEN mm.IsUnresolved = 1 THEN 'unknown' ELSE '' END ELSE CASE WHEN o.Enabled = 0 THEN 'disabled' ELSE '' END END AS \"State\", 1 AS isr\nFROM t CROSS JOIN (SELECT 0 AS role UNION ALL SELECT 1) rl LEFT JOIN Group_Member mm ON rl.role = 0 AND mm.GroupId = t.GroupId COLLATE NOCASE\nLEFT JOIN Group_Owner o ON rl.role = 1 AND t.Sd = 1 AND t.Depth = 0 AND o.GroupId = t.GroupId COLLATE NOCASE\nWHERE (rl.role = 0 AND mm.GroupId IS NOT NULL) OR (rl.role = 1 AND o.GroupId IS NOT NULL)) x ON 1) WHERE rn <= 2000 ORDER BY rn",
+          "queryText": "SELECT \"Member\", PersonKey, \"Type\", \"Role\", \"How\", \"Level\", \"Path\", \"Department\", \"State\" FROM (SELECT CASE WHEN x.isr IS NULL THEN 'Choose a group: type its address, its name as written or its id in Group above' ELSE x.\"Member\" END AS \"Member\", x.PersonKey AS PersonKey, x.\"Type\" AS \"Type\", x.\"Role\" AS \"Role\", x.\"How\" AS \"How\", x.\"Level\" AS \"Level\", x.\"Path\" AS \"Path\", x.\"Department\" AS \"Department\", x.\"State\" AS \"State\", ROW_NUMBER() OVER (ORDER BY x.isr IS NULL, x.\"Role\" DESC, x.\"Level\", x.\"Member\") AS rn FROM (SELECT 1 AS one) d LEFT JOIN (WITH RECURSIVE u AS MATERIALIZED (SELECT src, k1, k2, GroupId, DisplayName, cid, cname FROM (SELECT x.*, MAX(CASE WHEN x.src = 'D' THEN 1 END) OVER (PARTITION BY x.k2) AS cex, MAX(CASE WHEN x.src = 'D' THEN x.GroupId END) OVER (PARTITION BY x.k2) AS cid, MAX(CASE WHEN x.src = 'D' THEN x.DisplayName END) OVER (PARTITION BY x.k2) AS cname\n  FROM (SELECT y.*, ROW_NUMBER() OVER () AS sq FROM (SELECT 'D' AS src, GroupKey AS k1, GroupKey AS k2, GroupId, DisplayName, (${group:sqlstring} <> '' AND (GroupId = ${group:sqlstring} COLLATE NOCASE OR Mail = ${group:sqlstring} COLLATE NOCASE OR DisplayName = ${group:sqlstring} COLLATE NOCASE)) AS sel FROM Group_Directory UNION ALL SELECT 'E', ParentKey, ChildKey, ChildId, NULL, NULL FROM Group_Edge) y) x)\n  WHERE (src = 'D' AND sel = 1) OR (src = 'E' AND cex = 1) ORDER BY sq),\nt(RootId, GroupId, Depth, Path, Ids, Sd) AS (\n  SELECT NULL, NULL, 0, NULL, '|', 0\n  UNION ALL\n  SELECT CASE WHEN t.Sd = 0 THEN u.GroupId ELSE t.RootId END, CASE WHEN t.Sd = 0 THEN u.GroupId ELSE u.cid END, CASE WHEN t.Sd = 0 THEN 0 ELSE t.Depth + 1 END,\n         CASE WHEN t.Sd = 0 THEN u.DisplayName ELSE t.Path || ' > ' || COALESCE(u.cname, u.k2) END, CASE WHEN t.Sd = 0 THEN '|' || u.k2 || '|' ELSE t.Ids || u.k2 || '|' END, 1\n  FROM t JOIN u ON (t.Sd = 0 AND u.src = 'D') OR (t.Sd = 1 AND u.src = 'E' AND u.k1 = lower(t.GroupId))\n  WHERE t.Sd = 0 OR (t.Depth < 10 AND instr(t.Ids, '|' || u.k2 || '|') = 0))\nSELECT CASE rl.role WHEN 0 THEN mm.MemberName ELSE o.OwnerName END AS \"Member\", CASE rl.role WHEN 0 THEN mm.MemberKey ELSE o.OwnerKey END AS PersonKey, CASE rl.role WHEN 0 THEN CASE WHEN mm.MemberType = 'User' AND lower(COALESCE(mm.UserType, '')) = 'guest' THEN 'Guest' ELSE mm.MemberType END ELSE CASE WHEN lower(COALESCE(o.UserType, '')) = 'guest' THEN 'Guest' WHEN lower(o.OwnerType) LIKE '%serviceprincipal' THEN 'Service principal' ELSE 'User' END END AS \"Type\",\n       CASE rl.role WHEN 0 THEN 'Member' ELSE 'Owner' END AS \"Role\", CASE rl.role WHEN 0 THEN CASE WHEN t.Depth = 0 THEN 'Direct' ELSE 'Nested' END ELSE 'Direct' END AS \"How\", CASE rl.role WHEN 0 THEN t.Depth ELSE 0 END AS \"Level\",\n       CASE rl.role WHEN 0 THEN t.Path || ' > ' || COALESCE(mm.MemberName, mm.MemberKey) ELSE t.Path || ' > ' || COALESCE(o.OwnerName, o.OwnerKey) END AS \"Path\", CASE rl.role WHEN 0 THEN mm.Department ELSE o.Department END AS \"Department\",\n       CASE rl.role WHEN 0 THEN CASE WHEN mm.Enabled = 0 THEN 'disabled' WHEN mm.IsUnresolved = 1 THEN 'unknown' ELSE '' END ELSE CASE WHEN o.Enabled = 0 THEN 'disabled' ELSE '' END END AS \"State\", 1 AS isr\nFROM t CROSS JOIN (SELECT 0 AS role UNION ALL SELECT 1) rl LEFT JOIN Group_Member mm ON rl.role = 0 AND mm.GroupId = t.GroupId COLLATE NOCASE\nLEFT JOIN Group_Owner o ON rl.role = 1 AND t.Sd = 1 AND t.Depth = 0 AND o.GroupId = t.GroupId COLLATE NOCASE\nWHERE (rl.role = 0 AND mm.GroupId IS NOT NULL) OR (rl.role = 1 AND o.GroupId IS NOT NULL)) x ON 1) WHERE rn <= 2000 ORDER BY rn",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Member"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PendingAcceptance": {
+                        "text": "Invitation pending",
+                        "index": 0
+                      },
+                      "HiddenMembership": {
+                        "text": "Hidden membership",
+                        "index": 1
+                      },
+                      "AzureADMyOrg": {
+                        "text": "This organisation only",
+                        "index": 2
+                      },
+                      "AzureADMultipleOrgs": {
+                        "text": "Any organisation",
+                        "index": 3
+                      },
+                      "AzureADandPersonalMicrosoftAccount": {
+                        "text": "Any organisation and personal accounts",
+                        "index": 4
+                      },
+                      "PersonalMicrosoftAccount": {
+                        "text": "Personal accounts only",
+                        "index": 5
+                      },
+                      "ManagedIdentity": {
+                        "text": "Managed identity",
+                        "index": 6
+                      },
+                      "AllPrincipals": {
+                        "text": "All users",
+                        "index": 7
+                      },
+                      "publicClient": {
+                        "text": "Public client",
+                        "index": 8
+                      },
+                      "ProcessingComplete": {
+                        "text": "Processing complete",
+                        "index": 9
+                      },
+                      "ActiveWithError": {
+                        "text": "Active, with an error",
+                        "index": 10
+                      },
+                      "CountViolation": {
+                        "text": "Not enough licences (count violation)",
+                        "index": 11
+                      },
+                      "ProhibitedInUsageLocationViolation": {
+                        "text": "Not allowed in the usage location",
+                        "index": 12
+                      },
+                      "MutuallyExclusiveViolation": {
+                        "text": "Licences that exclude each other",
+                        "index": 13
+                      },
+                      "DependencyViolation": {
+                        "text": "A required licence is missing",
+                        "index": 14
+                      },
+                      "UniquenessViolation": {
+                        "text": "Duplicate assignment (uniqueness violation)",
+                        "index": 15
+                      },
+                      "EquipmentMailbox": {
+                        "text": "Equipment mailbox",
+                        "index": 16
+                      },
+                      "RoomMailbox": {
+                        "text": "Room mailbox",
+                        "index": 17
+                      },
+                      "SharedMailbox": {
+                        "text": "Shared mailbox",
+                        "index": 18
+                      },
+                      "UserMailbox": {
+                        "text": "User mailbox",
+                        "index": 19
+                      },
+                      "SchedulingMailbox": {
+                        "text": "Scheduling mailbox",
+                        "index": 20
+                      },
+                      "serviceInterruption": {
+                        "text": "Service interruption",
+                        "index": 21
+                      },
+                      "serviceDegradation": {
+                        "text": "Service degradation",
+                        "index": 22
+                      },
+                      "restoringService": {
+                        "text": "Restoring service",
+                        "index": 23
+                      },
+                      "extendedRecovery": {
+                        "text": "Extended recovery",
+                        "index": 24
+                      },
+                      "serviceOperational": {
+                        "text": "Operational",
+                        "index": 25
+                      },
+                      "falsePositive": {
+                        "text": "False positive",
+                        "index": 26
+                      },
+                      "postIncidentReviewPublished": {
+                        "text": "Post-incident review published",
+                        "index": 27
+                      },
+                      "GROUP#0": {
+                        "text": "Microsoft 365 group site",
+                        "index": 28
+                      },
+                      "STS#3": {
+                        "text": "Team site (no group)",
+                        "index": 29
+                      },
+                      "STS#0": {
+                        "text": "Team site (classic)",
+                        "index": 30
+                      },
+                      "SITEPAGEPUBLISHING#0": {
+                        "text": "Communication site",
+                        "index": 31
+                      },
+                      "TEAMCHANNEL#0": {
+                        "text": "Teams channel site",
+                        "index": 32
+                      },
+                      "TEAMCHANNEL#1": {
+                        "text": "Teams private channel site",
+                        "index": 33
+                      },
+                      "OwnersGroup": {
+                        "text": "Site owners group",
+                        "index": 34
+                      },
+                      "UserPrincipalName": {
+                        "text": "User principal name",
+                        "index": 35
+                      },
+                      "microsoftAuthenticatorAuthenticationMethod": {
+                        "text": "Microsoft Authenticator",
+                        "index": 36
+                      },
+                      "fido2AuthenticationMethod": {
+                        "text": "Security key (FIDO2)",
+                        "index": 37
+                      },
+                      "windowsHelloForBusinessAuthenticationMethod": {
+                        "text": "Windows Hello for Business",
+                        "index": 38
+                      },
+                      "emailAuthenticationMethod": {
+                        "text": "Email",
+                        "index": 39
+                      },
+                      "phoneAuthenticationMethod": {
+                        "text": "Phone (SMS or voice)",
+                        "index": 40
+                      },
+                      "passwordAuthenticationMethod": {
+                        "text": "Password",
+                        "index": 41
+                      },
+                      "softwareOathAuthenticationMethod": {
+                        "text": "Authenticator app code (OATH)",
+                        "index": 42
+                      },
+                      "temporaryAccessPassAuthenticationMethod": {
+                        "text": "Temporary access pass",
+                        "index": 43
+                      },
+                      "hardwareOathAuthenticationMethod": {
+                        "text": "Hardware token (OATH)",
+                        "index": 44
+                      },
+                      "platformCredentialAuthenticationMethod": {
+                        "text": "Platform credential",
+                        "index": 45
+                      },
+                      "Group": {
+                        "text": "Microsoft 365 group site",
+                        "index": 46
+                      },
+                      "Communication Site": {
+                        "text": "Communication site",
+                        "index": 47
+                      },
+                      "Team Site": {
+                        "text": "Team site (no group)",
+                        "index": 48
+                      },
+                      "ExternalSharing": {
+                        "text": "External sharing",
+                        "index": 49
+                      },
+                      "GroupGone": {
+                        "text": "Group deleted",
+                        "index": 50
+                      },
+                      "OwnersGone": {
+                        "text": "Owners gone",
+                        "index": 51
+                      },
+                      "Label": {
+                        "text": "Sensitivity label",
+                        "index": 52
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Type"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Role"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "How"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Path"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Department"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Member"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 260
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Path"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 480
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Type"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Role"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "How"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Level"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PersonKey"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Member"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Groups of this person",
+                    "url": "/d/mgg-grp-person?var-who=${__data.fields.PersonKey:percentencode}&${ds:queryparam}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Type"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "User": {
+                        "color": "#4f6d9a",
+                        "index": 0
+                      },
+                      "Guest": {
+                        "color": "#b2478c",
+                        "index": 1
+                      },
+                      "Group": {
+                        "color": "#c2761b",
+                        "index": 2
+                      },
+                      "Device": {
+                        "color": "#8a8f3c",
+                        "index": 3
+                      },
+                      "Service principal": {
+                        "color": "#7e8a97",
+                        "index": 4
+                      },
+                      "Contact": {
+                        "color": "#b5527a",
+                        "index": 5
+                      },
+                      "Other": {
+                        "color": "#a3a3a3",
+                        "index": 6
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "id": 13
+    },
+    {
+      "id": 14,
+      "type": "text",
+      "title": "",
+      "description": "mgg-footer",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 31
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Moises Governance Grid 1.0.0 - X Domino Consulting",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ]
+}
