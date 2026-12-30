@@ -1,7 +1,27 @@
 # Moises Governance Grid (MGG)
 
+<p align="center">
+  <img src="docs/images/cover.jpg" alt="Book cover: a prophet with a staff parts a sea of API endpoints while the Governance Board looks on. The banner says: Dump data first" width="420">
+</p>
+
+<p align="center"><b>Collect first, decide later.</b></p>
+
 Collects Microsoft 365 inventory and governance data into one SQLite file, for reporting with Grafana, Power BI, Excel or any
 tool that reads SQLite or CSV.
+
+**Version 1.0.0, Windows, PowerShell 7, Apache 2.0.** 75 collectors (23 have run on a tenant, 52 are preview) and 12 report packs: apps, copilot, groups, home, identity, licences, mailboxes, powerbi, retention, rooms, service and sites.
+
+| You want to | Go to |
+|---|---|
+| See it work, with invented data and no tenant | [The 15 minute demo](#see-it-in-about-15-minutes-no-tenant-needed) |
+| Know what each report answers, and what it cannot | [What you get](docs/what-you-get.md) |
+| Install it on a real tenant | [What you need](#what-you-need), then [Install](#install) |
+| Know which permissions to grant | [Permissions](docs/permissions.md) |
+| Approve it, or refuse it | [Security assessment](docs/security-assessment.md) |
+| Know what has been proved and what has not | [Status](docs/status.md) |
+| Understand how it is built, and why | [Architecture](docs/architecture.md), [Design decisions](docs/low-level-design.md) |
+| Fix something that does not work | [Troubleshooting](docs/troubleshooting.md) |
+| Find anything else | [Index of the documentation](docs/README.md) |
 
 ## See it in about 15 minutes (no tenant needed)
 
